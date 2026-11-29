@@ -1,0 +1,14 @@
+node_modules/
+**/dist/
+**/*.tsbuildinfo
+.demo-run/
+.demo*/
+.two-machine/
+.self-kernel-demo-*
+evidence/local-demo-*/
+evidence/linux-container/
+evidence-session.log
+.DS_Store
+.env
+*.pem
+*.key

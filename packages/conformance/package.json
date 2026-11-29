@@ -1,0 +1,38 @@
+{
+  "name": "@self/conformance",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Conformance suite for the experimental contract",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@self/contracts": "0.1.0",
+    "@self/kernel": "0.1.0",
+    "@self/module-review-policy": "0.1.0",
+    "@self/module-peer-a2a": "0.1.0",
+    "@self/module-pi-adapter": "0.1.0",
+    "@self/module-observability": "0.1.0"
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dragoshont/self-kernel.git",
+    "directory": "packages/conformance"
+  },
+  "bugs": {
+    "url": "https://github.com/dragoshont/self-kernel/issues"
+  }
+}

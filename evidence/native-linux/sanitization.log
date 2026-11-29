@@ -1,0 +1,8 @@
+{
+  "evidenceDir": "evidence/native-linux",
+  "sanitizedFiles": [
+    "evidence/native-linux/sanitization.log",
+    "evidence/native-linux/vitest.json",
+    "evidence/native-linux/vitest.log"
+  ]
+}

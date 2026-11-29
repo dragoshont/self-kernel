@@ -1,0 +1,13 @@
+{
+  "files": [],
+  "references": [
+    { "path": "packages/contracts" },
+    { "path": "packages/kernel" },
+    { "path": "packages/modules/observability" },
+    { "path": "packages/modules/review-policy" },
+    { "path": "packages/modules/peer-a2a" },
+    { "path": "packages/modules/pi-adapter" },
+    { "path": "packages/cli" },
+    { "path": "packages/conformance" }
+  ]
+}

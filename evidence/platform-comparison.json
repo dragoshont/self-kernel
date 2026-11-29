@@ -1,0 +1,77 @@
+{
+  "comparedAt": "2026-11-29T17:18:04.633Z",
+  "darwin": {
+    "file": "evidence/latest.json",
+    "platform": "darwin",
+    "executionProfile": "darwin-local",
+    "node": "v26.10.0",
+    "arch": "arm64",
+    "sourceDigest": "97026822492b1001848cca0cfa014a73c5ffad60718e8378c9317c1e68baa47b",
+    "tests": {
+      "passed": 101,
+      "failed": 0,
+      "total": 102
+    },
+    "demo": {
+      "eventTypes": [
+        "run.created",
+        "extension.registered",
+        "extension.registered",
+        "extension.activated",
+        "extension.activated",
+        "milestone.proposed",
+        "policy.decision",
+        "policy.decision",
+        "review.dispatched",
+        "review.received",
+        "milestone.advanced",
+        "tool.denied"
+      ],
+      "veto": "denied",
+      "effectEventCount": 0
+    }
+  },
+  "linux": {
+    "file": "evidence/native-linux/latest.json",
+    "platform": "linux",
+    "executionProfile": "native-linux",
+    "node": "v22.23.1",
+    "arch": "x64",
+    "sourceDigest": "97026822492b1001848cca0cfa014a73c5ffad60718e8378c9317c1e68baa47b",
+    "tests": {
+      "passed": 102,
+      "failed": 0,
+      "total": 102
+    },
+    "demo": {
+      "eventTypes": [
+        "run.created",
+        "extension.registered",
+        "extension.registered",
+        "extension.activated",
+        "extension.activated",
+        "milestone.proposed",
+        "policy.decision",
+        "policy.decision",
+        "review.dispatched",
+        "review.received",
+        "milestone.advanced",
+        "tool.denied"
+      ],
+      "veto": "denied",
+      "effectEventCount": 0
+    }
+  },
+  "ignoredEphemeralDifferences": [
+    "certificate fingerprints",
+    "ports",
+    "timestamps",
+    "task/review IDs",
+    "V8 patch version"
+  ],
+  "conformance": {
+    "C09-01": "passed-local-native",
+    "C09-14": "passed-native-linux"
+  },
+  "failures": []
+}

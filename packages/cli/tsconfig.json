@@ -1,0 +1,31 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "rootDir": "src",
+    "tsBuildInfoFile": "dist/.tsbuildinfo"
+  },
+  "include": [
+    "src/**/*.ts"
+  ],
+  "references": [
+    {
+      "path": "../contracts"
+    },
+    {
+      "path": "../kernel"
+    },
+    {
+      "path": "../modules/review-policy"
+    },
+    {
+      "path": "../modules/peer-a2a"
+    },
+    {
+      "path": "../modules/pi-adapter"
+    },
+    {
+      "path": "../modules/observability"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "name": "@self/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Command line interface and two-kernel demo",
+  "main": "./dist/main.js",
+  "types": "./dist/main.d.ts",
+  "bin": {
+    "self-kernel": "./dist/main.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/main.d.ts",
+      "import": "./dist/main.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@self/contracts": "0.1.0",
+    "@self/kernel": "0.1.0",
+    "@self/module-review-policy": "0.1.0",
+    "@self/module-peer-a2a": "0.1.0",
+    "@self/module-pi-adapter": "0.1.0",
+    "@self/module-observability": "0.1.0"
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dragoshont/self-kernel.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/dragoshont/self-kernel/issues"
+  }
+}

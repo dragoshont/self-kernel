@@ -1,0 +1,34 @@
+{
+  "name": "@self/module-pi-adapter",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Bounded foreign-plugin adapter for a pinned Pi extension",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@self/contracts": "0.1.0",
+    "@self/kernel": "0.1.0"
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dragoshont/self-kernel.git",
+    "directory": "packages/modules/pi-adapter"
+  },
+  "bugs": {
+    "url": "https://github.com/dragoshont/self-kernel/issues"
+  }
+}

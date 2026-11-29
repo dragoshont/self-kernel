@@ -1,0 +1,55 @@
+{
+  "name": "self-kernel",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Reference kernel for versioned, capability-scoped extensions with durable review gates",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dragoshont/self-kernel.git"
+  },
+  "bugs": {
+    "url": "https://github.com/dragoshont/self-kernel/issues"
+  },
+  "homepage": "https://github.com/dragoshont/self-kernel#readme",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "workspaces": [
+    "packages/contracts",
+    "packages/kernel",
+    "packages/modules/review-policy",
+    "packages/modules/peer-a2a",
+    "packages/modules/pi-adapter",
+    "packages/modules/observability",
+    "packages/cli",
+    "packages/conformance"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc -b",
+    "clean": "tsc -b --clean",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "demo": "tsx packages/cli/src/main.ts",
+    "evidence": "tsx scripts/record-evidence.ts",
+    "evidence:platform": "tsx scripts/compare-platform-evidence.ts",
+    "evidence:check": "tsx scripts/validate-evidence.ts",
+    "schemas": "tsx packages/contracts/scripts/emit-schemas.ts"
+  },
+  "dependencies": {
+    "@peculiar/x509": "^1.12.3",
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "jose": "^6.0.11",
+    "semver": "^7.7.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/semver": "^7.7.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.9.2",
+    "vitest": "5.1.2"
+  }
+}

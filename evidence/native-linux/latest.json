@@ -1,0 +1,152 @@
+{
+  "recordedAt": "2026-11-29T17:18:01.849Z",
+  "source": {
+    "digest": "97026822492b1001848cca0cfa014a73c5ffad60718e8378c9317c1e68baa47b",
+    "algorithm": "sha256 canonical paths+raw bytes",
+    "includes": [
+      "package.json",
+      "package-lock.json",
+      "tsconfig.base.json",
+      "tsconfig.json",
+      "vitest.config.ts",
+      "packages",
+      "scripts"
+    ]
+  },
+  "environment": {
+    "platform": "linux",
+    "release": "6.8.0-149-generic",
+    "arch": "x64",
+    "node": "v22.23.1",
+    "v8": "12.4.254.21-node.56"
+  },
+  "executionProfile": "native-linux",
+  "claimBoundary": {
+    "physicalMachinesClaimed": false,
+    "linuxClaimed": true,
+    "a2aConformanceClaimed": false,
+    "piNativeHostClaimed": false,
+    "wasmSandboxClaimed": false
+  },
+  "typecheck": {
+    "exitCode": 0
+  },
+  "tests": {
+    "exitCode": 0,
+    "suites": 34,
+    "total": 102,
+    "passed": 102,
+    "failed": 0,
+    "skipped": 0,
+    "success": true
+  },
+  "demo": {
+    "exitCode": 0,
+    "runDirName": "local-demo-td6DYZ",
+    "runtimeStateRetained": false,
+    "evidence": {
+      "scenario": "two-kernel authenticated review (single worker process)",
+      "physicalMachinesClaimed": false,
+      "environment": {
+        "platform": "linux",
+        "release": "6.8.0-149-generic",
+        "arch": "x64",
+        "node": "v22.23.1",
+        "experimentalContract": "self.kernel@0.1.0"
+      },
+      "worker": {
+        "kernelId": "worker-1",
+        "spiffeId": "spiffe://self.local/kernel/worker-1",
+        "trustDomain": "self.local",
+        "roles": [
+          "worker"
+        ],
+        "fingerprint": "3ba19253a09b7bf53ae38feb1154cebeae26e7ba0c8b9072c5f2eaddccd21519",
+        "endpoint": "https://127.0.0.1:35049"
+      },
+      "reviewer": {
+        "kernelId": "reviewer-1",
+        "endpoint": "https://127.0.0.1:38009",
+        "identity": {
+          "kernelId": "reviewer-1",
+          "spiffeId": "spiffe://self.local/kernel/reviewer-1",
+          "trustDomain": "self.local",
+          "roles": [
+            "reviewer"
+          ],
+          "fingerprint": "9ec69466edc9a1e70e6ca8c7fdf573cbbe76db59f7a31b19474c6f8d2a18772a"
+        }
+      },
+      "proposal": {
+        "state": "awaiting_review",
+        "attempt": 1,
+        "snapshotDigest": "ef594c332092a50e7ab1be4b8134485221e61834b1e2e773e23baf1b7a075310",
+        "blocked": true,
+        "resumed": false,
+        "taskId": "task_8b5e86be-eb16-4010-9eb6-c6123c0172f8"
+      },
+      "review": {
+        "reviewId": "rev_2eec7f24-6d69-4d1e-bc08-01c38009f5b7",
+        "taskId": "task_8b5e86be-eb16-4010-9eb6-c6123c0172f8",
+        "verdict": "approve",
+        "runId": "run_1795972681324",
+        "milestoneId": "demo",
+        "snapshotDigest": "ef594c332092a50e7ab1be4b8134485221e61834b1e2e773e23baf1b7a075310",
+        "attempt": 1,
+        "reviewer": {
+          "kernelId": "reviewer-1",
+          "spiffeId": "spiffe://self.local/kernel/reviewer-1",
+          "role": "reviewer"
+        },
+        "signature": {
+          "alg": "ES256",
+          "kid": "9ec69466edc9a1e70e6ca8c7fdf573cbbe76db59f7a31b19474c6f8d2a18772a"
+        }
+      },
+      "submission": {
+        "accepted": true,
+        "state": "approved",
+        "obligationState": "satisfied",
+        "approvals": 1,
+        "required": 1
+      },
+      "advance": {
+        "advanced": true,
+        "state": "advanced",
+        "effectId": "advance:run_1795972681324:demo:ef594c332092a50e7ab1be4b8134485221e61834b1e2e773e23baf1b7a075310:1",
+        "alreadyApplied": false
+      },
+      "veto": {
+        "actionId": "veto_demo",
+        "status": "denied",
+        "detail": "blocked destructive shell command"
+      },
+      "effectEventCount": 0,
+      "eventTypes": [
+        "run.created",
+        "extension.registered",
+        "extension.registered",
+        "extension.activated",
+        "extension.activated",
+        "milestone.proposed",
+        "policy.decision",
+        "policy.decision",
+        "review.dispatched",
+        "review.received",
+        "milestone.advanced",
+        "tool.denied"
+      ],
+      "observations": {
+        "emitted": 12,
+        "dropped": 0,
+        "bytes": 2808,
+        "rotations": 0
+      },
+      "policyManifest": {
+        "id": "org.self.milestone-review",
+        "classification": "authorization"
+      },
+      "runDirName": "local-demo-td6DYZ"
+    }
+  }
+}
