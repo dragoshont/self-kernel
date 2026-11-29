@@ -18,8 +18,9 @@ This list is part of the design boundary. Unsupported does not mean silently app
 | Peer certificate that claims another SPIFFE kernel ID | Pairing rejects | `E_UNAUTHORIZED_PEER` |
 | Active peer key replacement | Rejected until explicit revoke and re-pair | `E_UNAUTHORIZED_PEER` |
 | Insecure HTTP peer transport | Client requires `https:`; server uses mTLS TLS 1.3 | `E_INSECURE_TRANSPORT` is reserved, but the transport throws before request |
+| Extension-provided tool execution and review-result dispatch | IDs are reserved; the prototype exposes separate trusted executor and review ports | Activation rejects such provider declarations with `E_UNSUPPORTED_SEMANTICS` |
 | Review for stale run/milestone/digest/attempt/task | Result rejected before approval transition | `E_STALE_APPROVAL` or `E_INVALID_RESULT` |
-| Replay/duplicate delivery or same reviewer re-answer | Approval insertion/delivery duplicate rejected | `E_DUPLICATE` |
+| Replay/duplicate delivery or same reviewer re-answer | An identical review ID cannot be inserted again; a closed task cannot accept another result | `E_DUPLICATE` or `E_STALE_APPROVAL` |
 | Artifact path traversal, symlink, hash or size mismatch | Snapshot/read operation rejects | Error and 404 on peer path; artifact tests |
 | Protected tool effect after policy denial/cancellation | Executor is not called and no `tool.effect` is recorded | C09-06 and C09-09 |
 | Hot reload during run | Manifest must declare `reloadDuringRun: false` | No schema/runtime path for `true`; not promised |
@@ -38,7 +39,7 @@ These are **trusted-native** modules. They are not named “sandboxed.”
 
 | Capability | Current limitation | Re-entry evidence |
 |---|---|---|
-| Wasmtime/Extism/Component Model runtime | No loader, WIT/binding, fuel/epoch, memory, filesystem or host-function runtime | Complete the experiment in `https://github.com/dragoshont/self-kernel-research/blob/main/docs/wasm-evaluation.md` on Mac and Linux |
+| Wasmtime/Extism/Component Model runtime | No loader, WIT/binding, fuel/epoch, memory, filesystem or host-function runtime | Complete the [Wasm evaluation](https://github.com/dragoshont/self-kernel-research/blob/main/docs/wasm-evaluation.md) on Mac and Linux |
 | Full A2A wire/protocol conformance | Custom HTTPS/mTLS review task API only | Interop vectors and official semantics comparison; never infer from peer proximity |
 | Agent Card discovery, mDNS pairing or automatic peer install | Discovery hints type exists; demo pairing is manual/out-of-band | Authenticated trust bootstrap and revocation tests; keep discovery hint untrusted |
 | ACP client integration | No module or protocol implementation | Scope decision from ACP/AHP/framework comparison |
@@ -46,9 +47,9 @@ These are **trusted-native** modules. They are not named “sandboxed.”
 | VS Code Agent Host integration | No native adapter | Adapter-specific behavior and process authority test |
 | Microsoft Agent Framework integration | No connector | Keep framework composition distinct from internal gate contract |
 | Native Pi host differential test | The pinned source is a local fixture | Run identical source in actual Pi host and compare pre-veto/effect traces |
-| General Mac/Linux equivalence beyond the recorded revision | Exact digest `97026822…a47b` passed Darwin arm64/Node 26 and native Linux x86-64/Node 22 records; no broader matrix | Versioned release matrix across OS versions, architectures, Node versions and filesystems |
+| General Mac/Linux equivalence beyond the recorded revision | Exact digest `5653d410…f795` passed Darwin arm64/Node 26 and native Linux x86-64/Node 22 records; no broader matrix | Versioned release matrix across OS versions, architectures, Node versions and filesystems |
 | Production physical-network operation | Physical Mac↔Linux review/restart is recorded only at digest `e04fda57…0d10` through SSH-forwarded loopback; direct LAN probe failed | Re-run current digest on direct LAN/VPN with firewall, latency, restart and partition evidence |
-| Multi-tenant Linux workload isolation | C09-14 records durable storage-state separation on native Linux, not OS namespace isolation | Multi-process/network/cgroup isolation and adversarial concurrent-load evidence |
+| Multi-tenant Linux workload isolation | C09-14 records independent local and remote work on native Linux loopback | Multi-process/network/cgroup isolation and adversarial concurrent-load evidence |
 | Marketplace, auto-discovery/install, dependency installation | No installer | Provenance/signature/update threat model before introduction |
 | Automatic mutable update consumption | No updater | Pinned digests/locks first; TUF policy separately designed [S38] |
 | Signed plugin distribution | No signature verification or policy | Use maintained Sigstore/TUF tooling after threat model; signatures do not mean code is benign |

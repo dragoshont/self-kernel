@@ -369,9 +369,9 @@ async function runWorker(options: WorkerRunOptions) {
       kernelId: options.kernelId,
       stateDir: join(options.stateDir, "kernel"),
       review: {
-        requestReview: (request) => {
+        requestReview: (request, restrictions) => {
           if (!peer) throw new Error("peer service not started");
-          return peer.requestReview(request);
+          return peer.requestReview(request, restrictions);
         },
         verifyResult: (signed) => {
           if (!peer) throw new Error("peer service not started");

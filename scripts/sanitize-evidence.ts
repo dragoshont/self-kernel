@@ -16,13 +16,8 @@ const TEXT_EXTENSIONS = new Set([".json", ".log", ".md", ".txt", ".jsonl"]);
 const REPLACEMENTS: ReadonlyArray<{ pattern: RegExp; replacement: string }> = [
   { pattern: /\/Users\/[^/\s"'`,)\]}]+/gu, replacement: "<mac-home>" },
   { pattern: /\/home\/[^/\s"'`,)\]}]+/gu, replacement: "<linux-home>" },
-  // Personal machine names (built by concatenation so this file does not
-  // match the scanner copy in scripts/validate-evidence.ts).
-  {
-    pattern: new RegExp("\\b[\\w.-]*(?:d" + "ragos|h" + "ont)[\\w.-]*\\b", "gi"),
-    replacement: "<machine>",
-  },
-  { pattern: /\b(?:user|admin)@[\w.-]+\b/giu, replacement: "<ssh-destination>" },
+  { pattern: /^(Darwin|Linux) \S+ (?=\d+\.)/gmu, replacement: "$1 <machine> " },
+  { pattern: /\b[\w.-]+@[a-z][\w.-]*(?=[:\s"'])/giu, replacement: "<ssh-destination>" },
   {
     pattern: /\b(?:10(?:\.\d{1,3}){3}|192\.168(?:\.\d{1,3}){2}|172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2})\b/gu,
     replacement: "<private-address>",
@@ -34,8 +29,8 @@ function isTextFile(name: string): boolean {
   return dot > 0 && TEXT_EXTENSIONS.has(name.slice(dot).toLowerCase());
 }
 
-function redact(text: string): string {
-  let output = text;
+function redact(text: string, checkoutPath: string): string {
+  let output = text.replaceAll(checkoutPath, "<checkout>");
   for (const { pattern, replacement } of REPLACEMENTS) {
     output = output.replace(pattern, replacement);
   }
@@ -59,7 +54,7 @@ const changed: string[] = [];
 for (const path of await entriesRecursive(evidenceDir)) {
   if ((await stat(path)).size > 32 * 1024 * 1024) continue;
   const before = await readFile(path, "utf8");
-  const after = redact(before);
+  const after = redact(before, cwd);
   if (before !== after) {
     await writeFile(path, after);
     changed.push(relative(cwd, path));

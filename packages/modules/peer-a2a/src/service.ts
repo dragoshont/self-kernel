@@ -5,6 +5,7 @@ import { X509Certificate } from "node:crypto";
 import { dirname, join } from "node:path";
 import {
   canonicalJson,
+  digestOf,
   isSignedReviewResult,
   sha256Hex,
   type PeerCandidate,
@@ -751,23 +752,21 @@ export class A2APeerService implements ReviewPort {
         this.authorizedArtifacts.delete(temporaryTaskId);
       }
     }
+    const obligation = this.options.store.getObligationByTaskId(taskId);
+    if (!obligation || obligation.snapshotDigest !== digest ||
+        Date.parse(obligation.deadlineAt) <= now ||
+        this.options.store.getRun(obligation.runId)?.status !== "blocked") {
+      return undefined;
+    }
+    if (obligation.state === "dispatched" && obligation.reviewerKernelId === reviewerId) {
+      return obligation;
+    }
     const temporary = this.authorizedArtifacts.get(taskId);
     if (
-      temporary &&
-      temporary.snapshotDigest === digest &&
-      temporary.reviewerId === reviewerId
-    ) {
-      const obligation = this.options.store.getObligationByTaskId(taskId);
-      if (obligation && Date.parse(obligation.deadlineAt) > now) return obligation;
-    }
-    const obligation = this.options.store.getObligationByTaskId(taskId);
-    return obligation &&
-      (obligation.state === "pending" || obligation.state === "dispatched") &&
-      obligation.snapshotDigest === digest &&
-      obligation.reviewerKernelId === reviewerId &&
-      Date.parse(obligation.deadlineAt) > now
-      ? obligation
-      : undefined;
+      (obligation.state === "pending" || obligation.state === "dispatch_failed") &&
+      temporary?.snapshotDigest === digest && temporary.reviewerId === reviewerId
+    ) return obligation;
+    return undefined;
   }
 
   private trustedCerts(): string[] {
@@ -778,8 +777,11 @@ export class A2APeerService implements ReviewPort {
       .filter((pem): pem is string => typeof pem === "string" && pem.length > 0);
   }
 
-  async requestReview(request: ReviewTaskRequest): Promise<ReviewTaskAck> {
-    const peer = this.selectReviewer(request.peerTrustDomain);
+  async requestReview(
+    request: ReviewTaskRequest,
+    options: { allowedReviewerIds?: readonly string[] } = {},
+  ): Promise<ReviewTaskAck> {
+    const peer = this.selectReviewer(request.peerTrustDomain, options.allowedReviewerIds);
     if (!peer.endpoint) {
       throw new KernelError(
         "E_UNAUTHORIZED_PEER",
@@ -846,7 +848,10 @@ export class A2APeerService implements ReviewPort {
    * against the pinned peer certificate before returning it. Returns undefined
    * while the review is still in flight.
    */
-  async pollResult(taskId: string): Promise<SignedReviewResult | undefined> {
+  async pollResult(
+    taskId: string,
+    timeoutMs = this.options.requestTimeoutMs ?? 10_000,
+  ): Promise<SignedReviewResult | undefined> {
     const obligation = this.options.store.getObligationByTaskId(taskId);
     const reviewerId = obligation?.reviewerKernelId ?? this.options.reviewerId;
     if (!reviewerId) {
@@ -866,7 +871,7 @@ export class A2APeerService implements ReviewPort {
       peerFingerprint: peer.fingerprint,
       url: `${peer.endpoint.replace(/\/+$/, "")}/a2a/review/${encodeURIComponent(taskId)}`,
       method: "GET",
-      timeoutMs: this.options.requestTimeoutMs ?? 10_000,
+      timeoutMs,
       maxResponseBytes: this.options.maxResponseBytes ?? 256 * 1024,
     });
     if (response.status === 404) return undefined;
@@ -897,9 +902,12 @@ export class A2APeerService implements ReviewPort {
     const intervalMs = options.intervalMs ?? 50;
     const deadline = Date.now() + timeoutMs;
     let lastTransportError: unknown;
-    for (;;) {
+    while (Date.now() < deadline) {
       try {
-        const result = await this.pollResult(taskId);
+        const result = await this.pollResult(
+          taskId,
+          Math.max(1, Math.min(deadline - Date.now(), this.options.requestTimeoutMs ?? 10_000)),
+        );
         if (result) return result;
       } catch (error) {
         // A restarted/temporarily disconnected reviewer produces raw transport
@@ -908,23 +916,14 @@ export class A2APeerService implements ReviewPort {
         if (error instanceof KernelError) throw error;
         lastTransportError = error;
       }
-      if (Date.now() >= deadline) {
-        throw new KernelError(
-          "E_TIMEOUT",
-          `review task ${taskId} produced no result`,
-          {
-            cause: lastTransportError,
-            details: {
-              lastTransportError:
-                lastTransportError instanceof Error
-                  ? lastTransportError.message
-                  : undefined,
-            },
-          },
-        );
+      const remaining = deadline - Date.now();
+      if (remaining > 0) {
+        await new Promise((resolve) => setTimeout(resolve, Math.min(intervalMs, remaining)));
       }
-      await new Promise((resolve) => setTimeout(resolve, intervalMs));
     }
+    throw new KernelError("E_TIMEOUT", `review task ${taskId} produced no result`, {
+      cause: lastTransportError,
+    });
   }
 
   async verifyResult(signed: SignedReviewResult): Promise<VerifiedReview> {
@@ -1019,10 +1018,11 @@ export class A2APeerService implements ReviewPort {
     await this.server?.close();
   }
 
-  private selectReviewer(requiredTrustDomain?: string) {
+  private selectReviewer(requiredTrustDomain?: string, allowedReviewerIds?: readonly string[]) {
     if (this.options.reviewerId) {
       const peer = this.options.registry.get(this.options.reviewerId);
-      if (!peer || peer.revokedAt) {
+      if (!peer || peer.revokedAt ||
+          (allowedReviewerIds && !allowedReviewerIds.includes(peer.peerId))) {
         throw new KernelError(
           "E_UNAUTHORIZED_PEER",
           `configured reviewer ${this.options.reviewerId} is not paired`,
@@ -1055,6 +1055,7 @@ export class A2APeerService implements ReviewPort {
           !peer.revokedAt &&
           peer.roles.includes("reviewer") &&
           !peer.roles.includes("worker") &&
+          (!allowedReviewerIds || allowedReviewerIds.includes(peer.peerId)) &&
           (!requiredTrustDomain || peer.trustDomain === requiredTrustDomain),
       );
     if (!candidate) {
@@ -1142,7 +1143,9 @@ export const defaultArtifactReviewer: Reviewer = async (task, context) => {
   const findings: ReviewFinding[] = [];
   const evidence: ReviewEvidenceRef[] = [];
   if (
+    !snapshot || !Array.isArray(snapshot.files) ||
     snapshot.digest !== task.snapshotDigest ||
+    digestOf({ files: snapshot.files }) !== task.snapshotDigest ||
     snapshot.runId !== task.runId ||
     snapshot.milestoneId !== task.milestoneId
   ) {
@@ -1151,9 +1154,9 @@ export const defaultArtifactReviewer: Reviewer = async (task, context) => {
       severity: "blocking",
       message: "fetched manifest is not bound to the task run, milestone and digest",
     });
-  } else {
-    evidence.push({ label: "snapshot-digest", digest: snapshot.digest });
+    return { verdict: "reject", findings, evidence };
   }
+  evidence.push({ label: "snapshot-digest", digest: snapshot.digest });
 
   for (const label of task.evidence) {
     if (label === "snapshot-digest") continue;

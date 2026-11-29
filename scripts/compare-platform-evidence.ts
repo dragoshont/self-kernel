@@ -158,14 +158,14 @@ const assertions = testResults.flatMap((result) => {
     ? recordResult.assertionResults
     : [];
 });
-const c0914 = assertions.find((result) => {
+const c0914 = assertions.filter((result) => {
   const item = record(result, "vitest.assertion");
   return String(item.fullName ?? "").includes("C09-14") && String(item.fullName ?? "").includes("Linux");
 });
-const c0914Status = c0914
-  ? string(record(c0914, "C09-14 assertion").status, "C09-14.status")
-  : "missing";
-if (c0914Status !== "passed") failures.push(`C09-14 native Linux test status: ${c0914Status}`);
+const c0914Passed = c0914.length > 0 && c0914.every((result) =>
+  record(result, "C09-14 assertion").status === "passed",
+);
+if (!c0914Passed) failures.push("C09-14 native Linux tests are missing or did not all pass");
 
 const output: Json = {
   comparedAt: new Date().toISOString(),
@@ -214,7 +214,7 @@ const output: Json = {
   ],
   conformance: {
     "C09-01": failures.length === 0 ? "passed-local-native" : "failed",
-    "C09-14": c0914Status === "passed" ? "passed-native-linux" : "failed",
+    "C09-14": c0914Passed ? "passed-native-linux" : "failed",
   },
   failures,
 };

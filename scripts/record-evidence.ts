@@ -58,19 +58,24 @@ await writeFile(join(evidenceDir, "vitest.log"), `${tests.stdout}${tests.stderr}
 if (tests.exitCode !== 0) throw new Error("tests failed; see evidence/vitest.log");
 
 const runDir = await mkdtemp(join(evidenceDir, "local-demo-"));
-const demo = run("npx", [
-  "tsx",
-  "packages/cli/src/main.ts",
-  "demo",
-  "--state-dir",
-  runDir,
-]);
-await writeFile(join(evidenceDir, "local-demo.stdout.json"), demo.stdout);
-await writeFile(join(evidenceDir, "local-demo.stderr.log"), demo.stderr);
-if (demo.exitCode !== 0) throw new Error("local demo failed; see evidence logs");
-const demoEvidence = JSON.parse(
-  await readFile(join(runDir, "evidence.json"), "utf8"),
-) as unknown;
+let demoEvidence: unknown;
+try {
+  const demo = run("npx", [
+    "tsx",
+    "packages/cli/src/main.ts",
+    "demo",
+    "--state-dir",
+    runDir,
+  ]);
+  await writeFile(join(evidenceDir, "local-demo.stdout.json"), demo.stdout);
+  await writeFile(join(evidenceDir, "local-demo.stderr.log"), demo.stderr);
+  if (demo.exitCode !== 0) throw new Error("local demo failed; see evidence logs");
+  demoEvidence = JSON.parse(await readFile(join(runDir, "evidence.json"), "utf8"));
+} finally {
+  // Disposable demo state contains private keys, even when the demo fails.
+  await makeWritable(runDir);
+  await rm(runDir, { recursive: true, force: true });
+}
 const testJson = JSON.parse(
   await readFile(join(evidenceDir, "vitest.json"), "utf8"),
 ) as {
@@ -118,7 +123,7 @@ const summary = {
     success: testJson.success,
   },
   demo: {
-    exitCode: demo.exitCode,
+    exitCode: 0,
     runDirName: basename(runDir),
     runtimeStateRetained: false,
     evidence: redactFilesystemPaths(demoEvidence),
@@ -128,10 +133,6 @@ await writeFile(join(evidenceDir, "latest.json"), `${JSON.stringify(summary, nul
 const sanitization = run("npx", ["tsx", "scripts/sanitize-evidence.ts", evidenceDir]);
 await writeFile(join(evidenceDir, "sanitization.log"), `${sanitization.stdout}${sanitization.stderr}`);
 if (sanitization.exitCode !== 0) throw new Error("evidence sanitization failed");
-// The full runtime state contains mode-0600 test private keys and is not an
-// evidence artifact for source control. Keep the signed/public summary only.
-await makeWritable(runDir);
-await rm(runDir, { recursive: true, force: true });
 console.log(await readFile(join(evidenceDir, "latest.json"), "utf8"));
 
 function redactFilesystemPaths<T>(value: T): T {

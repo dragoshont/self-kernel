@@ -3,6 +3,5 @@
   "sanitizedFiles": [
     "evidence/vitest.json",
     "evidence/vitest.log"
-  ],
-  "note": "Physical-machine evidence is published in the companion research repository."
+  ]
 }

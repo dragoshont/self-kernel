@@ -1,7 +1,7 @@
 {
-  "recordedAt": "2026-11-29T17:17:51.357Z",
+  "recordedAt": "2026-11-29T19:54:15.999Z",
   "source": {
-    "digest": "97026822492b1001848cca0cfa014a73c5ffad60718e8378c9317c1e68baa47b",
+    "digest": "5653d41070cb30ab6030d78127364ea8582189e27e1fb484e3080f5a09a5f795",
     "algorithm": "sha256 canonical paths+raw bytes",
     "includes": [
       "package.json",
@@ -34,15 +34,15 @@
   "tests": {
     "exitCode": 0,
     "suites": 34,
-    "total": 102,
-    "passed": 101,
+    "total": 108,
+    "passed": 106,
     "failed": 0,
-    "skipped": 1,
+    "skipped": 2,
     "success": true
   },
   "demo": {
     "exitCode": 0,
-    "runDirName": "local-demo-glPPMx",
+    "runDirName": "local-demo-gjsfhf",
     "runtimeStateRetained": false,
     "evidence": {
       "scenario": "two-kernel authenticated review (single worker process)",
@@ -61,12 +61,12 @@
         "roles": [
           "worker"
         ],
-        "fingerprint": "79b290b7005799954ffb5d4e2309fdec6cb9042e0d05bc06e447a74c311e5430",
-        "endpoint": "https://127.0.0.1:52530"
+        "fingerprint": "292d76dda3a4e414be403724f1794f00c84e5b6ff25047812d3ce596bcf16a9a",
+        "endpoint": "https://127.0.0.1:64239"
       },
       "reviewer": {
         "kernelId": "reviewer-1",
-        "endpoint": "https://127.0.0.1:52529",
+        "endpoint": "https://127.0.0.1:64238",
         "identity": {
           "kernelId": "reviewer-1",
           "spiffeId": "spiffe://self.local/kernel/reviewer-1",
@@ -74,7 +74,7 @@
           "roles": [
             "reviewer"
           ],
-          "fingerprint": "0f44561b20e4241d1f3d7315793fe39420da38f7b75b44c08eb5350e5f0664b6"
+          "fingerprint": "cf8416f08a7dd324b8460ceadd67bcc687102c19da48288528ebdb6e4e0fbf9a"
         }
       },
       "proposal": {
@@ -83,13 +83,13 @@
         "snapshotDigest": "ef594c332092a50e7ab1be4b8134485221e61834b1e2e773e23baf1b7a075310",
         "blocked": true,
         "resumed": false,
-        "taskId": "task_da90296c-3927-4782-87af-fb534ad52841"
+        "taskId": "task_351e3e04-6936-46c7-bcaf-5dbf66d1dd7d"
       },
       "review": {
-        "reviewId": "rev_01c64c28-4b54-4d28-a669-82cd81a4e133",
-        "taskId": "task_da90296c-3927-4782-87af-fb534ad52841",
+        "reviewId": "rev_a8fa2b8c-0375-46aa-9963-e4eb9b5354db",
+        "taskId": "task_351e3e04-6936-46c7-bcaf-5dbf66d1dd7d",
         "verdict": "approve",
-        "runId": "run_1795972671152",
+        "runId": "run_1795982055810",
         "milestoneId": "demo",
         "snapshotDigest": "ef594c332092a50e7ab1be4b8134485221e61834b1e2e773e23baf1b7a075310",
         "attempt": 1,
@@ -100,7 +100,7 @@
         },
         "signature": {
           "alg": "ES256",
-          "kid": "0f44561b20e4241d1f3d7315793fe39420da38f7b75b44c08eb5350e5f0664b6"
+          "kid": "cf8416f08a7dd324b8460ceadd67bcc687102c19da48288528ebdb6e4e0fbf9a"
         }
       },
       "submission": {
@@ -113,7 +113,7 @@
       "advance": {
         "advanced": true,
         "state": "advanced",
-        "effectId": "advance:run_1795972671152:demo:ef594c332092a50e7ab1be4b8134485221e61834b1e2e773e23baf1b7a075310:1",
+        "effectId": "advance:run_1795982055810:demo:ef594c332092a50e7ab1be4b8134485221e61834b1e2e773e23baf1b7a075310:1",
         "alreadyApplied": false
       },
       "veto": {
@@ -146,7 +146,7 @@
         "id": "org.self.milestone-review",
         "classification": "authorization"
       },
-      "runDirName": "local-demo-glPPMx"
+      "runDirName": "local-demo-gjsfhf"
     }
   }
 }

@@ -3,7 +3,7 @@ import { PEER_REVIEW_PROTOCOL } from "@self/contracts";
 import { createServer, request, type Server } from "node:https";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { isIP, type AddressInfo } from "node:net";
-import type { TLSSocket } from "node:tls";
+import { checkServerIdentity, type TLSSocket } from "node:tls";
 import type { KernelIdentity } from "./identity.js";
 import { parseSpiffeId } from "./identity.js";
 
@@ -223,6 +223,11 @@ async function performRequest(
         // DNS endpoints. The certificate fingerprint is checked separately.
         ...(serverName ? { servername: serverName } : {}),
         rejectUnauthorized: true,
+        checkServerIdentity: (host, cert) =>
+          checkServerIdentity(host, cert) ??
+          (createHash("sha256").update(cert.raw).digest("hex") !== options.peerFingerprint
+            ? new Error("peer certificate fingerprint mismatch")
+            : undefined),
         minVersion: "TLSv1.3",
         maxVersion: "TLSv1.3",
         // Never reuse a pooled socket: each call must re-authenticate against the
@@ -239,21 +244,9 @@ async function performRequest(
         },
       },
       (res) => {
+        res.on("error", reject);
         if (res.headers["x-self-peer-protocol"] !== PEER_REVIEW_PROTOCOL) {
           reject(new Error("peer did not return the required review protocol"));
-          res.resume();
-          return;
-        }
-        const socket = res.socket as TLSSocket;
-        const cert = socket.getPeerX509Certificate();
-        if (!cert) {
-          reject(new Error("peer presented no certificate"));
-          res.resume();
-          return;
-        }
-        const fingerprint = createHash("sha256").update(cert.raw).digest("hex");
-        if (fingerprint !== options.peerFingerprint) {
-          reject(new Error("peer certificate fingerprint mismatch"));
           res.resume();
           return;
         }
@@ -273,9 +266,9 @@ async function performRequest(
         });
       },
     );
-    req.setTimeout(options.timeoutMs ?? 10_000, () => {
+    const timer = setTimeout(() => {
       req.destroy(new Error("peer request timed out"));
-    });
+    }, options.timeoutMs ?? 10_000);
     const onAbort = (): void => {
       req.destroy(
         options.signal?.reason instanceof Error
@@ -283,7 +276,10 @@ async function performRequest(
           : new Error("peer request cancelled"),
       );
     };
-    req.once("close", () => options.signal?.removeEventListener("abort", onAbort));
+    req.once("close", () => {
+      clearTimeout(timer);
+      options.signal?.removeEventListener("abort", onAbort);
+    });
     if (options.signal?.aborted) onAbort();
     else options.signal?.addEventListener("abort", onAbort, { once: true });
     req.on("error", reject);

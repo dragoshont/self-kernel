@@ -195,15 +195,11 @@ export function validateManifest(value: unknown): ManifestValidation {
     });
   }
 
-  if (manifest.classification === "observation") {
-    for (const id of manifest.provides) {
-      if (id === "policy.evaluate.v1") {
-        issues.push({
-          path: "/classification",
-          message: "observation modules cannot provide policy.evaluate.v1",
-        });
-      }
-    }
+  if (manifest.provides.includes("policy.evaluate.v1") && manifest.classification !== "authorization") {
+    issues.push({
+      path: "/classification",
+      message: "policy.evaluate.v1 requires an authorization module",
+    });
   }
 
   if (manifest.runtime.kind === "foreign-adapter") {

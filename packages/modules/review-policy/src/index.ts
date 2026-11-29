@@ -41,7 +41,7 @@ export const REVIEW_POLICY_MANIFEST: ExtensionManifest = {
   failure: { crash: "deny", decisionTimeout: "deny", protocolError: "deny" },
   limits: { decisionTimeoutMs: 1000, maxConcurrentDecisions: 4 },
   provenance: {
-    license: "UNSPECIFIED",
+    license: "Apache-2.0",
     sourceRevision: "reference-2026-11-29",
     artifactDigest: "unverified:review-policy-0.1.0-reference",
   },

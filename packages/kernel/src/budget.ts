@@ -48,13 +48,6 @@ export function withTimeout<T>(
       if (timer !== undefined) clearTimeout(timer);
       signal?.removeEventListener("abort", onAbort);
     };
-    if (signal) {
-      if (signal.aborted) {
-        onAbort();
-        return;
-      }
-      signal.addEventListener("abort", onAbort, { once: true });
-    }
     promise.then(
       (value) => {
         cleanup();
@@ -65,6 +58,8 @@ export function withTimeout<T>(
         reject(error);
       },
     );
+    if (signal?.aborted) onAbort();
+    else signal?.addEventListener("abort", onAbort, { once: true });
   });
 }
 

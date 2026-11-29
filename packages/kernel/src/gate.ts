@@ -121,13 +121,7 @@ export class ReviewGate {
     exclude?: string[];
     context?: Record<string, unknown>;
   }): Promise<ProposalResult> {
-    const run = this.requireRun(input.runId);
-    if (run.status === "cancelled" || run.status === "failed") {
-      throw new KernelError("E_DENIED", `run ${run.runId} is ${run.status}`);
-    }
-    if (run.status === "completed") {
-      throw new KernelError("E_DENIED", `run ${run.runId} is completed`);
-    }
+    const run = this.requireLiveRun(input.runId);
 
     const snapshot = await this.options.artifacts.createSnapshot({
       runId: input.runId,
@@ -281,6 +275,11 @@ export class ReviewGate {
 
     const created: ObligationRecord[] = [];
     this.options.store.transaction(() => {
+      this.requireLiveRun(input.runId);
+      const current = this.options.store.getMilestone(input.runId, input.milestoneId);
+      if (current?.attempt !== previous?.attempt) {
+        throw new KernelError("E_STALE_APPROVAL", "milestone changed while policy was evaluating");
+      }
       if (previous && previous.attempt < attempt) {
         for (const obligation of this.options.store.listObligations({
           runId: input.runId,
@@ -366,6 +365,7 @@ export class ReviewGate {
   }
 
   async submitReview(signed: SignedReviewResult): Promise<ReviewSubmissionResult> {
+    signed = structuredClone(signed);
     if (!isSignedReviewResult(signed)) {
       throw new KernelError("E_INVALID_RESULT", "malformed signed review result");
     }
@@ -386,14 +386,7 @@ export class ReviewGate {
     if (!milestone) {
       throw new KernelError("E_INVALID_RESULT", "review refers to an unknown milestone");
     }
-    const run = this.requireRun(obligation.runId);
-    if (
-      run.status === "cancelled" ||
-      run.status === "failed" ||
-      run.status === "completed"
-    ) {
-      throw new KernelError("E_DENIED", `run ${run.runId} is ${run.status}`);
-    }
+    const run = this.requireLiveRun(obligation.runId);
 
     if (this.options.store.getApprovalByReviewId(payload.reviewId)) {
       throw new KernelError("E_DUPLICATE", `review ${payload.reviewId} already received`);
@@ -428,6 +421,21 @@ export class ReviewGate {
     ) {
       throw new KernelError("E_DENIED", "reviewer authority is excluded by the obligation");
     }
+    if (obligation.state !== "dispatched" || obligation.reviewerKernelId !== peer.peerId) {
+      throw new KernelError("E_DENIED", "reviewer is not assigned to the pending review");
+    }
+    if (payload.verdict === "approve") {
+      const labels = new Set(payload.evidence.map((evidence) => evidence.label));
+      if (
+        !obligation.evidence.every((label) => labels.has(label)) ||
+        payload.evidence.some(
+          (evidence) => evidence.label === "snapshot-digest" && evidence.digest !== payload.snapshotDigest,
+        ) ||
+        payload.findings.some((finding) => finding.severity === "blocking")
+      ) {
+        throw new KernelError("E_INVALID_RESULT", "approval does not satisfy the required evidence");
+      }
+    }
 
     if (
       !Number.isFinite(Date.parse(payload.issuedAt)) ||
@@ -441,16 +449,15 @@ export class ReviewGate {
     ) {
       throw new KernelError("E_INVALID_RESULT", "review expiry is invalid");
     }
-    if (Date.parse(payload.expiresAt) <= nowMs) {
-      this.expireObligation(obligation, now);
-      throw new KernelError("E_STALE_APPROVAL", "review has expired", {
-        details: { expiresAt: payload.expiresAt },
-      });
-    }
     if (Date.parse(obligation.deadlineAt) <= nowMs) {
       this.expireObligation(obligation, now);
       throw new KernelError("E_STALE_APPROVAL", "review obligation has expired", {
         details: { deadlineAt: obligation.deadlineAt },
+      });
+    }
+    if (Date.parse(payload.expiresAt) <= nowMs) {
+      throw new KernelError("E_STALE_APPROVAL", "review has expired", {
+        details: { expiresAt: payload.expiresAt },
       });
     }
 
@@ -487,6 +494,28 @@ export class ReviewGate {
     let approvalCount = 0;
 
     this.options.store.transaction(() => {
+      this.requireLiveRun(run.runId);
+      const currentMilestone = this.options.store.getMilestone(run.runId, milestone.milestoneId);
+      const currentObligation = this.options.store.getObligation(obligation.id);
+      if (!currentMilestone || !currentObligation) {
+        throw new KernelError("E_STALE_APPROVAL", "review is no longer pending");
+      }
+      this.assertBinding(currentObligation, currentMilestone, payload);
+      if (currentObligation.state !== "dispatched" || currentObligation.reviewerKernelId !== peer.peerId) {
+        throw new KernelError("E_STALE_APPROVAL", "review assignment changed");
+      }
+      const currentPeer = this.options.store.getPeer(peer.peerId);
+      if (
+        !currentPeer ||
+        currentPeer.revokedAt ||
+        currentPeer.fingerprint !== signed.signature.kid ||
+        currentPeer.spiffeId !== peer.spiffeId ||
+        currentPeer.trustDomain !== peer.trustDomain ||
+        !currentPeer.roles.includes("reviewer") ||
+        currentObligation.excludeRoles.some((role) => currentPeer.roles.includes(role))
+      ) {
+        throw new KernelError("E_UNAUTHORIZED_PEER", "reviewer no longer has paired authority");
+      }
       const inserted = this.options.store.insertApproval(approval);
       if (!inserted.inserted) {
         throw new KernelError("E_DUPLICATE", "duplicate review delivery");
@@ -581,32 +610,43 @@ export class ReviewGate {
   }
 
   async advance(runId: string, milestoneId: string): Promise<AdvanceResult> {
+    const { result, milestone } = this.options.store.transaction(() =>
+      this.advanceUnderLock(runId, milestoneId),
+    );
+    if (!result.alreadyApplied) {
+      this.emit(runId, "milestone.advanced", {
+        milestoneId,
+        effectId: result.effectId,
+        snapshotDigest: milestone.snapshotDigest,
+        attempt: milestone.attempt,
+      });
+    }
+    return result;
+  }
+
+  private advanceUnderLock(runId: string, milestoneId: string): {
+    result: AdvanceResult;
+    milestone: MilestoneRecord;
+  } {
     const milestone = this.options.store.getMilestone(runId, milestoneId);
     if (!milestone) {
       throw new KernelError("E_INVALID_RESULT", `unknown milestone ${milestoneId}`);
     }
-    const run = this.requireRun(runId);
     const key = `advance:${runId}:${milestoneId}:${milestone.snapshotDigest}:${milestone.attempt}`;
 
     if (milestone.state === "advanced") {
       const existing = this.options.store.getTransition(key);
       return {
-        advanced: true,
-        state: "advanced",
-        effectId: existing?.idempotencyKey,
-        alreadyApplied: true,
+        milestone,
+        result: {
+          advanced: true,
+          state: "advanced",
+          effectId: existing?.idempotencyKey,
+          alreadyApplied: true,
+        },
       };
     }
-    if (
-      run.status === "cancelled" ||
-      run.status === "failed" ||
-      run.status === "completed"
-    ) {
-      // A terminal run must never apply a new protected effect, even if an
-      // approval was recorded before the cancellation. Replays of an effect that
-      // already applied stay idempotent above.
-      throw new KernelError("E_DENIED", `run ${runId} is ${run.status}`);
-    }
+    this.requireLiveRun(runId);
     if (milestone.state !== "approved") {
       throw new KernelError(
         "E_DENIED",
@@ -621,6 +661,7 @@ export class ReviewGate {
           obligation.snapshotDigest === milestone.snapshotDigest &&
           obligation.attempt === milestone.attempt,
       );
+    const now = this.clock.nowIso();
     for (const obligation of obligations) {
       if (obligation.state !== "satisfied") {
         throw new KernelError(
@@ -628,13 +669,7 @@ export class ReviewGate {
           `obligation ${obligation.id} is ${obligation.state}`,
         );
       }
-      if (
-        obligation.snapshotDigest !== milestone.snapshotDigest ||
-        obligation.attempt !== milestone.attempt
-      ) {
-        throw new KernelError("E_STALE_APPROVAL", "obligation does not match current milestone");
-      }
-      const qualifying = this.qualifyingApprovals(obligation, Date.now());
+      const qualifying = this.qualifyingApprovals(obligation, Date.parse(now));
       if (qualifying.length < obligation.requiredCount) {
         throw new KernelError(
           "E_STALE_APPROVAL",
@@ -643,73 +678,40 @@ export class ReviewGate {
       }
     }
 
-    const now = this.clock.nowIso();
-    let alreadyApplied = false;
-    let effectId: string | undefined;
-    this.options.store.transaction(() => {
-      const existing = this.options.store.getTransition(key);
-      if (existing) {
-        alreadyApplied = true;
-        effectId = existing.idempotencyKey;
-        return;
-      }
+    const inserted = this.options.store.insertTransition({
+      idempotencyKey: key,
+      runId,
+      milestoneId,
+      fromState: "approved",
+      toState: "advanced",
+      appliedAt: now,
+      data: {
+        snapshotDigest: milestone.snapshotDigest,
+        attempt: milestone.attempt,
+        approvals: obligations.map((obligation) => obligation.id),
+      },
+    });
+    if (inserted.inserted) {
       for (const obligation of obligations) {
         this.options.store.consumeApprovals(obligation.id, now);
       }
-      const transition = {
-        idempotencyKey: key,
-        runId,
-        milestoneId,
-        fromState: "approved",
-        toState: "advanced",
-        appliedAt: now,
-        data: {
-          snapshotDigest: milestone.snapshotDigest,
-          attempt: milestone.attempt,
-          approvals: obligations.map((obligation) => obligation.id),
-        },
-      };
-      const inserted = this.options.store.insertTransition(transition);
-      if (!inserted.inserted) {
-        alreadyApplied = true;
-        effectId = inserted.existing?.idempotencyKey;
-        return;
-      }
-      this.options.store.upsertMilestone({
-        ...milestone,
-        state: "advanced",
-        updatedAt: now,
-      });
-      this.syncRunStatus(run.runId, now);
-      effectId = key;
-    });
-
-    if (!alreadyApplied) {
-      this.emit(runId, "milestone.advanced", {
-        milestoneId,
-        effectId,
-        snapshotDigest: milestone.snapshotDigest,
-        attempt: milestone.attempt,
-      });
+      this.options.store.upsertMilestone({ ...milestone, state: "advanced", updatedAt: now });
+      this.syncRunStatus(runId, now);
     }
 
     return {
-      advanced: true,
-      state: "advanced",
-      effectId,
-      alreadyApplied,
+      milestone,
+      result: {
+        advanced: true,
+        state: "advanced",
+        effectId: key,
+        alreadyApplied: !inserted.inserted,
+      },
     };
   }
 
   async retryDispatch(runId: string, milestoneId: string): Promise<ObligationRecord[]> {
-    const run = this.requireRun(runId);
-    if (
-      run.status === "cancelled" ||
-      run.status === "failed" ||
-      run.status === "completed"
-    ) {
-      throw new KernelError("E_DENIED", `run ${runId} is ${run.status}`);
-    }
+    this.requireLiveRun(runId);
     const obligations = this.options.store.listObligations({
       runId,
       milestoneId,
@@ -737,11 +739,15 @@ export class ReviewGate {
   }
 
   private async dispatch(obligation: ObligationRecord): Promise<void> {
-    if (obligation.state === "satisfied" || obligation.state === "rejected") return;
-    const taskId = obligation.taskId ?? newId("task");
-    if (!obligation.taskId) {
-      this.options.store.updateObligation(obligation.id, { taskId });
-    }
+    const taskId = this.options.store.transaction(() => {
+      const pending = this.pendingDispatch(obligation.id);
+      if (!pending) return undefined;
+      if (pending.taskId) return pending.taskId;
+      const id = newId("task");
+      this.options.store.updateObligation(pending.id, { taskId: id });
+      return id;
+    });
+    if (!taskId) return;
     const request: ReviewTaskRequest = {
       taskId,
       runId: obligation.runId,
@@ -767,7 +773,7 @@ export class ReviewGate {
         error = ack.reason ?? "reviewer declined task";
       } else if (
         ack.taskId !== taskId ||
-        ack.reviewer.role !== "reviewer" ||
+        ack.reviewer?.role !== "reviewer" ||
         !ack.reviewer.kernelId ||
         !ack.reviewer.spiffeId
       ) {
@@ -775,32 +781,42 @@ export class ReviewGate {
         error = "reviewer returned an invalid acknowledgement";
       }
     } catch (caught) {
+      ack = undefined;
       error = caught instanceof Error ? caught.message : String(caught);
     }
 
+    const persisted = this.options.store.transaction(() => {
+      if (this.pendingDispatch(obligation.id)?.taskId !== taskId) return false;
+      this.options.store.updateObligation(obligation.id, ack?.accepted
+        ? { state: "dispatched", reviewerKernelId: ack.reviewer.kernelId }
+        : { state: "dispatch_failed", lastError: error ?? "dispatch failed" });
+      return true;
+    });
+    if (!persisted) return;
     if (ack?.accepted) {
-      this.options.store.updateObligation(obligation.id, {
-        state: "dispatched",
-        taskId,
-        reviewerKernelId: ack.reviewer.kernelId,
-      });
       this.emit(obligation.runId, "review.dispatched", {
         obligationId: obligation.id,
         taskId,
         reviewerId: ack.reviewer.kernelId,
       });
     } else {
-      this.options.store.updateObligation(obligation.id, {
-        state: "dispatch_failed",
-        taskId,
-        lastError: error ?? "dispatch failed",
-      });
       this.emit(obligation.runId, "review.dispatch_failed", {
         obligationId: obligation.id,
         taskId,
         error,
       });
     }
+  }
+
+  private pendingDispatch(id: string): ObligationRecord | undefined {
+    const obligation = this.options.store.getObligation(id);
+    if (!obligation || (obligation.state !== "pending" && obligation.state !== "dispatch_failed")) {
+      return undefined;
+    }
+    const run = this.options.store.getRun(obligation.runId);
+    return run?.status === "blocked" && Date.parse(obligation.deadlineAt) > this.clock.now().getTime()
+      ? obligation
+      : undefined;
   }
 
   private buildObligation(
@@ -868,10 +884,12 @@ export class ReviewGate {
     obligation: ObligationRecord,
     nowMs: number,
   ): ApprovalRecord[] {
+    if (Date.parse(obligation.deadlineAt) <= nowMs) return [];
     const seen = new Set<string>();
     const qualifying: ApprovalRecord[] = [];
     for (const approval of this.options.store.listApprovals(obligation.id)) {
       if (approval.verdict !== "approve") continue;
+      if (approval.reviewerId !== obligation.reviewerKernelId) continue;
       if (approval.consumedAt) continue;
       if (Date.parse(approval.expiresAt) <= nowMs) continue;
       if (approval.snapshotDigest !== obligation.snapshotDigest) continue;
@@ -922,7 +940,11 @@ export class ReviewGate {
         obligation.runId,
         obligation.milestoneId,
       );
-      if (milestone?.state === "awaiting_review") {
+      if (
+        milestone?.state === "awaiting_review" &&
+        milestone.attempt === obligation.attempt &&
+        milestone.snapshotDigest === obligation.snapshotDigest
+      ) {
         this.options.store.upsertMilestone({
           ...milestone,
           state: "rejected",
@@ -964,6 +986,14 @@ export class ReviewGate {
     return run;
   }
 
+  private requireLiveRun(runId: string): RunRecord {
+    const run = this.requireRun(runId);
+    if (run.status !== "active" && run.status !== "blocked") {
+      throw new KernelError("E_DENIED", `run ${runId} is ${run.status}`);
+    }
+    return run;
+  }
+
   private emit(runId: string, type: string, data: Record<string, unknown>): void {
     const at = this.clock.nowIso();
     this.options.store.appendEvent({ at, runId, type, data });
@@ -985,6 +1015,7 @@ export function parsePolicyDecision(value: unknown): PolicyDecision | null {
   if (!value || typeof value !== "object") return null;
   const record = value as Record<string, unknown>;
   const kind = record.kind;
+  if (record.reason !== undefined && typeof record.reason !== "string") return null;
   if (kind === "allow") {
     return typeof record.reason === "string"
       ? { kind: "allow", reason: record.reason }
@@ -992,6 +1023,7 @@ export function parsePolicyDecision(value: unknown): PolicyDecision | null {
   }
   if (kind === "deny") {
     if (typeof record.reason !== "string" || record.reason.length === 0) return null;
+    if (record.code !== undefined && typeof record.code !== "string") return null;
     return {
       kind: "deny",
       reason: record.reason,
@@ -1031,6 +1063,10 @@ export function parsePolicyDecision(value: unknown): PolicyDecision | null {
         o.expiresInMs <= 0 ||
         o.expiresInMs > 60 * 60_000)
     ) {
+      return null;
+    }
+    if (o.peerTrustDomain !== undefined &&
+        (typeof o.peerTrustDomain !== "string" || o.peerTrustDomain.length === 0)) {
       return null;
     }
     return {

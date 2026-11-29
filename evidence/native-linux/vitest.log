@@ -1,13 +1,13 @@
-JSON report written to <linux-home>/self-kernel-reference/evidence/native-linux/vitest.json
-(node:1210413) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+JSON report written to <checkout>/evidence/vitest.json
+(node:1722667) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:1210405) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:1722656) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:1210430) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:1722653) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:1210407) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:1722673) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:1210419) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:1722835) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:1210649) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:1722961) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)

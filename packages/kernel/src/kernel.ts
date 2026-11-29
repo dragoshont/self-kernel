@@ -162,6 +162,7 @@ export class Kernel {
       return existing;
     }
     const now = this.clock.nowIso();
+    this.host.setCurrentRun(runId);
     const run: RunRecord = {
       runId,
       status: "active",
@@ -173,7 +174,6 @@ export class Kernel {
       data: input.data ?? {},
     };
     this.store.createRun(run);
-    this.host.setCurrentRun(runId);
     this.emit(runId, "run.created", {
       workerKernelId: input.workerKernelId,
       roles: input.roles,
@@ -232,8 +232,9 @@ export class Kernel {
     context?: Record<string, unknown>;
     signal?: AbortSignal;
   }): Promise<ToolActionOutcome> {
-    const key = `tool:${input.runId}:${input.action.actionId}`;
-    return this.withToolLock(key, () => this.executeToolUnlocked(input));
+    const action = structuredClone(input.action);
+    const key = `tool:${input.runId}:${action.actionId}`;
+    return this.withToolLock(key, () => this.executeToolUnlocked({ ...input, action }));
   }
 
   private async executeToolUnlocked(input: {
@@ -280,6 +281,9 @@ export class Kernel {
       }
     }
 
+    if (this.store.getRun(run.runId)?.status === "cancelled") {
+      return this.recordToolCancellation(run, input.action, "run cancelled before policy evaluation");
+    }
     for (const provider of this.host.listRegisteredProviders("policy.evaluate.v1")) {
       const { extensionId, manifest } = provider;
       if (manifest.classification !== "authorization") continue;
@@ -369,16 +373,20 @@ export class Kernel {
 
     // Last gate before the effect: an abort after authorization must still leave
     // the world unchanged.
-    if (input.signal?.aborted) {
+    const currentRun = this.store.getRun(run.runId);
+    if (input.signal?.aborted || currentRun?.status === "cancelled") {
       return this.recordToolCancellation(
         run,
         input.action,
         "cancelled after authorization, before the effect",
       );
     }
+    if (!currentRun || currentRun.status === "failed" || currentRun.status === "completed") {
+      return this.recordToolDenial(run, input.action, "run is no longer live");
+    }
 
     const outcome: ToolActionOutcome = this.toolExecutor
-      ? await this.toolExecutor(input.action, run, { signal: input.signal })
+      ? await this.toolExecutor(input.action, currentRun, { signal: input.signal })
       : {
           actionId: input.action.actionId,
           status: "succeeded",
@@ -427,8 +435,8 @@ export class Kernel {
   cancelRun(runId: string, reason = "cancelled"): void {
     const run = this.store.getRun(runId);
     if (!run) throw new KernelError("E_INVALID_RESULT", `unknown run ${runId}`);
-    this.host.cancelAll(reason);
     this.store.setRunStatus(runId, "cancelled", this.clock.nowIso());
+    this.host.cancelRun(runId, reason);
     this.emit(runId, "run.cancelled", { reason });
   }
 

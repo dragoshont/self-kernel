@@ -4,12 +4,12 @@ Evidence cutoff: 2026-11-29. This register is intentionally conservative. “Cod
 
 ## Current paired runtime evidence
 
-Runtime source digest: `97026822492b1001848cca0cfa014a73c5ffad60718e8378c9317c1e68baa47b` over `package.json`, `package-lock.json`, `tsconfig.base.json`, `tsconfig.json`, `vitest.config.ts` and `packages/` / `scripts/`.
+Source digest: `5653d41070cb30ab6030d78127364ea8582189e27e1fb484e3080f5a09a5f795` over `package.json`, `package-lock.json`, `tsconfig.base.json`, `tsconfig.json`, `vitest.config.ts` and `packages/` / `scripts/`.
 
 | Record | Environment | Typecheck | Conformance suite | Loopback review demo |
 |---|---|---:|---:|---|
-| Darwin | macOS kernel 27.2.0, arm64, Node 26.10.0, profile `darwin-local` | exit 0 | 101 passed, 0 failed, 1 Linux-only row skipped | advanced once; Pi veto denied; zero `tool.effect` |
-| Native Linux | Linux 6.8.0-149-generic, x86-64, Node 22.23.1, profile `native-linux` | exit 0 | 102 passed, 0 failed | advanced once; Pi veto denied; zero `tool.effect` |
+| Darwin | macOS kernel 27.2.0, arm64, Node 26.10.0, profile `darwin-local` | exit 0 | 106 passed, 0 failed, 2 Linux-only checks skipped | advanced once; Pi veto denied; zero `tool.effect` |
+| Native Linux | Linux 6.8.0-149-generic, x86-64, Node 22.23.1, profile `native-linux` | exit 0 | 108 passed, 0 failed | advanced once; Pi veto denied; zero `tool.effect` |
 
 Machine-readable records:
 
@@ -31,7 +31,7 @@ Ephemeral task/review IDs, ports, timestamps and certificate fingerprints intent
 
 ## Historical physical two-machine evidence
 
-The physical run at runtime source digest `e04fda57c8c22ada4a08a68bf4f5a3acdaa40ba2da9674895fa062eb4fbc0d10` used a Mac Darwin arm64/Node 26.10.0 worker and a native Ubuntu Linux x86-64/Node 22.23.1 reviewer. It is retained at `https://github.com/dragoshont/self-kernel-research/tree/main/evidence/physical-mac-linux/2026-11-29-run1/` and proves only that revision's recorded procedure, not the current paired runtime digest.
+The [physical run](https://github.com/dragoshont/self-kernel-research/tree/main/evidence/physical-mac-linux/2026-11-29-run1) at runtime source digest `e04fda57c8c22ada4a08a68bf4f5a3acdaa40ba2da9674895fa062eb4fbc0d10` used a Mac Darwin arm64/Node 26.10.0 worker and a native Ubuntu Linux x86-64/Node 22.23.1 reviewer. Its evidence applies to that revision's recorded procedure.
 
 | Physical claim | Executed result | Evidence |
 |---|---|---|
@@ -54,7 +54,7 @@ No Kubernetes or Flux resource was changed, no public service port was opened, a
 | Approval is bound to immutable evidence and attempt | Task, run, milestone, digest, attempt, role and result are checked before consumption | C09-11 paired records | A valid signature does not imply a correct semantic review |
 | Transitions and peer tasks are restart-safe locally | SQLite restart preserves the task/digest/attempt and replay cannot apply another protected effect | C09-10 paired records; platform-specific resume tests | No consensus or exactly-once claim |
 | The same runtime source executes on recorded Mac and Linux hosts | Same source digest, typecheck pass, conformance pass, identical protected demo event trace | current paired records and `evidence/platform-comparison.json` | Exact revision only; not a general compatibility matrix |
-| Linux reviewer/local task state remains separated in durable storage | Shared IDs do not cross-contaminate kernel store and remote task store on native Linux | C09-14 in `evidence/native-linux/vitest.json` | Storage isolation only; not multi-tenant OS isolation |
+| Linux reviewer and local task can progress independently | Local and remote milestones with the same run and milestone IDs advance against their own digests, and overlapping store IDs remain separate | Both C09-14 tests in `evidence/native-linux/vitest.json` | One loopback workload; no multi-tenant OS isolation |
 | Pinned peer transport uses maintained TLS and ES256 | mTLS, certificate-derived `kid`, pinned fingerprint and JWS verification are exercised | peer tests on both current records | Self-signed manual pairing, no SPIRE or audit |
 | A bounded Pi `tool:before` veto precedes effects | Destructive action is denied before the executor and records zero effects | C09-06, C09-15 paired demo records | Pinned fixture only, not native Pi-host equivalence |
 | Resource budgets are bounded in-process | Queue, concurrency, rate, byte and timeout behavior is tested | C09-13 paired records | No cgroup, fuel, Wasm or hostile-native-code containment |

@@ -34,6 +34,7 @@ interface Entry {
   missingRequired: CapabilityRequest[];
   state: "registered" | "active" | "failed" | "stopped";
   lastError?: string;
+  activation?: Promise<void>;
 }
 
 function raceAbort<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
@@ -73,7 +74,7 @@ function raceAbort<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
 export class ExtensionHost {
   private readonly entries = new Map<string, Entry>();
   private readonly limiters = new Map<string, Semaphore>();
-  private readonly activeCalls = new Map<string, AbortController>();
+  private readonly activeCalls = new Map<string, { controller: AbortController; runId?: string }>();
   private readonly broker: CapabilityBroker;
   private readonly clock: Clock;
 
@@ -97,7 +98,7 @@ export class ExtensionHost {
     if (
       this.options.currentRunId &&
       this.options.currentRunId !== runId &&
-      [...this.entries.values()].some((entry) => entry.state === "active")
+      [...this.entries.values()].some((entry) => entry.state === "active" || entry.activation)
     ) {
       throw new KernelError(
         "E_DENIED",
@@ -165,9 +166,7 @@ export class ExtensionHost {
     });
     return {
       extensionId: manifest.id,
-      grants: resolved.grants,
-      missingRequired: resolved.missingRequired,
-      denied: resolved.denied,
+      ...structuredClone(resolved),
     };
   }
 
@@ -225,15 +224,24 @@ export class ExtensionHost {
     });
     return {
       extensionId: manifest.id,
-      grants: resolved.grants,
-      missingRequired: resolved.missingRequired,
-      denied: resolved.denied,
+      ...structuredClone(resolved),
     };
   }
 
   async activate(extensionId: string): Promise<void> {
     const entry = this.requireEntry(extensionId);
     if (entry.state === "active") return;
+    if (entry.activation) return entry.activation;
+    const activation = Promise.resolve().then(() => this.activateEntry(extensionId, entry));
+    entry.activation = activation;
+    try {
+      await activation;
+    } finally {
+      entry.activation = undefined;
+    }
+  }
+
+  private async activateEntry(extensionId: string, entry: Entry): Promise<void> {
     if (entry.missingRequired.length > 0) {
       const error = new KernelError(
         "E_CAPABILITY_DENIED",
@@ -253,6 +261,12 @@ export class ExtensionHost {
         throw new KernelError(
           "E_UNSUPPORTED_TRUST_CLASS",
           "confined-wasm runtime is not implemented; refusing to treat it as trusted",
+        );
+      }
+      if (entry.manifest.provides.some((id) => id !== "policy.evaluate.v1")) {
+        throw new KernelError(
+          "E_UNSUPPORTED_SEMANTICS",
+          "extension dispatch for tool execution and review results is unavailable in contract 0.1",
         );
       }
 
@@ -285,7 +299,7 @@ export class ExtensionHost {
           module.init({
             kernelId: this.options.kernelId,
             extensionId,
-            grants: entry.grants,
+            grants: structuredClone(entry.grants),
             config: {},
             services: this.services(entry),
           }),
@@ -337,11 +351,16 @@ export class ExtensionHost {
     }
   }
 
+  cancelRun(runId: string, reason: string): void {
+    for (const call of this.activeCalls.values()) {
+      if (call.runId === runId) call.controller.abort(new CancelledError(reason));
+    }
+  }
+
   cancelAll(reason: string): void {
-    for (const controller of this.activeCalls.values()) {
+    for (const { controller } of this.activeCalls.values()) {
       controller.abort(new CancelledError(reason));
     }
-    this.activeCalls.clear();
   }
 
   listRegisteredProviders(interfaceId: InterfaceId): Array<{
@@ -361,7 +380,7 @@ export class ExtensionHost {
       .map((entry) => ({
         extensionId: entry.manifest.id,
         state: entry.state,
-        manifest: entry.manifest,
+        manifest: structuredClone(entry.manifest),
       }));
   }
 
@@ -382,11 +401,11 @@ export class ExtensionHost {
   }
 
   getManifest(extensionId: string): ExtensionManifest {
-    return this.requireEntry(extensionId).manifest;
+    return structuredClone(this.requireEntry(extensionId).manifest);
   }
 
   getGrants(extensionId: string): CapabilityGrant[] {
-    return [...this.requireEntry(extensionId).grants];
+    return structuredClone(this.requireEntry(extensionId).grants);
   }
 
   isActive(extensionId: string): boolean {
@@ -436,15 +455,15 @@ export class ExtensionHost {
         entry.manifest.limits.maxConcurrentDecisions,
       );
     this.limiters.set(extensionId, limiter);
-    const release = await limiter.acquire(options.signal);
-
     const controller = new AbortController();
     const callId = `${extensionId}:${interfaceId}:${Date.now()}:${Math.random()}`;
-    this.activeCalls.set(callId, controller);
+    const runId = options.runId ?? this.options.currentRunId;
+    this.activeCalls.set(callId, { controller, runId });
     const onAbort = (): void => {
       controller.abort(options.signal?.reason);
     };
     options.signal?.addEventListener("abort", onAbort, { once: true });
+    if (options.signal?.aborted) onAbort();
 
     const timeoutMs =
       options.timeoutMs ??
@@ -462,13 +481,19 @@ export class ExtensionHost {
       deadlineMs: Date.now() + timeoutMs,
       idempotencyKey: options.idempotencyKey,
       signal: controller.signal,
-      runId: options.runId ?? this.options.currentRunId,
+      runId,
     };
 
+    let release: (() => void) | undefined;
     try {
+      release = await limiter.acquire(controller.signal);
+      controller.signal.throwIfAborted();
+      if (entry.state !== "active") {
+        throw new KernelError("E_NOT_ACTIVE", `extension ${extensionId} is not active`);
+      }
       if (entry.transport) {
-        return await entry.transport.request(interfaceId, payload, {
-          timeoutMs,
+        return await entry.transport.request(interfaceId, JSON.parse(encoded), {
+          timeoutMs: Math.max(1, context.deadlineMs - Date.now()),
           signal: controller.signal,
           idempotencyKey: options.idempotencyKey,
           traceId: context.traceId,
@@ -477,7 +502,7 @@ export class ExtensionHost {
       const module = entry.module;
       if (!module) throw new KernelError("E_PROTOCOL", "module missing");
       return await raceAbort(
-        Promise.resolve(module.handle(interfaceId, payload, context)),
+        Promise.resolve(module.handle(interfaceId, JSON.parse(encoded), context)),
         controller.signal,
       );
     } catch (error) {
@@ -509,7 +534,7 @@ export class ExtensionHost {
       clearTimeout(timer);
       options.signal?.removeEventListener("abort", onAbort);
       this.activeCalls.delete(callId);
-      release();
+      release?.();
     }
   }
 
@@ -522,7 +547,12 @@ export class ExtensionHost {
     )) {
       if (entry.state !== "active" || !entry.module?.afterTool) continue;
       try {
-        await entry.module.afterTool(action, outcome);
+        await withTimeout(
+          Promise.resolve(entry.module.afterTool(structuredClone(action), structuredClone(outcome))),
+          entry.manifest.limits.decisionTimeoutMs,
+          undefined,
+          `extension ${entry.manifest.id} post-tool observation`,
+        );
       } catch (error) {
         this.emit(entry.manifest.id, "observation.tool_after_failed", {
           actionId: action.actionId,
@@ -537,12 +567,12 @@ export class ExtensionHost {
     capability: string,
     resource: ProtectedResource,
   ): CapabilityCheck {
-    return this.broker.check(
+    return structuredClone(this.broker.check(
       this.requireEntry(extensionId).grants,
       capability,
       resource,
       this.clock.nowIso(),
-    );
+    ));
   }
 
   private validate(manifest: ExtensionManifest): ExtensionManifest {
@@ -552,7 +582,7 @@ export class ExtensionHost {
         details: result.issues,
       });
     }
-    return result.manifest;
+    return structuredClone(result.manifest);
   }
 
   private requireEntry(extensionId: string): Entry {
@@ -564,9 +594,20 @@ export class ExtensionHost {
   }
 
   private services(entry: Entry): ModuleServices {
+    const requireGrant = (capability: string, resource: ProtectedResource): CapabilityGrant => {
+      const check = this.broker.check(entry.grants, capability, resource, this.clock.nowIso());
+      if (!check.ok) throw new KernelError("E_CAPABILITY_DENIED", check.reason);
+      return check.grant;
+    };
     return {
-      nowIso: () => this.clock.nowIso(),
-      emit: (type, data) => this.emit(entry.manifest.id, type, data),
+      nowIso: () => {
+        requireGrant("clock.read", { kind: "kernel", kernelId: this.options.kernelId });
+        return this.clock.nowIso();
+      },
+      emit: (type, data) => {
+        requireGrant("observation.emit", { kind: "own-events", extensionId: entry.manifest.id });
+        this.emit(entry.manifest.id, type, data);
+      },
       readSnapshot: async (digest, path) => {
         const currentRunId = this.options.currentRunId ?? "";
         if (!this.options.store.snapshotBelongsToRun(digest, currentRunId)) {
@@ -575,45 +616,40 @@ export class ExtensionHost {
             "snapshot is not bound to the current run",
           );
         }
-        const check = this.broker.check(entry.grants, "artifact.read", {
+        requireGrant("artifact.read", {
           kind: "snapshot",
           digest,
           runId: currentRunId,
-        }, this.clock.nowIso());
-        if (!check.ok) {
-          throw new KernelError("E_CAPABILITY_DENIED", check.reason);
-        }
+        });
         return this.options.artifacts.readFile(digest, path);
       },
       requestReview: async (request) => {
-        const reviewers = this.options.reviewerIds ?? [];
-        const check = this.broker.check(entry.grants, "review.request", {
+        const reviewerIds = this.options.reviewerIds ?? [];
+        const grant = requireGrant("review.request", {
           kind: "reviewers",
-          reviewerIds: reviewers,
-        }, this.clock.nowIso());
-        if (!check.ok) {
-          throw new KernelError("E_CAPABILITY_DENIED", check.reason);
+          reviewerIds,
+        });
+        const trustDomain = grant.scope.kind === "reviewers" ? grant.scope.trustDomain : undefined;
+        if (trustDomain && request.peerTrustDomain && request.peerTrustDomain !== trustDomain) {
+          throw new KernelError("E_CAPABILITY_DENIED", "reviewer trust domain is outside the grant");
         }
-        return this.options.review.requestReview(request);
+        return this.options.review.requestReview(
+          { ...request, peerTrustDomain: trustDomain ?? request.peerTrustDomain },
+          { allowedReviewerIds: [...reviewerIds] },
+        );
       },
       discoverPeers: async () => {
-        const check = this.broker.check(entry.grants, "peer.discover", {
+        requireGrant("peer.discover", {
           kind: "trust-domain",
           trustDomain: this.options.trustDomain ?? "",
-        }, this.clock.nowIso());
-        if (!check.ok) {
-          throw new KernelError("E_CAPABILITY_DENIED", check.reason);
-        }
+        });
         return this.options.peers?.discover() ?? [];
       },
       connectPeer: async (peerId) => {
-        const check = this.broker.check(entry.grants, "peer.connect", {
+        requireGrant("peer.connect", {
           kind: "paired-peer",
           peerId,
-        }, this.clock.nowIso());
-        if (!check.ok) {
-          throw new KernelError("E_CAPABILITY_DENIED", check.reason);
-        }
+        });
         if (!this.options.peers) {
           throw new KernelError("E_PROTOCOL", "no peer adapter configured");
         }
@@ -675,5 +711,3 @@ export class ExtensionHost {
     }
   }
 }
-
-

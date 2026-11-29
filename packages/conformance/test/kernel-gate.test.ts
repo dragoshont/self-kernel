@@ -247,6 +247,90 @@ describe("protected milestone transition", () => {
     await kernel.close();
   });
 
+  it("C09-11 only the assigned paired reviewer can decide a dispatched task", async () => {
+    const { kernel, dir, runId, review } = await createTestKernel({
+      modules: [policyModule("test.review", async () => deferDecision)],
+    });
+    await review.addReviewer({ peerId: "reviewer-2" });
+    const milestoneId = "m-assigned";
+    const proposal = await kernel.proposeMilestone({
+      runId, milestoneId, sourceDir: await makeArtifacts(dir, { "a.txt": "x" }),
+    });
+    const request = {
+      taskId: proposal.obligations[0]!.taskId!,
+      runId,
+      milestoneId,
+      snapshotDigest: proposal.snapshotDigest,
+      attempt: proposal.attempt,
+    };
+    await expect(kernel.submitReview(await review.sign(request, { reviewerId: "reviewer-2" })))
+      .rejects.toMatchObject({ code: "E_DENIED" });
+    expect(kernel.status(runId, milestoneId).approvals).toHaveLength(0);
+    const result = await kernel.submitReview(await review.sign(request));
+    expect(result.state).toBe("approved");
+    await kernel.close();
+  });
+
+  it("C09-11 an expired result does not discard a still-pending review", async () => {
+    const { kernel, dir, runId, review } = await createTestKernel({
+      modules: [policyModule("test.review", async () => deferDecision)],
+    });
+    const milestoneId = "m-expired-result";
+    const proposal = await kernel.proposeMilestone({
+      runId, milestoneId, sourceDir: await makeArtifacts(dir, { "a.txt": "x" }),
+    });
+    const request = review.requests[0]!;
+    const expired = await review.sign(request, {
+      issuedAt: new Date(Date.now() - 60_000).toISOString(),
+      expiresAt: new Date(Date.now() - 30_000).toISOString(),
+    });
+    await expect(kernel.submitReview(expired)).rejects.toMatchObject({ code: "E_STALE_APPROVAL" });
+    expect(kernel.status(runId, milestoneId).obligations[0]?.id).toBe(proposal.obligations[0]?.id);
+    expect(kernel.status(runId, milestoneId).milestone?.state).toBe("awaiting_review");
+    expect((await kernel.submitReview(await review.sign(request))).state).toBe("approved");
+    await kernel.close();
+  });
+
+  it("C09-07 a valid signature does not replace the evidence the policy required", async () => {
+    const { kernel, dir, runId, review } = await createTestKernel({
+      modules: [policyModule("test.review", async () => ({
+        ...deferDecision,
+        obligation: { ...deferDecision.obligation, evidence: ["snapshot-digest", "test-trace"] },
+      }))],
+    });
+    const milestoneId = "m-evidence";
+    await kernel.proposeMilestone({
+      runId, milestoneId, sourceDir: await makeArtifacts(dir, { "test-trace.txt": "PASS" }),
+    });
+    // The review port signs the snapshot digest, but does not include the trace.
+    await expect(kernel.submitReview(await review.sign(review.requests[0]!)))
+      .rejects.toMatchObject({ code: "E_INVALID_RESULT" });
+    expect(kernel.status(runId, milestoneId).milestone?.state).toBe("awaiting_review");
+    await kernel.close();
+  });
+
+  it("C09-09 cancellation during policy activation prevents the tool effect", async () => {
+    const executor = vi.fn(async () => ({ actionId: "during-init", status: "succeeded" as const }));
+    const { kernel, runId } = await createTestKernel({ toolExecutor: executor });
+    const activation = Promise.withResolvers<void>();
+    const entered = Promise.withResolvers<void>();
+    const module = policyModule("test.cancel-activation", async () => ({ kind: "allow" }));
+    kernel.registerModule({
+      ...module,
+      async init() {
+        entered.resolve();
+        await activation.promise;
+      },
+    });
+    const tool = kernel.executeTool({ runId, action: { actionId: "during-init", kind: "read", payload: {} } });
+    await entered.promise;
+    kernel.cancelRun(runId);
+    activation.resolve();
+    await expect(tool).resolves.toMatchObject({ status: "cancelled" });
+    expect(executor).not.toHaveBeenCalled();
+    await kernel.close();
+  });
+
   it("C09-11 rejects a reviewer whose paired roles include an excluded worker role", async () => {
     const { kernel, dir, runId, review } = await createTestKernel({
       modules: [policyModule("test.review", async () => deferDecision)],

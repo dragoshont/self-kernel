@@ -114,6 +114,7 @@ export class FakeReviewPort implements ReviewPort {
     options: {
       reviewerId?: string;
       verdict?: "approve" | "reject";
+      issuedAt?: string;
       expiresAt?: string;
       reviewId?: string;
     } = {},
@@ -137,7 +138,7 @@ export class FakeReviewPort implements ReviewPort {
       verdict: options.verdict ?? "approve",
       findings: [],
       evidence: [{ label: "snapshot-digest", digest: request.snapshotDigest }],
-      issuedAt: this.clock.nowIso(),
+      issuedAt: options.issuedAt ?? this.clock.nowIso(),
       expiresAt:
         options.expiresAt ??
         new Date(Date.now() + 10 * 60_000).toISOString(),

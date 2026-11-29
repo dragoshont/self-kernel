@@ -63,7 +63,7 @@ export const PI_ADAPTER_MANIFEST: ExtensionManifest = {
     unsupportedSurface: [...UNSUPPORTED_SURFACE],
   },
   provenance: {
-    license: "UNSPECIFIED",
+    license: "Apache-2.0",
     sourceRevision: PINNED_REVISION,
     artifactDigest: "sha256:1ce7bdab7b2c6f61d39824d1ff64a956725c995413ecc5a2aa7738e2119fec68",
   },
@@ -124,6 +124,7 @@ export function createPiAdapter(options: PiAdapterOptions = {}): PiAdapter {
     },
     provenance: {
       ...PI_ADAPTER_MANIFEST.provenance,
+      license: options.activate ? "UNSPECIFIED" : PI_ADAPTER_MANIFEST.provenance.license,
       sourceRevision: pinnedRevision,
       artifactDigest:
         options.artifactDigest ?? PI_ADAPTER_MANIFEST.provenance.artifactDigest,

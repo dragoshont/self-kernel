@@ -89,7 +89,7 @@ interface Cluster {
   reviewerIdentity: KernelIdentity;
   workerIdentity: KernelIdentity;
   runId: string;
-  restartReviewer(): Promise<void>;
+  restartReviewer(whileOffline?: () => Promise<void>): Promise<void>;
   close(): Promise<void>;
 }
 
@@ -143,7 +143,7 @@ async function cluster(
     kernelId: "worker-1",
     stateDir: join(dir, "worker-state"),
     review: {
-      requestReview: (request) => peer.requestReview(request),
+      requestReview: (request, restrictions) => peer.requestReview(request, restrictions),
       verifyResult: (signed) => peer.verifyResult(signed),
     },
     workerSpiffeId: workerIdentity.spiffeId,
@@ -193,9 +193,10 @@ async function cluster(
     reviewerIdentity,
     workerIdentity,
     runId: "run-1",
-    async restartReviewer() {
+    async restartReviewer(whileOffline) {
       const port = reviewerHandle.port;
       await reviewerHandle.close();
+      if (whileOffline) await whileOffline();
       reviewer = new A2AReviewerService({ ...reviewerOptions, listenPort: port });
       reviewerHandle = await reviewer.start();
     },
@@ -274,7 +275,13 @@ describe("two-kernel authenticated review over mTLS", () => {
     // during restart exercises the transport-retry path, not only post-restart
     // polling.
     const waiting = c.worker.waitForResult(obligation.taskId!, { timeoutMs: 20_000 });
-    await c.restartReviewer();
+    await c.restartReviewer(async () => {
+      await expect(c.worker.pollResult(obligation.taskId!))
+        .rejects.toMatchObject({ code: "ECONNREFUSED" });
+      await expect(c.worker.waitForResult(obligation.taskId!, { timeoutMs: 25, intervalMs: 5 }))
+        .rejects.toMatchObject({ code: "E_TIMEOUT" });
+      expect(c.kernel.status(c.runId, "m-restart").milestone?.state).toBe("awaiting_review");
+    });
     const signed = await waiting;
     expect(attempts).toBe(2);
     expect(signed.payload.taskId).toBe(obligation.taskId);
@@ -283,6 +290,61 @@ describe("two-kernel authenticated review over mTLS", () => {
     expect((await c.kernel.advance(c.runId, "m-restart")).advanced).toBe(true);
     await c.close();
   }, 60_000);
+
+  it.runIf(process.platform === "linux")(
+    "C09-14 a Linux reviewer can finish a remote task while its local kernel advances independently",
+    async () => {
+      const reviewerStarted = Promise.withResolvers<void>();
+      const releaseReview = Promise.withResolvers<void>();
+      const c = await cluster({
+        reviewer: async (task, context) => {
+          reviewerStarted.resolve();
+          await releaseReview.promise;
+          return defaultArtifactReviewer(task, context);
+        },
+      });
+      const local = Kernel.open({
+        kernelId: "reviewer-1", stateDir: join(c.dir, "reviewer-state", "local"),
+      });
+      const milestoneId = "shared-milestone";
+      try {
+        const remoteSource = await sourceTree(c.dir, { "test-trace.txt": "REMOTE PASS\n" });
+        const remote = await c.kernel.proposeMilestone({
+          runId: c.runId, milestoneId, sourceDir: remoteSource,
+        });
+        await reviewerStarted.promise;
+        expect(remote.state).toBe("awaiting_review");
+
+        local.createRun({
+          runId: c.runId,
+          workerKernelId: "reviewer-1",
+          workerIdentity: "local",
+          roles: ["worker"],
+        });
+        const localSource = await sourceTree(c.dir, { "test-trace.txt": "LOCAL PASS\n" });
+        const localProposal = await local.proposeMilestone({
+          runId: c.runId, milestoneId, sourceDir: localSource,
+        });
+        expect(localProposal.snapshotDigest).not.toBe(remote.snapshotDigest);
+        expect(await local.advance(c.runId, milestoneId)).toMatchObject({ advanced: true });
+        expect(c.kernel.status(c.runId, milestoneId).milestone?.state).toBe("awaiting_review");
+
+        releaseReview.resolve();
+        const result = await c.worker.waitForResult(remote.obligations[0]!.taskId!);
+        expect(result.payload.snapshotDigest).toBe(remote.snapshotDigest);
+        expect(await c.kernel.submitReview(result)).toMatchObject({ state: "approved" });
+        expect(await c.kernel.advance(c.runId, milestoneId)).toMatchObject({ advanced: true });
+        expect(local.status(c.runId, milestoneId).milestone).toMatchObject({
+          state: "advanced", snapshotDigest: localProposal.snapshotDigest,
+        });
+      } finally {
+        releaseReview.resolve();
+        await local.close();
+        await c.close();
+      }
+    },
+    60_000,
+  );
 
   it("C09-07 the reviewer rejects a snapshot missing required evidence", async () => {
     const c = await cluster({ evidence: ["coverage-report.json"] });

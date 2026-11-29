@@ -85,7 +85,10 @@ export interface VerifiedReview {
 }
 
 export interface ReviewPort {
-  requestReview(request: ReviewTaskRequest): Promise<ReviewTaskAck>;
+  requestReview(
+    request: ReviewTaskRequest,
+    options?: { allowedReviewerIds?: readonly string[] },
+  ): Promise<ReviewTaskAck>;
   /** Verify the signature and return the paired reviewer. Binding/state checks belong to the kernel. */
   verifyResult(signed: SignedReviewResult): Promise<VerifiedReview>;
 }

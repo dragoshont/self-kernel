@@ -42,8 +42,8 @@ Interface IDs are versioned independently. The 0.1 registry is in `packages/cont
 | `policy.evaluate.v1` | extension-provided | `allow`, `deny`, or a durable `defer` obligation |
 | `artifact.snapshot.read.v1` | host-provided | bounded read of a specific immutable snapshot |
 | `review.request.v1` | host-provided | accept/decline a durable independent review task |
-| `review.result.v1` | extension-provided | structured result capable of satisfying an obligation |
-| `tool.execute.v1` | extension-provided | outcome of an already-authorized tool action |
+| `review.result.v1` | extension-provided (reserved) | structured result; the prototype accepts signed results through `ReviewPort` |
+| `tool.execute.v1` | extension-provided (reserved) | outcome of an authorized action; the prototype uses the kernel executor |
 | `peer.service.v1` | host-provided | candidate discovery and authenticated paired connection |
 | `observation.emit.v1` | host-provided | non-authoritative telemetry only |
 
@@ -80,6 +80,7 @@ A full illustrative manifest is available in the research document section 6 and
 6. For an RPC process, the process's declared provided interfaces must exactly match the manifest.
 
 Registration is not execution and is not permission grant. Activation is separately observable.
+An extension declaring a reserved provider interface fails activation with `E_UNSUPPORTED_SEMANTICS`.
 
 ## 4. Capabilities: request, resolution and enforcement
 
@@ -109,10 +110,11 @@ Example requests from `packages/contracts/src/capabilities.ts`:
 - Unknown capability, unknown scope, invalid manifest direction and unresolved context fail closed.
 - There are no wildcard grants, implicit trust-domain widening or inherited child grants.
 - A grant can expire. An expired grant does not cover a later resource.
+- Registration results and the module initialization context contain copies of grants; editing them does not change broker state.
 
 ### Resource checks
 
-`CapabilityBroker.check` matches an actual protected resource to a concrete grant. The current-run `artifact.read` grant covers a snapshot only when the snapshot carries the same run ID; it does not cover another run or a bare snapshot lookup. A `paired-peer` grant covers that peer ID only.
+`CapabilityBroker.check` matches an actual protected resource to a concrete grant. The current-run `artifact.read` grant covers a snapshot only when the snapshot carries the same run ID; it does not cover another run or a bare snapshot lookup. A `paired-peer` grant covers that peer ID only. The reference peer adapter enforces the reviewer's allowlist and trust domain on brokered requests. Clock reads and observation emission also require their corresponding grants.
 
 ## 5. Trust classes and isolation claims
 
@@ -246,9 +248,9 @@ A `ReviewResultPayload` must bind all of:
 - verdict, findings and evidence;
 - issue and expiry times.
 
-The reference peer signs the canonical JSON payload with ES256 and uses the pinned certificate fingerprint as `kid`. The worker verifies the signature and then independently checks the paired peer, SPIFFE ID, role, exclusion rules, current obligation, state, digest, attempt, task, deadline, issue time and expiry.
+The reference peer signs the canonical JSON payload with ES256 and uses the pinned certificate fingerprint as `kid`. The worker verifies the signature and checks the task's assigned reviewer, SPIFFE ID, role, exclusion rules, current obligation, state, digest, attempt, task, deadline, issue time and expiry. Approval must carry every required evidence label and no blocking finding. If a `snapshot-digest` reference is included, it must match the snapshot under review. The reference reviewer recomputes the manifest digest and hashes the evidence it fetches; this is procedural evidence.
 
-A `reviewId` delivered twice or a second result from the same reviewer for the same obligation is `E_DUPLICATE`. A result for a superseded digest/attempt/state is `E_STALE_APPROVAL`. A worker/reviewer kernel cannot approve itself.
+A `reviewId` delivered twice returns `E_DUPLICATE`. A result for a superseded digest, attempt or no-longer-pending review returns `E_STALE_APPROVAL`. An expired result does not close a review whose obligation deadline has not elapsed. A worker/reviewer kernel cannot approve itself.
 
 Verification proves procedural identity and payload binding. It does not prove the reviewer performed correct semantic analysis.
 
@@ -285,12 +287,12 @@ The canonical snapshot identity includes run-independent file references and dig
 
 ### Cancellation ownership
 
-- `Kernel.cancelRun` marks the run cancelled and aborts active host calls.
+- `Kernel.cancelRun` marks the run cancelled and aborts that run's active and queued host calls. A proposal rechecks durable state before committing; tool authorization rechecks it before invoking the executor.
 - `ExtensionHost.cancelAll` aborts registered controllers.
 - In-process invocation races the module promise with the signal.
 - RPC sends `$/cancelRequest`; a late RPC result is not applied to the cancelled call.
 - A semaphore removes a cancelled waiter without granting it a slot.
-- `executeTool` checks cancellation before policy, between policy and executor, and records `tool.cancelled` rather than an effect.
+- `executeTool` checks cancellation before policy and before invoking the executor. Cancellation at either boundary leaves no `tool.effect`.
 
 Cooperative cancellation cannot terminate arbitrary native code inside an in-process module. A malicious or non-cooperative same-user process can continue outside contract control; this is why the trust-class disclaimer is mandatory.
 

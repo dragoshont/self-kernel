@@ -21,9 +21,9 @@ This is a **reference mechanism**, not a production kernel or a security audit. 
 
 Executed and recorded in this repository:
 
-- 102 conformance tests on Darwin arm64/Node 26.10.0 (101 passed, Linux-only row skipped);
-- all 102 conformance tests on native Linux x86-64/Node 22.23.1;
-- identical runtime source digest `97026822492b1001848cca0cfa014a73c5ffad60718e8378c9317c1e68baa47b`, typecheck success, and matching protected demo event traces;
+- 106 tests passed on Darwin arm64/Node 26.10.0; 2 Linux-only checks skipped;
+- all 108 tests passed on native Linux x86-64/Node 22.23.1;
+- identical source digest `5653d41070cb30ab6030d78127364ea8582189e27e1fb484e3080f5a09a5f795`, typecheck success, and matching protected demo event traces;
 - a two-logical-kernel loopback authenticated review and Pi pre-tool veto;
 - a historical physical Mac↔Linux authenticated review and restart-while-pending run through an SSH tunnel at runtime digest `e04fda57c8c22ada4a08a68bf4f5a3acdaa40ba2da9674895fa062eb4fbc0d10`.
 
@@ -38,7 +38,7 @@ Not claimed:
 - semantic correctness of an LLM reviewer;
 - direct LAN reachability or Kubernetes/Flux exposure in the recorded physical run; it used SSH-forwarded loopback endpoints.
 
-Start with `docs/contract.md`, `docs/conformance.md`, `docs/claim-to-evidence.md` and `docs/unsupported.md`. The research charter, ADR context and long-form evidence analysis live in [self-kernel-research](https://github.com/dragoshont/self-kernel-research).
+Start with the [implementation documentation](docs/README.md). The research charter, ADR context and long-form evidence analysis live in [self-kernel-research](https://github.com/dragoshont/self-kernel-research).
 
 ## Run
 
@@ -54,12 +54,12 @@ npm run evidence  # reproducible typecheck/test/demo record
 
 The demo creates two logical kernels over loopback mTLS, blocks a milestone pending review, validates a signed snapshot-bound result, advances once, and verifies a Pi pre-tool veto without an effect. It records `localOnly: true` and `physicalMachinesClaimed: false`.
 
-`npm run evidence` records typecheck, test and loopback-demo output while omitting the disposable runtime state and private keys. Generate Darwin and Linux records with the requested profile and compare them without promoting ephemeral differences:
+`npm run evidence` records typecheck, test and loopback-demo output while omitting the disposable runtime state and private keys. Run the first two commands on their respective hosts, copy the Linux evidence directory to the Darwin checkout, and compare the records:
 
 ```bash
 SELF_EXECUTION_PROFILE=darwin-local npm run evidence
-SELF_EXECUTION_PROFILE=native-linux npm run evidence
-npm run evidence:platform -- evidence/latest.json evidence/linux/latest.json
+SELF_EXECUTION_PROFILE=native-linux SELF_EVIDENCE_DIR=evidence/native-linux npm run evidence
+npm run evidence:platform -- --darwin evidence/latest.json --linux evidence/native-linux/latest.json
 ```
 
 For two physical machines, follow `docs/two-kernel-demo.md` and use `scripts/two-machine/{reviewer,worker}.sh`. `scripts/run-linux.sh` provides a Docker path; its presence is not evidence that the container path has executed.
@@ -86,4 +86,4 @@ An implementation change is incomplete if its supported claim is not in `docs/co
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE). Upstream dependency licenses are recorded in `https://github.com/dragoshont/self-kernel-research/blob/main/docs/provenance.md`.
+Apache-2.0. See [LICENSE](LICENSE) and the [upstream dependency license record](https://github.com/dragoshont/self-kernel-research/blob/main/docs/provenance.md).

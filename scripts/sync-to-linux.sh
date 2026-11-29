@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Safely synchronize the exact reference-kernel source to an authorized Linux host.
-# This script performs no package installation or command execution on either side.
+# It creates the destination and synchronizes files without installing packages.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -81,6 +81,9 @@ fi
 RSYNC_ARGS=(
   -a
   --delete
+  --exclude='.git/'
+  --exclude='.env'
+  --exclude='.env.*'
   --exclude='node_modules/'
   --exclude='dist/'
   --exclude='*.tsbuildinfo'
@@ -89,6 +92,10 @@ RSYNC_ARGS=(
   --exclude='.demo-*'
   --exclude='.demo*/'
   --exclude='.self-kernel-demo-*'
+  --exclude='.two-machine/'
+  --exclude='*.db'
+  --exclude='*.db-*'
+  --exclude='*.sqlite*'
   --exclude='identity/'
   --exclude='private/'
   --exclude='private-*'

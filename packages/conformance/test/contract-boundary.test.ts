@@ -43,6 +43,30 @@ describe("minimal local profile", () => {
 });
 
 describe("C09-03 capability request and grant boundary", () => {
+  it("keeps broker grants separate from registration and module copies", async () => {
+    const kernel = Kernel.open({
+      kernelId: "worker",
+      stateDir: await tempDir("self-grant-copy"),
+      capabilityPolicy: () => false,
+    });
+    const runId = kernel.createRun({
+      workerKernelId: "worker", workerIdentity: "local", roles: ["worker"],
+    }).runId;
+    const module = policyModule("test.grant-copy", async () => ({ kind: "allow" }), {
+      requires: ["artifact.snapshot.read.v1"],
+      permissions: { required: [], optional: [{ capability: "artifact.read", scope: "current-run" }] },
+    });
+    kernel.registerModule(module).grants.push({
+      capability: "artifact.read",
+      scope: { kind: "run", runId },
+      grantedAt: new Date().toISOString(),
+      grantedBy: "test",
+    });
+    expect(kernel.host.checkCapability(module.manifest.id, "artifact.read", { kind: "run", runId }))
+      .toMatchObject({ ok: false });
+    await kernel.close();
+  });
+
   it("uses deny-all as the broker default, not the extension manifest", () => {
     const broker = new CapabilityBroker({
       kernelId: "k",
@@ -107,6 +131,8 @@ describe("C09-03 capability request and grant boundary", () => {
       Buffer.from(await moduleContext!.services.readSnapshot(bound.digest, "evidence.txt"))
         .toString("utf8"),
     ).toBe("bound");
+    moduleContext!.grants.length = 0;
+    expect(await moduleContext!.services.readSnapshot(bound.digest, "evidence.txt")).toBeDefined();
 
     const foreignSource = await makeArtifacts(dir, { "evidence.txt": "foreign" });
     const foreign = await kernel.artifacts.createSnapshot({

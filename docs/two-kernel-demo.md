@@ -14,7 +14,7 @@ The wire API is a small, custom review-task API. It is inspired by the A2A integ
 
 ## What has actually been executed
 
-Current paired source digest `97026822…a47b`:
+Current paired source digest `5653d410…f795`:
 
 ```bash
 npm ci
@@ -32,7 +32,7 @@ Physical historical source digest `e04fda57…0d10`:
 - duplicate, forged, self-approval, stale and unpaired-client negatives produced the expected results;
 - app endpoints used SSH-forwarded loopback, while a direct LAN TCP probe timed out.
 
-See `https://github.com/dragoshont/self-kernel-research/tree/main/evidence/physical-mac-linux/2026-11-29-run1/latest.json` for the bounded physical claim and transport record.
+See the [physical run summary](https://github.com/dragoshont/self-kernel-research/blob/main/evidence/physical-mac-linux/2026-11-29-run1/latest.json) for the bounded physical claim and transport record.
 
 Not demonstrated:
 
@@ -171,7 +171,7 @@ Expected behavior:
 - dispatch retries reuse the existing task ID when needed;
 - transition remains idempotent after completion.
 
-This recovery path was executed across physical Mac and Linux machines at historical source digest `e04fda57…0d10`, using SSH-forwarded loopback. Its pending/restart evidence is `https://github.com/dragoshont/self-kernel-research/tree/main/evidence/physical-mac-linux/2026-11-29-run1/restart-pending-before-stop.json`, `restart-after-stop.json` and `restart-resumed-task.json`. It is not marked as evidence for the current digest.
+This recovery path was executed across physical Mac and Linux machines at historical source digest `e04fda57…0d10`, using SSH-forwarded loopback. In the [historical run records](https://github.com/dragoshont/self-kernel-research/tree/main/evidence/physical-mac-linux/2026-11-29-run1), see `restart-pending-before-stop.json`, `restart-after-stop.json` and `restart-resumed-task.json`.
 
 ## 6. Revocation and replacement
 
