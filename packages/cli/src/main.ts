@@ -356,6 +356,7 @@ interface WorkerRunOptions {
 }
 
 async function runWorker(options: WorkerRunOptions) {
+  const startupStart = performance.now();
   const sink = createJsonlObservationSink({
     path: join(options.stateDir, "observations.jsonl"),
     fsync: true,
@@ -418,6 +419,8 @@ async function runWorker(options: WorkerRunOptions) {
     if (activation.failed.length > 0) {
       throw new Error(`activation failed: ${JSON.stringify(activation.failed)}`);
     }
+    const startupMs = performance.now() - startupStart;
+    const reviewStart = performance.now();
 
     let proposal: {
       state: "awaiting_review";
@@ -484,6 +487,7 @@ async function runWorker(options: WorkerRunOptions) {
       { mode: 0o600 },
     );
     const submission = await kernel.submitReview(signed);
+    const reviewMs = performance.now() - reviewStart;
     const advanced = await kernel.advance(options.runId, options.milestoneId);
 
     const veto = await kernel.executeTool({
@@ -499,6 +503,7 @@ async function runWorker(options: WorkerRunOptions) {
     }
 
     const events = kernel.events(options.runId);
+    const resources = process.resourceUsage();
     return {
       scenario: "two-kernel authenticated review (single worker process)",
       physicalMachinesClaimed: false,
@@ -522,6 +527,17 @@ async function runWorker(options: WorkerRunOptions) {
       veto,
       effectEventCount: events.filter((event) => event.type === "tool.effect").length,
       eventTypes: events.map((event) => event.type),
+      measurements: {
+        workerStartupMs: startupMs,
+        reviewElapsedMs: reviewMs,
+        policyDecisions: events.filter((event) => event.type === "policy.decision").map((event) => ({
+          extensionId: event.data.extensionId,
+          elapsedMs: event.data.elapsedMs,
+        })),
+        processPeakRssKiB: resources.maxRSS,
+        processCpuUserMs: resources.userCPUTime / 1000,
+        processCpuSystemMs: resources.systemCPUTime / 1000,
+      },
       observations: sink.stats(),
       policyManifest: {
         id: REVIEW_POLICY_MANIFEST.id,

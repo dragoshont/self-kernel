@@ -1,58 +1,40 @@
-# Self-kernel reference implementation
+# Self-kernel
 
-Experimental TypeScript/Node implementation of the research charter in [self-kernel-research](https://github.com/dragoshont/self-kernel-research).
+An experimental TypeScript kernel that checks agent policies before a tool runs or a milestone advances. When policy requires independent review, the kernel keeps the milestone blocked in SQLite until the assigned peer returns a valid signed review for that exact snapshot.
 
-This is a **reference mechanism**, not a production kernel or a security audit. The public contract is `self.kernel@0.1.0` and is intentionally experimental. Native modules and same-user subprocesses are trusted code, not sandboxes. The workspace remains marked private to npm, so publishing this GitHub repository does not publish its `@self/*` packages to the npm registry.
+## Quick start
 
-## What is implemented
-
-- versioned extension interfaces, JSON schema/semantic manifest validation and capability grants;
-- deterministic policy providers with allow/deny/defer outcomes;
-- authoritative durable milestone barrier and idempotent protected transitions;
-- immutable content-addressed snapshots and bounded reads;
-- signed, pinned-identity A2A-inspired peer review over mTLS;
-- mandatory review and bounded Pi foreign-plugin adapter modules;
-- non-authoritative observability sinks;
-- timeout, cancellation, queue/concurrency and rate-budget primitives;
-- local two-logical-kernel CLI demo and physical two-machine review procedures;
-- conformance, claim/evidence, unsupported-capability and Wasm evaluation records.
-
-## Executed versus not claimed
-
-Executed and recorded in this repository:
-
-- 106 tests passed on Darwin arm64/Node 26.10.0; 2 Linux-only checks skipped;
-- all 108 tests passed on native Linux x86-64/Node 22.23.1;
-- identical source digest `5653d41070cb30ab6030d78127364ea8582189e27e1fb484e3080f5a09a5f795`, typecheck success, and matching protected demo event traces;
-- a two-logical-kernel loopback authenticated review and Pi pre-tool veto;
-- a historical physical Mac↔Linux authenticated review and restart-while-pending run through an SSH tunnel at runtime digest `e04fda57c8c22ada4a08a68bf4f5a3acdaa40ba2da9674895fa062eb4fbc0d10`.
-
-Not claimed:
-
-- general Mac/Linux equivalence beyond the exact source revision and recorded environments;
-- full A2A, ACP or AHP conformance;
-- a confined Wasm runtime;
-- sandboxing of Node subprocesses or hostile native-code containment;
-- native Pi-host semantic equivalence (the adapter test uses one pinned local fixture);
-- production peer discovery, signing, rotation, marketplace or update infrastructure;
-- semantic correctness of an LLM reviewer;
-- direct LAN reachability or Kubernetes/Flux exposure in the recorded physical run; it used SSH-forwarded loopback endpoints.
-
-Start with the [implementation documentation](docs/README.md). The research charter, ADR context and long-form evidence analysis live in [self-kernel-research](https://github.com/dragoshont/self-kernel-research).
-
-## Run
-
-Requires Node 22.5 or newer; the recorded reference run used Node 26.10.0 on Darwin arm64.
+Use **Node 22.19.0 or newer** and npm:
 
 ```bash
 npm ci
-npm run typecheck
-npm test
 npm run demo -- --state-dir .demo-run
-npm run evidence  # reproducible typecheck/test/demo record
 ```
 
-The demo creates two logical kernels over loopback mTLS, blocks a milestone pending review, validates a signed snapshot-bound result, advances once, and verifies a Pi pre-tool veto without an effect. It records `localOnly: true` and `physicalMachinesClaimed: false`.
+The demo runs two logical kernels on one machine over mutual TLS. Look for `awaiting_review → approved → advanced` in `.demo-run/evidence.json` and a tool veto with `effectEventCount: 0`. The demo retains its disposable state locally; `npm run evidence` runs typecheck, the conformance suite and the demo, then retains only the evidence.
+
+## Verified behavior
+
+| Experiment | Result |
+|---|---|
+| [Darwin arm64](evidence/latest.json) | 108 passed, 2 Linux-only checks skipped; typecheck and loopback demo passed |
+| [Native Linux x86-64](evidence/native-linux/latest.json) | 110 passed; typecheck, loopback demo and simultaneous local/reviewer work passed |
+| [Linux container][container] | 110 passed with Docker 29.1.3 and Node 26.10.0; recorded startup, review latency and process resource use |
+| [Native Pi differential test](packages/conformance/test/pi-native.test.ts) | Pi 1.7.0 and the kernel adapter loaded the same pinned upstream extension. Both denied the scripted destructive call before the executor and allowed the benign call exactly once. |
+| [Physical Mac–Linux restart][physical] | The Linux reviewer stopped with no result; the Mac worker timed out while still blocked. The resumed run used the same task, snapshot and attempt and advanced once over SSH-forwarded mTLS. |
+
+The current paired [source digest comparison](evidence/platform-comparison.json) uses `d70f4daed88b1644677be67102ebb859375fd2b9feb4f929eea3efb827a801a8`. See the [conformance matrix](docs/conformance.md) for the scope of each test.
+
+[physical]: https://github.com/dragoshont/self-kernel-research/tree/main/evidence/physical-mac-linux/2026-11-29-run2
+[container]: https://github.com/dragoshont/self-kernel-research/tree/main/evidence/linux-container
+
+## Contract and scope
+
+The experimental [`self.kernel@0.1.0` contract](docs/contract.md) defines extension manifests, capability grants, ordered policy evaluation, cancellation and failure behavior. The peer module uses a custom, A2A-inspired API with explicit certificate pairing. The Pi adapter supports a bounded headless veto profile; the native comparison covers one pinned extension and two scripted cases.
+
+Native modules and same-user subprocesses retain their OS privileges. The project makes no claim of Wasm confinement, full A2A/ACP/AHP interoperability, direct-LAN reachability, or semantic correctness of reviews. See [unsupported capabilities](docs/unsupported.md) and the [research charter](https://github.com/dragoshont/self-kernel-research).
+
+## Reproduce the evidence
 
 `npm run evidence` records typecheck, test and loopback-demo output while omitting the disposable runtime state and private keys. Run the first two commands on their respective hosts, copy the Linux evidence directory to the Darwin checkout, and compare the records:
 
@@ -62,7 +44,7 @@ SELF_EXECUTION_PROFILE=native-linux SELF_EVIDENCE_DIR=evidence/native-linux npm 
 npm run evidence:platform -- --darwin evidence/latest.json --linux evidence/native-linux/latest.json
 ```
 
-For two physical machines, follow `docs/two-kernel-demo.md` and use `scripts/two-machine/{reviewer,worker}.sh`. `scripts/run-linux.sh` provides a Docker path; its presence is not evidence that the container path has executed.
+See the [two-machine procedure](docs/two-kernel-demo.md) for the physical run and [`scripts/run-linux.sh`](scripts/run-linux.sh) for the Docker route. The [implementation docs](docs/README.md) link the contract, operational guides and evidence.
 
 ## Workspace layout
 
@@ -71,7 +53,7 @@ packages/contracts/                  experimental types, schema, versions, capab
 packages/kernel/                     SQLite state, broker, host, gate, artifacts, budgets
 packages/modules/review-policy/       mandatory milestone-review module
 packages/modules/peer-a2a/           pairing, mTLS, signed review tasks/artifacts
-packages/modules/pi-adapter/         bounded foreign Pi hook adapter and pinned fixtures
+packages/modules/pi-adapter/         bounded Pi adapters, including native headless tool_call
 packages/modules/observability/      best-effort JSONL + counting sinks
 packages/conformance/test/           row-tagged contract and scenario tests
 packages/cli/                        local/physical two-kernel procedures
@@ -80,10 +62,6 @@ evidence/                            sanitized executed records and claim bounda
 scripts/                             evidence, digest, Linux and two-machine utilities
 ```
 
-## Evidence-first rule
-
-An implementation change is incomplete if its supported claim is not in `docs/conformance.md` / `docs/claim-to-evidence.md`, or if an unimplemented capability is not in `docs/unsupported.md`. Passing one platform test does not support another platform. Raw evidence must record its source digest; an evidence record from another revision is historical, not current.
-
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE) and the [upstream dependency license record](https://github.com/dragoshont/self-kernel-research/blob/main/docs/provenance.md).
+Apache-2.0; the vendored Pi extension retains its [MIT license](packages/conformance/test/fixtures/pi-permission-gate.LICENSE). The npm workspace is private; the packages are distributed as source through this repository.

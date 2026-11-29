@@ -14,7 +14,7 @@
   },
   "homepage": "https://github.com/dragoshont/self-kernel#readme",
   "engines": {
-    "node": ">=22.5"
+    "node": ">=22.19.0"
   },
   "workspaces": [
     "packages/contracts",

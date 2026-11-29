@@ -14,37 +14,36 @@ The wire API is a small, custom review-task API. It is inspired by the A2A integ
 
 ## What has actually been executed
 
-Current paired source digest `5653d410…f795`:
+Current source digest `d70f4dae…01a8`:
 
 ```bash
 npm ci
 npm run typecheck
 npm test
-npm run demo -- --state-dir <dedicated-state-dir>
+npm run demo -- --state-dir .demo-run
 ```
 
 The Darwin record ran on macOS arm64/Node 26.10.0; the native-Linux record ran on Linux x86-64/Node 22.23.1. Both passed typecheck and the non-platform-specific scenarios, advanced a signed review once and recorded zero effects for the Pi veto. `evidence/platform-comparison.json` proves the runtime digests and protected event traces match.
 
-Physical historical source digest `e04fda57…0d10`:
+The [current physical run][physical] used a Mac worker and native Linux reviewer:
 
-- a Mac worker and a native Linux reviewer completed authenticated cross-machine review;
-- a second run was stopped while its task was `reviewing` and `result=null`, then resumed on the same task/digest after reviewer restart and advanced once with zero effects;
-- duplicate, forged, self-approval, stale and unpaired-client negatives produced the expected results;
+- the reviewer process stopped with its durable task `reviewing` and no result;
+- the Mac worker hit its own polling timeout while its milestone was still blocked;
+- both processes started again, with `--resume` on the Mac. The same task, snapshot and attempt completed, then the worker advanced once with zero effects after the veto;
+- missing evidence, duplicate, forged, self-approval, stale and unpaired-client negatives produced the expected results;
 - app endpoints used SSH-forwarded loopback, while a direct LAN TCP probe timed out.
 
-See the [physical run summary](https://github.com/dragoshont/self-kernel-research/blob/main/evidence/physical-mac-linux/2026-11-29-run1/latest.json) for the bounded physical claim and transport record.
+[physical]: https://github.com/dragoshont/self-kernel-research/tree/main/evidence/physical-mac-linux/2026-11-29-run2
 
 Not demonstrated:
 
-- the current physical run on the current source digest;
 - direct LAN Mac-to-Linux connectivity;
-- a Linux container run (`scripts/run-linux.sh` remains provided only);
 - a full A2A interoperability test;
 - reviewer correctness beyond the deterministic procedural evidence validator.
 
 ## Prerequisites
 
-- Node 26.10.0 is the recorded reference environment; package metadata requires Node `>=22.5`.
+- Node 26.10.0 and 22.23.1 are the recorded runtimes; the workspace requires Node `>=22.19.0`.
 - Run `npm ci` on both machines from the same pinned checkout/lockfile.
 - Open only the explicitly selected reviewer and worker ports in the local network firewall.
 - Use DNS names or fixed IP addresses included in the generated TLS certificate. The certificate verifier is not disabled.
@@ -60,7 +59,7 @@ npx tsx packages/cli/src/main.ts identity \
   --state-dir .two-machine/worker \
   --kernel-id worker-1 \
   --roles worker \
-  --advertise-host <WORKER_IP_OR_DNS>
+  --advertise-host worker.example.internal
 ```
 
 On the reviewer machine:
@@ -70,7 +69,7 @@ npx tsx packages/cli/src/main.ts identity \
   --state-dir .two-machine/reviewer \
   --kernel-id reviewer-1 \
   --roles reviewer \
-  --advertise-host <REVIEWER_IP_OR_DNS>
+  --advertise-host reviewer.example.internal
 ```
 
 Replace the example addresses. `advertise-host` can be a DNS name as long as the name resolves on both machines. The command prints the certificate fingerprint and SPIFFE URI. Verify these values through the chosen out-of-band channel. This manual step is pairing, not discovery.
@@ -89,8 +88,8 @@ On the reviewer machine:
 ```bash
 SELF_REVIEWER_STATE="$PWD/.two-machine/reviewer" \
 SELF_WORKER_CERT="$PWD/.two-machine/exchanged/worker-cert.pem" \
-SELF_WORKER_ENDPOINT="https://<WORKER_IP_OR_DNS>:9443" \
-SELF_REVIEWER_HOST="<REVIEWER_IP_OR_DNS>" \
+SELF_WORKER_ENDPOINT="https://worker.example.internal:9443" \
+SELF_REVIEWER_HOST="reviewer.example.internal" \
 ./scripts/two-machine/reviewer.sh
 ```
 
@@ -119,8 +118,8 @@ Then on the worker machine:
 SELF_WORKER_STATE="$PWD/.two-machine/worker" \
 SELF_WORKER_SOURCE="$PWD/path/to/snapshot-source" \
 SELF_REVIEWER_CERT="$PWD/.two-machine/exchanged/reviewer-cert.pem" \
-SELF_REVIEWER_ENDPOINT="https://<REVIEWER_IP_OR_DNS>:9444" \
-SELF_WORKER_HOST="<WORKER_IP_OR_DNS>" \
+SELF_REVIEWER_ENDPOINT="https://reviewer.example.internal:9444" \
+SELF_WORKER_HOST="worker.example.internal" \
 ./scripts/two-machine/worker.sh --run-id run-two-machine --milestone demo
 ```
 
@@ -137,20 +136,30 @@ The worker pins the reviewer certificate, then:
 
 `worker/evidence.json` is the worker-side summary. `worker/kernel/kernel.db` contains authoritative run, obligation, approval and transition state. `worker/observations.jsonl` contains observations. The reviewer has `reviewer/a2a-tasks.db` task state.
 
+### Reproduce the SSH-forwarded transport
+
+Generate both identities with `--advertise-host 127.0.0.1`. Set both `SELF_*_HOST` and the hosts in both `SELF_*_ENDPOINT` URLs to `127.0.0.1`. Set `SELF_WORKER_LISTEN_HOST=127.0.0.1` for the worker and `SELF_REVIEWER_LISTEN_HOST=127.0.0.1` for the reviewer. Keep this tunnel open from the Mac while running the commands above:
+
+```bash
+ssh -NT -o ExitOnForwardFailure=yes \
+  -L 127.0.0.1:9444:127.0.0.1:9444 \
+  -R 127.0.0.1:9443:127.0.0.1:9443 \
+  "${LINUX_SSH_DEST:?Set LINUX_SSH_DEST to the reviewer host}"
+```
+
 ## 4. Negative evidence
 
-Before treating the experiment as passed, collect at least:
+The [current physical record][physical] includes:
 
 - an unpaired client handshake failure;
 - a forged result with a different key rejected;
 - a duplicate delivery rejected;
-- an old digest/attempt rejected;
-- a worker-role peer denied artifact authorization;
-- a pinned-certificate mismatch rejected;
+- an old digest/attempt rejected after an edit;
+- a worker self-approval rejected;
 - a `review_reject` marker or missing evidence causing a rejected result;
 - a destructive Pi action denied with zero `tool.effect` events.
 
-The conformance suite exercises these mechanisms over loopback. A physical execution must record the same rows again with machine/runtime/network metadata; local results cannot be copied into the physical row.
+The loopback suite separately checks that a worker-role peer cannot retrieve artifacts and that a certificate pin mismatch fails. Refer to that suite for those two checks.
 
 ## 5. Restart while pending
 
@@ -158,10 +167,10 @@ The implementation now recovers incomplete reviewer tasks when `A2AReviewerServi
 
 Procedure:
 
-1. Stop the reviewer after task acceptance while it is pending.
-2. Stop/restart the worker if desired.
-3. Restart the reviewer with the same `SELF_REVIEWER_STATE` and pairings.
-4. Run the worker command again with the same `--run-id` and `--milestone`, adding `--resume`.
+1. Start the reviewer with `SELF_REVIEW_DELAY_MS=30000` so there is time to observe a pending task.
+2. Stop the reviewer after the task reaches `reviewing` and before it records a result.
+3. Let the worker time out, then start it with the same `--run-id` and `--milestone`, adding `--resume`.
+4. Once the resumed worker is listening, restart the reviewer with `SELF_REVIEW_DELAY_MS=0`, the same `SELF_REVIEWER_STATE`, and the same pairings.
 
 Expected behavior:
 
@@ -171,7 +180,7 @@ Expected behavior:
 - dispatch retries reuse the existing task ID when needed;
 - transition remains idempotent after completion.
 
-This recovery path was executed across physical Mac and Linux machines at historical source digest `e04fda57…0d10`, using SSH-forwarded loopback. In the [historical run records](https://github.com/dragoshont/self-kernel-research/tree/main/evidence/physical-mac-linux/2026-11-29-run1), see `restart-pending-before-stop.json`, `restart-after-stop.json` and `restart-resumed-task.json`.
+The [current physical record][physical] includes the before-stop, after-stop, timeout and resumed states with timestamps under `latest.json.restart`. When recovering both processes over a tunnel, start the resumed worker before restarting the reviewer so its authenticated artifact endpoint is available.
 
 ## 6. Revocation and replacement
 

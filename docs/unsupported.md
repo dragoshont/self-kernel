@@ -46,9 +46,9 @@ These are **trusted-native** modules. They are not named “sandboxed.”
 | AHP session protocol | No protocol implementation; only the kernel's own authoritative store | Two clients/reconnect/order test if adopted |
 | VS Code Agent Host integration | No native adapter | Adapter-specific behavior and process authority test |
 | Microsoft Agent Framework integration | No connector | Keep framework composition distinct from internal gate contract |
-| Native Pi host differential test | The pinned source is a local fixture | Run identical source in actual Pi host and compare pre-veto/effect traces |
-| General Mac/Linux equivalence beyond the recorded revision | Exact digest `5653d410…f795` passed Darwin arm64/Node 26 and native Linux x86-64/Node 22 records; no broader matrix | Versioned release matrix across OS versions, architectures, Node versions and filesystems |
-| Production physical-network operation | Physical Mac↔Linux review/restart is recorded only at digest `e04fda57…0d10` through SSH-forwarded loopback; direct LAN probe failed | Re-run current digest on direct LAN/VPN with firewall, latency, restart and partition evidence |
+| General Pi-host equivalence | The native comparison covers one pinned headless `tool_call` veto. The bridge refuses interactive UI, input mutation and other native hooks | Differential tests for more extensions and hook semantics |
+| General Mac/Linux equivalence beyond the recorded revision | Exact digest `d70f4dae…01a8` passed Darwin, native Linux and an Alpine container on Linux; no broader matrix | Versioned release matrix across OS versions, architectures, Node versions and filesystems |
+| Production physical-network operation | Current Mac–Linux restart is recorded through SSH-forwarded loopback; the direct-LAN probe timed out | A direct route plus firewall, latency, restart and partition evidence |
 | Multi-tenant Linux workload isolation | C09-14 records independent local and remote work on native Linux loopback | Multi-process/network/cgroup isolation and adversarial concurrent-load evidence |
 | Marketplace, auto-discovery/install, dependency installation | No installer | Provenance/signature/update threat model before introduction |
 | Automatic mutable update consumption | No updater | Pinned digests/locks first; TUF policy separately designed [S38] |

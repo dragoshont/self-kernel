@@ -4,12 +4,15 @@ Evidence cutoff: 2026-11-29. This register is intentionally conservative. “Cod
 
 ## Current paired runtime evidence
 
-Source digest: `5653d41070cb30ab6030d78127364ea8582189e27e1fb484e3080f5a09a5f795` over `package.json`, `package-lock.json`, `tsconfig.base.json`, `tsconfig.json`, `vitest.config.ts` and `packages/` / `scripts/`.
+Source digest: `d70f4daed88b1644677be67102ebb859375fd2b9feb4f929eea3efb827a801a8` over `package.json`, `package-lock.json`, `tsconfig.base.json`, `tsconfig.json`, `vitest.config.ts` and `packages/` / `scripts/`.
 
 | Record | Environment | Typecheck | Conformance suite | Loopback review demo |
 |---|---|---:|---:|---|
-| Darwin | macOS kernel 27.2.0, arm64, Node 26.10.0, profile `darwin-local` | exit 0 | 106 passed, 0 failed, 2 Linux-only checks skipped | advanced once; Pi veto denied; zero `tool.effect` |
-| Native Linux | Linux 6.8.0-149-generic, x86-64, Node 22.23.1, profile `native-linux` | exit 0 | 108 passed, 0 failed | advanced once; Pi veto denied; zero `tool.effect` |
+| Darwin | macOS kernel 27.2.0, arm64, Node 26.10.0, profile `darwin-local` | exit 0 | 108 passed, 0 failed, 2 Linux-only checks skipped | advanced once; Pi veto denied; zero `tool.effect` |
+| Native Linux | Linux 6.8.0-149-generic, x86-64, Node 22.23.1, profile `native-linux` | exit 0 | 110 passed, 0 failed | advanced once; Pi veto denied; zero `tool.effect` |
+| [Linux container][container] | Docker 29.1.3, x86-64, Alpine/Node 26.10.0, profile `linux-container` | exit 0 | 110 passed, 0 failed | advanced once; Pi veto denied; zero `tool.effect` |
+
+[container]: https://github.com/dragoshont/self-kernel-research/tree/main/evidence/linux-container
 
 Machine-readable records:
 
@@ -17,7 +20,7 @@ Machine-readable records:
 - `evidence/native-linux/latest.json` and `evidence/native-linux/vitest.json` — native Linux;
 - `evidence/platform-comparison.json` — digest comparison and protected-trace comparison.
 
-Both demo traces contain the same ordered protected events:
+All three demo traces contain the same ordered protected events:
 
 ```text
 milestone.proposed
@@ -29,17 +32,19 @@ tool.denied
 
 Ephemeral task/review IDs, ports, timestamps and certificate fingerprints intentionally differ between records. The dependency source of truth is `package-lock.json`. The contract remains `self.kernel@0.1.0` experimental.
 
-## Historical physical two-machine evidence
+## Physical two-machine evidence
 
-The [physical run](https://github.com/dragoshont/self-kernel-research/tree/main/evidence/physical-mac-linux/2026-11-29-run1) at runtime source digest `e04fda57c8c22ada4a08a68bf4f5a3acdaa40ba2da9674895fa062eb4fbc0d10` used a Mac Darwin arm64/Node 26.10.0 worker and a native Ubuntu Linux x86-64/Node 22.23.1 reviewer. Its evidence applies to that revision's recorded procedure.
+The [current physical run][physical] used the same current source digest on a Mac Darwin arm64/Node 26.10.0 worker and a native Linux x86-64/Node 22.23.1 reviewer. The [earlier run](https://github.com/dragoshont/self-kernel-research/tree/main/evidence/physical-mac-linux/2026-11-29-run1) remains historical at runtime digest `e04fda57c8c22ada4a08a68bf4f5a3acdaa40ba2da9674895fa062eb4fbc0d10`.
+
+[physical]: https://github.com/dragoshont/self-kernel-research/tree/main/evidence/physical-mac-linux/2026-11-29-run2
 
 | Physical claim | Executed result | Evidence |
 |---|---|---|
-| Mac worker and Linux reviewer performed authenticated mTLS review | `physical-run` was blocked, remotely reviewed, approved, advanced and the Pi effect was denied | `physical-success-evidence.json`, `physical-success-signed-review.json`, `linux-reviewer-ready.json` |
-| Reviewer restart while pending | `physical-restart-run` remained `reviewing` with `result=null` after process stop, then the same task/digest completed after restart and advanced once with zero effects | `restart-pending-before-stop.json`, `restart-after-stop.json`, `restart-resumed-task.json`, `physical-restart-evidence.json` |
-| Duplicate, forged, self-approval and stale approval negatives | `E_DUPLICATE`, `E_INVALID_RESULT`, `E_DENIED` and `E_STALE_APPROVAL` respectively | `restart-duplicate.json`, `restart-forged.json`, `first-self.json`, `first-stale.json` |
-| Unpaired client and untrusted transport path | TLS terminated before an unpaired client could retrieve artifacts; direct LAN TCP probe timed out | `unpaired-client.json`, `direct-lan-probe.txt` |
-| Transport boundary | Mac and Linux were physical machines and native processes; app endpoints crossed SSH-forwarded loopback | `latest.json.transport`, `ssh-tunnel.log` |
+| Mac worker and Linux reviewer performed authenticated review | The assigned reviewer returned a signed approval; the worker advanced exactly once and the Pi veto recorded zero effects | `latest.json.result` and `latest.json.restart.finalWorker` |
+| Disconnect, timeout and pending restart | REVIEWING task had no result after process stop. The Mac worker timed out and remained blocked. Both processes restarted and the same task, snapshot and attempt completed | `latest.json.restart` |
+| Required evidence missing | The reviewer signed `reject`; the worker recorded `rejected` and no advance | `latest.json.negative.missingEvidence` |
+| Duplicate, forged, self and stale result | `E_DUPLICATE`, `E_INVALID_RESULT`, `E_DENIED` and `E_STALE_APPROVAL` respectively | `latest.json.negative` |
+| Transport boundary | Unpaired client rejected. The app used SSH-forwarded loopback; the separate direct-LAN probe timed out | `latest.json.transport`, `latest.json.negative.unpaired` and `direct-lan.json` |
 
 No Kubernetes or Flux resource was changed, no public service port was opened, and no direct-LAN path was demonstrated.
 
@@ -56,7 +61,7 @@ No Kubernetes or Flux resource was changed, no public service port was opened, a
 | The same runtime source executes on recorded Mac and Linux hosts | Same source digest, typecheck pass, conformance pass, identical protected demo event trace | current paired records and `evidence/platform-comparison.json` | Exact revision only; not a general compatibility matrix |
 | Linux reviewer and local task can progress independently | Local and remote milestones with the same run and milestone IDs advance against their own digests, and overlapping store IDs remain separate | Both C09-14 tests in `evidence/native-linux/vitest.json` | One loopback workload; no multi-tenant OS isolation |
 | Pinned peer transport uses maintained TLS and ES256 | mTLS, certificate-derived `kid`, pinned fingerprint and JWS verification are exercised | peer tests on both current records | Self-signed manual pairing, no SPIRE or audit |
-| A bounded Pi `tool:before` veto precedes effects | Destructive action is denied before the executor and records zero effects | C09-06, C09-15 paired demo records | Pinned fixture only, not native Pi-host equivalence |
+| A bounded headless Pi veto preserves tested behavior | Pi 1.7.0 and the kernel adapter load identical upstream source; denial reason and executor calls match for blocked and allowed cases | C09-02 in `pi-native.test.ts` and Vitest reports on all three profiles | Scripted model and instrumented executors; one extension, no UI. The CLI demo continues to use its own pinned fixture |
 | Resource budgets are bounded in-process | Queue, concurrency, rate, byte and timeout behavior is tested | C09-13 paired records | No cgroup, fuel, Wasm or hostile-native-code containment |
 | Observation cannot veto | Sink failure is isolated and cannot become policy authority | paired observation and contract-boundary tests | Best-effort telemetry only |
 | Confined Wasm is explicitly refused | `wasm-component` activation fails rather than silently downgrading | C09-04 paired records | No sandbox or component runtime exists |
@@ -66,9 +71,9 @@ No Kubernetes or Flux resource was changed, no public service port was opened, a
 | Claim | Current evidence status | Required evidence before enabling the claim |
 |---|---|---|
 | General Mac/Linux portability | **EXACT REVISION ONLY** | Versioned release matrix across OS versions, architectures, Node versions and filesystems |
-| Native Pi-host semantic equivalence | **PARTIAL fixture only** | Actual pinned Pi source in a native host plus differential traces and effect comparison |
+| General Pi-host semantic equivalence | **NARROW NATIVE RESULT ONLY** | Differential traces for additional extensions, interactive UI, tool rewriting and additional hook types |
 | Full A2A, ACP or AHP compatibility | **NOT IMPLEMENTED** | Official protocol vectors, independent clients and negative interoperability tests |
-| Production physical network operation | **TUNNELED HISTORICAL RUN ONLY** | Current digest, direct route, firewall/TLS diversity, sustained latency/partition/chaos records |
+| Production physical network operation | **TUNNELED RUN ONLY** | Successful direct route and firewall/TLS diversity, sustained latency/partition/chaos records |
 | Confined-Wasm implementation | **REFUSED BY DESIGN** | Selected Wasmtime/Extism experiment with cancellation, memory, filesystem and cross-platform evidence |
 | Plugin marketplace/update integrity | **DEFERRED** | Publisher verification, pinned artifact signatures, revocation and update-policy design |
 | Native subprocess is sandboxed | **FALSE CLAIM; NOT MADE** | Tested OS/Wasm boundary and a documented adversarial threat model |

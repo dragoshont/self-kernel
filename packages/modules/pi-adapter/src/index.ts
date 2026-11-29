@@ -71,7 +71,7 @@ export const PI_ADAPTER_MANIFEST: ExtensionManifest = {
 
 export interface PiAdapterOptions {
   /** Defaults to the pinned fixture source. */
-  activate?: (pi: PiApi) => void;
+  activate?: (pi: PiApi) => void | Promise<void>;
   /** Required when replacing the default fixture; records the exact source revision. */
   pinnedRevision?: string;
   /** Required with a replacement source; lowercase SHA-256 in `sha256:<hex>` form. */
@@ -149,7 +149,7 @@ export function createPiAdapter(options: PiAdapterOptions = {}): PiAdapter {
         },
         log,
       };
-      (options.activate ?? activatePinned)(api);
+      await (options.activate ?? activatePinned)(api);
       if (unsupported.size > 0) {
         throw new KernelError(
           "E_UNSUPPORTED_SEMANTICS",
@@ -212,7 +212,11 @@ export function createPiAdapter(options: PiAdapterOptions = {}): PiAdapter {
         );
       }
 
-      const event: PiToolEvent = { tool: action.kind, input: action.payload };
+      const event: PiToolEvent & { toolCallId: string } = {
+        tool: action.kind,
+        input: action.payload,
+        toolCallId: action.actionId,
+      };
       for (const handler of handlers.get("tool:before") ?? []) {
         if (call.signal.aborted) {
           throw new KernelError("E_CANCELLED", "Pi adapter evaluation cancelled");
@@ -224,6 +228,7 @@ export function createPiAdapter(options: PiAdapterOptions = {}): PiAdapter {
           // object with no `block` property.
           result = await Promise.resolve(handler(event));
         } catch (error) {
+          if (error instanceof KernelError) throw error;
           throw new KernelError("E_PROTOCOL", "Pi tool:before handler threw", {
             cause: error,
           });
@@ -298,4 +303,77 @@ export function createPiAdapter(options: PiAdapterOptions = {}): PiAdapter {
       handlers.clear();
     },
   };
+}
+
+export interface HeadlessPiAdapterOptions<Api extends object> {
+  activate: (pi: Api) => void | Promise<void>;
+  pinnedRevision: string;
+  artifactDigest: string;
+  license: string;
+}
+
+/**
+ * Adapt a native Pi extension that uses only the non-interactive tool_call
+ * veto. Reject unimplemented APIs, events, edits to input and other results.
+ */
+export function createHeadlessPiAdapter<Api extends object>(
+  options: HeadlessPiAdapterOptions<Api>,
+): PiAdapter {
+  const context = boundedPiObject({ hasUI: false }, "context");
+  const adapter = createPiAdapter({
+    pinnedRevision: options.pinnedRevision,
+    artifactDigest: options.artifactDigest,
+    async activate(legacy) {
+      const api = boundedPiObject({
+        on(event: string, handler: (event: unknown, context: unknown) => unknown) {
+          if (event !== "tool_call") {
+            throw new KernelError("E_UNSUPPORTED_SEMANTICS", `unsupported native Pi hook: ${event}`);
+          }
+          let subscribed = true;
+          legacy.on("tool:before", async (raw) => {
+            if (!subscribed) return undefined;
+            const { tool, input, toolCallId } = raw as PiToolEvent & { toolCallId: string };
+            const before = JSON.stringify(input);
+            const result = await handler({
+              type: "tool_call",
+              toolName: tool === "shell" ? "bash" : tool,
+              toolCallId,
+              input,
+            }, context);
+            if (JSON.stringify(input) !== before) {
+              throw new KernelError("E_UNSUPPORTED_SEMANTICS", "native Pi input edits are unsupported");
+            }
+            return result;
+          });
+          return () => { subscribed = false; };
+        },
+      }, "extension API");
+      // An upstream factory declares the full SDK type. The facade rejects
+      // unsupported surface at runtime so it cannot silently change behavior.
+      await options.activate(api as unknown as Api);
+    },
+  });
+  return {
+    ...adapter,
+    manifest: {
+      ...adapter.manifest,
+      adapter: {
+        ...adapter.manifest.adapter!,
+        supportedSurface: ["tool_call"],
+        unsupportedSurface: ["tool_result", "tool_input_mutation", "interactive_ui"],
+      },
+      provenance: { ...adapter.manifest.provenance, license: options.license },
+    },
+  };
+}
+
+function boundedPiObject<T extends object>(surface: T, label: string): T {
+  return new Proxy(Object.freeze(surface), {
+    get(target, key, receiver) {
+      if (!Object.hasOwn(target, key)) {
+        throw new KernelError("E_UNSUPPORTED_SEMANTICS", `unsupported Pi ${label} field: ${String(key)}`);
+      }
+      return Reflect.get(target, key, receiver);
+    },
+  });
 }
