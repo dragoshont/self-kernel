@@ -57,6 +57,11 @@ const tests = run("npx", [
 await writeFile(join(evidenceDir, "vitest.log"), `${tests.stdout}${tests.stderr}`);
 if (tests.exitCode !== 0) throw new Error("tests failed; see evidence/vitest.log");
 
+// JSON reporters embed absolute checkout paths in test names. Rewrite them to
+// repository-relative paths at record time so evidence never carries a
+// machine-local prefix and sanitization stays a verification step.
+await normalizeTestPaths(join(evidenceDir, "vitest.json"));
+
 const runDir = await mkdtemp(join(evidenceDir, "local-demo-"));
 let demoEvidence: unknown;
 try {
@@ -134,6 +139,12 @@ const sanitization = run("npx", ["tsx", "scripts/sanitize-evidence.ts", evidence
 await writeFile(join(evidenceDir, "sanitization.log"), `${sanitization.stdout}${sanitization.stderr}`);
 if (sanitization.exitCode !== 0) throw new Error("evidence sanitization failed");
 console.log(await readFile(join(evidenceDir, "latest.json"), "utf8"));
+
+async function normalizeTestPaths(file: string): Promise<void> {
+  const text = await readFile(file, "utf8");
+  const rootPrefix = root.endsWith("/") ? root : `${root}/`;
+  await writeFile(file, text.split(rootPrefix).join("<checkout>/"));
+}
 
 function redactFilesystemPaths<T>(value: T): T {
   return JSON.parse(

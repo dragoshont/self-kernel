@@ -2,13 +2,15 @@
 
 Source: research document section 9. The row IDs below are local identifiers, not an external standard. Every row ends in executable evidence or an explicit narrow/`NOT EXECUTED` result.
 
-**Current reference run:** 2026-11-29, source digest `d70f4daed88b1644677be67102ebb859375fd2b9feb4f929eea3efb827a801a8`.
+**Current reference run:** 2026-11-29, source digest `0e3fd892a5d54bb56f4a5465f0edb1e73b78bc1cdf88819cb5d8c0b3fc26809a`.
 
 | Record | Environment | Result | Evidence |
 |---|---|---:|---|
 | Darwin | macOS kernel 27.2.0, arm64, Node 26.10.0 | typecheck 0; 35 suites; 108 passed; 2 Linux-only checks skipped | `evidence/latest.json`, `evidence/vitest.json`, `evidence/local-demo.stdout.json` |
 | Native Linux | Linux 6.8.0-149-generic, x86-64, Node 22.23.1 | typecheck 0; 35 suites; 110 passed; 0 failed | `evidence/native-linux/latest.json`, `evidence/native-linux/vitest.json`, `evidence/native-linux/local-demo.stdout.json` |
 | Linux container | Docker 29.1.3, x86-64, Node 26.10.0 Alpine | typecheck 0; 35 suites; 110 passed; loopback demo passed | [container evidence][container] |
+
+This run supersedes the 2026-11-29 paired reference run `d70f4daed88b1644677be67102ebb859375fd2b9feb4f929eea3efb827a801a8`: the artifact symlink-rejection check is no longer platform-gated, so Darwin and Linux execute identical code paths and a Linux host that cannot create symlinks fails the test instead of skipping it.
 | Cross-record comparison | Same runtime source digest; ephemeral identity/port/time differences ignored | matching protected demo event traces and zero veto effect | `evidence/platform-comparison.json` |
 
 The platform pair proves the exact source revision and recorded harnesses. It does not establish equivalence across every OS version, architecture, Node minor version, filesystem or network configuration.

@@ -32,6 +32,9 @@ import { sourceDigest } from "./source-digest.js";
 /** Physical Mac↔Linux run recorded in the companion research repository. */
 const ALLOWED_HISTORICAL_DIGESTS = new Set([
   "e04fda57c8c22ada4a08a68bf4f5a3acdaa40ba2da9674895fa062eb4fbc0d10",
+  // Paired reference run recorded before the conformance-parity change; kept
+  // cited by docs/claim-to-evidence.md and the physical-run narrative.
+  "d70f4daed88b1644677be67102ebb859375fd2b9feb4f929eea3efb827a801a8",
 ]);
 
 /** Pinned Docker base image digest (a runtime image, not a source digest). */

@@ -97,18 +97,9 @@ describe("ArtifactStore", () => {
     expect(snap.files.map((f) => f.path)).toEqual(["a.txt"]);
   });
 
-  const canSymlink = (() => {
-    const p = path.join(tmpdir(), `symtest-${Date.now()}`);
-    try {
-      symlinkSync(tmpdir(), p);
-      unlinkSync(p);
-      return true;
-    } catch {
-      return false;
-    }
-  })();
-
-  it.skipIf(!canSymlink)("symlink rejection", async () => {
+  it("symlink rejection", async () => {
+    // No platform-dependent skip: if symlink creation itself fails, the test
+    // fails loudly instead of silently reducing coverage on weaker hosts.
     await writeTree(source, { "a.txt": "hello" });
     // create symlink inside source
     await symlink(path.join(source, "a.txt"), path.join(source, "link.txt"));

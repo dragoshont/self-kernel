@@ -4,7 +4,7 @@ Evidence cutoff: 2026-11-29. This register is intentionally conservative. “Cod
 
 ## Current paired runtime evidence
 
-Source digest: `d70f4daed88b1644677be67102ebb859375fd2b9feb4f929eea3efb827a801a8` over `package.json`, `package-lock.json`, `tsconfig.base.json`, `tsconfig.json`, `vitest.config.ts` and `packages/` / `scripts/`.
+Source digest: `0e3fd892a5d54bb56f4a5465f0edb1e73b78bc1cdf88819cb5d8c0b3fc26809a` over `package.json`, `package-lock.json`, `tsconfig.base.json`, `tsconfig.json`, `vitest.config.ts` and `packages/` / `scripts/`.
 
 | Record | Environment | Typecheck | Conformance suite | Loopback review demo |
 |---|---|---:|---:|---|
@@ -34,7 +34,7 @@ Ephemeral task/review IDs, ports, timestamps and certificate fingerprints intent
 
 ## Physical two-machine evidence
 
-The [current physical run][physical] used the same current source digest on a Mac Darwin arm64/Node 26.10.0 worker and a native Linux x86-64/Node 22.23.1 reviewer. The [earlier run](https://github.com/dragoshont/self-kernel-research/tree/main/evidence/physical-mac-linux/2026-11-29-run1) remains historical at runtime digest `e04fda57c8c22ada4a08a68bf4f5a3acdaa40ba2da9674895fa062eb4fbc0d10`.
+The [current physical run][physical] (recorded 2026-11-29 at runtime digest `e04fda57c8c22ada4a08a68bf4f5a3acdaa40ba2da9674895fa062eb4fbc0d10`) paired a Mac Darwin arm64/Node 26.10.0 worker with a native Linux x86-64/Node 22.23.1 reviewer. It predates the current source digest and is retained as historical rather than relabelled; the [earlier run](https://github.com/dragoshont/self-kernel-research/tree/main/evidence/physical-mac-linux/2026-11-29-run1) also remains historical.
 
 [physical]: https://github.com/dragoshont/self-kernel-research/tree/main/evidence/physical-mac-linux/2026-11-29-run2
 
