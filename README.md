@@ -8,6 +8,7 @@ Use **Node 22.19.0 or newer** and npm:
 
 ```bash
 npm ci
+npm run build
 npm run demo -- --state-dir .demo-run
 ```
 

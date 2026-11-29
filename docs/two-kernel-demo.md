@@ -44,7 +44,7 @@ Not demonstrated:
 ## Prerequisites
 
 - Node 26.10.0 and 22.23.1 are the recorded runtimes; the workspace requires Node `>=22.19.0`.
-- Run `npm ci` on both machines from the same pinned checkout/lockfile.
+- Run `npm ci` and `npm run build` on both machines from the same pinned checkout/lockfile.
 - Open only the explicitly selected reviewer and worker ports in the local network firewall.
 - Use DNS names or fixed IP addresses included in the generated TLS certificate. The certificate verifier is not disabled.
 - For the recorded environment, direct LAN inbound ports were unreachable. SSH `-L`/`-R` loopback forwarding was used, with `advertise-host` and endpoint host `127.0.0.1`. That transport must remain labeled tunneled; it is not direct-LAN or Kubernetes networking evidence.
