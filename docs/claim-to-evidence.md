@@ -8,9 +8,9 @@ Source digest: `385c09b7083f3c657c4bd21c65990d2957cb1c92b84f26a541e0d66cbfa8a620
 
 | Record | Environment | Typecheck | Conformance suite | Loopback review demo |
 |---|---|---:|---:|---|
-| Darwin | macOS kernel 27.2.0, arm64, Node 26.10.0, profile `darwin-local` | exit 0 | 139 passed, 0 failed, 2 Linux-only checks skipped | advanced once; Pi veto denied; zero `tool.effect` |
-| Native Linux | Linux 6.8.0-149-generic, x86-64, Node 22.23.1, profile `native-linux` | exit 0 | 141 passed, 0 failed | advanced once; Pi veto denied; zero `tool.effect` |
-| [Linux container][container] | Docker 29.5.2 (Colima), arm64, Alpine/Node 26.10.0, profile `linux-container` | exit 0 | 141 passed, 0 failed | advanced once; Pi veto denied; zero `tool.effect` |
+| Darwin | macOS kernel 27.2.0, arm64, Node 26.10.0, profile `darwin-local` | exit 0 | 139 passed, 0 failed, 2 Linux-only checks skipped | advanced once; Pi veto denied; zero `tool.effect`; startup 53.5 ms, review 94.9 ms, peak RSS 100,720 KiB |
+| Native Linux | Linux 6.8.0-149-generic, x86-64, Node 22.23.1, profile `native-linux` | exit 0 | 141 passed, 0 failed | advanced once; Pi veto denied; zero `tool.effect`; startup 245.7 ms, review 229.3 ms, peak RSS 103,748 KiB |
+| [Linux container][container] | Docker 29.5.2 (Colima), arm64, Alpine/Node 26.10.0, profile `linux-container` | exit 0 | 141 passed, 0 failed | advanced once; Pi veto denied; zero `tool.effect`; startup 51.7 ms, review 102.0 ms, peak RSS 122,840 KiB |
 
 [container]: https://github.com/dragoshont/self-kernel-research/tree/82c3cf5/evidence/linux-container
 
@@ -61,10 +61,10 @@ Experiment B3 repeats the Mac reviewer / Linux worker topology at source digest 
 |---|---:|---|
 | normal | 20 | worker advanced once; the executor was `SIGKILL`ed after the sink write, then reran; the retry was a duplicate delivery and the sink applied one effect for the key |
 | after-advance | 5 | worker exited 137 after the durable `advanced` transition; the executor still applied exactly one effect from committed state |
-| pending | 5 | worker was killed while `awaiting_review` with zero advances; `--resume` completed the same task and produced one advance and one effect |
+| pending | 5 | the harness killed the worker while `awaiting_review`; the record stores zero pre-resume advances and the durable `awaiting_review` state, and `--resume` completed the same task to one advance and one effect |
 | reject control | 1 | a source without `test-trace.txt` was rejected; zero advances and zero applied effects |
 
-The external effect is derived by a separate executor that reconciles committed `advanced` transitions; it is not written inside the kernel transaction. Exactly-once is observed at the sink, where the executor crash makes the rerun a duplicate delivery. A setup-time failure (worker killed during the reviewer's artifact fetch) produced a signed reject with zero effects and is not counted among the advance pairs.
+The external effect is derived by a separate executor that reconciles committed `advanced` transitions; it is not written inside the kernel transaction. Exactly-once is observed at the sink, where the executor crash makes the rerun a duplicate delivery. An operator-observed setup-time failure (worker killed during the reviewer's artifact fetch) made the reviewer record `evidence_unavailable: read ECONNRESET` and reject, with zero effects; it is not counted among the advance pairs. The B3 JSON carries this only in its claim boundary, not as a separate signed-result field.
 
 ## Claims with current evidence
 
