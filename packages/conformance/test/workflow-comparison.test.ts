@@ -116,11 +116,13 @@ describe("experiment B fixture entry point", () => {
     // A failing invariant makes the fixture exit non-zero: nothing is skipped.
     // A kernel the fixture failed to close would be reported here too. Node 22
     // prints an ExperimentalWarning for `node:sqlite`; that is the runtime's
-    // notice, not fixture output, so drop only those known notice lines.
+    // notice, not fixture output, so drop only those exact notice shapes. Any
+    // other stderr line, including one that merely mentions the warning,
+    // remains and fails the assertion.
+    const nodeNotice = /^\((?:node:\d+\) ExperimentalWarning: |Use `node --trace-warnings )/u;
     const diagnostics = child.stderr
       .split("\n")
-      .filter((line) => !line.includes("ExperimentalWarning") &&
-        !line.startsWith("(Use `node --trace-warnings"))
+      .filter((line) => !nodeNotice.test(line))
       .join("\n")
       .trim();
     expect(diagnostics.slice(0, 4000)).toBe("");

@@ -88,7 +88,7 @@ import {
   type LiveLaneOutcome,
   type LivePreflight,
 } from "./experiment-c-live.js";
-import { sourceDigest } from "./source-digest.js";
+import { RUNTIME_SOURCE_INCLUDES, sourceDigest } from "./source-digest.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -179,7 +179,14 @@ function parseArgs(argv: readonly string[]): CliArgs {
 async function readGitProvenance(): Promise<{ revision: string; dirty: boolean; git: boolean }> {
   try {
     const { stdout: revision } = await execFileAsync("git", ["-C", repoRoot, "rev-parse", "HEAD"]);
-    const { stdout: status } = await execFileAsync("git", ["-C", repoRoot, "status", "--porcelain"]);
+    // `sourceDirty` describes the digest's source of truth, not the tree that
+    // holds the report being written. Docs and evidence are excluded from the
+    // digest, so writing this report must not make an otherwise-clean source
+    // tree look dirty.
+    const { stdout: status } = await execFileAsync("git", [
+      "-C", repoRoot, "status", "--porcelain", "--",
+      ...RUNTIME_SOURCE_INCLUDES,
+    ]);
     return { revision: revision.trim(), dirty: status.trim().length > 0, git: true };
   } catch {
     return { revision: "unavailable", dirty: false, git: false };

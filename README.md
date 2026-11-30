@@ -25,7 +25,7 @@ The demo runs two logical kernels on one machine over mutual TLS. Look for `awai
 | [Native OpenCode SDK](evidence/opencode-native/latest.json) | A native SDK tool matched five standalone and kernel-bridged outcomes. A configured deny stayed final; unavailability, timeout and a malformed reply each blocked the marker effect. This run used a scripted provider. |
 | [Physical Mac–Linux restart][physical] (historical source digest `d70f4dae…`) | The Linux reviewer stopped with no result; the Mac worker timed out while still blocked. The resumed run used the same task, snapshot and attempt and advanced once over SSH-forwarded mTLS. |
 
-The current paired [source digest comparison](evidence/platform-comparison.json) uses `e7f87119a238df1877973f375b3abeb3ccb79a9a5aeb576546c2539b6ff3e505`. See the [conformance matrix](docs/conformance.md) for the scope of each test.
+The current paired [source digest comparison](evidence/platform-comparison.json) uses `939f0fa43516fe02cf90ff0c8631d9a2162b3d3534fad8ef1d002d4337f49250`. See the [conformance matrix](docs/conformance.md) for the scope of each test.
 
 [physical]: https://github.com/dragoshont/self-kernel-research/tree/f4fce9b/evidence/physical-mac-linux/2026-11-29-run2
 [container]: https://github.com/dragoshont/self-kernel-research/tree/f4fce9b/evidence/linux-container

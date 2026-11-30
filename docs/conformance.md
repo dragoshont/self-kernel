@@ -2,7 +2,7 @@
 
 Source: research document section 9. The row IDs below are local identifiers, not an external standard. Every row ends in executable evidence or an explicit narrow/`NOT EXECUTED` result.
 
-**Current reference run:** 2026-11-30, source digest `e7f87119a238df1877973f375b3abeb3ccb79a9a5aeb576546c2539b6ff3e505`.
+**Current reference run:** 2026-11-30, source digest `939f0fa43516fe02cf90ff0c8631d9a2162b3d3534fad8ef1d002d4337f49250`.
 
 | Record | Environment | Result | Evidence |
 |---|---|---:|---|

@@ -4,7 +4,7 @@ Evidence cutoff: 2026-11-30. An executed claim must name a revision, command or 
 
 ## Current paired runtime evidence
 
-Source digest: `e7f87119a238df1877973f375b3abeb3ccb79a9a5aeb576546c2539b6ff3e505` over `package.json`, `package-lock.json`, `tsconfig.base.json`, `tsconfig.json`, `vitest.config.ts` and `packages/` / `scripts/`.
+Source digest: `939f0fa43516fe02cf90ff0c8631d9a2162b3d3534fad8ef1d002d4337f49250` over `package.json`, `package-lock.json`, `tsconfig.base.json`, `tsconfig.json`, `vitest.config.ts` and `packages/` / `scripts/`.
 
 | Record | Environment | Typecheck | Conformance suite | Loopback review demo |
 |---|---|---:|---:|---|

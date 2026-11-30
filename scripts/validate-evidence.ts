@@ -92,6 +92,15 @@ const EXPERIMENT_C_PATH = join("evidence", "experiments", "experiment-c.json");
 const EXPERIMENT_B_SCHEMA_VERSION = "0.1";
 const EXPERIMENT_C_SCHEMA_VERSION = "self-kernel.experiment-c.report/1";
 const EXPERIMENT_C_LIVE_TRANSPORT = "opencode-api-cli-background-service";
+const EXPERIMENT_C_CONTROLS = [
+  "host-backend-drift-detected",
+  "hanging-host-bounded-timeout-reported",
+  "mis-routed-available-model-rejected",
+  "missing-host-metadata-fails-not-passes",
+  "route-input-echo-not-trusted",
+  "unavailable-model-observable-no-substitute-boundary-stable",
+  "unknown-task-class-refused-no-fallback",
+] as const;
 
 /** Canonical digests emitted by `scripts/experiment-c-router.ts`. */
 const PREFIXED_DIGEST = /^sha256:[0-9a-f]{64}$/u;
@@ -358,6 +367,13 @@ async function validateExperimentC(root: string, expectedDigest: string, failure
   const controls: Array<Record<string, any>> = Array.isArray(report.negativeControls) ? report.negativeControls : [];
   const disclosures: unknown[] = Array.isArray(report.disclosures) ? report.disclosures : [];
   const firstProbe = lanes[0]?.gateProbe;
+  // Bind the record to the manifest it claims to have run: a truncated report
+  // must not pass just because the lanes it kept are internally consistent.
+  const manifest = await readJson(join(root, "scripts", "experiment-c-manifest.json")).catch(() => null);
+  const manifestLanes: Array<Record<string, any>> = Array.isArray(manifest?.lanes) ? manifest.lanes : [];
+  const manifestTaskClasses = manifestLanes.map((lane) => lane?.taskClass).sort();
+  const recordTaskClasses = lanes.map((lane) => lane?.taskClass).sort();
+  const controlIds = controls.map((control) => control?.id).sort();
   const checks: Array<[boolean, string]> = [
     [report.schemaVersion === EXPERIMENT_C_SCHEMA_VERSION, "schema version differs"],
     [report.experiment === "C", "experiment label differs"],
@@ -375,7 +391,13 @@ async function validateExperimentC(root: string, expectedDigest: string, failure
     [typeof report.environment?.cliVersionPin === "string" &&
       report.environment?.cliVersion === report.environment.cliVersionPin,
       "the live host CLI version does not match the pin"],
-    [Array.isArray(report.lanes) && lanes.length >= 2, "fewer than two routing lanes"],
+    [Array.isArray(report.lanes) && lanes.length >= 2 &&
+      manifestLanes.length > 0 && isDeepStrictEqual(recordTaskClasses, manifestTaskClasses),
+      "the routing lanes do not cover the declared manifest task classes"],
+    [report.coverage?.complete === true &&
+      report.coverage?.selected === lanes.length &&
+      report.coverage?.total === manifestLanes.length,
+      "coverage does not match the recorded and declared lanes"],
     [lanes.every((lane) => typeof lane?.route?.providerID === "string" && lane.route.providerID.length > 0 &&
       typeof lane?.route?.modelID === "string" && lane.route.modelID.length > 0),
       "a lane has no explicit provider and model route"],
@@ -395,9 +417,9 @@ async function validateExperimentC(root: string, expectedDigest: string, failure
       lane.gateProbe.adapterId === firstProbe?.adapterId &&
       lane.gateProbe.pinnedRevision === firstProbe?.pinnedRevision),
       "the authority boundary differs across lanes"],
-    [Array.isArray(report.negativeControls) && controls.length > 0 &&
+    [isDeepStrictEqual(controlIds, [...EXPERIMENT_C_CONTROLS].sort()) &&
       controls.every((control) => control?.detected === true),
-      "a negative control was not detected"],
+      "a declared negative control is missing, duplicated or not detected"],
     [Array.isArray(report.disclosures) && disclosures.length > 0 &&
       disclosures.every((text) => typeof text === "string" && text.length > 0),
       "disclosures are missing"],
