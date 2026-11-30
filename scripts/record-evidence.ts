@@ -44,12 +44,19 @@ function run(command: string, args: string[]): CommandResult {
   };
 }
 
-const typecheck = run("npm", ["run", "typecheck"]);
+// Invoke the checked-in tool binaries directly: the recorded Linux host has a
+// Node runtime but no npm/npx on PATH, and the evidence must describe the same
+// command on both platforms.
+const tscBin = join(root, "node_modules/typescript/bin/tsc");
+const vitestBin = join(root, "node_modules/vitest/vitest.mjs");
+const tsxBin = join(root, "node_modules/tsx/dist/cli.mjs");
+
+const typecheck = run(process.execPath, [tscBin, "-b"]);
 await writeFile(join(evidenceDir, "typecheck.log"), `${typecheck.stdout}${typecheck.stderr}`);
 if (typecheck.exitCode !== 0) throw new Error("typecheck failed; see evidence/typecheck.log");
 
-const tests = run("npx", [
-  "vitest",
+const tests = run(process.execPath, [
+  vitestBin,
   "run",
   "--reporter=json",
   `--outputFile=${join(evidenceDir, "vitest.json")}`,
@@ -65,8 +72,8 @@ await normalizeTestPaths(join(evidenceDir, "vitest.json"));
 const runDir = await mkdtemp(join(evidenceDir, "local-demo-"));
 let demoEvidence: unknown;
 try {
-  const demo = run("npx", [
-    "tsx",
+  const demo = run(process.execPath, [
+    tsxBin,
     "packages/cli/src/main.ts",
     "demo",
     "--state-dir",
@@ -135,7 +142,7 @@ const summary = {
   },
 };
 await writeFile(join(evidenceDir, "latest.json"), `${JSON.stringify(summary, null, 2)}\n`);
-const sanitization = run("npx", ["tsx", "scripts/sanitize-evidence.ts", evidenceDir]);
+const sanitization = run(process.execPath, [tsxBin, "scripts/sanitize-evidence.ts", evidenceDir]);
 await writeFile(join(evidenceDir, "sanitization.log"), `${sanitization.stdout}${sanitization.stderr}`);
 if (sanitization.exitCode !== 0) throw new Error("evidence sanitization failed");
 console.log(await readFile(join(evidenceDir, "latest.json"), "utf8"));

@@ -74,6 +74,8 @@ const REQUIRED_FILES = [
   join("evidence", "native-linux", "vitest.json"),
   join("evidence", "platform-comparison.json"),
   join("evidence", "opencode-native", "latest.json"),
+  join("evidence", "experiments", "experiment-a3.json"),
+  join("evidence", "experiments", "experiment-b3.json"),
 ];
 
 const PROTECTED_EVENT_ORDER = [
@@ -87,10 +89,14 @@ const PROTECTED_EVENT_ORDER = [
 /** Checked-in experiment reports (see `scripts/experiment-b.ts`, `scripts/experiment-c.ts`). */
 const EXPERIMENT_B_PATH = join("evidence", "experiments", "experiment-b.json");
 const EXPERIMENT_C_PATH = join("evidence", "experiments", "experiment-c.json");
+const EXPERIMENT_A3_PATH = join("evidence", "experiments", "experiment-a3.json");
+const EXPERIMENT_B3_PATH = join("evidence", "experiments", "experiment-b3.json");
 
 /** Report labels and the live transport pinned by `scripts/experiment-c-live.ts`. */
 const EXPERIMENT_B_SCHEMA_VERSION = "0.1";
 const EXPERIMENT_C_SCHEMA_VERSION = "self-kernel.experiment-c.report/1";
+const EXPERIMENT_A3_SCHEMA_VERSION = "self-kernel.experiment-a3/1";
+const EXPERIMENT_B3_SCHEMA_VERSION = "self-kernel.experiment-b3/1";
 const EXPERIMENT_C_LIVE_TRANSPORT = "opencode-api-cli-background-service";
 const EXPERIMENT_C_CONTROLS = [
   "host-backend-drift-detected",
@@ -360,6 +366,108 @@ async function validateExperimentB(root: string, expectedDigest: string, failure
  * fixture-mode report is never accepted: `mode`, `liveProof` and the transport
  * identity all have to say live.
  */
+/**
+ * Experiment A3: installed CLI 2.0.31 with a git-loaded plugin whose evaluate
+ * hook is driven by the kernel bridge. The report is evidence only when every
+ * gated deny preserved its effect, every ungated control performed it, and all
+ * four transport faults failed closed.
+ */
+async function validateExperimentA3(root: string, expectedDigest: string, failures: string[]) {
+  const report = await readExperimentReport(root, EXPERIMENT_A3_PATH, "experiment A3", failures);
+  if (!report) return;
+  const cases: Array<Record<string, any>> = Array.isArray(report.cases) ? report.cases : [];
+  const byId = new Map(cases.map((entry) => [entry.id, entry]));
+  const faults = ["exit", "timeout", "malformed", "unavailable"].map((name) => byId.get(`fault-${name}`));
+  const matrix = cases.filter((entry) => entry.group === "matrix");
+  const checks: Array<[boolean, string]> = [
+    [report.schemaVersion === EXPERIMENT_A3_SCHEMA_VERSION && report.experiment === "A3-installed-cli-bridge",
+      "schema version or experiment label differs"],
+    [report.source?.digest === expectedDigest, "source digest is stale"],
+    [typeof report.environment?.cliVersion === "string" && report.environment.cliVersion.includes("2.0.31"),
+      "the installed CLI version is not the pinned 2.0.31"],
+    [report.transport?.host?.includes("opencode serve") && report.transport?.plugin?.includes("permission.hook") &&
+      report.transport?.kernel?.includes("policy.evaluate.v1"), "transport description is missing"],
+    [/^sha256:[0-9a-f]{64}$/u.test(report.plugin?.sourceSha256 ?? ""), "plugin source digest is malformed"],
+    [cases.length === 14 && report.totals?.cases === 14 && report.totals?.passed === 14 && report.totals?.failed === 0,
+      "the report does not carry fourteen passing cases"],
+    [cases.every((entry) => entry.outcome?.idleOutcome === "succeeded" &&
+      entry.outcome?.permissionRejected === entry.expectRejected &&
+      (entry.expectEffectPresent === null || entry.outcome?.effectPresent === entry.expectEffectPresent)),
+    "a case observation disagrees with its expectation"],
+    [matrix.length === 5 && matrix.every((entry) => entry.server === "gated" &&
+      entry.outcome.permissionRejected === (entry.expected === "deny")),
+    "the shared decision matrix did not replay as expected"],
+    [byId.get("allow-effect")?.server === "gated" && byId.get("allow-effect")?.outcome?.toolStatus === "completed" &&
+      byId.get("allow-effect")?.outcome?.effectValue === "A3_ALLOWED",
+    "the gated allow case did not execute its real effect"],
+    [byId.get("deny-effect")?.server === "gated" && byId.get("deny-effect")?.outcome?.permissionRejected === true &&
+      byId.get("deny-effect")?.outcome?.effectPresent === true,
+    "the gated deny case did not preserve its sentinel"],
+    [byId.get("ungated-deny-effect")?.outcome?.permissionRejected === false &&
+      byId.get("ungated-deny-effect")?.outcome?.effectPresent === false,
+    "the ungated control did not perform the denied effect"],
+    [faults.every((entry) => entry?.outcome?.permissionRejected === true &&
+      entry?.outcome?.effectPresent === false && entry?.outcome?.pluginHookCalls === 1),
+    "a transport fault did not fail closed with zero effect"],
+    [byId.get("configured-deny")?.outcome?.permissionRejected === true &&
+      byId.get("configured-deny")?.outcome?.effectPresent === false &&
+      byId.get("configured-deny")?.outcome?.pluginHookCalls === 0,
+    "the host-native configured deny control did not block before the plugin"],
+  ];
+  for (const [condition, issue] of checks) assert(Boolean(condition), failures, `A3: ${issue}`);
+}
+
+/**
+ * Experiment B3: thirty two-machine advance pairs plus one reject control. The
+ * report is evidence only when every crash profile recovered to exactly one
+ * sink effect and the reject control produced none.
+ */
+async function validateExperimentB3(root: string, expectedDigest: string, failures: string[]) {
+  const report = await readExperimentReport(root, EXPERIMENT_B3_PATH, "experiment B3", failures);
+  if (!report) return;
+  const pairs: Array<Record<string, any>> = Array.isArray(report.pairs) ? report.pairs : [];
+  const advance = pairs.filter((entry) => entry.profile !== "reject-control");
+  const normal = pairs.filter((entry) => entry.profile === "normal");
+  const after = pairs.filter((entry) => entry.profile === "after-advance");
+  const pending = pairs.filter((entry) => entry.profile === "pending");
+  const reject = pairs.filter((entry) => entry.profile === "reject-control");
+  const advanced = (entry: Record<string, any>): number => entry?.post?.advanced?.length ?? -1;
+  const checks: Array<[boolean, string]> = [
+    [report.schemaVersion === EXPERIMENT_B3_SCHEMA_VERSION && report.experiment === "B3-two-machine-outbox-crash",
+      "schema version or experiment label differs"],
+    [report.source?.digest === expectedDigest, "source digest is stale"],
+    [report.totals?.pairs === advance.length && advance.length >= 30, "fewer than thirty advance pairs"],
+    [report.totals?.normal === 20 && report.totals?.afterAdvance === 5 && report.totals?.pending === 5 &&
+      report.totals?.rejectControls === 1, "the profile counts differ from the declared matrix"],
+    [report.totals?.passed === pairs.length && report.totals?.failed === 0, "a pair did not pass"],
+    [pairs.every((entry) => entry.pass === true && Array.isArray(entry.failures) && entry.failures.length === 0),
+      "a pair records failures"],
+    [normal.length === 20 && normal.every((entry) => entry.workerExitCode === 0 && advanced(entry) === 1 &&
+      entry.executorCrash?.crashed === true && entry.executorRecovery?.applied === 0 &&
+      entry.sink?.distinct === 1 && entry.sink?.deliveries === 2),
+    "a normal pair did not recover to exactly one effect after the executor crash"],
+    [after.length === 5 && after.every((entry) => entry.workerExitCode === 137 && advanced(entry) === 1 &&
+      entry.executorCrash?.crashed === true && entry.sink?.distinct === 1),
+    "an after-advance crash pair did not recover from committed state"],
+    [pending.length === 5 && pending.every((entry) => entry.preResume?.milestones?.[0]?.state === "awaiting_review" &&
+      (entry.preResume?.advanced?.length ?? -1) === 0 && advanced(entry) === 1 &&
+      entry.executorRecovery?.applied === 1 && entry.sink?.distinct === 1),
+    "a pending-kill pair did not resume to exactly one advance and effect"],
+    [reject.length === 1 && reject.every((entry) => entry.workerExitCode !== 0 && advanced(entry) === 0 &&
+      entry.sink?.distinct === 0 && entry.executorRecovery?.applied === 0),
+    "the reject control advanced or produced an effect"],
+    [Array.isArray(report.transport?.forwards) && report.transport.forwards.some((line: string) => line.includes("9443")) &&
+      report.transport.forwards.some((line: string) => line.includes("9444")) &&
+      report.transport.forwards.some((line: string) => line.includes("18080")),
+    "the SSH-forwarded transport is not described"],
+    [/^[0-9a-f]{64}$/u.test(report.reviewer?.scriptSha256 ?? ""), "reviewer script digest is malformed"],
+    [typeof report.environment?.workerHost?.node === "string" && report.environment.workerHost.node.startsWith("v") &&
+      String(report.environment?.workerHost?.kernel ?? "").includes("Linux"),
+    "the worker host environment is missing or not Linux"],
+  ];
+  for (const [condition, issue] of checks) assert(Boolean(condition), failures, `B3: ${issue}`);
+}
+
 async function validateExperimentC(root: string, expectedDigest: string, failures: string[]) {
   const report = await readExperimentReport(root, EXPERIMENT_C_PATH, "experiment C", failures);
   if (!report) return;
@@ -430,6 +538,8 @@ async function validateExperimentC(root: string, expectedDigest: string, failure
 async function validateExperiments(root: string, expectedDigest: string, failures: string[]) {
   await validateExperimentB(root, expectedDigest, failures);
   await validateExperimentC(root, expectedDigest, failures);
+  await validateExperimentA3(root, expectedDigest, failures);
+  await validateExperimentB3(root, expectedDigest, failures);
 }
 
 async function main(): Promise<number> {

@@ -304,7 +304,7 @@ async function waitForShutdown(): Promise<void> {
 async function workerCommand(flags: Flags): Promise<void> {
   if (flags.help) {
     console.log(
-      "worker --state-dir DIR --source DIR --reviewer-cert FILE --reviewer-endpoint URL [--listen-host HOST] [--listen-port PORT] [--advertise-host HOST] [--resume]", 
+      "worker --state-dir DIR --source DIR --reviewer-cert FILE --reviewer-endpoint URL [--listen-host HOST] [--listen-port PORT] [--advertise-host HOST] [--resume] [--crash-after-advance]", 
     );
     return;
   }
@@ -334,6 +334,7 @@ async function workerCommand(flags: Flags): Promise<void> {
     runId: flags["run-id"] ?? `run_${Date.now()}`,
     milestoneId: flags.milestone ?? "m1",
     resume: flags.resume === "true",
+    crashAfterAdvance: flags["crash-after-advance"] === "true",
   });
   await writeEvidence(stateDir, result);
   console.log(JSON.stringify(result, null, 2));
@@ -353,6 +354,8 @@ interface WorkerRunOptions {
   runId: string;
   milestoneId: string;
   resume?: boolean;
+  /** Experiment seam: SIGKILL the process after the durable advance commits. */
+  crashAfterAdvance?: boolean;
 }
 
 async function runWorker(options: WorkerRunOptions) {
@@ -489,6 +492,12 @@ async function runWorker(options: WorkerRunOptions) {
     const submission = await kernel.submitReview(signed);
     const reviewMs = performance.now() - reviewStart;
     const advanced = await kernel.advance(options.runId, options.milestoneId);
+    if (options.crashAfterAdvance) {
+      // Experimental crash injection: the advance above is durable; the process
+      // dies before the veto probe and evidence write so a restart/executor must
+      // recover from committed state alone.
+      process.kill(process.pid, "SIGKILL");
+    }
 
     const veto = await kernel.executeTool({
       runId: options.runId,

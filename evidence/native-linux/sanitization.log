@@ -1,6 +1,6 @@
 {
-  "evidenceDir": "evidence-native",
+  "evidenceDir": "../b3-evl",
   "sanitizedFiles": [
-    "evidence-native/vitest.log"
+    "../b3-evl/vitest.log"
   ]
 }

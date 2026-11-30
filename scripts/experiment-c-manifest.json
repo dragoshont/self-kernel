@@ -1,7 +1,7 @@
 {
   "schemaVersion": "self-kernel.experiment-c.manifest/1",
   "experiment": "C",
-  "policyRevision": "c-routing-2026-11-30.1",
+  "policyRevision": "c-routing-2026-11-30.2",
   "routingMode": "explicit-pre-request",
   "fallback": "none",
   "lanes": [
@@ -9,17 +9,17 @@
       "taskClass": "bounded-work",
       "providerID": "local-omlx",
       "modelID": "Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
-      "note": "Bounded, mechanical work stays on the local inference host."
+      "note": "Bounded, mechanical work stays on the first local inference host."
     },
     {
       "taskClass": "architecture-review",
-      "providerID": "local-omlx",
-      "modelID": "Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
-      "note": "Architecture and review tasks pick their provider and model before dispatch. At record time only the local model was served (every remote provider was quota- or balance-blocked), so this lane resolves to the same served model; no cross-provider or second-model live claim is made."
+      "providerID": "local-qwen-4b",
+      "modelID": "qwen3-4b-q4",
+      "note": "Architecture and review tasks pick their provider and model before dispatch. They resolve to a second, independently served local GGUF model (llama.cpp router on 127.0.0.1:8006), so the two declared task classes now map to two distinct provider/model pairs and the live run exercises cross-model routing."
     }
   ],
   "limitations": [
-    "Live coverage is one served model at record time: all remote providers were unavailable (OpenAI ChatGPT usage limit, GitHub Copilot monthly quota, OpenCode insufficient balance, free tiers exhausted), so both declared task classes resolve to the local model. Two-model routing is exercised only by the deterministic fixture; no cross-provider or second-model live claim is made.",
+    "Both live lanes are served by local inference processes, not remote hosted providers: all remote providers were unavailable at record time (OpenAI ChatGPT usage limit, GitHub Copilot monthly quota, OpenCode insufficient balance, free tiers exhausted). Cross-model routing is claimed; cross-vendor/remote-provider routing is not.",
     "OpenCode V2 plugin docs limit experimental.model.resolve to the current provider, so this experiment never attempts a cross-provider resolve; providerID+modelID are chosen before the request starts (https://opencode.ai/docs/build/plugins/server).",
     "ctx.model.transform only edits model candidates inside the current provider; this experiment does not use it.",
     "A same-provider resolve measurement against a pinned host version is not exercised here and is not claimed.",

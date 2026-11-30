@@ -47,7 +47,7 @@ These are **trusted-native** modules. They are not named “sandboxed.”
 | VS Code Agent Host integration | No native adapter | Adapter-specific behavior and process authority test |
 | Microsoft Agent Framework integration | No connector | Keep framework composition distinct from internal gate contract |
 | General Pi-host equivalence | The native comparison covers one pinned headless `tool_call` veto. The bridge refuses interactive UI, input mutation and other native hooks | Differential tests for more extensions and hook semantics |
-| General Mac/Linux equivalence beyond the recorded revision | Current digest `939f0fa4…` passed Darwin, native Linux and an Alpine container on Linux; the historical `d70f4dae…01a8` run passed the same three profiles; no broader matrix | Versioned release matrix across OS versions, architectures, Node versions and filesystems |
+| General Mac/Linux equivalence beyond the recorded revision | Current digest `84e3fb32…` passed Darwin, native Linux and an Alpine container on Linux; the historical `d70f4dae…01a8` run passed the same three profiles; no broader matrix | Versioned release matrix across OS versions, architectures, Node versions and filesystems |
 | Production physical-network operation | Current Mac–Linux restart is recorded through SSH-forwarded loopback; the direct-LAN probe timed out | A direct route plus firewall, latency, restart and partition evidence |
 | Multi-tenant Linux workload isolation | C09-14 records independent local and remote work on native Linux loopback | Multi-process/network/cgroup isolation and adversarial concurrent-load evidence |
 | Marketplace, auto-discovery/install, dependency installation | No installer | Provenance/signature/update threat model before introduction |

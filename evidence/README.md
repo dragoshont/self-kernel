@@ -35,8 +35,14 @@ npm run evidence:check -- --container ../self-kernel-research/evidence/linux-con
 
 ## Experiment records
 
+- [`experiments/experiment-a3.json`](experiments/experiment-a3.json) — `npx tsx scripts/experiment-a3.ts --out evidence/experiments/experiment-a3.json` (installed OpenCode CLI v2.0.31 plus a git-loaded bridge plugin)
 - [`experiments/experiment-b.json`](experiments/experiment-b.json) — `npx tsx scripts/experiment-b.ts --pairs 3`
+- [`experiments/experiment-b3.json`](experiments/experiment-b3.json) — `B3_SSH=<host> npx tsx scripts/experiment-b3.ts --normal 20 --after-advance 5 --pending 5`
 - [`experiments/experiment-c.json`](experiments/experiment-c.json) — `npx tsx scripts/experiment-c.ts --mode live --confirm-paid --out evidence/experiments/experiment-c.json`
 - [`opencode-native/latest.json`](opencode-native/latest.json) — `npx tsx scripts/record-opencode-native.ts evidence/opencode-native/latest.json`
 
-Experiment B records three matched gated/ungated pairs on one machine: a real SQLite milestone advance, 14/14 invariants, an in-process ES256 review transport, no tool executor and single-run samples. Experiment C records live pre-request provider and model routing on the installed OpenCode CLI v2.0.31; at record time only the local `local-omlx` model was served, so both declared task classes resolve to it. Fixture mode is plumbing evidence only, not live evidence, and no cross-provider or second-model live claim is made.
+Experiment A3 records the installed CLI path: the CLI loads the bridge plugin, a gated allow executes a real effect, a gated deny preserves its sentinel, an ungated control executes the same command, and four transport faults deny with zero effect.
+
+Experiment B records three matched gated/ungated pairs on one machine: a real SQLite milestone advance, 14/14 invariants, an in-process ES256 review transport, no tool executor and single-run samples. Experiment B3 records 30 two-machine advance pairs plus a reject control over SSH-forwarded mTLS, with a derived outbox executor, after-advance and pending-kill crashes, and one idempotency-keyed sink row per pair.
+
+Experiment C records live pre-request provider and model routing on the installed OpenCode CLI v2.0.31; the two declared task classes resolved to two distinct local models, and the host-recorded effective metadata matched each route. Fixture mode is plumbing evidence only, not live evidence, and no remote cloud-provider live claim is made.

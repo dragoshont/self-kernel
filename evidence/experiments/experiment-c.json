@@ -3,8 +3,8 @@
   "experiment": "C",
   "mode": "live",
   "ok": true,
-  "startedAt": "2026-11-30T17:17:07.641Z",
-  "finishedAt": "2026-11-30T17:17:11.918Z",
+  "startedAt": "2026-11-30T19:03:44.389Z",
+  "finishedAt": "2026-11-30T19:03:50.403Z",
   "liveProof": true,
   "coverage": {
     "selected": 2,
@@ -12,12 +12,12 @@
     "complete": true
   },
   "provenance": {
-    "sourceRevision": "fce50c1ac6695dad1d60c9f45beea8b930f24660",
-    "sourceDirty": false,
-    "sourceDigest": "939f0fa43516fe02cf90ff0c8631d9a2162b3d3534fad8ef1d002d4337f49250",
+    "sourceRevision": "f6b568a1ce32a8a1b210bc1867bc3d067eac8817",
+    "sourceDirty": true,
+    "sourceDigest": "84e3fb3249348f93703bd79869b57691d365b17248e7bb0738d3c314a042fc97",
     "manifestPath": "<checkout>/scripts/experiment-c-manifest.json",
-    "manifestDigest": "sha256:2c67126125cfd933b6590fd51970f63e6f3d48f2cd5b81443d0a1f5a15258f8d",
-    "declaredPolicyRevision": "c-routing-2026-11-30.1"
+    "manifestDigest": "sha256:ca965d6bd28038f477a1eac186a4df3a1f6ac198f074568f24b89033e69fe024",
+    "declaredPolicyRevision": "c-routing-2026-11-30.2"
   },
   "environment": {
     "node": "v26.10.0",
@@ -38,7 +38,7 @@
     "laneTimeoutMs": 180000,
     "serverOverride": false,
     "preflightFailure": null,
-    "inventorySize": 99
+    "inventorySize": 100
   },
   "disclosures": [
     "Metadata provenance: fixture-mode effective provider/model is read from the fixture host's OWN backend ledger (the host is configured with task class -> serving model and refuses any route that differs from it); live-mode effective provider/model is read from the live host's session.context assistant record. FIXTURE MODE IS PLUMBING EVIDENCE ONLY — it shows the read-back and refusal paths work, not that a live host routes as declared.",
@@ -49,7 +49,7 @@
     "There is no fallback or default lane anywhere in the routing layer: unknown task classes and unavailable models raise observably and dispatch nothing.",
     "No statistics are computed; the report lists raw per-case records only.",
     "Report hygiene: user paths are redacted, and no prompts, response text, raw session ids, or credentials are recorded.",
-    "Live coverage is one served model at record time: all remote providers were unavailable (OpenAI ChatGPT usage limit, GitHub Copilot monthly quota, OpenCode insufficient balance, free tiers exhausted), so both declared task classes resolve to the local model. Two-model routing is exercised only by the deterministic fixture; no cross-provider or second-model live claim is made.",
+    "Both live lanes are served by local inference processes, not remote hosted providers: all remote providers were unavailable at record time (OpenAI ChatGPT usage limit, GitHub Copilot monthly quota, OpenCode insufficient balance, free tiers exhausted). Cross-model routing is claimed; cross-vendor/remote-provider routing is not.",
     "OpenCode V2 plugin docs limit experimental.model.resolve to the current provider, so this experiment never attempts a cross-provider resolve; providerID+modelID are chosen before the request starts (https://opencode.ai/docs/build/plugins/server).",
     "ctx.model.transform only edits model candidates inside the current provider; this experiment does not use it.",
     "A same-provider resolve measurement against a pinned host version is not exercised here and is not claimed.",
@@ -62,14 +62,14 @@
         "providerID": "local-omlx",
         "modelID": "Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
         "routeId": "local-omlx/Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
-        "policyRevision": "c-routing-2026-11-30.1"
+        "policyRevision": "c-routing-2026-11-30.2"
       },
       "declaredProviderID": "local-omlx",
       "declaredModelID": "Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
       "fixture": {
         "transport": "in-process-fixture-no-funded",
         "pass": true,
-        "requestId": "fxreq_13037caee58360c2b68d89a1",
+        "requestId": "fxreq_1f0d040070f8462889325d4b",
         "dispatchSeq": 1,
         "hostBackend": "local-omlx/Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
         "effectiveMetadata": {
@@ -99,8 +99,8 @@
           "metadata-compared",
           "matched"
         ],
-        "durationMs": 2671,
-        "sessionHash": "sha256:36e3afdd7c0665998eca2559dec72b8823e43999e2562dc474e8e7b747bed6ed",
+        "durationMs": 1542,
+        "sessionHash": "sha256:315669fb01c4b631bb23e052c94c5f0a04e5928e79bd3ab00395a0bfc5120771",
         "effective": {
           "providerID": "local-omlx",
           "modelID": "Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
@@ -113,8 +113,8 @@
           "expected": "local-omlx/Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
           "observed": "local-omlx/Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP"
         },
-        "lastAssistantBytes": 841,
-        "lastAssistantSha256": "sha256:bb9b0e2cde361ea7e9983de87909eb07967959c96c975fd795ddc92736230911",
+        "lastAssistantBytes": 662,
+        "lastAssistantSha256": "sha256:c7851a7bc9ebaf254e856cca101ae8660fbac957452fccb1fa7ebacd3b636728",
         "denyAllPermissions": "verified",
         "cliVersion": null,
         "workspaceRedacted": "<temp>/experiment-c-lane"
@@ -151,30 +151,30 @@
     {
       "taskClass": "architecture-review",
       "route": {
-        "providerID": "local-omlx",
-        "modelID": "Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
-        "routeId": "local-omlx/Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
-        "policyRevision": "c-routing-2026-11-30.1"
+        "providerID": "local-qwen-4b",
+        "modelID": "qwen3-4b-q4",
+        "routeId": "local-qwen-4b/qwen3-4b-q4",
+        "policyRevision": "c-routing-2026-11-30.2"
       },
-      "declaredProviderID": "local-omlx",
-      "declaredModelID": "Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
+      "declaredProviderID": "local-qwen-4b",
+      "declaredModelID": "qwen3-4b-q4",
       "fixture": {
         "transport": "in-process-fixture-no-funded",
         "pass": true,
-        "requestId": "fxreq_d9fce9e5d7b3e771b2312a22",
+        "requestId": "fxreq_0046108e3a782f22bcc1206a",
         "dispatchSeq": 1,
-        "hostBackend": "local-omlx/Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
+        "hostBackend": "local-qwen-4b/qwen3-4b-q4",
         "effectiveMetadata": {
-          "providerID": "local-omlx",
-          "modelID": "Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
+          "providerID": "local-qwen-4b",
+          "modelID": "qwen3-4b-q4",
           "source": "fixture-host-record"
         },
         "effectiveCompare": {
           "match": true,
           "reason": "matched",
           "source": "fixture-host-record",
-          "expected": "local-omlx/Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
-          "observed": "local-omlx/Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP"
+          "expected": "local-qwen-4b/qwen3-4b-q4",
+          "observed": "local-qwen-4b/qwen3-4b-q4"
         },
         "dispatches": 1,
         "rejections": 0
@@ -191,22 +191,22 @@
           "metadata-compared",
           "matched"
         ],
-        "durationMs": 1210,
-        "sessionHash": "sha256:bf06e057f6768185bb37dade4b5d6839b4c836b4e749cb2e317827daf155c35d",
+        "durationMs": 4072,
+        "sessionHash": "sha256:7f80942c7d6ac43f8ea4019ab1223485c763241e1251d88ad8ff1001a218f5c7",
         "effective": {
-          "providerID": "local-omlx",
-          "modelID": "Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
+          "providerID": "local-qwen-4b",
+          "modelID": "qwen3-4b-q4",
           "source": "host-context-api"
         },
         "effectiveCompare": {
           "match": true,
           "reason": "matched",
           "source": "host-context-api",
-          "expected": "local-omlx/Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
-          "observed": "local-omlx/Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP"
+          "expected": "local-qwen-4b/qwen3-4b-q4",
+          "observed": "local-qwen-4b/qwen3-4b-q4"
         },
-        "lastAssistantBytes": 667,
-        "lastAssistantSha256": "sha256:eef8367a8f320bfd527538f7f9f05d3f4ce8a22039b7b5f0ac59dd4998c2b933",
+        "lastAssistantBytes": 2025,
+        "lastAssistantSha256": "sha256:097dbac7babd95dc63d48b240093c54ac17dcd77a6de95f982b7c76e3d33cc2a",
         "denyAllPermissions": "verified",
         "cliVersion": null,
         "workspaceRedacted": "<temp>/experiment-c-lane"

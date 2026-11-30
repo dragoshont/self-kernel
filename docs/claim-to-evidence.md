@@ -4,7 +4,7 @@ Evidence cutoff: 2026-11-30. An executed claim must name a revision, command or 
 
 ## Current paired runtime evidence
 
-Source digest: `939f0fa43516fe02cf90ff0c8631d9a2162b3d3534fad8ef1d002d4337f49250` over `package.json`, `package-lock.json`, `tsconfig.base.json`, `tsconfig.json`, `vitest.config.ts` and `packages/` / `scripts/`.
+Source digest: `84e3fb3249348f93703bd79869b57691d365b17248e7bb0738d3c314a042fc97` over `package.json`, `package-lock.json`, `tsconfig.base.json`, `tsconfig.json`, `vitest.config.ts` and `packages/` / `scripts/`.
 
 | Record | Environment | Typecheck | Conformance suite | Loopback review demo |
 |---|---|---:|---:|---|
@@ -20,7 +20,9 @@ Machine-readable records:
 - `evidence/native-linux/latest.json` and `evidence/native-linux/vitest.json` — native Linux;
 - `evidence/platform-comparison.json` — digest comparison and protected-trace comparison;
 - `evidence/experiments/experiment-b.json` — Experiment B: three matched gated/ungated pairs on one machine, a real SQLite milestone advance, 14/14 invariants, in-process ES256 review transport, no tool executor and single-run samples;
-- `evidence/experiments/experiment-c.json` — Experiment C: live pre-request provider and model routing on the installed OpenCode CLI v2.0.31; 2 declared task classes, but at record time only the local `local-omlx` model was served, so both lanes resolve to it; deny-all verified via `session.get`; 2/2 lanes and 7/7 zero-funded negative controls passed; gate probes are in-process and separate from generation, with no cross-provider or second-model live claim;
+- `evidence/experiments/experiment-c.json` — Experiment C: live pre-request provider and model routing on the installed OpenCode CLI v2.0.31; two declared task classes resolved to two distinct local models, `local-omlx/Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP` and `local-qwen-4b/qwen3-4b-q4`, and the host-recorded effective metadata compared equal; deny-all verified via `session.get`; 2/2 lanes and 7/7 zero-funded negative controls passed; gate probes are in-process and separate from generation, with no remote cloud-provider live claim;
+- `evidence/experiments/experiment-a3.json` — Experiment A3: installed OpenCode CLI v2.0.31 with a git-loaded bridge plugin and a Unix-socket kernel gateway; 14/14 cases covering a real gated allow effect, a preserved gated deny, the ungated control, the shared decision matrix, the host-native deny and four fail-closed transport faults;
+- `evidence/experiments/experiment-b3.json` — Experiment B3: 30/30 two-machine advance pairs plus one reject control across a Mac reviewer and Linux worker over SSH-forwarded mTLS, with a derived outbox executor, 5 after-advance crashes, 5 pending-kill resumes and exactly one idempotency-keyed sink effect per pair;
 - `evidence/opencode-native/latest.json` — OpenCode SDK v2.4.3 native custom-tool marker: 5 decision cases each bridged to a kernel decision, a separate configured-deny control, 3 fault cases and a same-provider routing control.
 
 All three demo traces contain the same ordered protected events:
@@ -51,6 +53,19 @@ The [historical physical restart run][physical] (2026-11-29, source digest `d70f
 
 No Kubernetes or Flux resource was changed, no public service port was opened, and no direct-LAN path was demonstrated.
 
+### Current two-machine effect run (Experiment B3)
+
+Experiment B3 repeats the Mac reviewer / Linux worker topology at source digest `84e3fb3249348f93703bd79869b57691d365b17248e7bb0738d3c314a042fc97` with 30 advance pairs and one reject control. Review and effect both cross the machine boundary over SSH-forwarded loopback mTLS (`-L 9443`, `-R 9444`, `-R 18080`).
+
+| Profile | Pairs | Executed result |
+|---|---:|---|
+| normal | 20 | worker advanced once; the executor was `SIGKILL`ed after the sink write, then reran; the retry was a duplicate delivery and the sink kept one ledger row |
+| after-advance | 5 | worker exited 137 after the durable `advanced` transition; the executor still applied exactly one effect from committed state |
+| pending | 5 | worker was killed while `awaiting_review` with zero advances; `--resume` completed the same task and produced one advance and one effect |
+| reject control | 1 | a source without `test-trace.txt` was rejected; zero advances and zero sink rows |
+
+The external effect is derived by a separate executor that reconciles committed `advanced` transitions; it is not written inside the kernel transaction. Exactly-once is observed at the sink, where the executor crash makes the rerun a duplicate delivery. A setup-time failure (worker killed during the reviewer's artifact fetch) produced a signed reject with zero effects and is not counted among the advance pairs.
+
 ## Claims with current evidence
 
 | Claim | Supportable statement | Evidence | Scope / excluded inference |
@@ -68,6 +83,8 @@ No Kubernetes or Flux resource was changed, no public service port was opened, a
 | Two adapter fixtures agree on one policy | Pi-shaped and OpenCode-shaped fixtures reach the expected kernel decisions on five shared inputs | C09-20/C09-21/C09-22 in `opencode-adapter.test.ts` on all three profiles | Kernel adapter parity for one rule; no installed-harness integration |
 | OpenCode's native permission API agrees on five decisions | In-process OpenCode SDK 2.4.3 returned the same decisions via `ctx.permission.assert` | C09-23 in `opencode-native.test.ts` compares against `fixtures/opencode-native-record.json` | Native assertions were recorded out of band; only the kernel side exercised an instrumented executor |
 | A native OpenCode tool can be gated over kernel RPC | The same five cases produce the same native marker effects with and without the policy bridge. Native explicit denial stays final; unavailable, timed out and invalid kernel replies prevent the marker. | C09-25 and [C09-26 native record](../evidence/opencode-native/latest.json) | Pinned in-process SDK, a scripted provider, one named permission action and a single kernel-hosted policy. |
+| An installed OpenCode CLI enforces a kernel decision | CLI v2.0.31 loads the bridge plugin and blocks a denied shell command with `permission.rejected`, while an allowed command executes its real effect | Experiment A3 record; gated allow, gated deny, ungated control and four transport faults | One host, one fixed policy rule and a scripted prompt; the reviewer policy is not a semantic-quality claim |
+| A two-machine external effect is exactly-once at the sink | 30 pairs each produced one idempotency-keyed sink row despite executor crashes, worker crashes and pending-kill resumes | Experiment B3 record; normal, after-advance, pending and reject profiles | Derived outbox outside the kernel transaction; one sink implementation and one SSH-forwarded topology |
 | Resource budgets are bounded in-process | Queue, concurrency, rate, byte and timeout behavior is tested | C09-13 paired records | No cgroup, fuel, Wasm or hostile-native-code containment |
 | Observation cannot veto | Sink failure is isolated and cannot become policy authority | paired observation and contract-boundary tests | Best-effort telemetry only |
 | Confined Wasm is explicitly refused | `wasm-component` activation fails rather than silently downgrading | C09-04 paired records | No sandbox or component runtime exists |
