@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import type { ExtensionManifest } from "@self/contracts";
-import { Kernel } from "@self/kernel";
+import { ChildProcessTransport, Kernel, type ToolExecutor } from "@self/kernel";
 import { makeArtifacts, tempDir } from "./helpers.js";
 
 const fixture = fileURLToPath(
@@ -44,10 +44,11 @@ function rpcManifest(mode: string): ExtensionManifest {
   };
 }
 
-function rpcKernel(dir: string): Kernel {
+function rpcKernel(dir: string, toolExecutor?: ToolExecutor): Kernel {
   return Kernel.open({
     kernelId: "rpc-worker",
     stateDir: dir,
+    toolExecutor,
     workerSpiffeId: "spiffe://self.local/kernel/rpc-worker",
     review: {
       async requestReview() {
@@ -60,9 +61,14 @@ function rpcKernel(dir: string): Kernel {
   });
 }
 
-async function proposalFor(mode: string) {
+interface RpcFixtureOptions {
+  crash?: ExtensionManifest["failure"]["crash"];
+  toolExecutor?: ToolExecutor;
+}
+
+async function startFixture(mode: string, options: RpcFixtureOptions = {}) {
   const dir = await tempDir("self-rpc");
-  const kernel = rpcKernel(dir);
+  const kernel = rpcKernel(dir, options.toolExecutor);
   kernel.createRun({
     runId: "run-rpc",
     workerKernelId: "rpc-worker",
@@ -87,6 +93,7 @@ async function proposalFor(mode: string) {
     async shutdown() {},
   });
   const manifest = rpcManifest(mode);
+  manifest.failure.crash = options.crash ?? manifest.failure.crash;
   kernel.registerProcess({
     manifest,
     command: [process.execPath, fixture],
@@ -94,6 +101,11 @@ async function proposalFor(mode: string) {
   });
   const activation = await kernel.activateAll("run.start");
   expect(activation.failed).toEqual([]);
+  return { kernel, dir };
+}
+
+async function proposalFor(mode: string, options?: RpcFixtureOptions) {
+  const { kernel, dir } = await startFixture(mode, options);
   const source = await makeArtifacts(dir, { "a.txt": "x" });
   const proposal = await kernel.proposeMilestone({
     runId: "run-rpc",
@@ -126,6 +138,76 @@ describe("C09-08 RPC process failure", () => {
     expect(kernel.host.isActive("test.optional-observation")).toBe(true);
     await kernel.close();
   });
+
+  it.each(["wrong-version", "invalid-result", "invalid-json", "invalid-exit", "partial-exit"])(
+    "a malformed child response (%s) cannot authorize",
+    async (mode) => {
+      let effects = 0;
+      const options: RpcFixtureOptions = {
+        crash: "optional",
+        async toolExecutor(action) {
+          effects += 1;
+          return { actionId: action.actionId, status: "succeeded" };
+        },
+      };
+      const { kernel, proposal } = await proposalFor(mode, options);
+      try {
+        expect(proposal.state).toBe("denied");
+        expect(proposal.decisions[0]).toMatchObject({ decision: { kind: "failure", code: "E_INVALID_RESULT" } });
+      } finally {
+        await kernel.close();
+      }
+      const { kernel: toolKernel } = await startFixture(mode, options);
+      try {
+        for (const actionId of ["during-protocol-failure", "after-protocol-failure"]) {
+          const outcome = await toolKernel.executeTool({
+            runId: "run-rpc", action: { actionId, kind: "shell", payload: { command: "echo fixture" } },
+          });
+          expect(outcome.status).toBe("denied");
+        }
+        expect(effects).toBe(0);
+      } finally {
+        await toolKernel.close();
+      }
+    },
+  );
+
+  it.each(["success", "failure"])("reports module shutdown %s on the wire", async (mode) => {
+    const entry = fileURLToPath(new URL("./fixtures/process-shutdown.mjs", import.meta.url));
+    const child = spawn(process.execPath, [entry, mode], { stdio: ["pipe", "pipe", "pipe"] });
+    let stdout = "";
+    child.stdout.setEncoding("utf8");
+    child.stdout.on("data", (chunk: string) => { stdout += chunk; });
+    child.stdin.end(`${JSON.stringify({ jsonrpc: "2.0", id: "stop", method: "$/shutdown" })}\n`);
+    const [status] = await once(child, "close");
+    expect(status).toBe(mode === "success" ? 0 : 1);
+    expect(JSON.parse(stdout)).toEqual({
+      jsonrpc: "2.0",
+      id: "stop",
+      ...(mode === "success"
+        ? { result: { ok: true, value: null } }
+        : { error: { code: "E_PROTOCOL", message: "fixture cleanup failed" } }),
+    });
+  });
+
+  it("delivers a graceful shutdown before refusing further requests", async () => {
+    const events: string[] = [];
+    const extensionId = "test.rpc-policy";
+    const transport = new ChildProcessTransport({
+      command: [process.execPath, fixture],
+      extensionId,
+      onEvent: (event) => events.push(event),
+    });
+    try {
+      await transport.start({ extensionId, kernel: { kernelId: "shutdown-fixture" }, grants: [] });
+      await Promise.all([transport.shutdown(), transport.shutdown()]);
+      expect(events).toEqual(["shutdown.received"]);
+      await expect(transport.request("policy.evaluate.v1", {}, { timeoutMs: 100 }))
+        .rejects.toMatchObject({ code: "E_PROTOCOL" });
+    } finally {
+      await transport.shutdown();
+    }
+  });
 });
 
 describe("C09-13 RPC resource boundary", () => {
@@ -157,3 +239,5 @@ describe("C09-04 RPC unsupported host callbacks", () => {
     await kernel.close();
   });
 });
+import { spawn } from "node:child_process";
+import { once } from "node:events";

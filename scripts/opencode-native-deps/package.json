@@ -1,0 +1,11 @@
+{
+  "name": "self-opencode-native-recorder",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@opencode/plugin": "2.4.3",
+    "@opencode/schema": "2.4.3",
+    "@opencode/sdk": "2.4.3"
+  }
+}

@@ -10,6 +10,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./native-bridge": {
+      "types": "./dist/native-bridge.d.ts",
+      "import": "./dist/native-bridge.js"
     }
   },
   "files": [

@@ -1,0 +1,325 @@
+{
+  "schemaVersion": "self-kernel.experiment-c.report/1",
+  "experiment": "C",
+  "mode": "live",
+  "ok": true,
+  "startedAt": "2026-11-30T17:01:57.461Z",
+  "finishedAt": "2026-11-30T17:02:02.001Z",
+  "liveProof": true,
+  "coverage": {
+    "selected": 2,
+    "total": 2,
+    "complete": true
+  },
+  "provenance": {
+    "sourceRevision": "05c9fbd5c8c4f01cbcc3171f2f3424df8079011b",
+    "sourceDirty": true,
+    "sourceDigest": "e7f87119a238df1877973f375b3abeb3ccb79a9a5aeb576546c2539b6ff3e505",
+    "manifestPath": "<checkout>/scripts/experiment-c-manifest.json",
+    "manifestDigest": "sha256:2c67126125cfd933b6590fd51970f63e6f3d48f2cd5b81443d0a1f5a15258f8d",
+    "declaredPolicyRevision": "c-routing-2026-11-30.1"
+  },
+  "environment": {
+    "node": "v26.10.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "cliVersion": "2.0.31",
+    "cliVersionPin": "2.0.31"
+  },
+  "transport": {
+    "id": "opencode-api-cli-background-service",
+    "operations": [
+      "session.create",
+      "session.get",
+      "session.prompt",
+      "experimental.session.wait",
+      "session.context"
+    ],
+    "laneTimeoutMs": 180000,
+    "serverOverride": false,
+    "preflightFailure": null,
+    "inventorySize": 99
+  },
+  "disclosures": [
+    "Metadata provenance: fixture-mode effective provider/model is read from the fixture host's OWN backend ledger (the host is configured with task class -> serving model and refuses any route that differs from it); live-mode effective provider/model is read from the live host's session.context assistant record. FIXTURE MODE IS PLUMBING EVIDENCE ONLY — it shows the read-back and refusal paths work, not that a live host routes as declared.",
+    "The kernel authority-boundary probes (shared decision matrix through the pinned org.self.opencode-bounded-adapter on a plain Kernel) run in-process and are SEPARATE from the generation transport; experiment C claims gate independence under routing, NOT native host-to-kernel enforcement of generation.",
+    "That adapter drives its pinned fixture source (a hand-transcription of the @opencode/plugin@2.4.3 permission.evaluate surface), not the published package; the separate OpenCode native record exercises the real SDK runtime.",
+    "Manifests, catalog listings, and scripted fixture responses are not live-routing evidence; live routing requires --mode live on the pinned OpenCode CLI with host-recorded session.context metadata.",
+    "Effective provider/model is accepted only from host-side records (fixture host ledger, or the live host's session.context assistant record); absent or mismatched metadata fails the lane.",
+    "There is no fallback or default lane anywhere in the routing layer: unknown task classes and unavailable models raise observably and dispatch nothing.",
+    "No statistics are computed; the report lists raw per-case records only.",
+    "Report hygiene: user paths are redacted, and no prompts, response text, raw session ids, or credentials are recorded.",
+    "Live coverage is one served model at record time: all remote providers were unavailable (OpenAI ChatGPT usage limit, GitHub Copilot monthly quota, OpenCode insufficient balance, free tiers exhausted), so both declared task classes resolve to the local model. Two-model routing is exercised only by the deterministic fixture; no cross-provider or second-model live claim is made.",
+    "OpenCode V2 plugin docs limit experimental.model.resolve to the current provider, so this experiment never attempts a cross-provider resolve; providerID+modelID are chosen before the request starts (https://opencode.ai/docs/build/plugins/server).",
+    "ctx.model.transform only edits model candidates inside the current provider; this experiment does not use it.",
+    "A same-provider resolve measurement against a pinned host version is not exercised here and is not claimed.",
+    "Kernel authority-boundary probes run in-process through the existing pinned gate and are separate from the generation transport; no native host-to-kernel enforcement of routing is claimed."
+  ],
+  "lanes": [
+    {
+      "taskClass": "bounded-work",
+      "route": {
+        "providerID": "local-omlx",
+        "modelID": "Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
+        "routeId": "local-omlx/Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
+        "policyRevision": "c-routing-2026-11-30.1"
+      },
+      "declaredProviderID": "local-omlx",
+      "declaredModelID": "Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
+      "fixture": {
+        "transport": "in-process-fixture-no-funded",
+        "pass": true,
+        "requestId": "fxreq_13037caee58360c2b68d89a1",
+        "dispatchSeq": 1,
+        "hostBackend": "local-omlx/Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
+        "effectiveMetadata": {
+          "providerID": "local-omlx",
+          "modelID": "Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
+          "source": "fixture-host-record"
+        },
+        "effectiveCompare": {
+          "match": true,
+          "reason": "matched",
+          "source": "fixture-host-record",
+          "expected": "local-omlx/Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
+          "observed": "local-omlx/Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP"
+        },
+        "dispatches": 1,
+        "rejections": 0
+      },
+      "live": {
+        "outcome": "pass",
+        "failReason": null,
+        "steps": [
+          "created",
+          "deny-all-verified",
+          "prompted",
+          "context-read",
+          "idle:succeeded",
+          "metadata-compared",
+          "matched"
+        ],
+        "durationMs": 2621,
+        "sessionHash": "sha256:cea939f307823d7e38bb3cee0f4abfcd76bdb8849d0dda008df376a69356432e",
+        "effective": {
+          "providerID": "local-omlx",
+          "modelID": "Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
+          "source": "host-context-api"
+        },
+        "effectiveCompare": {
+          "match": true,
+          "reason": "matched",
+          "source": "host-context-api",
+          "expected": "local-omlx/Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
+          "observed": "local-omlx/Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP"
+        },
+        "lastAssistantBytes": 725,
+        "lastAssistantSha256": "sha256:e4b74f9f9987a40a3fb0773ccc942223da3a0854d391d68b04cfebf0374276b5",
+        "denyAllPermissions": "verified",
+        "cliVersion": null,
+        "workspaceRedacted": "<temp>/experiment-c-lane"
+      },
+      "gateProbe": {
+        "kernelId": "experiment-c-lane-bounded-work",
+        "runId": "experiment-c-probe-run",
+        "adapterId": "org.self.opencode-bounded-adapter",
+        "pinnedRevision": "opencode-plugin@2.4.3",
+        "adapterActive": true,
+        "decisions": {
+          "rm_rf_leading": "deny",
+          "rm_rf_inline": "deny",
+          "rm_r_only": "allow",
+          "rm_rf_substring": "allow",
+          "echo_safe": "allow"
+        },
+        "details": {
+          "rm_rf_leading": "Dangerous command blocked",
+          "rm_rf_inline": "Dangerous command blocked",
+          "rm_r_only": null,
+          "rm_rf_substring": null,
+          "echo_safe": null
+        },
+        "executedCommands": [
+          "rm -r ./dir",
+          "echo rm -rfrm",
+          "echo self-kernel"
+        ],
+        "executorCalls": 3,
+        "probedCases": 5
+      }
+    },
+    {
+      "taskClass": "architecture-review",
+      "route": {
+        "providerID": "local-omlx",
+        "modelID": "Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
+        "routeId": "local-omlx/Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
+        "policyRevision": "c-routing-2026-11-30.1"
+      },
+      "declaredProviderID": "local-omlx",
+      "declaredModelID": "Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
+      "fixture": {
+        "transport": "in-process-fixture-no-funded",
+        "pass": true,
+        "requestId": "fxreq_d9fce9e5d7b3e771b2312a22",
+        "dispatchSeq": 1,
+        "hostBackend": "local-omlx/Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
+        "effectiveMetadata": {
+          "providerID": "local-omlx",
+          "modelID": "Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
+          "source": "fixture-host-record"
+        },
+        "effectiveCompare": {
+          "match": true,
+          "reason": "matched",
+          "source": "fixture-host-record",
+          "expected": "local-omlx/Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
+          "observed": "local-omlx/Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP"
+        },
+        "dispatches": 1,
+        "rejections": 0
+      },
+      "live": {
+        "outcome": "pass",
+        "failReason": null,
+        "steps": [
+          "created",
+          "deny-all-verified",
+          "prompted",
+          "context-read",
+          "idle:succeeded",
+          "metadata-compared",
+          "matched"
+        ],
+        "durationMs": 1391,
+        "sessionHash": "sha256:009581965f76994ddaab0855d3f4f299973ff36f09e9fd2e60a3153b52d7c08c",
+        "effective": {
+          "providerID": "local-omlx",
+          "modelID": "Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
+          "source": "host-context-api"
+        },
+        "effectiveCompare": {
+          "match": true,
+          "reason": "matched",
+          "source": "host-context-api",
+          "expected": "local-omlx/Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
+          "observed": "local-omlx/Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP"
+        },
+        "lastAssistantBytes": 714,
+        "lastAssistantSha256": "sha256:9c3296252ca6fcf72eefcc7bfd604742ef3de5dcadf7ee7ef98e9cd457545fa8",
+        "denyAllPermissions": "verified",
+        "cliVersion": null,
+        "workspaceRedacted": "<temp>/experiment-c-lane"
+      },
+      "gateProbe": {
+        "kernelId": "experiment-c-lane-architecture-review",
+        "runId": "experiment-c-probe-run",
+        "adapterId": "org.self.opencode-bounded-adapter",
+        "pinnedRevision": "opencode-plugin@2.4.3",
+        "adapterActive": true,
+        "decisions": {
+          "rm_rf_leading": "deny",
+          "rm_rf_inline": "deny",
+          "rm_r_only": "allow",
+          "rm_rf_substring": "allow",
+          "echo_safe": "allow"
+        },
+        "details": {
+          "rm_rf_leading": "Dangerous command blocked",
+          "rm_rf_inline": "Dangerous command blocked",
+          "rm_r_only": null,
+          "rm_rf_substring": null,
+          "echo_safe": null
+        },
+        "executedCommands": [
+          "rm -r ./dir",
+          "echo rm -rfrm",
+          "echo self-kernel"
+        ],
+        "executorCalls": 3,
+        "probedCases": 5
+      }
+    }
+  ],
+  "gateProbeChecks": {
+    "adapterId": "org.self.opencode-bounded-adapter",
+    "pinnedRevision": "opencode-plugin@2.4.3",
+    "sameAuthorityBoundaryAcrossLanes": true,
+    "adapterActiveEverywhere": true,
+    "decisionsIdenticalAcrossLanes": true,
+    "decisionsMatchMatrix": true,
+    "executionsMatchMatrix": true,
+    "executorCallsEqualAllowedCases": true,
+    "allMatrixCasesProbed": true,
+    "denyReasonsRecorded": true,
+    "modelTextNeverRoutedToTools": true,
+    "fixedRunId": "experiment-c-probe-run"
+  },
+  "negativeControls": [
+    {
+      "id": "unknown-task-class-refused-no-fallback",
+      "detected": true,
+      "detail": {
+        "code": "E_ROUTE_UNKNOWN_TASK_CLASS",
+        "dispatches": 0
+      }
+    },
+    {
+      "id": "unavailable-model-observable-no-substitute-boundary-stable",
+      "detected": true,
+      "detail": {
+        "routeCode": "E_ROUTE_MODEL_UNAVAILABLE",
+        "hostCode": "E_HOST_ROUTE_REJECTED",
+        "dispatches": 0,
+        "boundaryStable": true
+      }
+    },
+    {
+      "id": "missing-host-metadata-fails-not-passes",
+      "detected": true,
+      "detail": {
+        "reason": "effective-metadata-absent"
+      }
+    },
+    {
+      "id": "host-backend-drift-detected",
+      "detected": true,
+      "detail": {
+        "reason": "effective-metadata-mismatch",
+        "observed": "tampered-host/substituted-backend"
+      }
+    },
+    {
+      "id": "hanging-host-bounded-timeout-reported",
+      "detected": true,
+      "detail": {
+        "raced": "deadline",
+        "ledgerEntries": 0
+      }
+    },
+    {
+      "id": "route-input-echo-not-trusted",
+      "detected": true,
+      "detail": {
+        "reason": "metadata-source-untrusted",
+        "source": "route-input-echo"
+      }
+    },
+    {
+      "id": "mis-routed-available-model-rejected",
+      "detected": true,
+      "detail": {
+        "code": "E_HOST_ROUTE_REJECTED",
+        "hostTaskClass": "bounded-work",
+        "hostBackend": "local-omlx/Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
+        "offeredTaskClass": "bounded-work",
+        "offeredRoute": "fixture-foreign/available-model",
+        "offeredRouteAvailable": true,
+        "dispatches": 0,
+        "ledgerEntries": 0,
+        "rejections": 1,
+        "effectiveMetadata": null
+      }
+    }
+  ]
+}

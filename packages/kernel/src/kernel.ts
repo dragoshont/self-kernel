@@ -10,7 +10,7 @@ import type {
 } from "@self/contracts";
 import { ArtifactStore } from "./artifacts.js";
 import { newId, systemClock, type Clock } from "./clock.js";
-import { KernelError } from "./errors.js";
+import { KernelError, policyFailureAction } from "./errors.js";
 import {
   ReviewGate,
   parsePolicyDecision,
@@ -288,7 +288,8 @@ export class Kernel {
       const { extensionId, manifest } = provider;
       if (manifest.classification !== "authorization") continue;
       if (provider.state !== "active") {
-        if (manifest.failure.crash === "deny") {
+        if (manifest.failure.crash === "deny" ||
+            (provider.protocolFailure && manifest.failure.protocolError === "deny")) {
           return this.recordToolDenial(
             run,
             input.action,
@@ -357,10 +358,7 @@ export class Kernel {
             }`,
           );
         }
-        const failureAction =
-          code === "E_TIMEOUT"
-            ? manifest.failure.decisionTimeout
-            : manifest.failure.crash;
+        const failureAction = policyFailureAction(manifest.failure, code);
         if (failureAction === "deny") {
           return this.recordToolDenial(
             run,

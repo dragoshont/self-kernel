@@ -1,4 +1,4 @@
-import type { RpcErrorCode } from "@self/contracts";
+import type { ExtensionManifest, RpcErrorCode } from "@self/contracts";
 
 export class KernelError extends Error {
   readonly code: RpcErrorCode;
@@ -34,4 +34,10 @@ export class CancelledError extends KernelError {
 
 export function isKernelError(value: unknown): value is KernelError {
   return value instanceof KernelError;
+}
+
+export function policyFailureAction(failure: ExtensionManifest["failure"], code: RpcErrorCode) {
+  if (code === "E_TIMEOUT") return failure.decisionTimeout;
+  if (code === "E_INVALID_RESULT") return failure.protocolError ?? failure.crash;
+  return failure.crash;
 }

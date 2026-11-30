@@ -1,24 +1,27 @@
 # Claim-to-evidence register
 
-Evidence cutoff: 2026-11-29. This register is intentionally conservative. “Code exists” is not evidence that a platform, protocol or security property works; an executed claim must name a revision, command or test and its scope.
+Evidence cutoff: 2026-11-30. An executed claim must name a revision, command or test and its scope.
 
 ## Current paired runtime evidence
 
-Source digest: `cad80272f9f9133f4d7ac4f2689052128a3dc14b6ec4c914c2119bca0cda3d13` over `package.json`, `package-lock.json`, `tsconfig.base.json`, `tsconfig.json`, `vitest.config.ts` and `packages/` / `scripts/`.
+Source digest: `e7f87119a238df1877973f375b3abeb3ccb79a9a5aeb576546c2539b6ff3e505` over `package.json`, `package-lock.json`, `tsconfig.base.json`, `tsconfig.json`, `vitest.config.ts` and `packages/` / `scripts/`.
 
 | Record | Environment | Typecheck | Conformance suite | Loopback review demo |
 |---|---|---:|---:|---|
-| Darwin | macOS kernel 27.2.0, arm64, Node 26.10.0, profile `darwin-local` | exit 0 | 112 passed, 0 failed, 2 Linux-only checks skipped | advanced once; Pi veto denied; zero `tool.effect` |
-| Native Linux | Linux 6.8.0-149-generic, x86-64, Node 22.23.1, profile `native-linux` | exit 0 | 114 passed, 0 failed | advanced once; Pi veto denied; zero `tool.effect` |
-| [Linux container][container] | Docker 29.5.2 (Colima), arm64, Alpine/Node 26.10.0, profile `linux-container` | exit 0 | 114 passed, 0 failed | advanced once; Pi veto denied; zero `tool.effect` |
+| Darwin | macOS kernel 27.2.0, arm64, Node 26.10.0, profile `darwin-local` | exit 0 | 139 passed, 0 failed, 2 Linux-only checks skipped | advanced once; Pi veto denied; zero `tool.effect` |
+| Native Linux | Linux 6.8.0-149-generic, x86-64, Node 22.23.1, profile `native-linux` | exit 0 | 141 passed, 0 failed | advanced once; Pi veto denied; zero `tool.effect` |
+| [Linux container][container] | Docker 29.5.2 (Colima), arm64, Alpine/Node 26.10.0, profile `linux-container` | exit 0 | 141 passed, 0 failed | advanced once; Pi veto denied; zero `tool.effect` |
 
-[container]: https://github.com/dragoshont/self-kernel-research/tree/main/evidence/linux-container
+[container]: https://github.com/dragoshont/self-kernel-research/tree/f4fce9b/evidence/linux-container
 
 Machine-readable records:
 
 - `evidence/latest.json` and `evidence/vitest.json` — Darwin;
 - `evidence/native-linux/latest.json` and `evidence/native-linux/vitest.json` — native Linux;
-- `evidence/platform-comparison.json` — digest comparison and protected-trace comparison.
+- `evidence/platform-comparison.json` — digest comparison and protected-trace comparison;
+- `evidence/experiments/experiment-b.json` — Experiment B: three matched gated/ungated pairs on one machine, a real SQLite milestone advance, 14/14 invariants, in-process ES256 review transport, no tool executor and single-run samples;
+- `evidence/experiments/experiment-c.json` — Experiment C: live pre-request provider and model routing on the installed OpenCode CLI v2.0.31; 2 declared task classes, but at record time only the local `local-omlx` model was served, so both lanes resolve to it; deny-all verified via `session.get`; 2/2 lanes and 7/7 zero-funded negative controls passed; gate probes are in-process and separate from generation, with no cross-provider or second-model live claim;
+- `evidence/opencode-native/latest.json` — OpenCode SDK v2.4.3 native custom-tool marker: 5 decision cases, 6 bridged cases, 3 fault cases and a same-provider routing control.
 
 All three demo traces contain the same ordered protected events:
 
@@ -34,9 +37,9 @@ Ephemeral task/review IDs, ports, timestamps and certificate fingerprints intent
 
 ## Physical two-machine evidence
 
-The [current physical run][physical] (recorded 2026-11-29 at runtime digest `e04fda57c8c22ada4a08a68bf4f5a3acdaa40ba2da9674895fa062eb4fbc0d10`) paired a Mac Darwin arm64/Node 26.10.0 worker with a native Linux x86-64/Node 22.23.1 reviewer. It predates the current source digest and is retained as historical rather than relabelled; the [earlier run](https://github.com/dragoshont/self-kernel-research/tree/main/evidence/physical-mac-linux/2026-11-29-run1) also remains historical.
+The [historical physical restart run][physical] (2026-11-29, source digest `d70f4daed88b1644677be67102ebb859375fd2b9feb4f929eea3efb827a801a8`) paired a Mac Darwin arm64/Node 26.10.0 worker with a native Linux x86-64/Node 22.23.1 reviewer. The [earlier run](https://github.com/dragoshont/self-kernel-research/tree/f4fce9b/evidence/physical-mac-linux/2026-11-29-run1) has its own runtime digest, `e04fda57c8c22ada4a08a68bf4f5a3acdaa40ba2da9674895fa062eb4fbc0d10`.
 
-[physical]: https://github.com/dragoshont/self-kernel-research/tree/main/evidence/physical-mac-linux/2026-11-29-run2
+[physical]: https://github.com/dragoshont/self-kernel-research/tree/f4fce9b/evidence/physical-mac-linux/2026-11-29-run2
 
 | Physical claim | Executed result | Evidence |
 |---|---|---|
@@ -57,13 +60,14 @@ No Kubernetes or Flux resource was changed, no public service port was opened, a
 | Mandatory policy is authoritative at protected boundaries | Denial, invalidity, failure or timeout prevents milestone/tool effect according to failure action | C09-05/C09-06/C09-08 paired records | Reviewer semantic quality remains separate |
 | A defer creates durable blocked state | A valid defer persists obligation/task identity and blocks transition | C09-07 paired records | Dispatch and network failure modes are bounded by named tests |
 | Approval is bound to immutable evidence and attempt | Task, run, milestone, digest, attempt, role and result are checked before consumption | C09-11 paired records | A valid signature does not imply a correct semantic review |
-| Transitions and peer tasks are restart-safe locally | SQLite restart preserves the task/digest/attempt and replay cannot apply another protected effect | C09-10 paired records; platform-specific resume tests | No consensus or exactly-once claim |
+| Milestone transitions and peer tasks survive the tested restart | SQLite preserves the task/digest/attempt. Replaying a committed milestone advance returns the existing transition | C09-10 paired records; platform-specific resume tests | The external tool executor and its transition record are not atomic |
 | The same runtime source executes on recorded Mac and Linux hosts | Same source digest, typecheck pass, conformance pass, identical protected demo event trace | current paired records and `evidence/platform-comparison.json` | Exact revision only; not a general compatibility matrix |
 | Linux reviewer and local task can progress independently | Local and remote milestones with the same run and milestone IDs advance against their own digests, and overlapping store IDs remain separate | Both C09-14 tests in `evidence/native-linux/vitest.json` | One loopback workload; no multi-tenant OS isolation |
 | Pinned peer transport uses maintained TLS and ES256 | mTLS, certificate-derived `kid`, pinned fingerprint and JWS verification are exercised | peer tests on both current records | Self-signed manual pairing, no SPIRE or audit |
 | A bounded headless Pi veto preserves tested behavior | Pi 1.7.0 and the kernel adapter load identical upstream source; denial reason and executor calls match for blocked and allowed cases | C09-02 in `pi-native.test.ts` and Vitest reports on all three profiles | Scripted model and instrumented executors; one extension, no UI. The CLI demo continues to use its own pinned fixture |
-| One policy is portable across harnesses | The same deny-`rm -rf` policy, written as a native Pi `tool_call` veto and a native OpenCode `permission.evaluate` veto, reaches identical kernel decisions across a shared matrix; unsupported second-host surface fails closed rather than downgrading | C09-20/C09-21/C09-22 in `opencode-adapter.test.ts` on all three profiles | Two plugin forms, one rule, decisions only; OpenCode `permission.evaluate` surface only, `ask`/tool/chat unsupported |
-| A second host's native engine agrees with the adapter | A real in-process OpenCode 2.4.3 host's permission decisions and protected-effect set are reproduced exactly by the bounded adapter | C09-23 in `opencode-native.test.ts` against digest-sealed `fixtures/opencode-native-record.json` (produced by `scripts/record-opencode-native.ts`) | `@opencode/sdk` is not a CI dependency, so the engine is recorded out-of-band; one OpenCode version, in-process SDK not the CLI |
+| Two adapter fixtures agree on one policy | Pi-shaped and OpenCode-shaped fixtures reach the expected kernel decisions on five shared inputs | C09-20/C09-21/C09-22 in `opencode-adapter.test.ts` on all three profiles | Kernel adapter parity for one rule; no installed-harness integration |
+| OpenCode's native permission API agrees on five decisions | In-process OpenCode SDK 2.4.3 returned the same decisions via `ctx.permission.assert` | C09-23 in `opencode-native.test.ts` compares against `fixtures/opencode-native-record.json` | Native assertions were recorded out of band; only the kernel side exercised an instrumented executor |
+| A native OpenCode tool can be gated over kernel RPC | The same five cases produce the same native marker effects with and without the policy bridge. Native explicit denial stays final; unavailable, timed out and invalid kernel replies prevent the marker. | C09-25 and [C09-26 native record](../evidence/opencode-native/latest.json) | Pinned in-process SDK, a scripted provider, one named permission action and a single kernel-hosted policy. |
 | Resource budgets are bounded in-process | Queue, concurrency, rate, byte and timeout behavior is tested | C09-13 paired records | No cgroup, fuel, Wasm or hostile-native-code containment |
 | Observation cannot veto | Sink failure is isolated and cannot become policy authority | paired observation and contract-boundary tests | Best-effort telemetry only |
 | Confined Wasm is explicitly refused | `wasm-component` activation fails rather than silently downgrading | C09-04 paired records | No sandbox or component runtime exists |

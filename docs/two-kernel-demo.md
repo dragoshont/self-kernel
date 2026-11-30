@@ -14,7 +14,7 @@ The wire API is a small, custom review-task API. It is inspired by the A2A integ
 
 ## What has actually been executed
 
-Current source digest `d70f4dae…01a8`:
+Current paired run: see the [source digest and platform comparison](../evidence/platform-comparison.json).
 
 ```bash
 npm ci
@@ -25,7 +25,7 @@ npm run demo -- --state-dir .demo-run
 
 The Darwin record ran on macOS arm64/Node 26.10.0; the native-Linux record ran on Linux x86-64/Node 22.23.1. Both passed typecheck and the non-platform-specific scenarios, advanced a signed review once and recorded zero effects for the Pi veto. `evidence/platform-comparison.json` proves the runtime digests and protected event traces match.
 
-The [current physical run][physical] used a Mac worker and native Linux reviewer:
+The [historical physical restart run][physical] used a Mac worker and native Linux reviewer at source digest `d70f4dae…01a8`:
 
 - the reviewer process stopped with its durable task `reviewing` and no result;
 - the Mac worker hit its own polling timeout while its milestone was still blocked;

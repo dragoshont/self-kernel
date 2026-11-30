@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "self-kernel.experiment-c.manifest/1",
+  "experiment": "C",
+  "policyRevision": "c-routing-2026-11-30.1",
+  "routingMode": "explicit-pre-request",
+  "fallback": "none",
+  "lanes": [
+    {
+      "taskClass": "bounded-work",
+      "providerID": "local-omlx",
+      "modelID": "Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
+      "note": "Bounded, mechanical work stays on the local inference host."
+    },
+    {
+      "taskClass": "architecture-review",
+      "providerID": "local-omlx",
+      "modelID": "Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
+      "note": "Architecture and review tasks pick their provider and model before dispatch. At record time only the local model was served (every remote provider was quota- or balance-blocked), so this lane resolves to the same served model; no cross-provider or second-model live claim is made."
+    }
+  ],
+  "limitations": [
+    "Live coverage is one served model at record time: all remote providers were unavailable (OpenAI ChatGPT usage limit, GitHub Copilot monthly quota, OpenCode insufficient balance, free tiers exhausted), so both declared task classes resolve to the local model. Two-model routing is exercised only by the deterministic fixture; no cross-provider or second-model live claim is made.",
+    "OpenCode V2 plugin docs limit experimental.model.resolve to the current provider, so this experiment never attempts a cross-provider resolve; providerID+modelID are chosen before the request starts (https://opencode.ai/docs/build/plugins/server).",
+    "ctx.model.transform only edits model candidates inside the current provider; this experiment does not use it.",
+    "A same-provider resolve measurement against a pinned host version is not exercised here and is not claimed.",
+    "Kernel authority-boundary probes run in-process through the existing pinned gate and are separate from the generation transport; no native host-to-kernel enforcement of routing is claimed."
+  ]
+}

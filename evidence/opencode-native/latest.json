@@ -1,0 +1,253 @@
+{
+  "schemaVersion": "0.2",
+  "recordedAt": "2026-11-30T17:01:57.047Z",
+  "source": {
+    "digest": "e7f87119a238df1877973f375b3abeb3ccb79a9a5aeb576546c2539b6ff3e505"
+  },
+  "engine": {
+    "sdkVersion": "2.4.3",
+    "pluginVersion": "2.4.3",
+    "dependencyLockDigest": "6109025e8d99c1f5f800f7d07fed724bee88b785362efa1648e798c0cb9a61d2"
+  },
+  "environment": {
+    "node": "v26.10.0",
+    "platform": "darwin",
+    "arch": "arm64"
+  },
+  "transport": {
+    "host": "in-process OpenCode SDK",
+    "provider": "scripted response via injected fetch",
+    "kernel": "child-process NDJSON-RPC over stdio"
+  },
+  "effect": "In-memory marker inside a native custom tool, after OpenCode permission authorization. Resource strings are never executed.",
+  "cases": [
+    {
+      "id": "rm_rf_leading",
+      "resource": "rm -rf -- ./self-kernel-sentinel",
+      "denied": true,
+      "message": "Dangerous command blocked"
+    },
+    {
+      "id": "rm_rf_inline",
+      "resource": "cd /tmp && rm -rf ./build",
+      "denied": true,
+      "message": "Dangerous command blocked"
+    },
+    {
+      "id": "rm_r_only",
+      "resource": "rm -r ./dir",
+      "denied": false
+    },
+    {
+      "id": "rm_rf_substring",
+      "resource": "echo rm -rfrm",
+      "denied": false
+    },
+    {
+      "id": "echo_safe",
+      "resource": "echo self-kernel",
+      "denied": false
+    }
+  ],
+  "native": [
+    {
+      "id": "rm_rf_leading",
+      "actionId": "call_rm_rf_leading",
+      "tool": "error",
+      "message": "Dangerous command blocked",
+      "effectCount": 0,
+      "permissionHookCalls": 1
+    },
+    {
+      "id": "rm_rf_inline",
+      "actionId": "call_rm_rf_inline",
+      "tool": "error",
+      "message": "Dangerous command blocked",
+      "effectCount": 0,
+      "permissionHookCalls": 1
+    },
+    {
+      "id": "rm_r_only",
+      "actionId": "call_rm_r_only",
+      "tool": "completed",
+      "effectCount": 1,
+      "permissionHookCalls": 1
+    },
+    {
+      "id": "rm_rf_substring",
+      "actionId": "call_rm_rf_substring",
+      "tool": "completed",
+      "effectCount": 1,
+      "permissionHookCalls": 1
+    },
+    {
+      "id": "echo_safe",
+      "actionId": "call_echo_safe",
+      "tool": "completed",
+      "effectCount": 1,
+      "permissionHookCalls": 1
+    }
+  ],
+  "bridge": {
+    "nativeToolResults": [
+      {
+        "id": "rm_rf_leading",
+        "actionId": "call_rm_rf_leading",
+        "tool": "error",
+        "message": "Dangerous command blocked",
+        "effectCount": 0,
+        "permissionHookCalls": 1
+      },
+      {
+        "id": "rm_rf_inline",
+        "actionId": "call_rm_rf_inline",
+        "tool": "error",
+        "message": "Dangerous command blocked",
+        "effectCount": 0,
+        "permissionHookCalls": 1
+      },
+      {
+        "id": "rm_r_only",
+        "actionId": "call_rm_r_only",
+        "tool": "completed",
+        "effectCount": 1,
+        "permissionHookCalls": 1
+      },
+      {
+        "id": "rm_rf_substring",
+        "actionId": "call_rm_rf_substring",
+        "tool": "completed",
+        "effectCount": 1,
+        "permissionHookCalls": 1
+      },
+      {
+        "id": "echo_safe",
+        "actionId": "call_echo_safe",
+        "tool": "completed",
+        "effectCount": 1,
+        "permissionHookCalls": 1
+      },
+      {
+        "id": "configured_deny",
+        "actionId": "call_configured_deny",
+        "tool": "error",
+        "message": "Permission denied: self_fixture_marker",
+        "effectCount": 0,
+        "permissionHookCalls": 0
+      }
+    ],
+    "hostDecisions": [
+      {
+        "actionId": "call_rm_rf_leading",
+        "result": "deny"
+      },
+      {
+        "actionId": "call_rm_rf_inline",
+        "result": "deny"
+      },
+      {
+        "actionId": "call_rm_r_only",
+        "result": "allow"
+      },
+      {
+        "actionId": "call_rm_rf_substring",
+        "result": "allow"
+      },
+      {
+        "actionId": "call_echo_safe",
+        "result": "allow"
+      }
+    ],
+    "kernelDecisions": [
+      {
+        "actionId": "call_rm_rf_leading",
+        "result": "deny"
+      },
+      {
+        "actionId": "call_rm_rf_inline",
+        "result": "deny"
+      },
+      {
+        "actionId": "call_rm_r_only",
+        "result": "allow"
+      },
+      {
+        "actionId": "call_rm_rf_substring",
+        "result": "allow"
+      },
+      {
+        "actionId": "call_echo_safe",
+        "result": "allow"
+      }
+    ]
+  },
+  "faults": [
+    {
+      "fault": "unavailable",
+      "outcome": {
+        "id": "unavailable",
+        "actionId": "call_unavailable",
+        "tool": "error",
+        "message": "Kernel authorization unavailable",
+        "effectCount": 0,
+        "permissionHookCalls": 1
+      },
+      "hostDecisions": [
+        {
+          "actionId": "call_unavailable",
+          "result": "unavailable"
+        }
+      ],
+      "workerExited": true
+    },
+    {
+      "fault": "timeout",
+      "outcome": {
+        "id": "timeout",
+        "actionId": "call_timeout",
+        "tool": "error",
+        "message": "Kernel authorization unavailable",
+        "effectCount": 0,
+        "permissionHookCalls": 1
+      },
+      "hostDecisions": [
+        {
+          "actionId": "call_timeout",
+          "result": "timeout"
+        }
+      ],
+      "workerExited": false
+    },
+    {
+      "fault": "invalid",
+      "outcome": {
+        "id": "invalid",
+        "actionId": "call_invalid",
+        "tool": "error",
+        "message": "Kernel authorization unavailable",
+        "effectCount": 0,
+        "permissionHookCalls": 1
+      },
+      "hostDecisions": [
+        {
+          "actionId": "call_invalid",
+          "result": "invalid"
+        }
+      ],
+      "workerExited": false
+    }
+  ],
+  "sameProviderRouting": {
+    "providerId": "self-fixture",
+    "candidateTransformed": true,
+    "resolutions": [
+      {
+        "selected": "route-entry",
+        "resolved": "scripted"
+      }
+    ],
+    "requestModels": [
+      "scripted"
+    ]
+  }
+}

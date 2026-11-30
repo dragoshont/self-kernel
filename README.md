@@ -18,17 +18,17 @@ The demo runs two logical kernels on one machine over mutual TLS. Look for `awai
 
 | Experiment | Result |
 |---|---|
-| [Darwin arm64](evidence/latest.json) | 112 passed, 2 Linux-only checks skipped; typecheck and loopback demo passed |
-| [Native Linux x86-64](evidence/native-linux/latest.json) | 114 passed; typecheck, loopback demo and simultaneous local/reviewer work passed |
-| [Linux container][container] | 114 passed with Docker 29.5.2 (arm64) and Node 26.10.0; recorded startup, review latency and process resource use |
+| [Darwin arm64](evidence/latest.json) | 139 passed, 2 Linux-only checks skipped; typecheck and loopback demo passed |
+| [Native Linux x86-64](evidence/native-linux/latest.json) | 141 passed; typecheck, loopback demo and simultaneous local/reviewer work passed |
+| [Linux container][container] | 141 passed with Docker 29.5.2 (arm64) and Node 26.10.0; recorded startup, review latency and process resource use |
 | [Native Pi differential test](packages/conformance/test/pi-native.test.ts) | Pi 1.7.0 and the kernel adapter loaded the same pinned upstream extension. Both denied the scripted destructive call before the executor and allowed the benign call exactly once. |
-| [OpenCode adapter + cross-harness differential](packages/conformance/test/opencode-native.test.ts) | The same policy, written for Pi and OpenCode, reached identical kernel decisions on a shared matrix; a recorded real OpenCode 2.4.3 run (`@opencode/sdk`, in-process host) matched the adapter's decisions and protected-effect set exactly. The OpenCode SDK is not a CI dependency, so the native engine is captured out-of-band. |
-| [Physical Mac–Linux restart][physical] (earlier revision `e04fda57…`) | The Linux reviewer stopped with no result; the Mac worker timed out while still blocked. The resumed run used the same task, snapshot and attempt and advanced once over SSH-forwarded mTLS. |
+| [Native OpenCode SDK](evidence/opencode-native/latest.json) | A native SDK tool matched five standalone and kernel-bridged outcomes. A configured deny stayed final; unavailability, timeout and a malformed reply each blocked the marker effect. This run used a scripted provider. |
+| [Physical Mac–Linux restart][physical] (historical source digest `d70f4dae…`) | The Linux reviewer stopped with no result; the Mac worker timed out while still blocked. The resumed run used the same task, snapshot and attempt and advanced once over SSH-forwarded mTLS. |
 
-The current paired [source digest comparison](evidence/platform-comparison.json) uses `cad80272f9f9133f4d7ac4f2689052128a3dc14b6ec4c914c2119bca0cda3d13`. See the [conformance matrix](docs/conformance.md) for the scope of each test.
+The current paired [source digest comparison](evidence/platform-comparison.json) uses `e7f87119a238df1877973f375b3abeb3ccb79a9a5aeb576546c2539b6ff3e505`. See the [conformance matrix](docs/conformance.md) for the scope of each test.
 
-[physical]: https://github.com/dragoshont/self-kernel-research/tree/main/evidence/physical-mac-linux/2026-11-29-run2
-[container]: https://github.com/dragoshont/self-kernel-research/tree/main/evidence/linux-container
+[physical]: https://github.com/dragoshont/self-kernel-research/tree/f4fce9b/evidence/physical-mac-linux/2026-11-29-run2
+[container]: https://github.com/dragoshont/self-kernel-research/tree/f4fce9b/evidence/linux-container
 
 ## Contract and scope
 

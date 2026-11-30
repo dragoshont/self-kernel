@@ -7,30 +7,39 @@
  * 1. the runtime source digest recomputed here equals `source.digest` in
  *    `evidence/latest.json` and equals both sides of
  *    `evidence/platform-comparison.json` (when that file exists);
- * 2. typecheck/test/demo records in `evidence/latest.json` succeeded, the
- *    protected demo advanced exactly once with zero effects and a denied
- *    veto, and local records keep every non-executed claim boundary false;
+ * 2. the Darwin and native Linux summaries agree with the raw Vitest reports;
+ *    the protected demos advanced once with zero effects and a denied veto.
+ *    The same checks apply to a companion container record if passed explicitly;
  * 3. the platform comparison record reports zero cross-platform failures and
  *    the native-Linux side is labeled `native-linux`;
- * 4. required public files exist;
- * 5. every 64-hex digest mentioned in `README.md` and `docs/*.md` is either
+ * 4. the pinned OpenCode record matches the fixture and lockfile, and required
+ *    public files exist;
+ * 5. the two experiment reports under `evidence/experiments/` exist, carry the
+ *    current source digest, and report a passing run: experiment B with every
+ *    invariant passed over three matched pairs, experiment C in live mode with
+ *    every lane host-confirmed;
+ * 6. every 64-hex digest mentioned in `README.md` and `docs/*.md` is either
  *    the current source digest or an explicitly historical digest listed
  *    below — stale digest references fail the build;
- * 6. no text file in the repository contains home-directory paths, RFC1918
+ * 7. no text file in the repository contains home-directory paths, RFC1918
  *    addresses, `user@host` SSH destinations, private key material or token
  *    shapes.
  *
  * Exits non-zero with every accumulated failure. Node builtins only.
  */
 
+import { createHash } from "node:crypto";
 import { readFile, readdir, stat } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 
+import { DECISION_MATRIX } from "../packages/conformance/test/fixtures/cross-harness-matrix.js";
 import { sourceDigest } from "./source-digest.js";
 
 /** Physical Mac↔Linux run recorded in the companion research repository. */
 const ALLOWED_HISTORICAL_DIGESTS = new Set([
+  "cad80272f9f9133f4d7ac4f2689052128a3dc14b6ec4c914c2119bca0cda3d13",
   "e04fda57c8c22ada4a08a68bf4f5a3acdaa40ba2da9674895fa062eb4fbc0d10",
   // Paired reference run recorded before the conformance-parity change; kept
   // cited by docs/claim-to-evidence.md and the physical-run narrative.
@@ -62,6 +71,9 @@ const REQUIRED_FILES = [
   join("evidence", "latest.json"),
   join("evidence", "vitest.json"),
   join("evidence", "native-linux", "latest.json"),
+  join("evidence", "native-linux", "vitest.json"),
+  join("evidence", "platform-comparison.json"),
+  join("evidence", "opencode-native", "latest.json"),
 ];
 
 const PROTECTED_EVENT_ORDER = [
@@ -71,6 +83,19 @@ const PROTECTED_EVENT_ORDER = [
   "milestone.advanced",
   "tool.denied",
 ] as const;
+
+/** Checked-in experiment reports (see `scripts/experiment-b.ts`, `scripts/experiment-c.ts`). */
+const EXPERIMENT_B_PATH = join("evidence", "experiments", "experiment-b.json");
+const EXPERIMENT_C_PATH = join("evidence", "experiments", "experiment-c.json");
+
+/** Report labels and the live transport pinned by `scripts/experiment-c-live.ts`. */
+const EXPERIMENT_B_SCHEMA_VERSION = "0.1";
+const EXPERIMENT_C_SCHEMA_VERSION = "self-kernel.experiment-c.report/1";
+const EXPERIMENT_C_LIVE_TRANSPORT = "opencode-api-cli-background-service";
+
+/** Canonical digests emitted by `scripts/experiment-c-router.ts`. */
+const PREFIXED_DIGEST = /^sha256:[0-9a-f]{64}$/u;
+const RAW_DIGEST = /^[0-9a-f]{64}$/u;
 
 const TEXT_EXTENSIONS = new Set([
   ".json",
@@ -143,39 +168,262 @@ async function textFiles(root: string): Promise<string[]> {
   return found;
 }
 
+async function validateRuntime(
+  dir: string,
+  profile: "darwin-local" | "native-linux" | "linux-container",
+  digest: string,
+  failures: string[],
+) {
+  const latest = await readJson(join(dir, "latest.json"));
+  const raw = await readJson(join(dir, "vitest.json"));
+  const tests: Array<{ title: string; status: string }> =
+    raw.testResults?.flatMap((file: { assertionResults: unknown[] }) => file.assertionResults) ?? [];
+  const skipped = tests.filter(({ status }) => status === "skipped").map(({ title }) => title).sort();
+  const allowedSkips = profile === "darwin-local"
+    ? [
+        "C09-14 a Linux reviewer can finish a remote task while its local kernel advances independently",
+        "keeps a remote review task independent from a local task with overlapping IDs",
+      ]
+    : [];
+  const checks: Array<[boolean, string]> = [
+    [latest.source?.digest === digest, "source digest differs"],
+    [latest.executionProfile === profile, "execution profile differs"],
+    [latest.environment?.platform === (profile === "darwin-local" ? "darwin" : "linux"), "OS differs"],
+    [latest.typecheck?.exitCode === 0, "typecheck did not exit 0"],
+    [latest.tests?.exitCode === 0 && latest.tests?.success === true && raw.success === true, "Vitest did not pass"],
+    [latest.tests?.failed === 0 && raw.numFailedTests === 0, "Vitest reports failures"],
+    [latest.tests?.skipped === (profile === "darwin-local" ? 2 : 0), "unexpected skipped tests"],
+    [latest.tests?.total === latest.tests?.passed + latest.tests?.skipped, "test totals do not add up"],
+    [latest.tests?.total === raw.numTotalTests && latest.tests?.passed === raw.numPassedTests &&
+      latest.tests?.skipped === raw.numPendingTests, "Vitest summary differs from raw report"],
+    [tests.length === raw.numTotalTests && tests.filter(({ status }) => status === "passed").length === raw.numPassedTests,
+      "Vitest counts differ from individual assertions"],
+    [isDeepStrictEqual(skipped, allowedSkips), "unexpected assertion skips"],
+    [latest.demo?.exitCode === 0 && latest.demo?.runtimeStateRetained === false, "demo failed or kept state"],
+  ];
+  const demo = latest.demo?.evidence ?? {};
+  checks.push(
+    [demo.advance?.advanced === true && demo.advance?.alreadyApplied === false, "demo did not advance once"],
+    [demo.veto?.status === "denied" && demo.effectEventCount === 0, "demo veto or effect count differs"],
+    [relativeOrderOk(demo.eventTypes ?? []), "demo trace lost the protected event order"],
+  );
+  for (const [condition, issue] of checks) assert(condition, failures, `${profile}: ${issue}`);
+  return latest;
+}
+
+async function validateNativeOpenCode(root: string, digest: string, failures: string[]) {
+  const record = await readJson(join(root, "evidence", "opencode-native", "latest.json"));
+  const dependencyDir = join(root, "scripts", "opencode-native-deps");
+  const lockDigest = createHash("sha256").update(await readFile(join(dependencyDir, "package-lock.json"))).digest("hex");
+  const deps = (await readJson(join(dependencyDir, "package.json"))).dependencies;
+  const matrix = DECISION_MATRIX.map(({ id, command, denied }) => ({
+    id, resource: command, denied, ...(denied ? { message: "Dangerous command blocked" } : {}),
+  }));
+  const outcomes = matrix.map(({ id, denied, message }) => ({
+    id, actionId: `call_${id}`, tool: denied ? "error" : "completed", effectCount: denied ? 0 : 1,
+    permissionHookCalls: 1, ...(message ? { message } : {}),
+  }));
+  const decisions = matrix.map(({ id, denied }) => ({ actionId: `call_${id}`, result: denied ? "deny" : "allow" }));
+  const configuredDeny = {
+    id: "configured_deny", actionId: "call_configured_deny", tool: "error",
+    effectCount: 0, permissionHookCalls: 0, message: "Permission denied: self_fixture_marker",
+  };
+  const faults = ["unavailable", "timeout", "invalid"].map((fault) => ({
+    fault,
+    outcome: {
+      id: fault, actionId: `call_${fault}`, tool: "error", effectCount: 0,
+      permissionHookCalls: 1, message: "Kernel authorization unavailable",
+    },
+    hostDecisions: [{ actionId: `call_${fault}`, result: fault }],
+    workerExited: fault === "unavailable",
+  }));
+  const checks: Array<[boolean, string]> = [
+    [record.schemaVersion === "0.2" && record.source?.digest === digest, "record version or source digest differs"],
+    [record.engine?.sdkVersion === deps["@opencode/sdk"] && record.engine?.pluginVersion === deps["@opencode/plugin"] &&
+      record.engine?.dependencyLockDigest === lockDigest, "SDK provenance differs"],
+    [typeof record.environment?.node === "string" && typeof record.environment?.platform === "string" &&
+      typeof record.environment?.arch === "string" && record.transport?.kernel === "child-process NDJSON-RPC over stdio" &&
+      record.transport?.host === "in-process OpenCode SDK" && record.transport?.provider === "scripted response via injected fetch",
+    "environment or transport missing"],
+    [record.effect === "In-memory marker inside a native custom tool, after OpenCode permission authorization. Resource strings are never executed.",
+      "native effect description differs"],
+    [isDeepStrictEqual(record.cases, matrix), "case inputs differ"],
+    [isDeepStrictEqual(record.native, outcomes), "native outcomes differ"],
+    [isDeepStrictEqual(record.bridge?.nativeToolResults, [...outcomes, configuredDeny]), "bridged native outcomes differ"],
+    [isDeepStrictEqual(record.bridge?.hostDecisions, decisions) && isDeepStrictEqual(record.bridge?.kernelDecisions, decisions),
+    "bridge decisions differ"],
+    [isDeepStrictEqual(record.faults, faults), "fault outcomes differ"],
+    [isDeepStrictEqual(record.sameProviderRouting, {
+      providerId: "self-fixture", candidateTransformed: true,
+      resolutions: [{ selected: "route-entry", resolved: "scripted" }], requestModels: ["scripted"],
+    }), "same-provider routing control differs"],
+  ];
+  for (const [condition, issue] of checks) assert(condition, failures, `OpenCode: ${issue}`);
+}
+
+async function validateContainer(dir: string, digest: string, failures: string[]) {
+  const latest = await validateRuntime(dir, "linux-container", digest, failures);
+  const image = await readJson(join(dir, "image.json"));
+  const engine = await readJson(join(dir, "engine.json"));
+  const nodeArchitecture = image.architecture === "amd64" ? "x64" : image.architecture;
+  assert(/^sha256:[0-9a-f]{64}$/.test(image.imageId ?? ""), failures, "container image ID is missing or invalid");
+  assert(image.os === "linux" && nodeArchitecture === latest.environment?.arch, failures, "container metadata disagrees with the run environment");
+  assert(/^\d+\.\d+\.\d+/.test(engine.engineVersion ?? ""), failures, "container engine version is missing or invalid");
+}
+
+/**
+ * Reads an experiment report without throwing: a missing or unparseable report
+ * is a validation failure, not a crash, so every other check still runs.
+ */
+async function readExperimentReport(
+  root: string,
+  path: string,
+  label: string,
+  failures: string[],
+): Promise<Record<string, any> | null> {
+  const text = await readFile(join(root, path), "utf8").catch(() => null);
+  if (text === null) {
+    assert(false, failures, `${label}: report missing at ${path}`);
+    return null;
+  }
+  try {
+    return JSON.parse(text) as Record<string, any>;
+  } catch {
+    assert(false, failures, `${label}: report at ${path} is not valid JSON`);
+    return null;
+  }
+}
+
+/**
+ * Experiment B: three matched gated-versus-ungated protected-transition pairs
+ * on one machine. The shape follows `ExperimentBResult` in
+ * `scripts/experiment-b-runner.ts`; the report is evidence only when the run
+ * passed every invariant, so a single failed invariant fails the check.
+ */
+async function validateExperimentB(root: string, expectedDigest: string, failures: string[]) {
+  const report = await readExperimentReport(root, EXPERIMENT_B_PATH, "experiment B", failures);
+  if (!report) return;
+  const invariants: Array<Record<string, any>> = Array.isArray(report.invariants) ? report.invariants : [];
+  const pairs: Array<Record<string, any>> = Array.isArray(report.pairs) ? report.pairs : [];
+  const moduleDigests = Object.values(report.provenance?.resolvedModuleDigests ?? {});
+  const checks: Array<[boolean, string]> = [
+    [report.schemaVersion === EXPERIMENT_B_SCHEMA_VERSION, "schema version differs"],
+    [report.experiment === "B", "experiment label differs"],
+    [report.result === "PASSED", "result is not PASSED"],
+    [report.provenance?.sourceDigest === expectedDigest, "source digest is stale"],
+    [moduleDigests.length > 0 &&
+      moduleDigests.every((digest) => typeof digest === "string" && RAW_DIGEST.test(digest)),
+      "resolved module digests are missing or malformed"],
+    [Array.isArray(report.invariants) && invariants.length > 0 &&
+      invariants.every((entry) => typeof entry?.id === "string" && entry.id.length > 0 &&
+        typeof entry?.claim === "string" && entry.claim.length > 0),
+      "invariants are missing or malformed"],
+    [invariants.length > 0 && invariants.every((entry) => entry?.passed === true),
+      "an invariant did not pass"],
+    [new Set(invariants.map((entry) => entry?.id)).size === invariants.length, "invariant ids repeat"],
+    [Array.isArray(report.pairs) && pairs.length === 3 &&
+      pairs.every((entry, index) => entry?.pair === index + 1 && entry?.gated?.arm === "gated" &&
+        entry?.ungated?.arm === "ungated"),
+      "the report does not carry three matched gated/ungated pairs"],
+    [report.design?.pairs === pairs.length && report.totals?.runs === pairs.length * 2,
+      "the design or totals disagree with the pair count"],
+    [Array.isArray(report.failingInvariants) && report.failingInvariants.length === 0,
+      "the report lists failing invariants"],
+    [report.transport?.tls === false && report.transport?.networkPortsUsed === 0 &&
+      report.transport?.physicalMachines === false,
+      "the transport claims TLS, network ports or physical machines"],
+    [report.claimBoundary?.singleRunSamplesNoAggregates === true &&
+      report.claimBoundary?.modelQualityClaimed === false &&
+      report.claimBoundary?.reviewerIndependenceClaimed === false &&
+      report.claimBoundary?.distributedExactlyOnceClaimed === false &&
+      report.claimBoundary?.productionAuthorizationChanged === false &&
+      report.claimBoundary?.kernelBehaviourChanged === false,
+      "the claim boundary differs from the recorded one"],
+  ];
+  for (const [condition, issue] of checks) assert(condition, failures, `experiment B: ${issue}`);
+}
+
+/**
+ * Experiment C: explicit pre-request routing plus the unchanged authority
+ * boundary. The shape follows the report built by `scripts/experiment-c.ts`:
+ * per lane `route` is the requested provider and model, `live.effective` is
+ * the host-recorded read-back, and `gateProbe` is the same pinned gate. A
+ * fixture-mode report is never accepted: `mode`, `liveProof` and the transport
+ * identity all have to say live.
+ */
+async function validateExperimentC(root: string, expectedDigest: string, failures: string[]) {
+  const report = await readExperimentReport(root, EXPERIMENT_C_PATH, "experiment C", failures);
+  if (!report) return;
+  const lanes: Array<Record<string, any>> = Array.isArray(report.lanes) ? report.lanes : [];
+  const controls: Array<Record<string, any>> = Array.isArray(report.negativeControls) ? report.negativeControls : [];
+  const disclosures: unknown[] = Array.isArray(report.disclosures) ? report.disclosures : [];
+  const firstProbe = lanes[0]?.gateProbe;
+  const checks: Array<[boolean, string]> = [
+    [report.schemaVersion === EXPERIMENT_C_SCHEMA_VERSION, "schema version differs"],
+    [report.experiment === "C", "experiment label differs"],
+    [report.mode === "live", "the report was not produced in live mode"],
+    [report.ok === true, "ok is not true"],
+    [report.liveProof === true, "liveProof is not true"],
+    [report.provenance?.sourceDigest === expectedDigest, "source digest is stale"],
+    [typeof report.provenance?.manifestDigest === "string" &&
+      PREFIXED_DIGEST.test(report.provenance.manifestDigest),
+      "the manifest digest is missing or malformed"],
+    [report.transport?.id === EXPERIMENT_C_LIVE_TRANSPORT &&
+      report.transport?.preflightFailure === null &&
+      Array.isArray(report.transport?.operations) && report.transport.operations.length > 0,
+      "the transport is not the pinned live OpenCode CLI transport"],
+    [typeof report.environment?.cliVersionPin === "string" &&
+      report.environment?.cliVersion === report.environment.cliVersionPin,
+      "the live host CLI version does not match the pin"],
+    [Array.isArray(report.lanes) && lanes.length >= 2, "fewer than two routing lanes"],
+    [lanes.every((lane) => typeof lane?.route?.providerID === "string" && lane.route.providerID.length > 0 &&
+      typeof lane?.route?.modelID === "string" && lane.route.modelID.length > 0),
+      "a lane has no explicit provider and model route"],
+    [lanes.every((lane) => lane?.live?.outcome === "pass" && lane.live.failReason === null),
+      "a lane's live transport did not pass"],
+    [lanes.every((lane) => lane?.live?.effective?.providerID === lane?.route?.providerID &&
+      lane?.live?.effective?.modelID === lane?.route?.modelID &&
+      lane?.live?.effectiveCompare?.match === true),
+      "a lane's host-recorded effective model differs from its route"],
+    [lanes.every((lane) => typeof lane?.live?.effective?.source === "string" &&
+      lane.live.effective.source.length > 0 && lane.live.effective.source !== "route-input-echo"),
+      "a lane's effective metadata is not a host record"],
+    [lanes.every((lane) => lane?.fixture?.pass === true),
+      "a lane's host-recorded read-back lane failed"],
+    [lanes.every((lane) => typeof lane?.gateProbe?.adapterId === "string" &&
+      typeof lane?.gateProbe?.pinnedRevision === "string" &&
+      lane.gateProbe.adapterId === firstProbe?.adapterId &&
+      lane.gateProbe.pinnedRevision === firstProbe?.pinnedRevision),
+      "the authority boundary differs across lanes"],
+    [Array.isArray(report.negativeControls) && controls.length > 0 &&
+      controls.every((control) => control?.detected === true),
+      "a negative control was not detected"],
+    [Array.isArray(report.disclosures) && disclosures.length > 0 &&
+      disclosures.every((text) => typeof text === "string" && text.length > 0),
+      "disclosures are missing"],
+  ];
+  for (const [condition, issue] of checks) assert(condition, failures, `experiment C: ${issue}`);
+}
+
+async function validateExperiments(root: string, expectedDigest: string, failures: string[]) {
+  await validateExperimentB(root, expectedDigest, failures);
+  await validateExperimentC(root, expectedDigest, failures);
+}
+
 async function main(): Promise<number> {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
   const failures: string[] = [];
+  const [flag, containerDir, ...extra] = process.argv.slice(2);
+  if (flag !== undefined && (flag !== "--container" || !containerDir || extra.length !== 0)) {
+    throw new Error("usage: validate-evidence.ts [--container DIRECTORY]");
+  }
 
   const expectedDigest = await sourceDigest(root);
-
-  const latest = await readJson(join(root, "evidence", "latest.json"));
-  assert(
-    latest.source?.digest === expectedDigest,
-    failures,
-    `evidence/latest.json digest ${latest.source?.digest} does not match recomputed source digest ${expectedDigest} (regenerate evidence or revert source changes)`,
-  );
-  assert(latest.typecheck?.exitCode === 0, failures, "typecheck did not exit 0");
-  assert(latest.tests?.exitCode === 0 && latest.tests?.success === true, failures, "test run did not succeed");
-  assert(latest.tests?.failed === 0, failures, "test run reports failures");
-  assert(
-    latest.tests?.total === latest.tests?.passed + latest.tests?.skipped,
-    failures,
-    "test totals do not add up",
-  );
-  assert(latest.demo?.exitCode === 0, failures, "demo did not exit 0");
-  assert(
-    latest.demo?.runtimeStateRetained === false,
-    failures,
-    "demo record claims runtime state was retained",
-  );
-
-  const demo = latest.demo?.evidence ?? {};
-  assert(demo.advance?.advanced === true, failures, "demo milestone did not advance");
-  assert(demo.advance?.alreadyApplied === false, failures, "demo advance was already applied");
-  assert(demo.veto?.status === "denied", failures, "demo Pi veto was not denied");
-  assert(demo.effectEventCount === 0, failures, "demo recorded protected effects");
-  assert(relativeOrderOk(demo.eventTypes ?? []), failures, "demo trace lost the protected event order");
+  const latest = await validateRuntime(join(root, "evidence"), "darwin-local", expectedDigest, failures);
+  await validateRuntime(join(root, "evidence", "native-linux"), "native-linux", expectedDigest, failures);
+  if (containerDir) await validateContainer(resolve(containerDir), expectedDigest, failures);
+  await validateNativeOpenCode(root, expectedDigest, failures);
+  await validateExperiments(root, expectedDigest, failures);
 
   const boundary = latest.claimBoundary ?? {};
   for (const key of [
@@ -237,7 +485,13 @@ async function main(): Promise<number> {
     const size = (await stat(path)).size;
     if (size > 32 * 1024 * 1024) continue;
     const text = await readFile(path, "utf8");
+    // Lockfiles carry registry author email addresses (public npm metadata).
+    // Only that one email-shaped pattern is skipped there; local
+    // paths, private addresses, private host names, keys and tokens are still
+    // scanned in every file.
+    const registryMetadata = path.endsWith("/package-lock.json");
     for (const { label, pattern } of PII_PATTERNS) {
+      if (registryMetadata && label === "SSH user@host destination") continue;
       const match = text.match(pattern);
       if (match) {
         failures.push(`${label} found in ${path.slice(root.length + 1)}: ${match[0].slice(0, 80)}`);
@@ -250,6 +504,7 @@ async function main(): Promise<number> {
     expectedDigest,
     evidenceDigest: latest.source?.digest ?? null,
     comparisonChecked: comparisonExists,
+    containerChecked: Boolean(containerDir),
     failures,
   };
   console.log(JSON.stringify(report, null, 2));

@@ -1,16 +1,16 @@
 {
-  "comparedAt": "2026-11-30T09:41:57.337Z",
+  "comparedAt": "2026-11-30T17:02:47.668Z",
   "darwin": {
     "file": "evidence/latest.json",
     "platform": "darwin",
     "executionProfile": "darwin-local",
     "node": "v26.10.0",
     "arch": "arm64",
-    "sourceDigest": "cad80272f9f9133f4d7ac4f2689052128a3dc14b6ec4c914c2119bca0cda3d13",
+    "sourceDigest": "e7f87119a238df1877973f375b3abeb3ccb79a9a5aeb576546c2539b6ff3e505",
     "tests": {
-      "passed": 112,
+      "passed": 139,
       "failed": 0,
-      "total": 114
+      "total": 141
     },
     "demo": {
       "eventTypes": [
@@ -37,11 +37,11 @@
     "executionProfile": "native-linux",
     "node": "v22.23.1",
     "arch": "x64",
-    "sourceDigest": "cad80272f9f9133f4d7ac4f2689052128a3dc14b6ec4c914c2119bca0cda3d13",
+    "sourceDigest": "e7f87119a238df1877973f375b3abeb3ccb79a9a5aeb576546c2539b6ff3e505",
     "tests": {
-      "passed": 114,
+      "passed": 141,
       "failed": 0,
-      "total": 114
+      "total": 141
     },
     "demo": {
       "eventTypes": [

@@ -10,7 +10,7 @@ import {
   type SnapshotRef,
 } from "@self/contracts";
 import { newId, systemClock, type Clock } from "./clock.js";
-import { KernelError } from "./errors.js";
+import { KernelError, policyFailureAction } from "./errors.js";
 import type { ExtensionHost } from "./host.js";
 import type {
   ApprovalRecord,
@@ -158,7 +158,8 @@ export class ReviewGate {
         const reason = `policy_unavailable:${extensionId}`;
         const failClosed =
           manifest.classification === "authorization" &&
-          manifest.failure.crash === "deny";
+          (manifest.failure.crash === "deny" ||
+            (provider.protocolFailure && manifest.failure.protocolError === "deny"));
         traces.push({
           extensionId,
           decision: { kind: "failure", reason, code: "E_NOT_ACTIVE" },
@@ -241,10 +242,7 @@ export class ReviewGate {
       } catch (error) {
         const code =
           error instanceof KernelError ? error.code : ("E_PROTOCOL" as const);
-        const failureAction =
-          code === "E_TIMEOUT"
-            ? manifest.failure.decisionTimeout
-            : manifest.failure.crash;
+        const failureAction = policyFailureAction(manifest.failure, code);
         const reason = `policy_failure:${extensionId}:${code}`;
         traces.push({
           extensionId,

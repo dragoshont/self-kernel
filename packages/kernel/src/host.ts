@@ -34,6 +34,7 @@ interface Entry {
   missingRequired: CapabilityRequest[];
   state: "registered" | "active" | "failed" | "stopped";
   lastError?: string;
+  protocolFailure?: boolean;
   activation?: Promise<void>;
 }
 
@@ -311,6 +312,7 @@ export class ExtensionHost {
 
       entry.state = "active";
       entry.lastError = undefined;
+      entry.protocolFailure = false;
       this.persist(entry);
       this.emit(extensionId, "extension.activated", {});
     } catch (error) {
@@ -367,6 +369,7 @@ export class ExtensionHost {
     extensionId: string;
     state: Entry["state"];
     manifest: ExtensionManifest;
+    protocolFailure?: boolean;
   }> {
     return [...this.entries.values()]
       .filter((entry) => entry.manifest.provides.includes(interfaceId))
@@ -381,6 +384,7 @@ export class ExtensionHost {
         extensionId: entry.manifest.id,
         state: entry.state,
         manifest: structuredClone(entry.manifest),
+        protocolFailure: entry.protocolFailure,
       }));
   }
 
@@ -663,6 +667,9 @@ export class ExtensionHost {
     if (!entry) return;
     entry.state = "failed";
     entry.lastError = error instanceof Error ? error.message : String(error);
+    if (error instanceof KernelError && error.code === "E_INVALID_RESULT") {
+      entry.protocolFailure = true;
+    }
     this.persist(entry);
     this.emit(extensionId, "extension.failed", {
       error: entry.lastError,

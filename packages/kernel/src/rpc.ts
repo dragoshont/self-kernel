@@ -4,6 +4,7 @@ import {
   EXTENSION_RPC_PROTOCOL,
   KERNEL_API,
   KERNEL_API_VERSION,
+  isRpcResponse,
   makeRequest,
   type RpcCancelNotification,
   type RpcErrorCode,
@@ -47,6 +48,7 @@ export class ChildProcessTransport {
   private stopping = false;
   private crashReported = false;
   private initialized = false;
+  private shutdownPromise?: Promise<void>;
 
   constructor(private readonly options: ChildProcessTransportOptions) {}
 
@@ -55,7 +57,9 @@ export class ChildProcessTransport {
   }
 
   async start(init: Omit<RpcInitializeParams, "protocol" | "contract">): Promise<RpcInitializeResult> {
-    if (this.child) throw new KernelError("E_PROTOCOL", "transport already started");
+    if (this.child || this.closed || this.stopping) {
+      throw new KernelError("E_PROTOCOL", "transport cannot start");
+    }
     const child = spawn(this.options.command[0]!, this.options.command.slice(1), {
       cwd: this.options.cwd,
       env: { ...process.env, ...this.options.env },
@@ -75,11 +79,15 @@ export class ChildProcessTransport {
       this.failAll(error);
       this.reportCrash(error);
     });
-    child.on("exit", (code, signal) => {
-      const error = new KernelError(
-        "E_PROTOCOL",
-        `extension process exited (code=${code ?? "null"}, signal=${signal ?? "null"})`,
-      );
+    // `exit` can precede pending stdout. A reply on the wire must be
+    // classified before the process exit settles an authorization request.
+    child.on("close", (code, signal) => {
+      const error = this.buffer.trim()
+        ? new KernelError("E_INVALID_RESULT", "extension exited with an unterminated response")
+        : new KernelError(
+            "E_PROTOCOL",
+            `extension process exited (code=${code ?? "null"}, signal=${signal ?? "null"})`,
+          );
       this.failAll(error);
       this.reportCrash(error);
     });
@@ -122,6 +130,7 @@ export class ChildProcessTransport {
       traceId?: string;
     },
   ): Promise<unknown> {
+    if (this.closed || this.stopping) throw new KernelError("E_PROTOCOL", "transport closed");
     if (!this.initialized) throw new KernelError("E_PROTOCOL", "transport not initialized");
     const id = newId("rpc");
     const request = makeRequest(id, method, {
@@ -135,12 +144,18 @@ export class ChildProcessTransport {
     return this.send(request, options.timeoutMs, options.signal);
   }
 
-  async shutdown(): Promise<void> {
-    if (this.closed) return;
+  shutdown(): Promise<void> {
+    return this.shutdownPromise ??= this.stop();
+  }
+
+  private async stop(): Promise<void> {
     this.stopping = true;
-    this.closed = true;
     const child = this.child;
-    if (!child) return;
+    if (!child) {
+      this.closed = true;
+      return;
+    }
+    let acknowledged = false;
     try {
       await this.send(
         {
@@ -159,11 +174,13 @@ export class ChildProcessTransport {
         },
         1000,
       );
+      acknowledged = true;
     } catch {
       // fall through to termination
     }
+    this.closed = true;
     await new Promise<void>((resolve) => {
-      if (child.exitCode !== null) return resolve();
+      if (child.exitCode !== null || child.signalCode !== null) return resolve();
       const timer = setTimeout(() => {
         child.kill("SIGKILL");
         resolve();
@@ -172,7 +189,7 @@ export class ChildProcessTransport {
         clearTimeout(timer);
         resolve();
       });
-      child.kill("SIGTERM");
+      if (!acknowledged) child.kill("SIGTERM");
     });
   }
 
@@ -273,50 +290,50 @@ export class ChildProcessTransport {
   }
 
   private onLine(line: string): void {
+    if (this.closed) return;
     let message: unknown;
     try {
       message = JSON.parse(line);
     } catch {
-      const error = new KernelError("E_PROTOCOL", "extension emitted malformed JSON");
-      this.failAll(error);
-      this.reportCrash(error);
-      try { this.child?.kill("SIGTERM"); } catch { /* already gone */ }
+      this.failProtocol("extension emitted malformed JSON");
       return;
     }
-    if (!message || typeof message !== "object") return;
-
-    const candidate = message as Partial<RpcResponse> & {
+    const candidate = message as (Partial<RpcResponse> & {
       method?: string;
       params?: { type?: string; data?: Record<string, unknown> };
-    };
+    }) | null;
 
-    if (candidate.method === "$/event") {
-      if (candidate.params?.type) {
-        this.options.onEvent?.(candidate.params.type, candidate.params.data ?? {});
-      }
+    if (candidate?.jsonrpc === "2.0" && candidate.method === "$/event" && !("id" in candidate) &&
+        typeof candidate.params?.type === "string") {
+      this.options.onEvent?.(candidate.params.type, candidate.params.data ?? {});
       return;
     }
 
-    if (typeof candidate.id !== "string") return;
-    const pending = this.pending.get(candidate.id);
+    if (!isRpcResponse(message)) {
+      this.failProtocol("malformed extension response");
+      return;
+    }
+    const pending = this.pending.get(message.id);
     if (!pending) return;
     pending.cleanup();
-
-    if ("error" in candidate && candidate.error) {
+    if ("error" in message) {
       pending.reject(
         new KernelError(
-          candidate.error.code as RpcErrorCode,
-          candidate.error.message,
-          { details: candidate.error.data, retryable: candidate.error.retryable },
+          message.error.code,
+          message.error.message,
+          { details: message.error.data, retryable: message.error.retryable },
         ),
       );
       return;
     }
-    if ("result" in candidate && candidate.result?.ok) {
-      pending.resolve(candidate.result.value);
-      return;
-    }
-    pending.reject(new KernelError("E_PROTOCOL", "malformed extension response"));
+    pending.resolve(message.result.value);
+  }
+
+  private failProtocol(message: string): void {
+    const error = new KernelError("E_INVALID_RESULT", message);
+    this.failAll(error);
+    this.reportCrash(error);
+    try { this.child?.kill("SIGTERM"); } catch { /* already gone */ }
   }
 
   private failAll(error: Error): void {
@@ -368,10 +385,16 @@ export function serveProcessModule(module: KernelModule): void {
     if (!message || message.jsonrpc !== "2.0" || typeof message.method !== "string") return;
 
     if (message.method === "$/shutdown") {
-      void module.shutdown().finally(() => {
-        respond(message.id, { ok: true, value: null });
-        setTimeout(() => process.exit(0), 10);
-      });
+      void Promise.resolve().then(() => module.shutdown()).then(
+        () => {
+          respond(message.id, { ok: true, value: null });
+          setTimeout(() => process.exit(0), 10);
+        },
+        (error: unknown) => {
+          respondError(message.id, errorCode(error), errorMessage(error));
+          setTimeout(() => process.exit(1), 10);
+        },
+      );
       return;
     }
 

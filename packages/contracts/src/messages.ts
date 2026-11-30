@@ -101,6 +101,23 @@ export function isRpcRequest(value: unknown): value is RpcRequest {
   );
 }
 
+export function isRpcResponse(value: unknown): value is RpcResponse {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const candidate = value as Partial<RpcResultEnvelope & RpcErrorEnvelope>;
+  if (candidate.jsonrpc !== "2.0" || typeof candidate.id !== "string" || "method" in candidate) {
+    return false;
+  }
+  if ("result" in candidate) {
+    const result = candidate.result;
+    return !("error" in candidate) && !!result && typeof result === "object" &&
+      result.ok === true && Object.hasOwn(result, "value");
+  }
+  const error = candidate.error;
+  return !!error && typeof error === "object" && RPC_ERROR_CODES.includes(error.code) &&
+    typeof error.message === "string" &&
+    (error.retryable === undefined || typeof error.retryable === "boolean");
+}
+
 export function makeRequest(
   id: string,
   method: string,

@@ -33,6 +33,7 @@ readline.on("line", (line) => {
     return;
   }
   if (request.method === "$/shutdown") {
+    send({ jsonrpc: "2.0", method: "$/event", params: { type: "shutdown.received" } });
     send({ jsonrpc: "2.0", id: request.id, result: { ok: true, value: null } });
     setTimeout(() => process.exit(0), 5);
     return;
@@ -41,6 +42,24 @@ readline.on("line", (line) => {
   if (!initialized) return;
   if (process.env.SELF_RPC_MODE === "crash") process.exit(23);
   if (process.env.SELF_RPC_MODE === "timeout") return;
+  if (process.env.SELF_RPC_MODE === "invalid-json") {
+    process.stdout.write("{\n");
+    return;
+  }
+  if (process.env.SELF_RPC_MODE === "invalid-exit" || process.env.SELF_RPC_MODE === "partial-exit") {
+    const frame = process.env.SELF_RPC_MODE === "invalid-exit" ? "{\n" : "{";
+    process.stdout.write(frame, () => process.exit(23));
+    return;
+  }
+  if (process.env.SELF_RPC_MODE === "wrong-version" || process.env.SELF_RPC_MODE === "invalid-result") {
+    const wrongVersion = process.env.SELF_RPC_MODE === "wrong-version";
+    send({
+      jsonrpc: wrongVersion ? "1.0" : "2.0",
+      id: request.id,
+      result: { ok: wrongVersion ? true : "true", value: { kind: "allow" } },
+    });
+    return;
+  }
   if (process.env.SELF_RPC_MODE === "oversize") {
     send({
       jsonrpc: "2.0",
