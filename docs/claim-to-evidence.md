@@ -21,7 +21,7 @@ Machine-readable records:
 - `evidence/platform-comparison.json` — digest comparison and protected-trace comparison;
 - `evidence/experiments/experiment-b.json` — Experiment B: three matched gated/ungated pairs on one machine, a real SQLite milestone advance, 14/14 invariants, in-process ES256 review transport, no tool executor and single-run samples;
 - `evidence/experiments/experiment-c.json` — Experiment C: live pre-request provider and model routing on the installed OpenCode CLI v2.0.31; 2 declared task classes, but at record time only the local `local-omlx` model was served, so both lanes resolve to it; deny-all verified via `session.get`; 2/2 lanes and 7/7 zero-funded negative controls passed; gate probes are in-process and separate from generation, with no cross-provider or second-model live claim;
-- `evidence/opencode-native/latest.json` — OpenCode SDK v2.4.3 native custom-tool marker: 5 decision cases, 6 bridged cases, 3 fault cases and a same-provider routing control.
+- `evidence/opencode-native/latest.json` — OpenCode SDK v2.4.3 native custom-tool marker: 5 decision cases each bridged to a kernel decision, a separate configured-deny control, 3 fault cases and a same-provider routing control.
 
 All three demo traces contain the same ordered protected events:
 
