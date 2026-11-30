@@ -43,6 +43,6 @@ npm run evidence:check -- --container ../self-kernel-research/evidence/linux-con
 
 Experiment A3 records the installed CLI path: the CLI loads the bridge plugin, a gated allow executes a real effect, a gated deny preserves its sentinel, an ungated control executes the same command, and four transport faults deny with zero effect.
 
-Experiment B records three matched gated/ungated pairs on one machine: a real SQLite milestone advance, 14/14 invariants, an in-process ES256 review transport, no tool executor and single-run samples. Experiment B3 records 30 two-machine advance pairs plus a reject control over SSH-forwarded mTLS, with a derived outbox executor, after-advance and pending-kill crashes, and one idempotency-keyed sink row per pair.
+Experiment B records three matched gated/ungated pairs on one machine: a real SQLite milestone advance, 14/14 invariants, an in-process ES256 review transport, no tool executor and single-run samples. Experiment B3 records 30 two-machine advance pairs plus a reject control over SSH-forwarded mTLS, with a derived outbox executor, after-advance and pending-kill crashes, and one applied idempotency-keyed effect per pair; duplicate deliveries are recorded separately.
 
 Experiment C records live pre-request provider and model routing on the installed OpenCode CLI v2.0.31; the two declared task classes resolved to two distinct local models, and the host-recorded effective metadata matched each route. Fixture mode is plumbing evidence only, not live evidence, and no remote cloud-provider live claim is made.

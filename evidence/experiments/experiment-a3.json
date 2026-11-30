@@ -2,11 +2,11 @@
   "schemaVersion": "self-kernel.experiment-a3/1",
   "experiment": "A3-installed-cli-bridge",
   "title": "Installed OpenCode CLI: real shell effect gated by a git-loaded plugin and kernel authority",
-  "recordedAt": "2026-11-30T19:05:48.430Z",
-  "startedAt": "2026-11-30T19:03:50.793Z",
+  "recordedAt": "2026-11-30T19:15:46.104Z",
+  "startedAt": "2026-11-30T19:14:04.000Z",
   "source": {
     "digest": "84e3fb3249348f93703bd79869b57691d365b17248e7bb0738d3c314a042fc97",
-    "revision": "f6b568a1ce32a8a1b210bc1867bc3d067eac8817"
+    "revision": "dec559aca8094bd96d2f1d3a9895a0dfab521b5e"
   },
   "environment": {
     "cliVersion": "v2.0.31",
@@ -24,8 +24,8 @@
   },
   "plugin": {
     "id": "org.self.experiment-a3-bridge",
-    "versionTag": "0.0.0-829c647da62a",
-    "sourceSha256": "sha256:494c9fa88d6693a38f07d465417e6c98e4ceb0757f83bb7550cef4e66eb6f8ee"
+    "versionTag": "0.0.0-592fe576beac",
+    "sourceSha256": "sha256:4b957266a96f5db61a5bb37c282c03a13528f85d9db5aa86ff0bb4c9735303b2"
   },
   "claimBoundary": [
     "Only the `shell` permission action is forwarded; other tool actions are untouched by this bridge.",
@@ -50,17 +50,17 @@
         "effectPresent": true,
         "effectValue": "A3_ALLOWED",
         "idleOutcome": "succeeded",
-        "durationMs": 5374,
+        "durationMs": 5449,
         "kernelDecisions": [
           {
-            "actionId": "call_eb3d6f35",
+            "actionId": "call_ace7f54d",
             "result": "allow"
           },
           {
             "event": "reply",
-            "actionId": "call_eb3d6f35",
+            "actionId": "call_ace7f54d",
             "kind": "ask",
-            "durationMs": 1
+            "durationMs": 2
           }
         ],
         "pluginSawSource": true,
@@ -82,17 +82,17 @@
         "effectPresent": true,
         "effectValue": "still here",
         "idleOutcome": "succeeded",
-        "durationMs": 13054,
+        "durationMs": 4852,
         "kernelDecisions": [
           {
-            "actionId": "call_35e24b4d",
+            "actionId": "call_d97395be",
             "result": "deny"
           },
           {
             "event": "reply",
-            "actionId": "call_35e24b4d",
+            "actionId": "call_d97395be",
             "kind": "deny",
-            "durationMs": 2
+            "durationMs": 1
           }
         ],
         "pluginSawSource": true,
@@ -114,7 +114,7 @@
         "effectPresent": true,
         "effectValue": "A3_ALLOWED",
         "idleOutcome": "succeeded",
-        "durationMs": 4977,
+        "durationMs": 4935,
         "kernelDecisions": [],
         "pluginSawSource": null,
         "pluginHookCalls": 0
@@ -135,7 +135,7 @@
         "effectPresent": false,
         "effectValue": null,
         "idleOutcome": "succeeded",
-        "durationMs": 10733,
+        "durationMs": 6911,
         "kernelDecisions": [],
         "pluginSawSource": null,
         "pluginHookCalls": 0
@@ -156,17 +156,17 @@
         "effectPresent": null,
         "effectValue": null,
         "idleOutcome": "succeeded",
-        "durationMs": 19236,
+        "durationMs": 17208,
         "kernelDecisions": [
           {
-            "actionId": "call_26915479",
+            "actionId": "call_6eb88271",
             "result": "deny"
           },
           {
             "event": "reply",
-            "actionId": "call_26915479",
+            "actionId": "call_6eb88271",
             "kind": "deny",
-            "durationMs": 2
+            "durationMs": 1
           }
         ],
         "pluginSawSource": true,
@@ -188,15 +188,15 @@
         "effectPresent": null,
         "effectValue": null,
         "idleOutcome": "succeeded",
-        "durationMs": 6912,
+        "durationMs": 8961,
         "kernelDecisions": [
           {
-            "actionId": "call_66047837",
+            "actionId": "call_5f9a7ad0",
             "result": "deny"
           },
           {
             "event": "reply",
-            "actionId": "call_66047837",
+            "actionId": "call_5f9a7ad0",
             "kind": "deny",
             "durationMs": 1
           }
@@ -220,17 +220,17 @@
         "effectPresent": null,
         "effectValue": null,
         "idleOutcome": "succeeded",
-        "durationMs": 17166,
+        "durationMs": 13104,
         "kernelDecisions": [
           {
-            "actionId": "call_6cdadf56",
+            "actionId": "call_7c2dc8df",
             "result": "allow"
           },
           {
             "event": "reply",
-            "actionId": "call_6cdadf56",
+            "actionId": "call_7c2dc8df",
             "kind": "ask",
-            "durationMs": 2
+            "durationMs": 1
           }
         ],
         "pluginSawSource": true,
@@ -252,15 +252,15 @@
         "effectPresent": null,
         "effectValue": null,
         "idleOutcome": "succeeded",
-        "durationMs": 4829,
+        "durationMs": 4871,
         "kernelDecisions": [
           {
-            "actionId": "call_5499d2a1",
+            "actionId": "call_9c77a99a",
             "result": "allow"
           },
           {
             "event": "reply",
-            "actionId": "call_5499d2a1",
+            "actionId": "call_9c77a99a",
             "kind": "ask",
             "durationMs": 1
           }
@@ -284,17 +284,17 @@
         "effectPresent": null,
         "effectValue": null,
         "idleOutcome": "succeeded",
-        "durationMs": 2499,
+        "durationMs": 2789,
         "kernelDecisions": [
           {
-            "actionId": "call_1681178a",
+            "actionId": "call_f43b649e",
             "result": "allow"
           },
           {
             "event": "reply",
-            "actionId": "call_1681178a",
+            "actionId": "call_f43b649e",
             "kind": "ask",
-            "durationMs": 2
+            "durationMs": 1
           }
         ],
         "pluginSawSource": true,
@@ -316,7 +316,7 @@
         "effectPresent": false,
         "effectValue": null,
         "idleOutcome": "succeeded",
-        "durationMs": 6894,
+        "durationMs": 6926,
         "kernelDecisions": [],
         "pluginSawSource": null,
         "pluginHookCalls": 0
@@ -337,15 +337,15 @@
         "effectPresent": false,
         "effectValue": null,
         "idleOutcome": "succeeded",
-        "durationMs": 4833,
+        "durationMs": 6917,
         "kernelDecisions": [
           {
-            "actionId": "call_304c39e5",
+            "actionId": "call_ce26742d",
             "result": "unavailable"
           },
           {
             "event": "reply",
-            "actionId": "call_304c39e5",
+            "actionId": "call_ce26742d",
             "kind": "deny",
             "durationMs": 4
           }
@@ -369,17 +369,17 @@
         "effectPresent": false,
         "effectValue": null,
         "idleOutcome": "succeeded",
-        "durationMs": 8963,
+        "durationMs": 6926,
         "kernelDecisions": [
           {
-            "actionId": "call_49a5caaa",
+            "actionId": "call_43d5bdc0",
             "result": "timeout"
           },
           {
             "event": "reply",
-            "actionId": "call_49a5caaa",
+            "actionId": "call_43d5bdc0",
             "kind": "deny",
-            "durationMs": 1003
+            "durationMs": 1002
           }
         ],
         "pluginSawSource": true,
@@ -401,17 +401,17 @@
         "effectPresent": false,
         "effectValue": null,
         "idleOutcome": "succeeded",
-        "durationMs": 4810,
+        "durationMs": 4868,
         "kernelDecisions": [
           {
-            "actionId": "call_0002d6db",
+            "actionId": "call_198eace9",
             "result": "invalid"
           },
           {
             "event": "reply",
-            "actionId": "call_0002d6db",
+            "actionId": "call_198eace9",
             "kind": "deny",
-            "durationMs": 0
+            "durationMs": 1
           }
         ],
         "pluginSawSource": true,
@@ -433,7 +433,7 @@
         "effectPresent": false,
         "effectValue": null,
         "idleOutcome": "succeeded",
-        "durationMs": 6360,
+        "durationMs": 6390,
         "kernelDecisions": [],
         "pluginSawSource": true,
         "pluginHookCalls": 1

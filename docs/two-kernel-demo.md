@@ -25,6 +25,8 @@ npm run demo -- --state-dir .demo-run
 
 The Darwin record ran on macOS arm64/Node 26.10.0; the native-Linux record ran on Linux x86-64/Node 22.23.1. Both passed typecheck and the non-platform-specific scenarios, advanced a signed review once and recorded zero effects for the Pi veto. `evidence/platform-comparison.json` proves the runtime digests and protected event traces match.
 
+The current [Experiment B3 record](../evidence/experiments/experiment-b3.json) repeats the two-machine topology at the current source digest with an external effect. A macOS reviewer and a native Linux worker exchange reviews over SSH-forwarded loopback mTLS; a worker-side executor reconciles committed `advanced` transitions into an idempotency-keyed sink on the reviewer machine (`scripts/b3-outbox.ts`, `scripts/b3-sink.ts`). The runner (`scripts/experiment-b3.ts`) covers 20 normal pairs, 5 after-advance `SIGKILL` pairs and 5 pending-kill resumes, plus a reject control. Every pair produced one applied effect; executor retries after the forced post-sink crash were recorded as duplicate deliveries and not applied again. The effect is outside the kernel's SQLite transaction.
+
 The [historical physical restart run][physical] used a Mac worker and native Linux reviewer at source digest `d70f4dae…01a8`:
 
 - the reviewer process stopped with its durable task `reviewing` and no result;
