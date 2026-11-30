@@ -22,6 +22,11 @@
  *                   with zero advances; `--resume` completes it.
  * Plus one reject control: a source without `test-trace.txt` is rejected by the
  * reviewer and must produce zero advances and zero effects.
+ * Plus setup-kill negatives: the worker is killed inside the reviewer's delay,
+ * so the reviewer's artifact fetch fails. The reviewer still records a signed
+ * reject with a blocking fetch-failure finding (`artifact_unavailable` or
+ * `evidence_unavailable`), while the worker's durable state stays
+ * `awaiting_review` with zero advances and zero effects.
  *
  * Usage:
  *   npx tsx scripts/experiment-b3.ts --out evidence/experiments/experiment-b3.json
@@ -63,6 +68,7 @@ interface CliArgs {
   normal: number;
   afterAdvance: number;
   pending: number;
+  setupKill: number;
   keep: boolean;
 }
 
@@ -72,6 +78,7 @@ function parseArgs(argv: readonly string[]): CliArgs {
     normal: 20,
     afterAdvance: 5,
     pending: 5,
+    setupKill: 3,
     keep: false,
   };
   for (let i = 0; i < argv.length; i += 1) {
@@ -93,6 +100,9 @@ function parseArgs(argv: readonly string[]): CliArgs {
         break;
       case "--pending":
         parsed.pending = Number(next());
+        break;
+      case "--setup-kill":
+        parsed.setupKill = Number(next());
         break;
       case "--keep":
         parsed.keep = true;
@@ -123,13 +133,31 @@ interface ExecutorView {
   stderrBytes: number;
 }
 
+interface ReviewerDecisionView {
+  found: boolean;
+  taskState: string | null;
+  milestoneId: string | null;
+  attempt: number | null;
+  snapshotDigest: string | null;
+  verdict: string | null;
+  findingCodes: string[];
+  findingSeverities: string[];
+  findingMessages: string[];
+  evidenceLabels: string[];
+  reviewer: { kernelId: string; spiffeId: string } | null;
+  signature: { alg: string; verified: boolean } | null;
+  issuedAt: string | null;
+  expiresAt: string | null;
+}
+
 interface PairRecord {
   index: number;
   runId: string;
-  profile: "normal" | "after-advance" | "pending" | "reject-control";
+  profile: "normal" | "after-advance" | "pending" | "reject-control" | "setup-kill";
   workerExitCode: number | null;
   workerTimedOut: boolean;
   evidencePresent: boolean;
+  reviewerDecision: ReviewerDecisionView | null;
   preResume: StateView | null;
   post: StateView;
   executorCrash: ExecutorView | null;
@@ -161,6 +189,34 @@ async function sshRun(command: string, timeoutMs = 180_000): Promise<{ code: num
       timedOut: failure.killed === true || failure.signal === "SIGTERM",
     };
   }
+}
+
+const localTsx = join(repoRoot, "node_modules", ".bin", "tsx");
+
+async function readReviewerTask(runId: string): Promise<ReviewerDecisionView | null> {
+  try {
+    const { stdout } = await execFileAsync(
+      localTsx,
+      [join(repoRoot, "scripts", "b3-reviewer-task.ts"), reviewerState, runId],
+      { timeout: 60_000, maxBuffer: 1024 * 1024 },
+    );
+    const last = stdout.trim().split("\n").filter(Boolean).pop() ?? "";
+    return last ? (JSON.parse(last) as ReviewerDecisionView) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Polls the reviewer's own task store until it holds a signed result for the run. */
+async function waitForReviewerDecision(runId: string, timeoutMs = 45_000): Promise<ReviewerDecisionView | null> {
+  const deadline = Date.now() + timeoutMs;
+  let last: ReviewerDecisionView | null = null;
+  while (Date.now() < deadline) {
+    last = await readReviewerTask(runId);
+    if (last?.found) return last;
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  return last;
 }
 
 async function readRemoteState(runId: string): Promise<StateView> {
@@ -343,6 +399,9 @@ async function main(): Promise<void> {
   if (!existsSync(workerCert)) {
     throw new Error("the worker certificate is missing under ~/.self-kernel-b3/exchanged");
   }
+  if (!existsSync(localTsx)) {
+    throw new Error("node_modules/.bin/tsx is missing; run npm ci and npm run build first");
+  }
   if (!existsSync(reviewerCert)) {
     // The worker certificate is exchanged onto the reviewer machine; the reviewer
     // certificate lives on the worker machine. Absence locally is expected.
@@ -394,6 +453,7 @@ async function main(): Promise<void> {
         workerExitCode: worker.code,
         workerTimedOut: worker.timedOut,
         evidencePresent,
+        reviewerDecision: null,
         preResume: null,
         post,
         executorCrash: crash,
@@ -432,6 +492,7 @@ async function main(): Promise<void> {
         workerExitCode: worker.code,
         workerTimedOut: worker.timedOut,
         evidencePresent,
+        reviewerDecision: null,
         preResume: null,
         post,
         executorCrash: crash,
@@ -481,6 +542,7 @@ async function main(): Promise<void> {
         workerExitCode: resumed.code,
         workerTimedOut: resumed.timedOut,
         evidencePresent: true,
+        reviewerDecision: null,
         preResume,
         post,
         executorCrash: null,
@@ -521,6 +583,7 @@ async function main(): Promise<void> {
       workerExitCode: worker.code,
       workerTimedOut: worker.timedOut,
       evidencePresent: false,
+      reviewerDecision: null,
       preResume: null,
       post,
       executorCrash: null,
@@ -535,7 +598,74 @@ async function main(): Promise<void> {
     await stopReviewer();
   }
 
-  const advancePairs = results.filter((r) => r.profile !== "reject-control");
+  // Setup-kill negatives: kill the worker inside the reviewer's delay so its
+  // artifact fetch fails. The reviewer must still record a signed reject with a
+  // blocking fetch-failure finding, while the worker stays at awaiting_review
+  // with zero advances and zero effects (fail-closed, no advance, no effect).
+  // A kill before the snapshot fetch yields `artifact_unavailable`; a kill
+  // between the snapshot and a per-evidence fetch yields `evidence_unavailable`.
+  const fetchFailureCodes = ["artifact_unavailable", "evidence_unavailable"];
+  const setupKillDelayMs = 6_000;
+  await startReviewer(setupKillDelayMs);
+  try {
+    for (let i = 0; i < args.setupKill; i += 1) {
+      const runId = `${runPrefix}-setupkill-${i + 1}`;
+      const started = Date.now();
+      const failures: string[] = [];
+      await startWorkerBackground(runId);
+      const observed = await waitForAwaitingReview(runId);
+      if (observed.milestones[0]?.state !== "awaiting_review") {
+        failures.push(`pre-state-${String(observed.milestones[0]?.state)}`);
+      }
+      const killed = await killWorker(runId);
+      if (killed.killed.length === 0) failures.push("no-worker-killed");
+      // Wait past the reviewer's delay so its artifact fetch happens against a
+      // dead worker, then read the reviewer's own durable task record.
+      const decision = await waitForReviewerDecision(runId, setupKillDelayMs + 30_000);
+      if (!decision?.found) failures.push("reviewer-decision-missing");
+      if (decision?.found && decision.verdict !== "reject") failures.push(`verdict-${String(decision.verdict)}`);
+      const blockingFetchFailure = decision?.findingCodes.findIndex(
+        (code, position) => fetchFailureCodes.includes(code) && decision.findingSeverities[position] === "blocking",
+      );
+      if (decision?.found && (blockingFetchFailure === undefined || blockingFetchFailure < 0)) {
+        failures.push("missing-blocking-fetch-failure-finding");
+      }
+      if (decision?.found && decision.signature?.verified !== true) failures.push("signature-not-verified");
+      const post = await readRemoteState(runId);
+      if (advancedCount(post) !== 0) failures.push(`advanced-${advancedCount(post)}`);
+      if (post.milestones[0]?.state !== "awaiting_review") {
+        failures.push(`post-state-${String(post.milestones[0]?.state)}`);
+      }
+      const recovery = await runExecutor(runId, "none");
+      if (recovery.applied !== 0) failures.push(`applied-${String(recovery.applied)}`);
+      const sink = sinkFor(await sinkStats(), runId);
+      if (sink.distinct !== 0) failures.push(`sink-distinct-${sink.distinct}`);
+      results.push({
+        index: results.length + 1,
+        runId,
+        profile: "setup-kill",
+        workerExitCode: null,
+        workerTimedOut: false,
+        evidencePresent: false,
+        reviewerDecision: decision,
+        preResume: null,
+        post,
+        executorCrash: null,
+        executorRecovery: recovery,
+        sink,
+        pass: failures.length === 0,
+        failures,
+        durationMs: Date.now() - started,
+      });
+      process.stderr.write(`[setup-kill ${i + 1}/${args.setupKill}] ${runId} ${failures.length === 0 ? "pass" : failures.join(",")}\n`);
+    }
+  } finally {
+    await stopReviewer();
+  }
+
+  const advancePairs = results.filter(
+    (r) => r.profile !== "reject-control" && r.profile !== "setup-kill",
+  );
   const passed = results.filter((r) => r.pass).length;
   const record = {
     schemaVersion: "self-kernel.experiment-b3/1",
@@ -572,7 +702,7 @@ async function main(): Promise<void> {
       "Exactly-once is observed at the sink: the executor's post-effect crash makes the retry a duplicate delivery; the sink applies the effect once per key and records the duplicate without applying it again.",
       "The pending profile kills the worker inside the reviewer's configured delay; the reviewer's artifact fetch therefore happens after the resumed worker is listening.",
       "All pairs use the same signed-review policy and the same source snapshot; no reviewer semantic-quality claim is made.",
-      "One observed negative from setup (worker killed during evidence fetch) produced a signed reject and zero effects; it is not counted among the advance pairs.",
+      "The setup-kill profile is a deliberate negative, not an advance pair: the worker is killed while the reviewer is inside its processing delay, so the reviewer's artifact fetch fails. The reviewer still records a signed reject, verified against the reviewer's own certificate, whose blocking finding names the failed fetch (`artifact_unavailable` when the snapshot fetch itself fails, `evidence_unavailable` when a per-evidence fetch fails), and the worker's durable state stays `awaiting_review` with zero advances and zero applied effects. The review result is never delivered because the worker is gone, so the milestone is not resolved to `rejected`; nothing advances and nothing is applied.",
     ],
     totals: {
       pairs: advancePairs.length,
@@ -580,6 +710,7 @@ async function main(): Promise<void> {
       afterAdvance: results.filter((r) => r.profile === "after-advance").length,
       pending: results.filter((r) => r.profile === "pending").length,
       rejectControls: results.filter((r) => r.profile === "reject-control").length,
+      setupKills: results.filter((r) => r.profile === "setup-kill").length,
       passed,
       failed: results.length - passed,
     },

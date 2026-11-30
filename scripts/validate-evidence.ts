@@ -426,11 +426,14 @@ async function validateExperimentB3(root: string, expectedDigest: string, failur
   const report = await readExperimentReport(root, EXPERIMENT_B3_PATH, "experiment B3", failures);
   if (!report) return;
   const pairs: Array<Record<string, any>> = Array.isArray(report.pairs) ? report.pairs : [];
-  const advance = pairs.filter((entry) => entry.profile !== "reject-control");
+  const nonAdvance = (entry: Record<string, any>): boolean =>
+    entry.profile === "reject-control" || entry.profile === "setup-kill";
+  const advance = pairs.filter((entry) => !nonAdvance(entry));
   const normal = pairs.filter((entry) => entry.profile === "normal");
   const after = pairs.filter((entry) => entry.profile === "after-advance");
   const pending = pairs.filter((entry) => entry.profile === "pending");
   const reject = pairs.filter((entry) => entry.profile === "reject-control");
+  const setupKill = pairs.filter((entry) => entry.profile === "setup-kill");
   const advanced = (entry: Record<string, any>): number => entry?.post?.advanced?.length ?? -1;
   const checks: Array<[boolean, string]> = [
     [report.schemaVersion === EXPERIMENT_B3_SCHEMA_VERSION && report.experiment === "B3-two-machine-outbox-crash",
@@ -438,7 +441,8 @@ async function validateExperimentB3(root: string, expectedDigest: string, failur
     [report.source?.digest === expectedDigest, "source digest is stale"],
     [report.totals?.pairs === advance.length && advance.length >= 30, "fewer than thirty advance pairs"],
     [report.totals?.normal === 20 && report.totals?.afterAdvance === 5 && report.totals?.pending === 5 &&
-      report.totals?.rejectControls === 1, "the profile counts differ from the declared matrix"],
+      report.totals?.rejectControls === 1 && report.totals?.setupKills === setupKill.length &&
+      setupKill.length >= 3, "the profile counts differ from the declared matrix"],
     [report.totals?.passed === pairs.length && report.totals?.failed === 0, "a pair did not pass"],
     [pairs.every((entry) => entry.pass === true && Array.isArray(entry.failures) && entry.failures.length === 0),
       "a pair records failures"],
@@ -456,6 +460,20 @@ async function validateExperimentB3(root: string, expectedDigest: string, failur
     [reject.length === 1 && reject.every((entry) => entry.workerExitCode !== 0 && advanced(entry) === 0 &&
       entry.sink?.distinct === 0 && entry.executorRecovery?.applied === 0),
     "the reject control advanced or produced an effect"],
+    [setupKill.length >= 3 && setupKill.every((entry) => {
+      const decision = entry.reviewerDecision;
+      const codes: string[] = Array.isArray(decision?.findingCodes) ? decision.findingCodes : [];
+      const severities: string[] = Array.isArray(decision?.findingSeverities) ? decision.findingSeverities : [];
+      const blockingFetchFailure = codes.findIndex(
+        (code, position) =>
+          (code === "artifact_unavailable" || code === "evidence_unavailable") && severities[position] === "blocking",
+      );
+      return decision?.found === true && decision.verdict === "reject" && blockingFetchFailure >= 0 &&
+        decision.signature?.verified === true && decision.signature?.alg === "ES256" &&
+        decision.reviewer?.kernelId === "reviewer-1" &&
+        entry.post?.milestones?.[0]?.state === "awaiting_review" && advanced(entry) === 0 &&
+        entry.sink?.distinct === 0 && entry.executorRecovery?.applied === 0;
+    }), "a setup-kill negative did not record a verified signed reject with zero effects"],
     [Array.isArray(report.transport?.forwards) && report.transport.forwards.some((line: string) => line.includes("9443")) &&
       report.transport.forwards.some((line: string) => line.includes("9444")) &&
       report.transport.forwards.some((line: string) => line.includes("18080")),
