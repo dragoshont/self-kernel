@@ -4,7 +4,7 @@ Evidence cutoff: 2026-11-30. An executed claim must name a revision, command or 
 
 ## Current paired runtime evidence
 
-Source digest: `84e3fb3249348f93703bd79869b57691d365b17248e7bb0738d3c314a042fc97` over `package.json`, `package-lock.json`, `tsconfig.base.json`, `tsconfig.json`, `vitest.config.ts` and `packages/` / `scripts/`.
+Source digest: `385c09b7083f3c657c4bd21c65990d2957cb1c92b84f26a541e0d66cbfa8a620` over `package.json`, `package-lock.json`, `tsconfig.base.json`, `tsconfig.json`, `vitest.config.ts` and `packages/` / `scripts/`.
 
 | Record | Environment | Typecheck | Conformance suite | Loopback review demo |
 |---|---|---:|---:|---|
@@ -55,7 +55,7 @@ No Kubernetes or Flux resource was changed, no public service port was opened, a
 
 ### Current two-machine effect run (Experiment B3)
 
-Experiment B3 repeats the Mac reviewer / Linux worker topology at source digest `84e3fb3249348f93703bd79869b57691d365b17248e7bb0738d3c314a042fc97` with 30 advance pairs and one reject control. Review and effect both cross the machine boundary over SSH-forwarded loopback mTLS (`-L 9443`, `-R 9444`, `-R 18080`).
+Experiment B3 repeats the Mac reviewer / Linux worker topology at source digest `385c09b7083f3c657c4bd21c65990d2957cb1c92b84f26a541e0d66cbfa8a620` with 30 advance pairs and one reject control. Review and effect both cross the machine boundary over SSH-forwarded loopback mTLS (`-L 9443`, `-R 9444`, `-R 18080`).
 
 | Profile | Pairs | Executed result |
 |---|---:|---|
@@ -83,7 +83,7 @@ The external effect is derived by a separate executor that reconciles committed 
 | Two adapter fixtures agree on one policy | Pi-shaped and OpenCode-shaped fixtures reach the expected kernel decisions on five shared inputs | C09-20/C09-21/C09-22 in `opencode-adapter.test.ts` on all three profiles | Kernel adapter parity for one rule; no installed-harness integration |
 | OpenCode's native permission API agrees on five decisions | In-process OpenCode SDK 2.4.3 returned the same decisions via `ctx.permission.assert` | C09-23 in `opencode-native.test.ts` compares against `fixtures/opencode-native-record.json` | Native assertions were recorded out of band; only the kernel side exercised an instrumented executor |
 | A native OpenCode tool can be gated over kernel RPC | The same five cases produce the same native marker effects with and without the policy bridge. Native explicit denial stays final; unavailable, timed out and invalid kernel replies prevent the marker. | C09-25 and [C09-26 native record](../evidence/opencode-native/latest.json) | Pinned in-process SDK, a scripted provider, one named permission action and a single kernel-hosted policy. |
-| An installed OpenCode CLI enforces a kernel decision | CLI v2.0.31 loads the bridge plugin and blocks a denied shell command with `permission.rejected`, while an allowed command executes its real effect | Experiment A3 record; gated allow, gated deny, ungated control and four transport faults | One host, one fixed policy rule and a scripted prompt; the reviewer policy is not a semantic-quality claim |
+| An installed OpenCode CLI enforces a kernel decision | CLI v2.0.31 loads the bridge plugin and blocks a denied shell command with `permission.rejected`, while an allowed command executes its real effect | Experiment A3 record; gated allow, gated deny, ungated control and four transport faults | One host, one fixed policy rule and a scripted prompt; the reviewer policy is not a semantic-quality claim. An operator-observed concurrent-load run produced one late-deny; the retained record is an isolated 14/14 run |
 | A two-machine external effect is exactly-once at the sink | 30 pairs each produced one applied idempotency-keyed effect despite executor crashes, worker crashes and pending-kill resumes; duplicate deliveries were recorded but not applied | Experiment B3 record; normal, after-advance, pending and reject profiles | Derived outbox outside the kernel transaction; one sink implementation and one SSH-forwarded topology |
 | Resource budgets are bounded in-process | Queue, concurrency, rate, byte and timeout behavior is tested | C09-13 paired records | No cgroup, fuel, Wasm or hostile-native-code containment |
 | Observation cannot veto | Sink failure is isolated and cannot become policy authority | paired observation and contract-boundary tests | Best-effort telemetry only |

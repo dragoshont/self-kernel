@@ -27,7 +27,7 @@ The demo runs two logical kernels on one machine over mutual TLS. Look for `awai
 | [Two-machine gated effect](evidence/experiments/experiment-b3.json) | 30/30 advance pairs across a Mac reviewer and Linux worker over SSH-forwarded mTLS: 20 normal, 5 after-advance `SIGKILL`, 5 pending-kill resumes, plus a reject control. Every pair produced exactly one idempotency-keyed sink effect; the executor crash retries were recorded as duplicates. |
 | [Physical Mac–Linux restart][physical] (historical source digest `d70f4dae…`) | The Linux reviewer stopped with no result; the Mac worker timed out while still blocked. The resumed run used the same task, snapshot and attempt and advanced once over SSH-forwarded mTLS. |
 
-The current paired [source digest comparison](evidence/platform-comparison.json) uses `84e3fb3249348f93703bd79869b57691d365b17248e7bb0738d3c314a042fc97`. See the [conformance matrix](docs/conformance.md) for the scope of each test.
+The current paired [source digest comparison](evidence/platform-comparison.json) uses `385c09b7083f3c657c4bd21c65990d2957cb1c92b84f26a541e0d66cbfa8a620`. See the [conformance matrix](docs/conformance.md) for the scope of each test.
 
 [physical]: https://github.com/dragoshont/self-kernel-research/tree/82c3cf5/evidence/physical-mac-linux/2026-11-29-run2
 [container]: https://github.com/dragoshont/self-kernel-research/tree/82c3cf5/evidence/linux-container

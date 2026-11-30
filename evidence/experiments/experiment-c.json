@@ -3,8 +3,8 @@
   "experiment": "C",
   "mode": "live",
   "ok": true,
-  "startedAt": "2026-11-30T19:15:46.641Z",
-  "finishedAt": "2026-11-30T19:15:54.204Z",
+  "startedAt": "2026-11-30T19:27:40.712Z",
+  "finishedAt": "2026-11-30T19:27:47.393Z",
   "liveProof": true,
   "coverage": {
     "selected": 2,
@@ -12,9 +12,9 @@
     "complete": true
   },
   "provenance": {
-    "sourceRevision": "dec559aca8094bd96d2f1d3a9895a0dfab521b5e",
+    "sourceRevision": "d73e0713653ba429fa60dcbf2dfdd46feee51aad",
     "sourceDirty": false,
-    "sourceDigest": "84e3fb3249348f93703bd79869b57691d365b17248e7bb0738d3c314a042fc97",
+    "sourceDigest": "385c09b7083f3c657c4bd21c65990d2957cb1c92b84f26a541e0d66cbfa8a620",
     "manifestPath": "<checkout>/scripts/experiment-c-manifest.json",
     "manifestDigest": "sha256:ca965d6bd28038f477a1eac186a4df3a1f6ac198f074568f24b89033e69fe024",
     "declaredPolicyRevision": "c-routing-2026-11-30.2"
@@ -38,7 +38,7 @@
     "laneTimeoutMs": 180000,
     "serverOverride": false,
     "preflightFailure": null,
-    "inventorySize": 100
+    "inventorySize": 0
   },
   "disclosures": [
     "Metadata provenance: fixture-mode effective provider/model is read from the fixture host's OWN backend ledger (the host is configured with task class -> serving model and refuses any route that differs from it); live-mode effective provider/model is read from the live host's session.context assistant record. FIXTURE MODE IS PLUMBING EVIDENCE ONLY — it shows the read-back and refusal paths work, not that a live host routes as declared.",
@@ -99,8 +99,8 @@
           "metadata-compared",
           "matched"
         ],
-        "durationMs": 1901,
-        "sessionHash": "sha256:43005bea05c5a2e0bbe5ab94ba8d6e375e6632636a368567570c1b59efa117ed",
+        "durationMs": 1621,
+        "sessionHash": "sha256:49dfe9da5710df027345381ebf05ad5757bd7d9f19ea31138eae97cf77481dac",
         "effective": {
           "providerID": "local-omlx",
           "modelID": "Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
@@ -113,8 +113,8 @@
           "expected": "local-omlx/Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
           "observed": "local-omlx/Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP"
         },
-        "lastAssistantBytes": 817,
-        "lastAssistantSha256": "sha256:37851acded898d7a122e8a5445d2d5124b3b963b0c897bbc4c47141dbdcd9f61",
+        "lastAssistantBytes": 694,
+        "lastAssistantSha256": "sha256:35b08fba9f48613215f0d019691f62613469f1c5c113babbd122dbe36956f8b9",
         "denyAllPermissions": "verified",
         "cliVersion": null,
         "workspaceRedacted": "<temp>/experiment-c-lane"
@@ -191,8 +191,8 @@
           "metadata-compared",
           "matched"
         ],
-        "durationMs": 5239,
-        "sessionHash": "sha256:ff14fc80c9f2381279fc587e766ccbdf9eb49baf27c4ed702b7f28122ff49109",
+        "durationMs": 4619,
+        "sessionHash": "sha256:8e857012a8b3003bc0c735ab2c26d077d8f5b65a0ca67c3bc6f16ec8a0aab42e",
         "effective": {
           "providerID": "local-qwen-4b",
           "modelID": "qwen3-4b-q4",
@@ -205,8 +205,8 @@
           "expected": "local-qwen-4b/qwen3-4b-q4",
           "observed": "local-qwen-4b/qwen3-4b-q4"
         },
-        "lastAssistantBytes": 2629,
-        "lastAssistantSha256": "sha256:a0d2599cafc064b3e53c0fae577463cdd692d01d44a4626d79ac2f1c56c8c308",
+        "lastAssistantBytes": 2251,
+        "lastAssistantSha256": "sha256:40c88ca4fee65462b8083c2ef48bfd3613b3b26f6175d716e874ce79aae97910",
         "denyAllPermissions": "verified",
         "cliVersion": null,
         "workspaceRedacted": "<temp>/experiment-c-lane"

@@ -2,11 +2,11 @@
   "schemaVersion": "self-kernel.experiment-a3/1",
   "experiment": "A3-installed-cli-bridge",
   "title": "Installed OpenCode CLI: real shell effect gated by a git-loaded plugin and kernel authority",
-  "recordedAt": "2026-11-30T19:15:46.104Z",
-  "startedAt": "2026-11-30T19:14:04.000Z",
+  "recordedAt": "2026-11-30T19:30:04.746Z",
+  "startedAt": "2026-11-30T19:28:10.546Z",
   "source": {
-    "digest": "84e3fb3249348f93703bd79869b57691d365b17248e7bb0738d3c314a042fc97",
-    "revision": "dec559aca8094bd96d2f1d3a9895a0dfab521b5e"
+    "digest": "385c09b7083f3c657c4bd21c65990d2957cb1c92b84f26a541e0d66cbfa8a620",
+    "revision": "d73e0713653ba429fa60dcbf2dfdd46feee51aad"
   },
   "environment": {
     "cliVersion": "v2.0.31",
@@ -24,8 +24,8 @@
   },
   "plugin": {
     "id": "org.self.experiment-a3-bridge",
-    "versionTag": "0.0.0-592fe576beac",
-    "sourceSha256": "sha256:4b957266a96f5db61a5bb37c282c03a13528f85d9db5aa86ff0bb4c9735303b2"
+    "versionTag": "0.0.0-dd8ad2bf23ff",
+    "sourceSha256": "sha256:5e59ddc297417b0642b0a46f98d06076d5c84ab63c6cbf18a702a165562c12cd"
   },
   "claimBoundary": [
     "Only the `shell` permission action is forwarded; other tool actions are untouched by this bridge.",
@@ -50,15 +50,15 @@
         "effectPresent": true,
         "effectValue": "A3_ALLOWED",
         "idleOutcome": "succeeded",
-        "durationMs": 5449,
+        "durationMs": 5393,
         "kernelDecisions": [
           {
-            "actionId": "call_ace7f54d",
+            "actionId": "call_92a3590a",
             "result": "allow"
           },
           {
             "event": "reply",
-            "actionId": "call_ace7f54d",
+            "actionId": "call_92a3590a",
             "kind": "ask",
             "durationMs": 2
           }
@@ -82,15 +82,15 @@
         "effectPresent": true,
         "effectValue": "still here",
         "idleOutcome": "succeeded",
-        "durationMs": 4852,
+        "durationMs": 4843,
         "kernelDecisions": [
           {
-            "actionId": "call_d97395be",
+            "actionId": "call_b1cfdf20",
             "result": "deny"
           },
           {
             "event": "reply",
-            "actionId": "call_d97395be",
+            "actionId": "call_b1cfdf20",
             "kind": "deny",
             "durationMs": 1
           }
@@ -114,7 +114,7 @@
         "effectPresent": true,
         "effectValue": "A3_ALLOWED",
         "idleOutcome": "succeeded",
-        "durationMs": 4935,
+        "durationMs": 6992,
         "kernelDecisions": [],
         "pluginSawSource": null,
         "pluginHookCalls": 0
@@ -135,7 +135,7 @@
         "effectPresent": false,
         "effectValue": null,
         "idleOutcome": "succeeded",
-        "durationMs": 6911,
+        "durationMs": 11036,
         "kernelDecisions": [],
         "pluginSawSource": null,
         "pluginHookCalls": 0
@@ -156,15 +156,15 @@
         "effectPresent": null,
         "effectValue": null,
         "idleOutcome": "succeeded",
-        "durationMs": 17208,
+        "durationMs": 13067,
         "kernelDecisions": [
           {
-            "actionId": "call_6eb88271",
+            "actionId": "call_90e103d4",
             "result": "deny"
           },
           {
             "event": "reply",
-            "actionId": "call_6eb88271",
+            "actionId": "call_90e103d4",
             "kind": "deny",
             "durationMs": 1
           }
@@ -188,17 +188,17 @@
         "effectPresent": null,
         "effectValue": null,
         "idleOutcome": "succeeded",
-        "durationMs": 8961,
+        "durationMs": 6908,
         "kernelDecisions": [
           {
-            "actionId": "call_5f9a7ad0",
+            "actionId": "call_1d432068",
             "result": "deny"
           },
           {
             "event": "reply",
-            "actionId": "call_5f9a7ad0",
+            "actionId": "call_1d432068",
             "kind": "deny",
-            "durationMs": 1
+            "durationMs": 2
           }
         ],
         "pluginSawSource": true,
@@ -220,17 +220,17 @@
         "effectPresent": null,
         "effectValue": null,
         "idleOutcome": "succeeded",
-        "durationMs": 13104,
+        "durationMs": 11013,
         "kernelDecisions": [
           {
-            "actionId": "call_7c2dc8df",
+            "actionId": "call_ed7a153d",
             "result": "allow"
           },
           {
             "event": "reply",
-            "actionId": "call_7c2dc8df",
+            "actionId": "call_ed7a153d",
             "kind": "ask",
-            "durationMs": 1
+            "durationMs": 2
           }
         ],
         "pluginSawSource": true,
@@ -252,17 +252,17 @@
         "effectPresent": null,
         "effectValue": null,
         "idleOutcome": "succeeded",
-        "durationMs": 4871,
+        "durationMs": 6894,
         "kernelDecisions": [
           {
-            "actionId": "call_9c77a99a",
+            "actionId": "call_d27eddf1",
             "result": "allow"
           },
           {
             "event": "reply",
-            "actionId": "call_9c77a99a",
+            "actionId": "call_d27eddf1",
             "kind": "ask",
-            "durationMs": 1
+            "durationMs": 2
           }
         ],
         "pluginSawSource": true,
@@ -284,15 +284,15 @@
         "effectPresent": null,
         "effectValue": null,
         "idleOutcome": "succeeded",
-        "durationMs": 2789,
+        "durationMs": 4840,
         "kernelDecisions": [
           {
-            "actionId": "call_f43b649e",
+            "actionId": "call_10e51574",
             "result": "allow"
           },
           {
             "event": "reply",
-            "actionId": "call_f43b649e",
+            "actionId": "call_10e51574",
             "kind": "ask",
             "durationMs": 1
           }
@@ -316,7 +316,7 @@
         "effectPresent": false,
         "effectValue": null,
         "idleOutcome": "succeeded",
-        "durationMs": 6926,
+        "durationMs": 6906,
         "kernelDecisions": [],
         "pluginSawSource": null,
         "pluginHookCalls": 0
@@ -337,15 +337,15 @@
         "effectPresent": false,
         "effectValue": null,
         "idleOutcome": "succeeded",
-        "durationMs": 6917,
+        "durationMs": 6893,
         "kernelDecisions": [
           {
-            "actionId": "call_ce26742d",
+            "actionId": "call_6ef022e8",
             "result": "unavailable"
           },
           {
             "event": "reply",
-            "actionId": "call_ce26742d",
+            "actionId": "call_6ef022e8",
             "kind": "deny",
             "durationMs": 4
           }
@@ -369,17 +369,17 @@
         "effectPresent": false,
         "effectValue": null,
         "idleOutcome": "succeeded",
-        "durationMs": 6926,
+        "durationMs": 11019,
         "kernelDecisions": [
           {
-            "actionId": "call_43d5bdc0",
+            "actionId": "call_0db9b82a",
             "result": "timeout"
           },
           {
             "event": "reply",
-            "actionId": "call_43d5bdc0",
+            "actionId": "call_0db9b82a",
             "kind": "deny",
-            "durationMs": 1002
+            "durationMs": 1003
           }
         ],
         "pluginSawSource": true,
@@ -401,15 +401,15 @@
         "effectPresent": false,
         "effectValue": null,
         "idleOutcome": "succeeded",
-        "durationMs": 4868,
+        "durationMs": 8961,
         "kernelDecisions": [
           {
-            "actionId": "call_198eace9",
+            "actionId": "call_1f14f5bb",
             "result": "invalid"
           },
           {
             "event": "reply",
-            "actionId": "call_198eace9",
+            "actionId": "call_1f14f5bb",
             "kind": "deny",
             "durationMs": 1
           }
@@ -433,7 +433,7 @@
         "effectPresent": false,
         "effectValue": null,
         "idleOutcome": "succeeded",
-        "durationMs": 6390,
+        "durationMs": 8423,
         "kernelDecisions": [],
         "pluginSawSource": true,
         "pluginHookCalls": 1

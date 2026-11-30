@@ -569,7 +569,7 @@ async function main(): Promise<void> {
     },
     claimBoundary: [
       "The external effect is derived from the worker kernel's committed transition log by a separate executor; it is not written inside the kernel transaction.",
-      "Exactly-once is observed at the sink: the executor's post-effect crash makes the retry a duplicate delivery, and the sink applies one ledger entry per key.",
+      "Exactly-once is observed at the sink: the executor's post-effect crash makes the retry a duplicate delivery; the sink applies the effect once per key and records the duplicate without applying it again.",
       "The pending profile kills the worker inside the reviewer's configured delay; the reviewer's artifact fetch therefore happens after the resumed worker is listening.",
       "All pairs use the same signed-review policy and the same source snapshot; no reviewer semantic-quality claim is made.",
       "One observed negative from setup (worker killed during evidence fetch) produced a signed reject and zero effects; it is not counted among the advance pairs.",
