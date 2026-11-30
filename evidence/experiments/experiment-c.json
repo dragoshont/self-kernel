@@ -3,8 +3,8 @@
   "experiment": "C",
   "mode": "live",
   "ok": true,
-  "startedAt": "2026-11-30T19:27:40.712Z",
-  "finishedAt": "2026-11-30T19:27:47.393Z",
+  "startedAt": "2026-11-30T22:56:22.097Z",
+  "finishedAt": "2026-11-30T22:56:35.772Z",
   "liveProof": true,
   "coverage": {
     "selected": 2,
@@ -12,9 +12,9 @@
     "complete": true
   },
   "provenance": {
-    "sourceRevision": "d73e0713653ba429fa60dcbf2dfdd46feee51aad",
+    "sourceRevision": "1365596302bc2868940c5e624e88334339ea1c92",
     "sourceDirty": false,
-    "sourceDigest": "385c09b7083f3c657c4bd21c65990d2957cb1c92b84f26a541e0d66cbfa8a620",
+    "sourceDigest": "dfa1a147cf5ef589b1be89b55991daaef1e6ba1be0b27a2c1f67cca1fafd7a44",
     "manifestPath": "<checkout>/scripts/experiment-c-manifest.json",
     "manifestDigest": "sha256:ca965d6bd28038f477a1eac186a4df3a1f6ac198f074568f24b89033e69fe024",
     "declaredPolicyRevision": "c-routing-2026-11-30.2"
@@ -99,8 +99,8 @@
           "metadata-compared",
           "matched"
         ],
-        "durationMs": 1621,
-        "sessionHash": "sha256:49dfe9da5710df027345381ebf05ad5757bd7d9f19ea31138eae97cf77481dac",
+        "durationMs": 9363,
+        "sessionHash": "sha256:8697e69a66beafa64e8da15629bb202e7d43939d32674c857f226a5d80462205",
         "effective": {
           "providerID": "local-omlx",
           "modelID": "Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
@@ -113,8 +113,8 @@
           "expected": "local-omlx/Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
           "observed": "local-omlx/Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP"
         },
-        "lastAssistantBytes": 694,
-        "lastAssistantSha256": "sha256:35b08fba9f48613215f0d019691f62613469f1c5c113babbd122dbe36956f8b9",
+        "lastAssistantBytes": 675,
+        "lastAssistantSha256": "sha256:0a2dc78ab4e03fe620d1e9e15e54578c5c5c2da913dabb6af2900aab5d7da05e",
         "denyAllPermissions": "verified",
         "cliVersion": null,
         "workspaceRedacted": "<temp>/experiment-c-lane"
@@ -191,8 +191,8 @@
           "metadata-compared",
           "matched"
         ],
-        "durationMs": 4619,
-        "sessionHash": "sha256:8e857012a8b3003bc0c735ab2c26d077d8f5b65a0ca67c3bc6f16ec8a0aab42e",
+        "durationMs": 3703,
+        "sessionHash": "sha256:c681918c51b846aa95d36606153e3cc7995d3ed2552403f0108bf55295feaf9e",
         "effective": {
           "providerID": "local-qwen-4b",
           "modelID": "qwen3-4b-q4",
@@ -205,8 +205,8 @@
           "expected": "local-qwen-4b/qwen3-4b-q4",
           "observed": "local-qwen-4b/qwen3-4b-q4"
         },
-        "lastAssistantBytes": 2251,
-        "lastAssistantSha256": "sha256:40c88ca4fee65462b8083c2ef48bfd3613b3b26f6175d716e874ce79aae97910",
+        "lastAssistantBytes": 1975,
+        "lastAssistantSha256": "sha256:d4e7c7b8bdee1636e05fb29e42fc6a06711af048a680a71395cc0ac44a4c9ecb",
         "denyAllPermissions": "verified",
         "cliVersion": null,
         "workspaceRedacted": "<temp>/experiment-c-lane"

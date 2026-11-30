@@ -2,11 +2,11 @@
   "schemaVersion": "self-kernel.experiment-b3/1",
   "experiment": "B3-two-machine-outbox-crash",
   "title": "Two-machine gated advance, external effect and crash injection over SSH-forwarded mTLS",
-  "recordedAt": "2026-11-30T19:24:05.716Z",
-  "startedAt": "2026-11-30T19:21:20.751Z",
+  "recordedAt": "2026-11-30T23:04:29.896Z",
+  "startedAt": "2026-11-30T23:01:18.532Z",
   "source": {
-    "digest": "385c09b7083f3c657c4bd21c65990d2957cb1c92b84f26a541e0d66cbfa8a620",
-    "revision": "d73e0713653ba429fa60dcbf2dfdd46feee51aad"
+    "digest": "dfa1a147cf5ef589b1be89b55991daaef1e6ba1be0b27a2c1f67cca1fafd7a44",
+    "revision": "1365596302bc2868940c5e624e88334339ea1c92"
   },
   "environment": {
     "orchestrator": {
@@ -40,7 +40,7 @@
     "Exactly-once is observed at the sink: the executor's post-effect crash makes the retry a duplicate delivery; the sink applies the effect once per key and records the duplicate without applying it again.",
     "The pending profile kills the worker inside the reviewer's configured delay; the reviewer's artifact fetch therefore happens after the resumed worker is listening.",
     "All pairs use the same signed-review policy and the same source snapshot; no reviewer semantic-quality claim is made.",
-    "One observed negative from setup (worker killed during evidence fetch) produced a signed reject and zero effects; it is not counted among the advance pairs."
+    "The setup-kill profile is a deliberate negative, not an advance pair: the worker is killed while the reviewer is inside its processing delay, so the reviewer's artifact fetch fails. The reviewer still records a signed reject, verified against the reviewer's own certificate, whose blocking finding names the failed fetch (`artifact_unavailable` when the snapshot fetch itself fails, `evidence_unavailable` when a per-evidence fetch fails), and the worker's durable state stays `awaiting_review` with zero advances and zero applied effects. The review result is never delivered because the worker is gone, so the milestone is not resolved to `rejected`; nothing advances and nothing is applied."
   ],
   "totals": {
     "pairs": 30,
@@ -48,20 +48,22 @@
     "afterAdvance": 5,
     "pending": 5,
     "rejectControls": 1,
-    "passed": 31,
+    "setupKills": 3,
+    "passed": 34,
     "failed": 0
   },
   "pairs": [
     {
       "index": 1,
-      "runId": "run-b3i-1",
+      "runId": "run-b3m-1",
       "profile": "normal",
       "workerExitCode": 0,
       "workerTimedOut": false,
       "evidencePresent": true,
+      "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3i-1",
+        "runId": "run-b3m-1",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -75,7 +77,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-11-30T19:21:23.470Z"
+            "applied_at": "2026-11-30T23:01:21.454Z"
           }
         ]
       },
@@ -104,18 +106,19 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 2871
+      "durationMs": 2802
     },
     {
       "index": 2,
-      "runId": "run-b3i-2",
+      "runId": "run-b3m-2",
       "profile": "normal",
       "workerExitCode": 0,
       "workerTimedOut": false,
       "evidencePresent": true,
+      "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3i-2",
+        "runId": "run-b3m-2",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -129,7 +132,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-11-30T19:21:26.336Z"
+            "applied_at": "2026-11-30T23:01:24.248Z"
           }
         ]
       },
@@ -158,18 +161,19 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 2736
+      "durationMs": 3080
     },
     {
       "index": 3,
-      "runId": "run-b3i-3",
+      "runId": "run-b3m-3",
       "profile": "normal",
       "workerExitCode": 0,
       "workerTimedOut": false,
       "evidencePresent": true,
+      "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3i-3",
+        "runId": "run-b3m-3",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -183,7 +187,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-11-30T19:21:29.162Z"
+            "applied_at": "2026-11-30T23:01:27.214Z"
           }
         ]
       },
@@ -212,18 +216,19 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 2946
+      "durationMs": 2773
     },
     {
       "index": 4,
-      "runId": "run-b3i-4",
+      "runId": "run-b3m-4",
       "profile": "normal",
       "workerExitCode": 0,
       "workerTimedOut": false,
       "evidencePresent": true,
+      "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3i-4",
+        "runId": "run-b3m-4",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -237,7 +242,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-11-30T19:21:32.050Z"
+            "applied_at": "2026-11-30T23:01:30.046Z"
           }
         ]
       },
@@ -266,18 +271,19 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 2875
+      "durationMs": 2993
     },
     {
       "index": 5,
-      "runId": "run-b3i-5",
+      "runId": "run-b3m-5",
       "profile": "normal",
       "workerExitCode": 0,
       "workerTimedOut": false,
       "evidencePresent": true,
+      "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3i-5",
+        "runId": "run-b3m-5",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -291,7 +297,447 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-11-30T19:21:34.912Z"
+            "applied_at": "2026-11-30T23:01:33.017Z"
+          }
+        ]
+      },
+      "executorCrash": {
+        "exitCode": 137,
+        "crashed": true,
+        "scanned": null,
+        "applied": null,
+        "skipped": null,
+        "duplicates": null,
+        "stderrBytes": 0
+      },
+      "executorRecovery": {
+        "exitCode": 0,
+        "crashed": false,
+        "scanned": 1,
+        "applied": 0,
+        "skipped": 0,
+        "duplicates": 1,
+        "stderrBytes": 0
+      },
+      "sink": {
+        "deliveries": 2,
+        "distinct": 1,
+        "duplicates": 1
+      },
+      "pass": true,
+      "failures": [],
+      "durationMs": 2866
+    },
+    {
+      "index": 6,
+      "runId": "run-b3m-6",
+      "profile": "normal",
+      "workerExitCode": 0,
+      "workerTimedOut": false,
+      "evidencePresent": true,
+      "reviewerDecision": null,
+      "preResume": null,
+      "post": {
+        "runId": "run-b3m-6",
+        "milestones": [
+          {
+            "milestone_id": "m1",
+            "state": "advanced",
+            "attempt": 1,
+            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
+          }
+        ],
+        "advanced": [
+          {
+            "milestone_id": "m1",
+            "from_state": "approved",
+            "to_state": "advanced",
+            "applied_at": "2026-11-30T23:01:35.971Z"
+          }
+        ]
+      },
+      "executorCrash": {
+        "exitCode": 137,
+        "crashed": true,
+        "scanned": null,
+        "applied": null,
+        "skipped": null,
+        "duplicates": null,
+        "stderrBytes": 0
+      },
+      "executorRecovery": {
+        "exitCode": 0,
+        "crashed": false,
+        "scanned": 1,
+        "applied": 0,
+        "skipped": 0,
+        "duplicates": 1,
+        "stderrBytes": 0
+      },
+      "sink": {
+        "deliveries": 2,
+        "distinct": 1,
+        "duplicates": 1
+      },
+      "pass": true,
+      "failures": [],
+      "durationMs": 3217
+    },
+    {
+      "index": 7,
+      "runId": "run-b3m-7",
+      "profile": "normal",
+      "workerExitCode": 0,
+      "workerTimedOut": false,
+      "evidencePresent": true,
+      "reviewerDecision": null,
+      "preResume": null,
+      "post": {
+        "runId": "run-b3m-7",
+        "milestones": [
+          {
+            "milestone_id": "m1",
+            "state": "advanced",
+            "attempt": 1,
+            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
+          }
+        ],
+        "advanced": [
+          {
+            "milestone_id": "m1",
+            "from_state": "approved",
+            "to_state": "advanced",
+            "applied_at": "2026-11-30T23:01:39.103Z"
+          }
+        ]
+      },
+      "executorCrash": {
+        "exitCode": 137,
+        "crashed": true,
+        "scanned": null,
+        "applied": null,
+        "skipped": null,
+        "duplicates": null,
+        "stderrBytes": 0
+      },
+      "executorRecovery": {
+        "exitCode": 0,
+        "crashed": false,
+        "scanned": 1,
+        "applied": 0,
+        "skipped": 0,
+        "duplicates": 1,
+        "stderrBytes": 0
+      },
+      "sink": {
+        "deliveries": 2,
+        "distinct": 1,
+        "duplicates": 1
+      },
+      "pass": true,
+      "failures": [],
+      "durationMs": 2925
+    },
+    {
+      "index": 8,
+      "runId": "run-b3m-8",
+      "profile": "normal",
+      "workerExitCode": 0,
+      "workerTimedOut": false,
+      "evidencePresent": true,
+      "reviewerDecision": null,
+      "preResume": null,
+      "post": {
+        "runId": "run-b3m-8",
+        "milestones": [
+          {
+            "milestone_id": "m1",
+            "state": "advanced",
+            "attempt": 1,
+            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
+          }
+        ],
+        "advanced": [
+          {
+            "milestone_id": "m1",
+            "from_state": "approved",
+            "to_state": "advanced",
+            "applied_at": "2026-11-30T23:01:42.017Z"
+          }
+        ]
+      },
+      "executorCrash": {
+        "exitCode": 137,
+        "crashed": true,
+        "scanned": null,
+        "applied": null,
+        "skipped": null,
+        "duplicates": null,
+        "stderrBytes": 0
+      },
+      "executorRecovery": {
+        "exitCode": 0,
+        "crashed": false,
+        "scanned": 1,
+        "applied": 0,
+        "skipped": 0,
+        "duplicates": 1,
+        "stderrBytes": 0
+      },
+      "sink": {
+        "deliveries": 2,
+        "distinct": 1,
+        "duplicates": 1
+      },
+      "pass": true,
+      "failures": [],
+      "durationMs": 2757
+    },
+    {
+      "index": 9,
+      "runId": "run-b3m-9",
+      "profile": "normal",
+      "workerExitCode": 0,
+      "workerTimedOut": false,
+      "evidencePresent": true,
+      "reviewerDecision": null,
+      "preResume": null,
+      "post": {
+        "runId": "run-b3m-9",
+        "milestones": [
+          {
+            "milestone_id": "m1",
+            "state": "advanced",
+            "attempt": 1,
+            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
+          }
+        ],
+        "advanced": [
+          {
+            "milestone_id": "m1",
+            "from_state": "approved",
+            "to_state": "advanced",
+            "applied_at": "2026-11-30T23:01:44.799Z"
+          }
+        ]
+      },
+      "executorCrash": {
+        "exitCode": 137,
+        "crashed": true,
+        "scanned": null,
+        "applied": null,
+        "skipped": null,
+        "duplicates": null,
+        "stderrBytes": 0
+      },
+      "executorRecovery": {
+        "exitCode": 0,
+        "crashed": false,
+        "scanned": 1,
+        "applied": 0,
+        "skipped": 0,
+        "duplicates": 1,
+        "stderrBytes": 0
+      },
+      "sink": {
+        "deliveries": 2,
+        "distinct": 1,
+        "duplicates": 1
+      },
+      "pass": true,
+      "failures": [],
+      "durationMs": 2970
+    },
+    {
+      "index": 10,
+      "runId": "run-b3m-10",
+      "profile": "normal",
+      "workerExitCode": 0,
+      "workerTimedOut": false,
+      "evidencePresent": true,
+      "reviewerDecision": null,
+      "preResume": null,
+      "post": {
+        "runId": "run-b3m-10",
+        "milestones": [
+          {
+            "milestone_id": "m1",
+            "state": "advanced",
+            "attempt": 1,
+            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
+          }
+        ],
+        "advanced": [
+          {
+            "milestone_id": "m1",
+            "from_state": "approved",
+            "to_state": "advanced",
+            "applied_at": "2026-11-30T23:01:47.735Z"
+          }
+        ]
+      },
+      "executorCrash": {
+        "exitCode": 137,
+        "crashed": true,
+        "scanned": null,
+        "applied": null,
+        "skipped": null,
+        "duplicates": null,
+        "stderrBytes": 0
+      },
+      "executorRecovery": {
+        "exitCode": 0,
+        "crashed": false,
+        "scanned": 1,
+        "applied": 0,
+        "skipped": 0,
+        "duplicates": 1,
+        "stderrBytes": 0
+      },
+      "sink": {
+        "deliveries": 2,
+        "distinct": 1,
+        "duplicates": 1
+      },
+      "pass": true,
+      "failures": [],
+      "durationMs": 2936
+    },
+    {
+      "index": 11,
+      "runId": "run-b3m-11",
+      "profile": "normal",
+      "workerExitCode": 0,
+      "workerTimedOut": false,
+      "evidencePresent": true,
+      "reviewerDecision": null,
+      "preResume": null,
+      "post": {
+        "runId": "run-b3m-11",
+        "milestones": [
+          {
+            "milestone_id": "m1",
+            "state": "advanced",
+            "attempt": 1,
+            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
+          }
+        ],
+        "advanced": [
+          {
+            "milestone_id": "m1",
+            "from_state": "approved",
+            "to_state": "advanced",
+            "applied_at": "2026-11-30T23:01:50.687Z"
+          }
+        ]
+      },
+      "executorCrash": {
+        "exitCode": 137,
+        "crashed": true,
+        "scanned": null,
+        "applied": null,
+        "skipped": null,
+        "duplicates": null,
+        "stderrBytes": 0
+      },
+      "executorRecovery": {
+        "exitCode": 0,
+        "crashed": false,
+        "scanned": 1,
+        "applied": 0,
+        "skipped": 0,
+        "duplicates": 1,
+        "stderrBytes": 0
+      },
+      "sink": {
+        "deliveries": 2,
+        "distinct": 1,
+        "duplicates": 1
+      },
+      "pass": true,
+      "failures": [],
+      "durationMs": 2856
+    },
+    {
+      "index": 12,
+      "runId": "run-b3m-12",
+      "profile": "normal",
+      "workerExitCode": 0,
+      "workerTimedOut": false,
+      "evidencePresent": true,
+      "reviewerDecision": null,
+      "preResume": null,
+      "post": {
+        "runId": "run-b3m-12",
+        "milestones": [
+          {
+            "milestone_id": "m1",
+            "state": "advanced",
+            "attempt": 1,
+            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
+          }
+        ],
+        "advanced": [
+          {
+            "milestone_id": "m1",
+            "from_state": "approved",
+            "to_state": "advanced",
+            "applied_at": "2026-11-30T23:01:53.632Z"
+          }
+        ]
+      },
+      "executorCrash": {
+        "exitCode": 137,
+        "crashed": true,
+        "scanned": null,
+        "applied": null,
+        "skipped": null,
+        "duplicates": null,
+        "stderrBytes": 0
+      },
+      "executorRecovery": {
+        "exitCode": 0,
+        "crashed": false,
+        "scanned": 1,
+        "applied": 0,
+        "skipped": 0,
+        "duplicates": 1,
+        "stderrBytes": 0
+      },
+      "sink": {
+        "deliveries": 2,
+        "distinct": 1,
+        "duplicates": 1
+      },
+      "pass": true,
+      "failures": [],
+      "durationMs": 3034
+    },
+    {
+      "index": 13,
+      "runId": "run-b3m-13",
+      "profile": "normal",
+      "workerExitCode": 0,
+      "workerTimedOut": false,
+      "evidencePresent": true,
+      "reviewerDecision": null,
+      "preResume": null,
+      "post": {
+        "runId": "run-b3m-13",
+        "milestones": [
+          {
+            "milestone_id": "m1",
+            "state": "advanced",
+            "attempt": 1,
+            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
+          }
+        ],
+        "advanced": [
+          {
+            "milestone_id": "m1",
+            "from_state": "approved",
+            "to_state": "advanced",
+            "applied_at": "2026-11-30T23:01:56.534Z"
           }
         ]
       },
@@ -323,447 +769,16 @@
       "durationMs": 2834
     },
     {
-      "index": 6,
-      "runId": "run-b3i-6",
-      "profile": "normal",
-      "workerExitCode": 0,
-      "workerTimedOut": false,
-      "evidencePresent": true,
-      "preResume": null,
-      "post": {
-        "runId": "run-b3i-6",
-        "milestones": [
-          {
-            "milestone_id": "m1",
-            "state": "advanced",
-            "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
-          }
-        ],
-        "advanced": [
-          {
-            "milestone_id": "m1",
-            "from_state": "approved",
-            "to_state": "advanced",
-            "applied_at": "2026-11-30T19:21:37.787Z"
-          }
-        ]
-      },
-      "executorCrash": {
-        "exitCode": 137,
-        "crashed": true,
-        "scanned": null,
-        "applied": null,
-        "skipped": null,
-        "duplicates": null,
-        "stderrBytes": 0
-      },
-      "executorRecovery": {
-        "exitCode": 0,
-        "crashed": false,
-        "scanned": 1,
-        "applied": 0,
-        "skipped": 0,
-        "duplicates": 1,
-        "stderrBytes": 0
-      },
-      "sink": {
-        "deliveries": 2,
-        "distinct": 1,
-        "duplicates": 1
-      },
-      "pass": true,
-      "failures": [],
-      "durationMs": 2976
-    },
-    {
-      "index": 7,
-      "runId": "run-b3i-7",
-      "profile": "normal",
-      "workerExitCode": 0,
-      "workerTimedOut": false,
-      "evidencePresent": true,
-      "preResume": null,
-      "post": {
-        "runId": "run-b3i-7",
-        "milestones": [
-          {
-            "milestone_id": "m1",
-            "state": "advanced",
-            "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
-          }
-        ],
-        "advanced": [
-          {
-            "milestone_id": "m1",
-            "from_state": "approved",
-            "to_state": "advanced",
-            "applied_at": "2026-11-30T19:21:40.684Z"
-          }
-        ]
-      },
-      "executorCrash": {
-        "exitCode": 137,
-        "crashed": true,
-        "scanned": null,
-        "applied": null,
-        "skipped": null,
-        "duplicates": null,
-        "stderrBytes": 0
-      },
-      "executorRecovery": {
-        "exitCode": 0,
-        "crashed": false,
-        "scanned": 1,
-        "applied": 0,
-        "skipped": 0,
-        "duplicates": 1,
-        "stderrBytes": 0
-      },
-      "sink": {
-        "deliveries": 2,
-        "distinct": 1,
-        "duplicates": 1
-      },
-      "pass": true,
-      "failures": [],
-      "durationMs": 2721
-    },
-    {
-      "index": 8,
-      "runId": "run-b3i-8",
-      "profile": "normal",
-      "workerExitCode": 0,
-      "workerTimedOut": false,
-      "evidencePresent": true,
-      "preResume": null,
-      "post": {
-        "runId": "run-b3i-8",
-        "milestones": [
-          {
-            "milestone_id": "m1",
-            "state": "advanced",
-            "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
-          }
-        ],
-        "advanced": [
-          {
-            "milestone_id": "m1",
-            "from_state": "approved",
-            "to_state": "advanced",
-            "applied_at": "2026-11-30T19:21:43.440Z"
-          }
-        ]
-      },
-      "executorCrash": {
-        "exitCode": 137,
-        "crashed": true,
-        "scanned": null,
-        "applied": null,
-        "skipped": null,
-        "duplicates": null,
-        "stderrBytes": 0
-      },
-      "executorRecovery": {
-        "exitCode": 0,
-        "crashed": false,
-        "scanned": 1,
-        "applied": 0,
-        "skipped": 0,
-        "duplicates": 1,
-        "stderrBytes": 0
-      },
-      "sink": {
-        "deliveries": 2,
-        "distinct": 1,
-        "duplicates": 1
-      },
-      "pass": true,
-      "failures": [],
-      "durationMs": 2959
-    },
-    {
-      "index": 9,
-      "runId": "run-b3i-9",
-      "profile": "normal",
-      "workerExitCode": 0,
-      "workerTimedOut": false,
-      "evidencePresent": true,
-      "preResume": null,
-      "post": {
-        "runId": "run-b3i-9",
-        "milestones": [
-          {
-            "milestone_id": "m1",
-            "state": "advanced",
-            "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
-          }
-        ],
-        "advanced": [
-          {
-            "milestone_id": "m1",
-            "from_state": "approved",
-            "to_state": "advanced",
-            "applied_at": "2026-11-30T19:21:46.469Z"
-          }
-        ]
-      },
-      "executorCrash": {
-        "exitCode": 137,
-        "crashed": true,
-        "scanned": null,
-        "applied": null,
-        "skipped": null,
-        "duplicates": null,
-        "stderrBytes": 0
-      },
-      "executorRecovery": {
-        "exitCode": 0,
-        "crashed": false,
-        "scanned": 1,
-        "applied": 0,
-        "skipped": 0,
-        "duplicates": 1,
-        "stderrBytes": 0
-      },
-      "sink": {
-        "deliveries": 2,
-        "distinct": 1,
-        "duplicates": 1
-      },
-      "pass": true,
-      "failures": [],
-      "durationMs": 2939
-    },
-    {
-      "index": 10,
-      "runId": "run-b3i-10",
-      "profile": "normal",
-      "workerExitCode": 0,
-      "workerTimedOut": false,
-      "evidencePresent": true,
-      "preResume": null,
-      "post": {
-        "runId": "run-b3i-10",
-        "milestones": [
-          {
-            "milestone_id": "m1",
-            "state": "advanced",
-            "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
-          }
-        ],
-        "advanced": [
-          {
-            "milestone_id": "m1",
-            "from_state": "approved",
-            "to_state": "advanced",
-            "applied_at": "2026-11-30T19:21:49.451Z"
-          }
-        ]
-      },
-      "executorCrash": {
-        "exitCode": 137,
-        "crashed": true,
-        "scanned": null,
-        "applied": null,
-        "skipped": null,
-        "duplicates": null,
-        "stderrBytes": 0
-      },
-      "executorRecovery": {
-        "exitCode": 0,
-        "crashed": false,
-        "scanned": 1,
-        "applied": 0,
-        "skipped": 0,
-        "duplicates": 1,
-        "stderrBytes": 0
-      },
-      "sink": {
-        "deliveries": 2,
-        "distinct": 1,
-        "duplicates": 1
-      },
-      "pass": true,
-      "failures": [],
-      "durationMs": 3018
-    },
-    {
-      "index": 11,
-      "runId": "run-b3i-11",
-      "profile": "normal",
-      "workerExitCode": 0,
-      "workerTimedOut": false,
-      "evidencePresent": true,
-      "preResume": null,
-      "post": {
-        "runId": "run-b3i-11",
-        "milestones": [
-          {
-            "milestone_id": "m1",
-            "state": "advanced",
-            "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
-          }
-        ],
-        "advanced": [
-          {
-            "milestone_id": "m1",
-            "from_state": "approved",
-            "to_state": "advanced",
-            "applied_at": "2026-11-30T19:21:52.357Z"
-          }
-        ]
-      },
-      "executorCrash": {
-        "exitCode": 137,
-        "crashed": true,
-        "scanned": null,
-        "applied": null,
-        "skipped": null,
-        "duplicates": null,
-        "stderrBytes": 0
-      },
-      "executorRecovery": {
-        "exitCode": 0,
-        "crashed": false,
-        "scanned": 1,
-        "applied": 0,
-        "skipped": 0,
-        "duplicates": 1,
-        "stderrBytes": 0
-      },
-      "sink": {
-        "deliveries": 2,
-        "distinct": 1,
-        "duplicates": 1
-      },
-      "pass": true,
-      "failures": [],
-      "durationMs": 2841
-    },
-    {
-      "index": 12,
-      "runId": "run-b3i-12",
-      "profile": "normal",
-      "workerExitCode": 0,
-      "workerTimedOut": false,
-      "evidencePresent": true,
-      "preResume": null,
-      "post": {
-        "runId": "run-b3i-12",
-        "milestones": [
-          {
-            "milestone_id": "m1",
-            "state": "advanced",
-            "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
-          }
-        ],
-        "advanced": [
-          {
-            "milestone_id": "m1",
-            "from_state": "approved",
-            "to_state": "advanced",
-            "applied_at": "2026-11-30T19:21:55.290Z"
-          }
-        ]
-      },
-      "executorCrash": {
-        "exitCode": 137,
-        "crashed": true,
-        "scanned": null,
-        "applied": null,
-        "skipped": null,
-        "duplicates": null,
-        "stderrBytes": 0
-      },
-      "executorRecovery": {
-        "exitCode": 0,
-        "crashed": false,
-        "scanned": 1,
-        "applied": 0,
-        "skipped": 0,
-        "duplicates": 1,
-        "stderrBytes": 0
-      },
-      "sink": {
-        "deliveries": 2,
-        "distinct": 1,
-        "duplicates": 1
-      },
-      "pass": true,
-      "failures": [],
-      "durationMs": 2852
-    },
-    {
-      "index": 13,
-      "runId": "run-b3i-13",
-      "profile": "normal",
-      "workerExitCode": 0,
-      "workerTimedOut": false,
-      "evidencePresent": true,
-      "preResume": null,
-      "post": {
-        "runId": "run-b3i-13",
-        "milestones": [
-          {
-            "milestone_id": "m1",
-            "state": "advanced",
-            "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
-          }
-        ],
-        "advanced": [
-          {
-            "milestone_id": "m1",
-            "from_state": "approved",
-            "to_state": "advanced",
-            "applied_at": "2026-11-30T19:21:58.134Z"
-          }
-        ]
-      },
-      "executorCrash": {
-        "exitCode": 137,
-        "crashed": true,
-        "scanned": null,
-        "applied": null,
-        "skipped": null,
-        "duplicates": null,
-        "stderrBytes": 0
-      },
-      "executorRecovery": {
-        "exitCode": 0,
-        "crashed": false,
-        "scanned": 1,
-        "applied": 0,
-        "skipped": 0,
-        "duplicates": 1,
-        "stderrBytes": 0
-      },
-      "sink": {
-        "deliveries": 2,
-        "distinct": 1,
-        "duplicates": 1
-      },
-      "pass": true,
-      "failures": [],
-      "durationMs": 3100
-    },
-    {
       "index": 14,
-      "runId": "run-b3i-14",
+      "runId": "run-b3m-14",
       "profile": "normal",
       "workerExitCode": 0,
       "workerTimedOut": false,
       "evidencePresent": true,
+      "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3i-14",
+        "runId": "run-b3m-14",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -777,169 +792,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-11-30T19:22:01.160Z"
-          }
-        ]
-      },
-      "executorCrash": {
-        "exitCode": 137,
-        "crashed": true,
-        "scanned": null,
-        "applied": null,
-        "skipped": null,
-        "duplicates": null,
-        "stderrBytes": 0
-      },
-      "executorRecovery": {
-        "exitCode": 0,
-        "crashed": false,
-        "scanned": 1,
-        "applied": 0,
-        "skipped": 0,
-        "duplicates": 1,
-        "stderrBytes": 0
-      },
-      "sink": {
-        "deliveries": 2,
-        "distinct": 1,
-        "duplicates": 1
-      },
-      "pass": true,
-      "failures": [],
-      "durationMs": 2775
-    },
-    {
-      "index": 15,
-      "runId": "run-b3i-15",
-      "profile": "normal",
-      "workerExitCode": 0,
-      "workerTimedOut": false,
-      "evidencePresent": true,
-      "preResume": null,
-      "post": {
-        "runId": "run-b3i-15",
-        "milestones": [
-          {
-            "milestone_id": "m1",
-            "state": "advanced",
-            "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
-          }
-        ],
-        "advanced": [
-          {
-            "milestone_id": "m1",
-            "from_state": "approved",
-            "to_state": "advanced",
-            "applied_at": "2026-11-30T19:22:04.056Z"
-          }
-        ]
-      },
-      "executorCrash": {
-        "exitCode": 137,
-        "crashed": true,
-        "scanned": null,
-        "applied": null,
-        "skipped": null,
-        "duplicates": null,
-        "stderrBytes": 0
-      },
-      "executorRecovery": {
-        "exitCode": 0,
-        "crashed": false,
-        "scanned": 1,
-        "applied": 0,
-        "skipped": 0,
-        "duplicates": 1,
-        "stderrBytes": 0
-      },
-      "sink": {
-        "deliveries": 2,
-        "distinct": 1,
-        "duplicates": 1
-      },
-      "pass": true,
-      "failures": [],
-      "durationMs": 2950
-    },
-    {
-      "index": 16,
-      "runId": "run-b3i-16",
-      "profile": "normal",
-      "workerExitCode": 0,
-      "workerTimedOut": false,
-      "evidencePresent": true,
-      "preResume": null,
-      "post": {
-        "runId": "run-b3i-16",
-        "milestones": [
-          {
-            "milestone_id": "m1",
-            "state": "advanced",
-            "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
-          }
-        ],
-        "advanced": [
-          {
-            "milestone_id": "m1",
-            "from_state": "approved",
-            "to_state": "advanced",
-            "applied_at": "2026-11-30T19:22:06.860Z"
-          }
-        ]
-      },
-      "executorCrash": {
-        "exitCode": 137,
-        "crashed": true,
-        "scanned": null,
-        "applied": null,
-        "skipped": null,
-        "duplicates": null,
-        "stderrBytes": 0
-      },
-      "executorRecovery": {
-        "exitCode": 0,
-        "crashed": false,
-        "scanned": 1,
-        "applied": 0,
-        "skipped": 0,
-        "duplicates": 1,
-        "stderrBytes": 0
-      },
-      "sink": {
-        "deliveries": 2,
-        "distinct": 1,
-        "duplicates": 1
-      },
-      "pass": true,
-      "failures": [],
-      "durationMs": 2848
-    },
-    {
-      "index": 17,
-      "runId": "run-b3i-17",
-      "profile": "normal",
-      "workerExitCode": 0,
-      "workerTimedOut": false,
-      "evidencePresent": true,
-      "preResume": null,
-      "post": {
-        "runId": "run-b3i-17",
-        "milestones": [
-          {
-            "milestone_id": "m1",
-            "state": "advanced",
-            "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
-          }
-        ],
-        "advanced": [
-          {
-            "milestone_id": "m1",
-            "from_state": "approved",
-            "to_state": "advanced",
-            "applied_at": "2026-11-30T19:22:09.746Z"
+            "applied_at": "2026-11-30T23:01:59.447Z"
           }
         ]
       },
@@ -971,15 +824,16 @@
       "durationMs": 2946
     },
     {
-      "index": 18,
-      "runId": "run-b3i-18",
+      "index": 15,
+      "runId": "run-b3m-15",
       "profile": "normal",
       "workerExitCode": 0,
       "workerTimedOut": false,
       "evidencePresent": true,
+      "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3i-18",
+        "runId": "run-b3m-15",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -993,7 +847,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-11-30T19:22:12.722Z"
+            "applied_at": "2026-11-30T23:02:02.338Z"
           }
         ]
       },
@@ -1022,18 +876,184 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 2763
+      "durationMs": 2833
+    },
+    {
+      "index": 16,
+      "runId": "run-b3m-16",
+      "profile": "normal",
+      "workerExitCode": 0,
+      "workerTimedOut": false,
+      "evidencePresent": true,
+      "reviewerDecision": null,
+      "preResume": null,
+      "post": {
+        "runId": "run-b3m-16",
+        "milestones": [
+          {
+            "milestone_id": "m1",
+            "state": "advanced",
+            "attempt": 1,
+            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
+          }
+        ],
+        "advanced": [
+          {
+            "milestone_id": "m1",
+            "from_state": "approved",
+            "to_state": "advanced",
+            "applied_at": "2026-11-30T23:02:05.187Z"
+          }
+        ]
+      },
+      "executorCrash": {
+        "exitCode": 137,
+        "crashed": true,
+        "scanned": null,
+        "applied": null,
+        "skipped": null,
+        "duplicates": null,
+        "stderrBytes": 0
+      },
+      "executorRecovery": {
+        "exitCode": 0,
+        "crashed": false,
+        "scanned": 1,
+        "applied": 0,
+        "skipped": 0,
+        "duplicates": 1,
+        "stderrBytes": 0
+      },
+      "sink": {
+        "deliveries": 2,
+        "distinct": 1,
+        "duplicates": 1
+      },
+      "pass": true,
+      "failures": [],
+      "durationMs": 2986
+    },
+    {
+      "index": 17,
+      "runId": "run-b3m-17",
+      "profile": "normal",
+      "workerExitCode": 0,
+      "workerTimedOut": false,
+      "evidencePresent": true,
+      "reviewerDecision": null,
+      "preResume": null,
+      "post": {
+        "runId": "run-b3m-17",
+        "milestones": [
+          {
+            "milestone_id": "m1",
+            "state": "advanced",
+            "attempt": 1,
+            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
+          }
+        ],
+        "advanced": [
+          {
+            "milestone_id": "m1",
+            "from_state": "approved",
+            "to_state": "advanced",
+            "applied_at": "2026-11-30T23:02:08.340Z"
+          }
+        ]
+      },
+      "executorCrash": {
+        "exitCode": 137,
+        "crashed": true,
+        "scanned": null,
+        "applied": null,
+        "skipped": null,
+        "duplicates": null,
+        "stderrBytes": 0
+      },
+      "executorRecovery": {
+        "exitCode": 0,
+        "crashed": false,
+        "scanned": 1,
+        "applied": 0,
+        "skipped": 0,
+        "duplicates": 1,
+        "stderrBytes": 0
+      },
+      "sink": {
+        "deliveries": 2,
+        "distinct": 1,
+        "duplicates": 1
+      },
+      "pass": true,
+      "failures": [],
+      "durationMs": 3033
+    },
+    {
+      "index": 18,
+      "runId": "run-b3m-18",
+      "profile": "normal",
+      "workerExitCode": 0,
+      "workerTimedOut": false,
+      "evidencePresent": true,
+      "reviewerDecision": null,
+      "preResume": null,
+      "post": {
+        "runId": "run-b3m-18",
+        "milestones": [
+          {
+            "milestone_id": "m1",
+            "state": "advanced",
+            "attempt": 1,
+            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
+          }
+        ],
+        "advanced": [
+          {
+            "milestone_id": "m1",
+            "from_state": "approved",
+            "to_state": "advanced",
+            "applied_at": "2026-11-30T23:02:11.285Z"
+          }
+        ]
+      },
+      "executorCrash": {
+        "exitCode": 137,
+        "crashed": true,
+        "scanned": null,
+        "applied": null,
+        "skipped": null,
+        "duplicates": null,
+        "stderrBytes": 0
+      },
+      "executorRecovery": {
+        "exitCode": 0,
+        "crashed": false,
+        "scanned": 1,
+        "applied": 0,
+        "skipped": 0,
+        "duplicates": 1,
+        "stderrBytes": 0
+      },
+      "sink": {
+        "deliveries": 2,
+        "distinct": 1,
+        "duplicates": 1
+      },
+      "pass": true,
+      "failures": [],
+      "durationMs": 2834
     },
     {
       "index": 19,
-      "runId": "run-b3i-19",
+      "runId": "run-b3m-19",
       "profile": "normal",
       "workerExitCode": 0,
       "workerTimedOut": false,
       "evidencePresent": true,
+      "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3i-19",
+        "runId": "run-b3m-19",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1047,7 +1067,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-11-30T19:22:15.664Z"
+            "applied_at": "2026-11-30T23:02:14.063Z"
           }
         ]
       },
@@ -1076,18 +1096,19 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 3318
+      "durationMs": 2956
     },
     {
       "index": 20,
-      "runId": "run-b3i-20",
+      "runId": "run-b3m-20",
       "profile": "normal",
       "workerExitCode": 0,
       "workerTimedOut": false,
       "evidencePresent": true,
+      "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3i-20",
+        "runId": "run-b3m-20",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1101,7 +1122,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-11-30T19:22:18.805Z"
+            "applied_at": "2026-11-30T23:02:16.981Z"
           }
         ]
       },
@@ -1130,18 +1151,19 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 2810
+      "durationMs": 2911
     },
     {
       "index": 21,
-      "runId": "run-b3i-21",
+      "runId": "run-b3m-21",
       "profile": "after-advance",
       "workerExitCode": 137,
       "workerTimedOut": false,
       "evidencePresent": true,
+      "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3i-21",
+        "runId": "run-b3m-21",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1155,7 +1177,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-11-30T19:22:21.662Z"
+            "applied_at": "2026-11-30T23:02:19.864Z"
           }
         ]
       },
@@ -1184,18 +1206,19 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 3146
+      "durationMs": 3126
     },
     {
       "index": 22,
-      "runId": "run-b3i-22",
+      "runId": "run-b3m-22",
       "profile": "after-advance",
       "workerExitCode": 137,
       "workerTimedOut": false,
       "evidencePresent": true,
+      "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3i-22",
+        "runId": "run-b3m-22",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1209,7 +1232,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-11-30T19:22:24.750Z"
+            "applied_at": "2026-11-30T23:02:23.020Z"
           }
         ]
       },
@@ -1238,18 +1261,19 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 2914
+      "durationMs": 2746
     },
     {
       "index": 23,
-      "runId": "run-b3i-23",
+      "runId": "run-b3m-23",
       "profile": "after-advance",
       "workerExitCode": 137,
       "workerTimedOut": false,
       "evidencePresent": true,
+      "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3i-23",
+        "runId": "run-b3m-23",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1263,7 +1287,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-11-30T19:22:27.624Z"
+            "applied_at": "2026-11-30T23:02:25.776Z"
           }
         ]
       },
@@ -1292,18 +1316,19 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 2738
+      "durationMs": 2822
     },
     {
       "index": 24,
-      "runId": "run-b3i-24",
+      "runId": "run-b3m-24",
       "profile": "after-advance",
       "workerExitCode": 137,
       "workerTimedOut": false,
       "evidencePresent": true,
+      "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3i-24",
+        "runId": "run-b3m-24",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1317,7 +1342,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-11-30T19:22:30.495Z"
+            "applied_at": "2026-11-30T23:02:28.585Z"
           }
         ]
       },
@@ -1346,18 +1371,19 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 3039
+      "durationMs": 2722
     },
     {
       "index": 25,
-      "runId": "run-b3i-25",
+      "runId": "run-b3m-25",
       "profile": "after-advance",
       "workerExitCode": 137,
       "workerTimedOut": false,
       "evidencePresent": true,
+      "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3i-25",
+        "runId": "run-b3m-25",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1371,7 +1397,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-11-30T19:22:33.400Z"
+            "applied_at": "2026-11-30T23:02:31.390Z"
           }
         ]
       },
@@ -1400,17 +1426,18 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 2857
+      "durationMs": 2767
     },
     {
       "index": 26,
-      "runId": "run-b3i-26",
+      "runId": "run-b3m-26",
       "profile": "pending",
       "workerExitCode": 0,
       "workerTimedOut": false,
       "evidencePresent": true,
+      "reviewerDecision": null,
       "preResume": {
-        "runId": "run-b3i-26",
+        "runId": "run-b3m-26",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1422,7 +1449,7 @@
         "advanced": []
       },
       "post": {
-        "runId": "run-b3i-26",
+        "runId": "run-b3m-26",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1436,7 +1463,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-11-30T19:22:52.237Z"
+            "applied_at": "2026-11-30T23:02:49.950Z"
           }
         ]
       },
@@ -1457,17 +1484,18 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 17178
+      "durationMs": 17098
     },
     {
       "index": 27,
-      "runId": "run-b3i-27",
+      "runId": "run-b3m-27",
       "profile": "pending",
       "workerExitCode": 0,
       "workerTimedOut": false,
       "evidencePresent": true,
+      "reviewerDecision": null,
       "preResume": {
-        "runId": "run-b3i-27",
+        "runId": "run-b3m-27",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1479,7 +1507,7 @@
         "advanced": []
       },
       "post": {
-        "runId": "run-b3i-27",
+        "runId": "run-b3m-27",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1493,7 +1521,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-11-30T19:23:09.358Z"
+            "applied_at": "2026-11-30T23:03:07.006Z"
           }
         ]
       },
@@ -1514,17 +1542,18 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 17076
+      "durationMs": 17183
     },
     {
       "index": 28,
-      "runId": "run-b3i-28",
+      "runId": "run-b3m-28",
       "profile": "pending",
       "workerExitCode": 0,
       "workerTimedOut": false,
       "evidencePresent": true,
+      "reviewerDecision": null,
       "preResume": {
-        "runId": "run-b3i-28",
+        "runId": "run-b3m-28",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1536,7 +1565,7 @@
         "advanced": []
       },
       "post": {
-        "runId": "run-b3i-28",
+        "runId": "run-b3m-28",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1550,7 +1579,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-11-30T19:23:26.469Z"
+            "applied_at": "2026-11-30T23:03:24.327Z"
           }
         ]
       },
@@ -1571,17 +1600,18 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 17485
+      "durationMs": 17546
     },
     {
       "index": 29,
-      "runId": "run-b3i-29",
+      "runId": "run-b3m-29",
       "profile": "pending",
       "workerExitCode": 0,
       "workerTimedOut": false,
       "evidencePresent": true,
+      "reviewerDecision": null,
       "preResume": {
-        "runId": "run-b3i-29",
+        "runId": "run-b3m-29",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1593,7 +1623,7 @@
         "advanced": []
       },
       "post": {
-        "runId": "run-b3i-29",
+        "runId": "run-b3m-29",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1607,7 +1637,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-11-30T19:23:43.860Z"
+            "applied_at": "2026-11-30T23:03:41.686Z"
           }
         ]
       },
@@ -1628,17 +1658,18 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 17162
+      "durationMs": 16957
     },
     {
       "index": 30,
-      "runId": "run-b3i-30",
+      "runId": "run-b3m-30",
       "profile": "pending",
       "workerExitCode": 0,
       "workerTimedOut": false,
       "evidencePresent": true,
+      "reviewerDecision": null,
       "preResume": {
-        "runId": "run-b3i-30",
+        "runId": "run-b3m-30",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1650,7 +1681,7 @@
         "advanced": []
       },
       "post": {
-        "runId": "run-b3i-30",
+        "runId": "run-b3m-30",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1664,7 +1695,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-11-30T19:24:01.104Z"
+            "applied_at": "2026-11-30T23:03:58.786Z"
           }
         ]
       },
@@ -1685,18 +1716,19 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 17119
+      "durationMs": 17170
     },
     {
       "index": 31,
-      "runId": "run-b3i-reject",
+      "runId": "run-b3m-reject",
       "profile": "reject-control",
       "workerExitCode": 1,
       "workerTimedOut": false,
       "evidencePresent": false,
+      "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3i-reject",
+        "runId": "run-b3m-reject",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1724,7 +1756,214 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 2440
+      "durationMs": 2322
+    },
+    {
+      "index": 32,
+      "runId": "run-b3m-setupkill-1",
+      "profile": "setup-kill",
+      "workerExitCode": null,
+      "workerTimedOut": false,
+      "evidencePresent": false,
+      "reviewerDecision": {
+        "runId": "run-b3m-setupkill-1",
+        "found": true,
+        "taskState": "completed",
+        "milestoneId": "m1",
+        "attempt": 1,
+        "snapshotDigest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee",
+        "verdict": "reject",
+        "findingCodes": [
+          "artifact_unavailable"
+        ],
+        "findingSeverities": [
+          "blocking"
+        ],
+        "findingMessages": [
+          "read ECONNRESET"
+        ],
+        "evidenceLabels": [],
+        "reviewer": {
+          "kernelId": "reviewer-1",
+          "spiffeId": "spiffe://self.local/kernel/reviewer-1"
+        },
+        "signature": {
+          "alg": "ES256",
+          "verified": true
+        },
+        "issuedAt": "2026-11-30T23:04:10.813Z",
+        "expiresAt": "2026-11-30T23:09:04.760Z",
+        "error": null
+      },
+      "preResume": null,
+      "post": {
+        "runId": "run-b3m-setupkill-1",
+        "milestones": [
+          {
+            "milestone_id": "m1",
+            "state": "awaiting_review",
+            "attempt": 1,
+            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
+          }
+        ],
+        "advanced": []
+      },
+      "executorCrash": null,
+      "executorRecovery": {
+        "exitCode": 0,
+        "crashed": false,
+        "scanned": 0,
+        "applied": 0,
+        "skipped": 0,
+        "duplicates": 0,
+        "stderrBytes": 0
+      },
+      "sink": {
+        "deliveries": 0,
+        "distinct": 0,
+        "duplicates": 0
+      },
+      "pass": true,
+      "failures": [],
+      "durationMs": 8357
+    },
+    {
+      "index": 33,
+      "runId": "run-b3m-setupkill-2",
+      "profile": "setup-kill",
+      "workerExitCode": null,
+      "workerTimedOut": false,
+      "evidencePresent": false,
+      "reviewerDecision": {
+        "runId": "run-b3m-setupkill-2",
+        "found": true,
+        "taskState": "completed",
+        "milestoneId": "m1",
+        "attempt": 1,
+        "snapshotDigest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee",
+        "verdict": "reject",
+        "findingCodes": [
+          "artifact_unavailable"
+        ],
+        "findingSeverities": [
+          "blocking"
+        ],
+        "findingMessages": [
+          "read ECONNRESET"
+        ],
+        "evidenceLabels": [],
+        "reviewer": {
+          "kernelId": "reviewer-1",
+          "spiffeId": "spiffe://self.local/kernel/reviewer-1"
+        },
+        "signature": {
+          "alg": "ES256",
+          "verified": true
+        },
+        "issuedAt": "2026-11-30T23:04:19.178Z",
+        "expiresAt": "2026-11-30T23:09:13.127Z",
+        "error": null
+      },
+      "preResume": null,
+      "post": {
+        "runId": "run-b3m-setupkill-2",
+        "milestones": [
+          {
+            "milestone_id": "m1",
+            "state": "awaiting_review",
+            "attempt": 1,
+            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
+          }
+        ],
+        "advanced": []
+      },
+      "executorCrash": null,
+      "executorRecovery": {
+        "exitCode": 0,
+        "crashed": false,
+        "scanned": 0,
+        "applied": 0,
+        "skipped": 0,
+        "duplicates": 0,
+        "stderrBytes": 0
+      },
+      "sink": {
+        "deliveries": 0,
+        "distinct": 0,
+        "duplicates": 0
+      },
+      "pass": true,
+      "failures": [],
+      "durationMs": 8461
+    },
+    {
+      "index": 34,
+      "runId": "run-b3m-setupkill-3",
+      "profile": "setup-kill",
+      "workerExitCode": null,
+      "workerTimedOut": false,
+      "evidencePresent": false,
+      "reviewerDecision": {
+        "runId": "run-b3m-setupkill-3",
+        "found": true,
+        "taskState": "completed",
+        "milestoneId": "m1",
+        "attempt": 1,
+        "snapshotDigest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee",
+        "verdict": "reject",
+        "findingCodes": [
+          "artifact_unavailable"
+        ],
+        "findingSeverities": [
+          "blocking"
+        ],
+        "findingMessages": [
+          "read ECONNRESET"
+        ],
+        "evidenceLabels": [],
+        "reviewer": {
+          "kernelId": "reviewer-1",
+          "spiffeId": "spiffe://self.local/kernel/reviewer-1"
+        },
+        "signature": {
+          "alg": "ES256",
+          "verified": true
+        },
+        "issuedAt": "2026-11-30T23:04:27.757Z",
+        "expiresAt": "2026-11-30T23:09:21.703Z",
+        "error": null
+      },
+      "preResume": null,
+      "post": {
+        "runId": "run-b3m-setupkill-3",
+        "milestones": [
+          {
+            "milestone_id": "m1",
+            "state": "awaiting_review",
+            "attempt": 1,
+            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
+          }
+        ],
+        "advanced": []
+      },
+      "executorCrash": null,
+      "executorRecovery": {
+        "exitCode": 0,
+        "crashed": false,
+        "scanned": 0,
+        "applied": 0,
+        "skipped": 0,
+        "duplicates": 0,
+        "stderrBytes": 0
+      },
+      "sink": {
+        "deliveries": 0,
+        "distinct": 0,
+        "duplicates": 0
+      },
+      "pass": true,
+      "failures": [],
+      "durationMs": 8910
     }
   ]
 }
