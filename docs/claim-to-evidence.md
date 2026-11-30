@@ -12,7 +12,7 @@ Source digest: `385c09b7083f3c657c4bd21c65990d2957cb1c92b84f26a541e0d66cbfa8a620
 | Native Linux | Linux 6.8.0-149-generic, x86-64, Node 22.23.1, profile `native-linux` | exit 0 | 141 passed, 0 failed | advanced once; Pi veto denied; zero `tool.effect`; startup 245.7 ms, review 229.3 ms, peak RSS 103,748 KiB |
 | [Linux container][container] | Docker 29.5.2 (Colima), arm64, Alpine/Node 26.10.0, profile `linux-container` | exit 0 | 141 passed, 0 failed | advanced once; Pi veto denied; zero `tool.effect`; startup 51.7 ms, review 102.0 ms, peak RSS 122,840 KiB |
 
-[container]: https://github.com/dragoshont/self-kernel-research/tree/82c3cf5/evidence/linux-container
+[container]: https://github.com/dragoshont/self-kernel-research/tree/ea7731a9e09ef6bd89e4d66bbddace31b44f36d1/evidence/linux-container
 
 Machine-readable records:
 
