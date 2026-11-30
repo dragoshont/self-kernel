@@ -25,6 +25,9 @@
       "path": "../modules/pi-adapter"
     },
     {
+      "path": "../modules/opencode-adapter"
+    },
+    {
       "path": "../modules/observability"
     }
   ]

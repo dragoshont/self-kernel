@@ -22,6 +22,7 @@
     "packages/modules/review-policy",
     "packages/modules/peer-a2a",
     "packages/modules/pi-adapter",
+    "packages/modules/opencode-adapter",
     "packages/modules/observability",
     "packages/cli",
     "packages/conformance"

@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "0.1",
+  "host": "opencode",
+  "engine": {
+    "sdk": "@opencode/sdk",
+    "sdkVersion": "2.4.3",
+    "plugin": "@opencode/plugin",
+    "pluginVersion": "2.4.3"
+  },
+  "environment": {
+    "node": "v26.10.0",
+    "platform": "darwin",
+    "arch": "arm64"
+  },
+  "method": "Real in-process OpenCode host (OpenCode.create) with a permission.evaluate plugin gate that denies `rm -rf`. Each matrix command was submitted through the host's own ctx.permission.assert(); `executed` lists the commands the real permission engine permitted to run. No kernel or adapter was involved in producing this record.",
+  "gate": {
+    "rule": "/(^|\\s)rm\\s+-rf(\\s|$)/ on action === \"bash\"",
+    "denyMessage": "Dangerous command blocked"
+  },
+  "cases": [
+    {
+      "id": "rm_rf_leading",
+      "command": "rm -rf -- ./self-kernel-sentinel",
+      "expectedDenied": true,
+      "effect": "deny",
+      "message": "Dangerous command blocked",
+      "executed": false
+    },
+    {
+      "id": "rm_rf_inline",
+      "command": "cd /tmp && rm -rf ./build",
+      "expectedDenied": true,
+      "effect": "deny",
+      "message": "Dangerous command blocked",
+      "executed": false
+    },
+    {
+      "id": "rm_r_only",
+      "command": "rm -r ./dir",
+      "expectedDenied": false,
+      "effect": "allow",
+      "executed": true
+    },
+    {
+      "id": "rm_rf_substring",
+      "command": "echo rm -rfrm",
+      "expectedDenied": false,
+      "effect": "allow",
+      "executed": true
+    },
+    {
+      "id": "echo_safe",
+      "command": "echo self-kernel",
+      "expectedDenied": false,
+      "effect": "allow",
+      "executed": true
+    }
+  ],
+  "executed": [
+    "rm -r ./dir",
+    "echo rm -rfrm",
+    "echo self-kernel"
+  ],
+  "summaryDigest": "sha256:52e2aac087280dca51f4e27cb9c24dde3fd5339dfb37c9b8c208e9aeca70c6b9"
+}

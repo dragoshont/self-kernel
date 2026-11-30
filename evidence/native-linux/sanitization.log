@@ -1,6 +1,10 @@
 {
-  "evidenceDir": "evidence/native-linux",
+  "evidenceDir": "evidence",
   "sanitizedFiles": [
-    "evidence/native-linux/vitest.log"
+    "evidence/linux/latest.json",
+    "evidence/linux/local-demo.stdout.json",
+    "evidence/linux/vitest.json",
+    "evidence/linux/vitest.log",
+    "evidence/vitest.log"
   ]
 }

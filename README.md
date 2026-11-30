@@ -18,13 +18,14 @@ The demo runs two logical kernels on one machine over mutual TLS. Look for `awai
 
 | Experiment | Result |
 |---|---|
-| [Darwin arm64](evidence/latest.json) | 108 passed, 2 Linux-only checks skipped; typecheck and loopback demo passed |
-| [Native Linux x86-64](evidence/native-linux/latest.json) | 110 passed; typecheck, loopback demo and simultaneous local/reviewer work passed |
-| [Linux container][container] | 110 passed with Docker 29.5.2 (arm64) and Node 26.10.0; recorded startup, review latency and process resource use |
+| [Darwin arm64](evidence/latest.json) | 112 passed, 2 Linux-only checks skipped; typecheck and loopback demo passed |
+| [Native Linux x86-64](evidence/native-linux/latest.json) | 114 passed; typecheck, loopback demo and simultaneous local/reviewer work passed |
+| [Linux container][container] | 114 passed with Docker 29.5.2 (arm64) and Node 26.10.0; recorded startup, review latency and process resource use |
 | [Native Pi differential test](packages/conformance/test/pi-native.test.ts) | Pi 1.7.0 and the kernel adapter loaded the same pinned upstream extension. Both denied the scripted destructive call before the executor and allowed the benign call exactly once. |
+| [OpenCode adapter + cross-harness differential](packages/conformance/test/opencode-native.test.ts) | The same policy, written for Pi and OpenCode, reached identical kernel decisions on a shared matrix; a recorded real OpenCode 2.4.3 run (`@opencode/sdk`, in-process host) matched the adapter's decisions and protected-effect set exactly. The OpenCode SDK is not a CI dependency, so the native engine is captured out-of-band. |
 | [Physical Mac–Linux restart][physical] (earlier revision `e04fda57…`) | The Linux reviewer stopped with no result; the Mac worker timed out while still blocked. The resumed run used the same task, snapshot and attempt and advanced once over SSH-forwarded mTLS. |
 
-The current paired [source digest comparison](evidence/platform-comparison.json) uses `0e3fd892a5d54bb56f4a5465f0edb1e73b78bc1cdf88819cb5d8c0b3fc26809a`. See the [conformance matrix](docs/conformance.md) for the scope of each test.
+The current paired [source digest comparison](evidence/platform-comparison.json) uses `cad80272f9f9133f4d7ac4f2689052128a3dc14b6ec4c914c2119bca0cda3d13`. See the [conformance matrix](docs/conformance.md) for the scope of each test.
 
 [physical]: https://github.com/dragoshont/self-kernel-research/tree/main/evidence/physical-mac-linux/2026-11-29-run2
 [container]: https://github.com/dragoshont/self-kernel-research/tree/main/evidence/linux-container
@@ -55,6 +56,7 @@ packages/kernel/                     SQLite state, broker, host, gate, artifacts
 packages/modules/review-policy/       mandatory milestone-review module
 packages/modules/peer-a2a/           pairing, mTLS, signed review tasks/artifacts
 packages/modules/pi-adapter/         bounded Pi adapters, including native headless tool_call
+packages/modules/opencode-adapter/   bounded OpenCode adapter (permission.evaluate veto)
 packages/modules/observability/      best-effort JSONL + counting sinks
 packages/conformance/test/           row-tagged contract and scenario tests
 packages/cli/                        local/physical two-kernel procedures

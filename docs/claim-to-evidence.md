@@ -4,13 +4,13 @@ Evidence cutoff: 2026-11-29. This register is intentionally conservative. “Cod
 
 ## Current paired runtime evidence
 
-Source digest: `0e3fd892a5d54bb56f4a5465f0edb1e73b78bc1cdf88819cb5d8c0b3fc26809a` over `package.json`, `package-lock.json`, `tsconfig.base.json`, `tsconfig.json`, `vitest.config.ts` and `packages/` / `scripts/`.
+Source digest: `cad80272f9f9133f4d7ac4f2689052128a3dc14b6ec4c914c2119bca0cda3d13` over `package.json`, `package-lock.json`, `tsconfig.base.json`, `tsconfig.json`, `vitest.config.ts` and `packages/` / `scripts/`.
 
 | Record | Environment | Typecheck | Conformance suite | Loopback review demo |
 |---|---|---:|---:|---|
-| Darwin | macOS kernel 27.2.0, arm64, Node 26.10.0, profile `darwin-local` | exit 0 | 108 passed, 0 failed, 2 Linux-only checks skipped | advanced once; Pi veto denied; zero `tool.effect` |
-| Native Linux | Linux 6.8.0-149-generic, x86-64, Node 22.23.1, profile `native-linux` | exit 0 | 110 passed, 0 failed | advanced once; Pi veto denied; zero `tool.effect` |
-| [Linux container][container] | Docker 29.1.3, x86-64, Alpine/Node 26.10.0, profile `linux-container` | exit 0 | 110 passed, 0 failed | advanced once; Pi veto denied; zero `tool.effect` |
+| Darwin | macOS kernel 27.2.0, arm64, Node 26.10.0, profile `darwin-local` | exit 0 | 112 passed, 0 failed, 2 Linux-only checks skipped | advanced once; Pi veto denied; zero `tool.effect` |
+| Native Linux | Linux 6.8.0-149-generic, x86-64, Node 22.23.1, profile `native-linux` | exit 0 | 114 passed, 0 failed | advanced once; Pi veto denied; zero `tool.effect` |
+| [Linux container][container] | Docker 29.5.2 (Colima), arm64, Alpine/Node 26.10.0, profile `linux-container` | exit 0 | 114 passed, 0 failed | advanced once; Pi veto denied; zero `tool.effect` |
 
 [container]: https://github.com/dragoshont/self-kernel-research/tree/main/evidence/linux-container
 
@@ -62,6 +62,8 @@ No Kubernetes or Flux resource was changed, no public service port was opened, a
 | Linux reviewer and local task can progress independently | Local and remote milestones with the same run and milestone IDs advance against their own digests, and overlapping store IDs remain separate | Both C09-14 tests in `evidence/native-linux/vitest.json` | One loopback workload; no multi-tenant OS isolation |
 | Pinned peer transport uses maintained TLS and ES256 | mTLS, certificate-derived `kid`, pinned fingerprint and JWS verification are exercised | peer tests on both current records | Self-signed manual pairing, no SPIRE or audit |
 | A bounded headless Pi veto preserves tested behavior | Pi 1.7.0 and the kernel adapter load identical upstream source; denial reason and executor calls match for blocked and allowed cases | C09-02 in `pi-native.test.ts` and Vitest reports on all three profiles | Scripted model and instrumented executors; one extension, no UI. The CLI demo continues to use its own pinned fixture |
+| One policy is portable across harnesses | The same deny-`rm -rf` policy, written as a native Pi `tool_call` veto and a native OpenCode `permission.evaluate` veto, reaches identical kernel decisions across a shared matrix; unsupported second-host surface fails closed rather than downgrading | C09-20/C09-21/C09-22 in `opencode-adapter.test.ts` on all three profiles | Two plugin forms, one rule, decisions only; OpenCode `permission.evaluate` surface only, `ask`/tool/chat unsupported |
+| A second host's native engine agrees with the adapter | A real in-process OpenCode 2.4.3 host's permission decisions and protected-effect set are reproduced exactly by the bounded adapter | C09-23 in `opencode-native.test.ts` against digest-sealed `fixtures/opencode-native-record.json` (produced by `scripts/record-opencode-native.ts`) | `@opencode/sdk` is not a CI dependency, so the engine is recorded out-of-band; one OpenCode version, in-process SDK not the CLI |
 | Resource budgets are bounded in-process | Queue, concurrency, rate, byte and timeout behavior is tested | C09-13 paired records | No cgroup, fuel, Wasm or hostile-native-code containment |
 | Observation cannot veto | Sink failure is isolated and cannot become policy authority | paired observation and contract-boundary tests | Best-effort telemetry only |
 | Confined Wasm is explicitly refused | `wasm-component` activation fails rather than silently downgrading | C09-04 paired records | No sandbox or component runtime exists |

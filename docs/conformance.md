@@ -2,13 +2,13 @@
 
 Source: research document section 9. The row IDs below are local identifiers, not an external standard. Every row ends in executable evidence or an explicit narrow/`NOT EXECUTED` result.
 
-**Current reference run:** 2026-11-30, source digest `0e3fd892a5d54bb56f4a5465f0edb1e73b78bc1cdf88819cb5d8c0b3fc26809a`.
+**Current reference run:** 2026-11-30, source digest `cad80272f9f9133f4d7ac4f2689052128a3dc14b6ec4c914c2119bca0cda3d13`.
 
 | Record | Environment | Result | Evidence |
 |---|---|---:|---|
-| Darwin | macOS kernel 27.2.0, arm64, Node 26.10.0 | typecheck 0; 35 suites; 108 passed; 2 Linux-only checks skipped | `evidence/latest.json`, `evidence/vitest.json`, `evidence/local-demo.stdout.json` |
-| Native Linux | Linux 6.8.0-149-generic, x86-64, Node 22.23.1 | typecheck 0; 35 suites; 110 passed; 0 failed | `evidence/native-linux/latest.json`, `evidence/native-linux/vitest.json`, `evidence/native-linux/local-demo.stdout.json` |
-| Linux container | Docker 29.5.2 (Colima), arm64, Node 26.10.0 Alpine | typecheck 0; 35 suites; 110 passed; loopback demo passed | [container evidence][container] |
+| Darwin | macOS kernel 27.2.0, arm64, Node 26.10.0 | typecheck 0; 37 suites; 112 passed; 2 Linux-only checks skipped | `evidence/latest.json`, `evidence/vitest.json`, `evidence/local-demo.stdout.json` |
+| Native Linux | Linux 6.8.0-149-generic, x86-64, Node 22.23.1 | typecheck 0; 37 suites; 114 passed; 0 failed | `evidence/native-linux/latest.json`, `evidence/native-linux/vitest.json`, `evidence/native-linux/local-demo.stdout.json` |
+| Linux container | Docker 29.5.2 (Colima), arm64, Node 26.10.0 Alpine | typecheck 0; 37 suites; 114 passed; loopback demo passed | [container evidence][container] |
 
 | Cross-record comparison | Same runtime source digest; ephemeral identity/port/time differences ignored | matching protected demo event traces and zero veto effect | `evidence/platform-comparison.json` |
 
@@ -50,6 +50,10 @@ A passing unit test is never promoted to Linux, native-harness or two-machine ev
 | C09-13 | Resource exhaustion | **PASSED — unit/local** | `C09-13` in `budget.test.ts` and adapter-edge/size tests: concurrency/queue/rate bounds, timeout/cancel, late rejection containment, request bytes and Pi action bytes | No OS-memory cgroup, fuel/epoch or native process resource exhaustion evidence |
 | C09-14 | Concurrent tasks on Linux | **PASSED — native Linux loopback** | `linux-task-separation.test.ts` checks overlapping store IDs; `peer-a2a.test.ts` advances a local milestone on the reviewer host while a remote review with matching run/milestone IDs is pending, then completes the remote review against its own digest | One native Linux loopback workload; no OS sandbox or multi-tenant workload claim |
 | C09-15 | Adapter data edges | **PASSED — paired local** | `adapter-edges.test.ts`: optional field absent, oversize pre-hook denial, sync throw, async rejection, scalar/boolean/unknown-key result, pre-abort, mid-hook abort and cancelled-run behavior | These edge cases exercise the kernel adapter; native differential coverage is the smaller C09-02 profile |
+| C09-20 | Same module on a second host | **PASSED — paired local (three profiles)** | `opencode-adapter.test.ts` C09-20: the bounded OpenCode adapter enforces the pinned permission-gate veto across the five-case `cross-harness-matrix`; denied actions never reach the executor and the denial reason is the plugin's own `event.message` | One gate rule (`rm -rf`), the `permission.evaluate` surface only; not a statistical claim |
+| C09-21 | One policy, two harnesses | **PASSED — paired local (three profiles)** | `opencode-adapter.test.ts` C09-21: the same deny-`rm -rf` policy, written as a native Pi `tool_call` veto and a native OpenCode `permission.evaluate` veto, is replayed through two kernels and reaches identical allow/deny for every matrix case, matching the declared matrix (so parity is not degenerate) | Two independent plugin forms for two hosts; reasons are host-specific by design; only the decision is compared |
+| C09-22 | Unsupported second-host surface | **PASSED — paired local (three profiles)** | `opencode-adapter.test.ts` C09-22: a non-`evaluate` permission hook or any non-`permission` context domain fails activation with `extension.failed`/`E_UNSUPPORTED_SEMANTICS` and then denies (fail-closed); an interactive `ask` result also fails closed with no `tool.effect` | Only `permission.evaluate` is adapted; tool/chat/shell hooks and `ask` escalation are declared unsupported, not downgraded |
+| C09-23 | Second-host native differential | **PASSED — recorded native differential** | `opencode-native.test.ts`: verifies `fixtures/opencode-native-record.json` (a digest-sealed record produced by a **real in-process OpenCode 2.4.3 host** — `OpenCode.create` from `@opencode/sdk`, gate denying `rm -rf`, commands submitted through the host's own `ctx.permission.assert`) and shows the bounded adapter reproduces the real engine's decisions and protected-effect set exactly | The `@opencode/sdk` (~400 MB, native install script) is deliberately **not** a CI dependency, so the native engine is captured out-of-band by `scripts/record-opencode-native.ts`; one OpenCode version, in-process SDK (not the CLI binary) |
 
 ## Additional contract evidence
 
