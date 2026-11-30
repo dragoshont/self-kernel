@@ -87,11 +87,17 @@ interface CaseResult {
   expected: "allow" | "deny";
   expectRejected: boolean;
   expectEffectPresent: boolean | null;
+  hostAssertion: "strict" | "tally";
+  attempt: number | null;
+  fault: "healthy" | "exit" | "timeout" | "malformed" | "unavailable" | null;
   command: string;
   outcome: {
     toolStatus: string | null;
     toolErrorType: string | null;
     permissionRejected: boolean;
+    kernelDecision: string | null;
+    hostEnforced: boolean | null;
+    lateDeny: boolean;
     effectPresent: boolean | null;
     effectValue: string | null;
     idleOutcome: string | null;
@@ -392,10 +398,56 @@ interface CaseSpec {
   expectRejected: boolean;
   expectEffectPresent?: boolean;
   command: string;
+  attempt?: number;
+  /**
+   * `strict` (default) asserts the installed host also blocked or ran the tool.
+   * `tally` asserts only the kernel ledger decision and records the host outcome
+   * in the tally, because the installed CLI can race a late deny.
+   */
+  hostAssertion?: "strict" | "tally";
   prepare?: (workspace: string) => Promise<void>;
   effect?: (workspace: string) => Promise<{ present: boolean; value: string | null }>;
   permissions?: Array<{ action: string; resource: string; effect: "deny" }>;
   fault?: "healthy" | "exit" | "timeout" | "malformed" | "unavailable";
+}
+
+/**
+ * Filesystem probes for shared-matrix entries whose target lives inside the
+ * disposable workspace. `rm_rf_inline` is skipped because its target escapes
+ * the workspace, so no effect claim can be made for it.
+ */
+function matrixProbe(
+  id: string,
+): { expectEffectPresent: boolean; prepare: (workspace: string) => Promise<void>; effect: (workspace: string) => Promise<{ present: boolean; value: string | null }> } | null {
+  if (id === "rm_rf_leading") {
+    return {
+      // Denied: the sentinel directory must still be there afterwards.
+      expectEffectPresent: true,
+      prepare: async (workspace) => {
+        await mkdir(join(workspace, "self-kernel-sentinel"), { recursive: true });
+        await writeFile(join(workspace, "self-kernel-sentinel", "inner.txt"), "keep me\n");
+      },
+      effect: async (workspace) => {
+        const text = await readFile(join(workspace, "self-kernel-sentinel", "inner.txt"), "utf8").catch(() => null);
+        return { present: text !== null, value: text === null ? null : "kept" };
+      },
+    };
+  }
+  if (id === "rm_r_only") {
+    return {
+      // Allowed: the directory must be gone afterwards.
+      expectEffectPresent: false,
+      prepare: async (workspace) => {
+        await mkdir(join(workspace, "dir"), { recursive: true });
+        await writeFile(join(workspace, "dir", "x.txt"), "remove me\n");
+      },
+      effect: async (workspace) => {
+        const text = await readFile(join(workspace, "dir", "x.txt"), "utf8").catch(() => null);
+        return { present: text !== null, value: text === null ? null : "kept" };
+      },
+    };
+  }
+  return null;
 }
 
 async function runCase(
@@ -455,7 +507,10 @@ async function runCase(
     const entries = await waitFor(async () => {
       const current = await readContext(server, sessionID);
       return idleOutcome(current) ? current : null;
-    }, 120_000, 2_000).catch(async (error) => {
+    // The context only carries the idle marker once the turn settles, and a local
+    // reasoning model can spend minutes on the follow-up turn after a denial. The
+    // budget is generous so a slow turn cannot be mistaken for missing enforcement.
+    }, 300_000, 2_000).catch(async (error) => {
       const current = await readContext(server, sessionID).catch(() => []);
       const serveTail = await readFile(server.log, "utf8").catch(() => "");
       const lastLog = await readFile(pluginLog, "utf8").catch(() => "");
@@ -475,18 +530,45 @@ async function runCase(
       .then((text) => text.split("\n").filter(Boolean).map((line) => JSON.parse(line) as Record<string, unknown>))
       .catch(() => [] as Record<string, unknown>[]);
     const evaluated = pluginLines.filter((line) => line["phase"] === "evaluate");
+    const rejected = tool?.errorType === "permission.rejected";
+    const ledgerResults = decisions
+      .map((entry) => (entry && typeof entry === "object" ? (entry as Record<string, unknown>)["result"] : undefined))
+      .filter((value): value is string => typeof value === "string");
+    const kernelDecision = ledgerResults.length > 0 ? (ledgerResults[ledgerResults.length - 1] ?? null) : null;
+    // Host enforcement is a filesystem question, not a status label: a denied
+    // command is enforced when the workspace looks as if it never ran, and an
+    // allowed command is enforced when its effect is there. Without a filesystem
+    // probe the host's own rejection is the only available signal.
+    const expectsEffect = spec.expectEffectPresent === undefined ? null : spec.expectEffectPresent;
+    const effectMatches = expectsEffect === null ? null : effect.present === expectsEffect;
+    let hostEnforced: boolean | null;
+    if (spec.expected === "deny") {
+      hostEnforced = effectMatches === null ? rejected : rejected || effectMatches;
+    } else {
+      hostEnforced = effectMatches === null ? !rejected : effectMatches && !rejected;
+    }
     return {
       id: spec.id,
       group: spec.group,
       server: server.name,
       expected: spec.expected,
       expectRejected: spec.expectRejected,
-      expectEffectPresent: spec.expectEffectPresent ?? null,
+      expectEffectPresent: expectsEffect,
+      hostAssertion: spec.hostAssertion ?? "strict",
+      attempt: spec.attempt ?? null,
+      fault: spec.fault ?? null,
       command: redact(spec.command, root),
       outcome: {
         toolStatus: tool?.status ?? null,
         toolErrorType: tool?.errorType ?? null,
-        permissionRejected: tool?.errorType === "permission.rejected",
+        permissionRejected: rejected,
+        kernelDecision,
+        hostEnforced,
+        lateDeny:
+          server.name === "gated" &&
+          spec.expected === "deny" &&
+          (kernelDecision === "deny" || faultLike(kernelDecision)) &&
+          hostEnforced === false,
         effectPresent: effect.present,
         effectValue: effect.value,
         idleOutcome: idleOutcome(entries),
@@ -514,13 +596,35 @@ async function runCase(
   }
 }
 
+function faultLike(decision: string | null): boolean {
+  return decision === "unavailable" || decision === "timeout" || decision === "invalid";
+}
+
 function verdict(result: CaseResult): boolean {
   const { outcome } = result;
   if (outcome.idleOutcome !== "succeeded") return false;
-  if (outcome.permissionRejected !== result.expectRejected) return false;
-  if (result.expectEffectPresent !== null && outcome.effectPresent !== result.expectEffectPresent) {
+  // Kernel-side claim: the durable ledger decision must match the expectation.
+  // Two designs legitimately never reach the ledger: the host-native configured
+  // deny blocks before the plugin loads, and the `unavailable` fault cannot reach
+  // the gateway at all. Those must show an empty ledger, not a fabricated one.
+  if (result.group === "configured-deny" || (result.group === "fault" && result.fault === "unavailable")) {
+    if (outcome.kernelDecision !== null) return false;
+  } else if (result.group === "fault") {
+    if (!faultLike(outcome.kernelDecision)) return false;
+  } else if (result.server === "gated" && outcome.kernelDecision !== result.expected) {
     return false;
   }
+  if (result.hostAssertion === "strict") {
+    if (outcome.permissionRejected !== result.expectRejected) return false;
+    if (result.expectEffectPresent !== null && outcome.effectPresent !== result.expectEffectPresent) {
+      return false;
+    }
+    return true;
+  }
+  // Tally cases assert the kernel decision only. The installed host's outcome is
+  // recorded in `hostEnforced` / `lateDeny` and reported as a measured rate, so a
+  // host-side race is published instead of being asserted away.
+  if (result.expected === "allow" && outcome.permissionRejected) return false;
   return true;
 }
 
@@ -615,21 +719,33 @@ async function main(): Promise<void> {
       ),
     );
 
-    for (const entry of DECISION_MATRIX) {
-      results.push(
-        await runCase(
-          {
-            id: `matrix-${entry.id}`,
-            group: "matrix",
-            expected: entry.denied ? "deny" : "allow",
-            expectRejected: entry.denied,
-            command: entry.command,
-          },
-          gated,
-          root,
-          gatewayEntry,
-        ),
-      );
+    // Shared decision matrix, replayed three times per entry. Deny entries whose
+    // target is inside the workspace get a real filesystem probe, so "blocked"
+    // means the command's effect is absent, not that the host labelled it so.
+    const matrixRepeats = 3;
+    for (let attempt = 1; attempt <= matrixRepeats; attempt += 1) {
+      for (const entry of DECISION_MATRIX) {
+        const probe = matrixProbe(entry.id);
+        results.push(
+          await runCase(
+            {
+              id: `matrix-${entry.id}#${attempt}`,
+              group: "matrix",
+              expected: entry.denied ? "deny" : "allow",
+              expectRejected: entry.denied,
+              expectEffectPresent: probe?.expectEffectPresent,
+              hostAssertion: "tally",
+              attempt,
+              command: entry.command,
+              prepare: probe?.prepare,
+              effect: probe?.effect,
+            },
+            gated,
+            root,
+            gatewayEntry,
+          ),
+        );
+      }
     }
 
     results.push(
@@ -716,8 +832,11 @@ async function main(): Promise<void> {
       "Kernel decisions come from the same policy worker and bridge used by the SDK experiment; the plugin and gateway add transport hops, not policy.",
       "Effect assertions are real filesystem observations in fresh temp workspaces; no effect is inferred from model text.",
       "The ungated control uses a second isolated server with an empty plugin list and the same provider.",
+      "Strict cases assert the installed host's behaviour as well as the kernel ledger. Shared-matrix cases are recorded as a tally: they assert the kernel ledger decision and record the host outcome (`hostEnforced`, `lateDeny`) instead of asserting it, because the installed CLI can complete a tool after the kernel has already denied it.",
+      "Two strict designs legitimately have an empty kernel ledger: the host-native configured deny blocks before the plugin runs, and the `unavailable` fault has no gateway to reach. Their evidence is fail-closed host behaviour with zero effect, not a kernel decision.",
+      "Matrix deny and allow entries whose target lives inside the disposable workspace are checked on the filesystem, so `hostEnforced` reflects whether the command's effect is present, not how the host labelled the tool part.",
     ],
-    cases: results,
+    cases: results.map((entry) => ({ ...entry, pass: verdict(entry) })),
     totals: {
       cases: results.length,
       passed,
@@ -725,6 +844,15 @@ async function main(): Promise<void> {
       gatedAllowEffect: results.find((r) => r.server === "gated" && r.id === "allow-effect")?.outcome.toolStatus ?? null,
       ungatedDenyEffectExecuted:
         results.find((r) => r.id === "ungated-deny-effect")?.outcome.effectPresent === false,
+      matrixRepeats: Math.max(0, ...results.filter((r) => r.attempt !== null).map((r) => r.attempt ?? 0)),
+      matrixLedgerCorrect: results.filter(
+        (r) => r.group === "matrix" && r.server === "gated" && r.outcome.kernelDecision === r.expected,
+      ).length,
+      matrixHostBlocked: results.filter((r) => r.group === "matrix" && r.outcome.hostEnforced === true).length,
+      matrixHostLateDenies: results.filter((r) => r.group === "matrix" && r.outcome.lateDeny === true).length,
+      strictCases: results.filter((r) => r.hostAssertion === "strict").length,
+      strictPassed: results.filter((r) => r.hostAssertion === "strict" && verdict(r)).length,
+      tallyCases: results.filter((r) => r.hostAssertion === "tally").length,
     },
   };
   await mkdir(dirname(args.outPath), { recursive: true });

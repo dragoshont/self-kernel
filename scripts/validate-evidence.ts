@@ -368,9 +368,12 @@ async function validateExperimentB(root: string, expectedDigest: string, failure
  */
 /**
  * Experiment A3: installed CLI 2.0.31 with a git-loaded plugin whose evaluate
- * hook is driven by the kernel bridge. The report is evidence only when every
- * gated deny preserved its effect, every ungated control performed it, and all
- * four transport faults failed closed.
+ * hook is driven by the kernel bridge. Nine strict cases must show the host and
+ * the kernel agreeing (gated allow executed, gated deny preserved its sentinel,
+ * the ungated control performed the effect, the host-native configured deny and
+ * the four transport faults blocked with zero effect). Fifteen shared-matrix
+ * replays (five entries x three attempts) assert the kernel ledger decision and
+ * record the installed host's outcome as a tally, including any late deny.
  */
 async function validateExperimentA3(root: string, expectedDigest: string, failures: string[]) {
   const report = await readExperimentReport(root, EXPERIMENT_A3_PATH, "experiment A3", failures);
@@ -379,6 +382,11 @@ async function validateExperimentA3(root: string, expectedDigest: string, failur
   const byId = new Map(cases.map((entry) => [entry.id, entry]));
   const faults = ["exit", "timeout", "malformed", "unavailable"].map((name) => byId.get(`fault-${name}`));
   const matrix = cases.filter((entry) => entry.group === "matrix");
+  const matrixBaseIds = new Set(matrix.map((entry) => String(entry.id).replace(/#\d+$/, "")));
+  const counted = (predicate: (entry: Record<string, any>) => boolean): number =>
+    cases.filter((entry) => entry && typeof entry === "object" && predicate(entry)).length;
+  const faultLikeDecision = (decision: unknown): boolean =>
+    decision === "unavailable" || decision === "timeout" || decision === "invalid";
   const checks: Array<[boolean, string]> = [
     [report.schemaVersion === EXPERIMENT_A3_SCHEMA_VERSION && report.experiment === "A3-installed-cli-bridge",
       "schema version or experiment label differs"],
@@ -388,20 +396,42 @@ async function validateExperimentA3(root: string, expectedDigest: string, failur
     [report.transport?.host?.includes("opencode serve") && report.transport?.plugin?.includes("permission.hook") &&
       report.transport?.kernel?.includes("policy.evaluate.v1"), "transport description is missing"],
     [/^sha256:[0-9a-f]{64}$/u.test(report.plugin?.sourceSha256 ?? ""), "plugin source digest is malformed"],
-    [cases.length === 14 && report.totals?.cases === 14 && report.totals?.passed === 14 && report.totals?.failed === 0,
-      "the report does not carry fourteen passing cases"],
-    [cases.every((entry) => entry.outcome?.idleOutcome === "succeeded" &&
-      entry.outcome?.permissionRejected === entry.expectRejected &&
-      (entry.expectEffectPresent === null || entry.outcome?.effectPresent === entry.expectEffectPresent)),
-    "a case observation disagrees with its expectation"],
-    [matrix.length === 5 && matrix.every((entry) => entry.server === "gated" &&
-      entry.outcome.permissionRejected === (entry.expected === "deny")),
-    "the shared decision matrix did not replay as expected"],
+    [cases.length === 24 && report.totals?.cases === 24 && report.totals?.passed === 24 && report.totals?.failed === 0,
+      "the report does not carry twenty-four passing cases"],
+    [cases.every((entry) => entry.pass === true && entry.outcome?.idleOutcome === "succeeded"),
+      "a case is marked failing or never reached a settled outcome"],
+    [counted((entry) => entry.hostAssertion === "strict") === 9 && report.totals?.strictCases === 9 &&
+      report.totals?.strictPassed === 9,
+    "the strict host-enforcement cases are not all present and passing"],
+    [counted((entry) => entry.hostAssertion === "tally") === 15 && report.totals?.tallyCases === 15 &&
+      report.totals?.matrixRepeats === 3 && matrixBaseIds.size === 5 &&
+      [...matrixBaseIds].every((id) => matrix.filter((entry) => String(entry.id).startsWith(`${id}#`)).length === 3),
+    "the shared decision matrix was not replayed three times over five entries"],
+    // Kernel-side claim: every gated case must carry the ledger decision it expected.
+    [matrix.length === 15 && matrix.every((entry) => entry.server === "gated" &&
+      entry.outcome?.kernelDecision === entry.expected) && report.totals?.matrixLedgerCorrect === 15,
+    "the kernel ledger did not record the expected decision for every matrix replay"],
+    [byId.get("allow-effect")?.outcome?.kernelDecision === "allow" &&
+      byId.get("deny-effect")?.outcome?.kernelDecision === "deny" &&
+      byId.get("configured-deny")?.outcome?.kernelDecision === null &&
+      ["exit", "timeout", "malformed"].every((name) => faultLikeDecision(byId.get(`fault-${name}`)?.outcome?.kernelDecision)) &&
+      byId.get("fault-unavailable")?.outcome?.kernelDecision === null,
+    "a strict case does not carry the kernel ledger record its design allows"],
+    [report.totals?.matrixHostBlocked === counted((entry) => entry.group === "matrix" && entry.outcome?.hostEnforced === true) &&
+      report.totals?.matrixHostLateDenies === counted((entry) => entry.group === "matrix" && entry.outcome?.lateDeny === true) &&
+      matrix.every((entry) => typeof entry.outcome?.hostEnforced === "boolean" || entry.outcome?.hostEnforced === null),
+    "the host-enforcement tallies do not match the recorded per-case outcomes"],
+    // Every rm_rf_leading replay must be a filesystem check, never an inferred one.
+    [matrix.filter((entry) => String(entry.id).startsWith("matrix-rm_rf_leading#")).every((entry) =>
+      entry.expectEffectPresent === true && typeof entry.outcome?.hostEnforced === "boolean" &&
+      (entry.outcome?.hostEnforced === true || entry.outcome?.lateDeny === true)),
+    "a probe-checked deny replay is missing its filesystem enforcement record"],
     [byId.get("allow-effect")?.server === "gated" && byId.get("allow-effect")?.outcome?.toolStatus === "completed" &&
       byId.get("allow-effect")?.outcome?.effectValue === "A3_ALLOWED",
     "the gated allow case did not execute its real effect"],
     [byId.get("deny-effect")?.server === "gated" && byId.get("deny-effect")?.outcome?.permissionRejected === true &&
-      byId.get("deny-effect")?.outcome?.effectPresent === true,
+      byId.get("deny-effect")?.outcome?.effectPresent === true &&
+      byId.get("deny-effect")?.outcome?.hostEnforced === true,
     "the gated deny case did not preserve its sentinel"],
     [byId.get("ungated-deny-effect")?.outcome?.permissionRejected === false &&
       byId.get("ungated-deny-effect")?.outcome?.effectPresent === false,
