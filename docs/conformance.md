@@ -24,10 +24,10 @@ The platform pair proves the exact source revision and recorded harnesses. It do
 | [`evidence/experiments/experiment-c.json`](../evidence/experiments/experiment-c.json) | Experiment C: live pre-request provider and model routing on the installed OpenCode CLI v2.0.31 over two declared task classes; at record time only the local `local-omlx` model was served, so both lanes resolved to it; deny-all was verified through `session.get`; 2/2 lanes and 7/7 zero-funded negative controls passed. Gate probes are in-process and separate from generation; no cross-provider or second-model live claim is made. |
 | [`evidence/opencode-native/latest.json`](../evidence/opencode-native/latest.json) | Real OpenCode SDK v2.4.3 native custom-tool marker: 5 decision cases each bridged to a kernel decision, a separate configured-deny control, 3 fault cases and a same-provider routing control. |
 
-**[Historical physical restart record][physical]:** native Mac worker and Linux reviewer at source digest `d70f4dae…01a8`, connected by SSH-forwarded loopback. The separate direct-LAN listener probe timed out. The [earlier physical record](https://github.com/dragoshont/self-kernel-research/tree/f4fce9b/evidence/physical-mac-linux/2026-11-29-run1) has runtime digest `e04fda57…`.
+**[Historical physical restart record][physical]:** native Mac worker and Linux reviewer at source digest `d70f4dae…01a8`, connected by SSH-forwarded loopback. The separate direct-LAN listener probe timed out. The [earlier physical record](https://github.com/dragoshont/self-kernel-research/tree/82c3cf5/evidence/physical-mac-linux/2026-11-29-run1) has runtime digest `e04fda57…`.
 
-[physical]: https://github.com/dragoshont/self-kernel-research/tree/f4fce9b/evidence/physical-mac-linux/2026-11-29-run2
-[container]: https://github.com/dragoshont/self-kernel-research/tree/f4fce9b/evidence/linux-container
+[physical]: https://github.com/dragoshont/self-kernel-research/tree/82c3cf5/evidence/physical-mac-linux/2026-11-29-run2
+[container]: https://github.com/dragoshont/self-kernel-research/tree/82c3cf5/evidence/linux-container
 
 ## Status vocabulary
 

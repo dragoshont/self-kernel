@@ -12,7 +12,7 @@ Source digest: `939f0fa43516fe02cf90ff0c8631d9a2162b3d3534fad8ef1d002d4337f49250
 | Native Linux | Linux 6.8.0-149-generic, x86-64, Node 22.23.1, profile `native-linux` | exit 0 | 141 passed, 0 failed | advanced once; Pi veto denied; zero `tool.effect` |
 | [Linux container][container] | Docker 29.5.2 (Colima), arm64, Alpine/Node 26.10.0, profile `linux-container` | exit 0 | 141 passed, 0 failed | advanced once; Pi veto denied; zero `tool.effect` |
 
-[container]: https://github.com/dragoshont/self-kernel-research/tree/f4fce9b/evidence/linux-container
+[container]: https://github.com/dragoshont/self-kernel-research/tree/82c3cf5/evidence/linux-container
 
 Machine-readable records:
 
@@ -37,9 +37,9 @@ Ephemeral task/review IDs, ports, timestamps and certificate fingerprints intent
 
 ## Physical two-machine evidence
 
-The [historical physical restart run][physical] (2026-11-29, source digest `d70f4daed88b1644677be67102ebb859375fd2b9feb4f929eea3efb827a801a8`) paired a Mac Darwin arm64/Node 26.10.0 worker with a native Linux x86-64/Node 22.23.1 reviewer. The [earlier run](https://github.com/dragoshont/self-kernel-research/tree/f4fce9b/evidence/physical-mac-linux/2026-11-29-run1) has its own runtime digest, `e04fda57c8c22ada4a08a68bf4f5a3acdaa40ba2da9674895fa062eb4fbc0d10`.
+The [historical physical restart run][physical] (2026-11-29, source digest `d70f4daed88b1644677be67102ebb859375fd2b9feb4f929eea3efb827a801a8`) paired a Mac Darwin arm64/Node 26.10.0 worker with a native Linux x86-64/Node 22.23.1 reviewer. The [earlier run](https://github.com/dragoshont/self-kernel-research/tree/82c3cf5/evidence/physical-mac-linux/2026-11-29-run1) has its own runtime digest, `e04fda57c8c22ada4a08a68bf4f5a3acdaa40ba2da9674895fa062eb4fbc0d10`.
 
-[physical]: https://github.com/dragoshont/self-kernel-research/tree/f4fce9b/evidence/physical-mac-linux/2026-11-29-run2
+[physical]: https://github.com/dragoshont/self-kernel-research/tree/82c3cf5/evidence/physical-mac-linux/2026-11-29-run2
 
 | Physical claim | Executed result | Evidence |
 |---|---|---|
