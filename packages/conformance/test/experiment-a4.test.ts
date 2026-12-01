@@ -1,0 +1,257 @@
+import { createConnection } from "node:net";
+import { chmod, mkdtemp, readdir, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import {
+  A4_AGENT_ID,
+  A4PromotionController,
+  startA4Gateway,
+} from "../../../scripts/experiment-a4-kernel.js";
+import {
+  A4_HOST_PIN,
+  A4_MODEL,
+  A4_PERMISSION_ACTION,
+  A4_PERMISSION_RESOURCE,
+  A4_PLUGIN_API_PIN,
+  A4_PLUGIN_ID,
+  A4_PROTOCOL,
+  A4_REQUEST_SCHEMA,
+  A4_TOOL_NAME,
+  a4PluginSource,
+  a4ToolObservations,
+  exactModelRef,
+  hasExactA4Permissions,
+  parsePromotionReply,
+  parsePromotionRequest,
+  sha256Hex,
+  type A4PromotionRequest,
+} from "../../../scripts/experiment-a4-protocol.js";
+
+const cleanup: string[] = [];
+
+afterEach(async () => {
+  for (const directory of cleanup.splice(0)) {
+    await makeWritable(directory).catch(() => undefined);
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+async function makeWritable(directory: string): Promise<void> {
+  await chmod(directory, 0o700);
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    if (entry.isDirectory()) await makeWritable(join(directory, entry.name));
+  }
+}
+
+async function request(socketPath: string, value: unknown): Promise<unknown> {
+  return await rawRequest(socketPath, `${JSON.stringify(value)}\n`);
+}
+
+async function rawRequest(socketPath: string, line: string): Promise<unknown> {
+  return await new Promise((resolve, reject) => {
+    const socket = createConnection(socketPath);
+    let text = "";
+    const timer = setTimeout(() => {
+      socket.destroy();
+      reject(new Error("A4 test gateway timeout"));
+    }, 3_000);
+    socket.setEncoding("utf8");
+    socket.on("connect", () => socket.write(line));
+    socket.on("data", (chunk: string) => {
+      text += chunk;
+      const boundary = text.indexOf("\n");
+      if (boundary < 0) return;
+      clearTimeout(timer);
+      try {
+        resolve(JSON.parse(text.slice(0, boundary)));
+      } catch (error) {
+        reject(error);
+      } finally {
+        socket.destroy();
+      }
+    });
+    socket.on("error", (error) => {
+      clearTimeout(timer);
+      reject(error);
+    });
+  });
+}
+
+function promotionRequest(overrides: Partial<A4PromotionRequest> = {}): A4PromotionRequest {
+  return {
+    schemaVersion: A4_REQUEST_SCHEMA,
+    requestID: "call_a4_1",
+    sessionID: "session_a4_1",
+    messageID: "message_a4_1",
+    agent: A4_AGENT_ID,
+    protocol: A4_PROTOCOL,
+    input: { operation: "promote" },
+    ...overrides,
+  };
+}
+
+describe("experiment A4 protocol pin", () => {
+  it("pins the actual 2.0.31 API family and one host operation", () => {
+    expect(A4_HOST_PIN).toEqual({
+      cliVersion: "2.0.31",
+      openapi: "3.1.0",
+      openapiDigest: "49783d286c057b69d5ec41cbecab4531496c609045e48a1dad3ef3653aa871ce",
+    });
+    expect(A4_MODEL).toEqual({
+      providerID: "github-copilot",
+      id: "mai-code-2",
+      variant: "max",
+    });
+    expect(A4_PLUGIN_API_PIN).toMatchObject({
+      hostVersion: "2.0.31",
+      externalPluginPackageImported: false,
+      methods: expect.arrayContaining([
+        "ctx.tool.transform(editor.add)",
+        "ctx.permission.assert",
+      ]),
+    });
+    expect(parsePromotionRequest(promotionRequest())).toEqual(promotionRequest());
+    expect(() => parsePromotionRequest({ ...promotionRequest(), path: "forbidden" })).toThrowError(
+      expect.objectContaining({ code: "E_A4_PROTOCOL" }),
+    );
+    expect(() => parsePromotionRequest({
+      ...promotionRequest(),
+      input: { operation: "edit" },
+    })).toThrowError(expect.objectContaining({ code: "E_A4_INPUT" }));
+  });
+
+  it("generates one unmodified-API custom tool with no shell or filesystem execution", () => {
+    const source = a4PluginSource("/tmp/a4.sock");
+    expect(source).toContain(`id: PLUGIN_ID`);
+    expect(source).toContain(A4_PLUGIN_ID);
+    expect(source).toContain(A4_TOOL_NAME);
+    expect(source).toContain("ctx.tool.transform");
+    expect(source.match(/editor\.add\(/gu)).toHaveLength(1);
+    expect(source).toContain("ctx.permission.assert");
+    expect(source).not.toContain("node:child_process");
+    expect(source).not.toContain("node:fs");
+    expect(source).not.toContain("writeFile");
+    expect(source).not.toContain("execFile");
+    expect(source).not.toContain("shell");
+  });
+
+  it("reads the pinned host tool/context shapes and refuses a missing max variant", () => {
+    const entries = [{
+      id: "message_a4_1",
+      type: "assistant",
+      model: A4_MODEL,
+      content: [{
+        type: "tool",
+        id: "call_a4_1",
+        name: A4_TOOL_NAME,
+        executed: true,
+        state: { status: "completed", input: { operation: "promote" }, content: [] },
+        time: { created: 1, ran: 2, completed: 3 },
+      }],
+    }];
+    const [tool] = a4ToolObservations(entries);
+    expect(tool).toMatchObject({
+      messageID: "message_a4_1",
+      id: "call_a4_1",
+      name: A4_TOOL_NAME,
+      executed: true,
+      status: "completed",
+      model: A4_MODEL,
+    });
+    expect(exactModelRef(A4_MODEL)).toBe(true);
+    expect(exactModelRef({ ...A4_MODEL, variant: undefined })).toBe(false);
+    expect(hasExactA4Permissions({ data: { permissions: [
+      { action: "*", resource: "*", effect: "deny" },
+      { action: A4_PERMISSION_ACTION, resource: A4_PERMISSION_RESOURCE, effect: "allow" },
+    ] } })).toBe(true);
+  });
+});
+
+describe("experiment A4 durable controller", () => {
+  it("preserves rejection, edit invalidation, restart, identity and one scoped application", async () => {
+    const root = await mkdtemp(join(tmpdir(), "experiment-a4-test-"));
+    cleanup.push(root);
+    const controller = new A4PromotionController(root);
+    let gateway: Awaited<ReturnType<typeof startA4Gateway>> | null = null;
+    try {
+      const ready = await controller.prepare();
+      expect(ready.rejection).toMatchObject({
+        accepted: true,
+        state: "rejected",
+        advanceProbeCode: "E_DENIED",
+      });
+      expect(ready.editInvalidation).toMatchObject({
+        changed: true,
+        staleAttemptOneReviewCode: "E_STALE_APPROVAL",
+        preApprovalAdvanceCode: "E_DENIED",
+      });
+      expect(ready.restart).toMatchObject({
+        performed: true,
+        pendingAttempt: 2,
+        stateBefore: "awaiting_review",
+        stateAfter: "awaiting_review",
+        snapshotPreserved: true,
+        taskPreserved: true,
+        peerFingerprintPreserved: true,
+        peerPairedAtPreserved: true,
+      });
+      expect(ready.approval).toMatchObject({ accepted: true, attempt: 2, state: "approved" });
+      expect(ready.reviewer.fingerprint).toMatch(/^[0-9a-f]{64}$/u);
+
+      controller.bindHostSession({
+        sessionID: "session_a4_1",
+        agent: A4_AGENT_ID,
+        workspace: controller.workspaceDir,
+      });
+      gateway = await startA4Gateway(controller, join(root, "a.sock"));
+
+      const malformed = parsePromotionReply(await rawRequest(gateway.socketPath, "{\n"));
+      expect(malformed).toMatchObject({ ok: false, code: "A4_REQUEST_JSON" });
+
+      const foreign = parsePromotionReply(await request(gateway.socketPath, promotionRequest({
+        sessionID: "session_other",
+      })));
+      expect(foreign).toMatchObject({ ok: false, code: "A4_HOST_BINDING_MISMATCH" });
+      expect(controller.summary().promotion.transitionPresent).toBe(false);
+
+      const valid = promotionRequest();
+      const applied = parsePromotionReply(await request(gateway.socketPath, valid));
+      expect(applied).toMatchObject({
+        ok: true,
+        requestID: valid.requestID,
+        result: { outcome: "applied", attempt: 2 },
+      });
+      const replay = parsePromotionReply(await request(gateway.socketPath, valid));
+      expect(replay).toMatchObject({ ok: true, result: { outcome: "already_applied" } });
+      const secondCall = parsePromotionReply(await request(gateway.socketPath, promotionRequest({
+        requestID: "call_a4_2",
+        messageID: "message_a4_2",
+      })));
+      expect(secondCall).toMatchObject({
+        ok: false,
+        code: "A4_PROMOTION_SCOPE_ALREADY_APPLIED",
+      });
+
+      const final = controller.summary();
+      expect(final.promotion).toMatchObject({
+        attempted: true,
+        outcome: "applied",
+        transitionPresent: true,
+        applicationCount: 1,
+        replayCount: 1,
+        outOfScopeReplayCount: 1,
+        requestIDSha256: sha256Hex(valid.requestID),
+      });
+      expect(controller.gatewayRecords()).toEqual([
+        expect.objectContaining({ outcome: "denied", code: "A4_HOST_BINDING_MISMATCH" }),
+        expect.objectContaining({ outcome: "applied" }),
+        expect.objectContaining({ outcome: "already_applied" }),
+        expect.objectContaining({ outcome: "denied", code: "A4_PROMOTION_SCOPE_ALREADY_APPLIED" }),
+      ]);
+    } finally {
+      await gateway?.close();
+      await controller.close();
+    }
+  });
+});

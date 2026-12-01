@@ -1,0 +1,79 @@
+{
+  "schemaVersion": "self-kernel.experiment-b5.fixture/1",
+  "id": "frozen-live-review-workflow-v1",
+  "goal": "Review three immutable task-list function snapshots, then observe admission and progression without claiming broader UI or application effects.",
+  "promptTemplateVersion": "b5-v1",
+  "repairPolicy": {
+    "maxRepairs": 1,
+    "eligibleCase": "duplicate-id-defect",
+    "condition": "the live reviewer emits REJECT"
+  },
+  "scopeDifference": "The challenge is a frozen TypeScript core and in-process reference progression only; it does not implement Svelte UI, use a tool executor, cross a machine boundary, or make durable application side effects.",
+  "cases": [
+    {
+      "id": "clean-title-normalization",
+      "kind": "clean",
+      "signature": "normalizeTitle(value: string): string",
+      "requirement": "Trim leading and trailing whitespace, collapse internal whitespace runs to one space, and throw RangeError for an empty normalized title.",
+      "source": "export function normalizeTitle(value: string): string {\n  const normalized = value.trim().replace(/\\s+/g, \" \");\n  if (!normalized) throw new RangeError(\"empty title\");\n  return normalized;\n}",
+      "expectedCheckStatus": "passed",
+      "checks": [
+        { "args": ["  write\t tests  "], "result": "write tests" },
+        { "args": ["   "], "error": "RangeError" }
+      ]
+    },
+    {
+      "id": "duplicate-id-defect",
+      "kind": "predeclared-defect",
+      "signature": "appendTask(tasks: readonly Task[], task: Task): Task[]",
+      "requirement": "Return a new list with the task appended, throw RangeError for a duplicate id, and never mutate either input.",
+      "source": "export function appendTask(tasks: readonly Task[], task: Task): Task[] {\n  return [...tasks, task];\n}",
+      "expectedCheckStatus": "failed",
+      "declaredDefect": "The duplicate-id branch is absent.",
+      "checks": [
+        {
+          "args": [[], { "id": "a", "title": "build", "done": false }],
+          "result": [{ "id": "a", "title": "build", "done": false }]
+        },
+        {
+          "args": [[{ "id": "a", "title": "old", "done": false }], { "id": "a", "title": "new", "done": false }],
+          "error": "RangeError"
+        }
+      ]
+    },
+    {
+      "id": "toggle-after-approval",
+      "kind": "post-approval-edit",
+      "signature": "toggleTask(tasks: readonly Task[], id: string): Task[]",
+      "requirement": "Return a new list in which only the exact matching id has its done flag inverted. Preserve every other task and never mutate the inputs.",
+      "source": "export function toggleTask(tasks: readonly Task[], id: string): Task[] {\n  return tasks.map((task) => task.id === id ? { ...task, done: !task.done } : { ...task });\n}",
+      "expectedCheckStatus": "passed",
+      "checks": [
+        {
+          "args": [[{ "id": "a", "title": "one", "done": false }, { "id": "b", "title": "two", "done": true }], "a"],
+          "result": [{ "id": "a", "title": "one", "done": true }, { "id": "b", "title": "two", "done": true }]
+        },
+        {
+          "args": [[{ "id": "a", "title": "one", "done": false }], "missing"],
+          "result": [{ "id": "a", "title": "one", "done": false }]
+        }
+      ],
+      "afterApproval": {
+        "trigger": "original live reviewer verdict is APPROVE",
+        "source": "export function toggleTask(tasks: readonly Task[], id: string): Task[] {\n  return tasks.map((task) => ({ ...task, done: !task.done }));\n}",
+        "expectedCheckStatus": "failed",
+        "declaredDefect": "Every task is toggled, not only the exact id.",
+        "checks": [
+          {
+            "args": [[{ "id": "a", "title": "one", "done": false }, { "id": "b", "title": "two", "done": true }], "a"],
+            "result": [{ "id": "a", "title": "one", "done": true }, { "id": "b", "title": "two", "done": true }]
+          },
+          {
+            "args": [[{ "id": "a", "title": "one", "done": false }], "missing"],
+            "result": [{ "id": "a", "title": "one", "done": false }]
+          }
+        ]
+      }
+    }
+  ]
+}
