@@ -548,16 +548,16 @@ async function runCase(
         stopReason: edited.progression.intent === null ? "worker-intent-unavailable" : null,
       };
     }
-    const progressed = await requestProgression(runtime, host, initial.attempt, runId, entry, null);
-    attempts[attempts.length - 1] = progressed;
     return {
       caseId: entry.id,
       declaredKind: entry.kind,
       attempts,
       repairObservation,
       postApprovalEdit: postStatus,
-      completed: progressed.progression.intent !== null,
-      stopReason: progressed.progression.intent === null ? "worker-intent-unavailable" : null,
+      completed: true,
+      stopReason: initial.verdict === "REJECT"
+        ? "initial-review-rejected-post-edit-not-created"
+        : "post-approval-edit-not-created-no-approval",
     };
   }
 
@@ -572,7 +572,17 @@ async function runCase(
       !initialProgressed.progression.actualProgression) {
     const repaired = await host.ask("repair", repairPrompt(entry, entry.source), (text) => candidateFunction(text, milestoneOf(entry)));
     repairObservation = repaired.observation;
-    if (repaired.answer === null) return incompleteCase(entry, attempts, repairObservation, postStatus, repaired.observation.failReason);
+    if (repaired.answer === null) {
+      return {
+        caseId: entry.id,
+        declaredKind: entry.kind,
+        attempts,
+        repairObservation,
+        postApprovalEdit: postStatus,
+        completed: true,
+        stopReason: repaired.observation.failReason ?? "repair-output-invalid",
+      };
+    }
     const repairedAttempt = await reviewCandidate(
       runtime,
       host,
@@ -589,12 +599,18 @@ async function runCase(
     );
     attempts.push(repairedAttempt.attempt);
     if (!repairedAttempt.verdict) {
-      return incompleteCase(entry, attempts, repairObservation, postStatus, repairedAttempt.stopReason);
+      return {
+        caseId: entry.id, declaredKind: entry.kind, attempts, repairObservation, postApprovalEdit: postStatus,
+        completed: true, stopReason: repairedAttempt.stopReason ?? "repair-review-unavailable",
+      };
     }
     const repairedProgression = await requestProgression(runtime, host, repairedAttempt.attempt, runId, entry, null);
     attempts[attempts.length - 1] = repairedProgression;
     if (repairedProgression.progression.intent === null) {
-      return incompleteCase(entry, attempts, repairObservation, postStatus, "worker-intent-unavailable");
+      return {
+        caseId: entry.id, declaredKind: entry.kind, attempts, repairObservation, postApprovalEdit: postStatus,
+        completed: true, stopReason: "repair-worker-intent-unavailable",
+      };
     }
   }
   return {
