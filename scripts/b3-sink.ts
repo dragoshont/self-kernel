@@ -9,9 +9,11 @@
  *
  * Usage: npx tsx scripts/b3-sink.ts --port 18080 --ledger <file>
  */
+import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { homedir } from "node:os";
+import { dirname, join, resolve } from "node:path";
 
 const args = process.argv.slice(2);
 function flag(name: string): string | undefined {
@@ -20,7 +22,10 @@ function flag(name: string): string | undefined {
 }
 
 const port = Number(flag("--port") ?? "18080");
-const ledger = resolve(flag("--ledger") ?? "./b3-sink-ledger.jsonl");
+const ledger = resolve(
+  flag("--ledger") ?? process.env["B3_SINK_LEDGER"] ?? join(homedir(), ".self-kernel-b3/sink-ledger.jsonl"),
+);
+const ledgerSha256 = createHash("sha256").update(ledger).digest("hex");
 if (!Number.isInteger(port) || port <= 0) throw new Error("--port must be a positive integer");
 mkdirSync(dirname(ledger), { recursive: true });
 try {
@@ -43,7 +48,7 @@ for (const line of readFileSync(ledger, "utf8").split("\n")) {
 const server = createServer((request, response) => {
   if (request.method === "GET" && request.url === "/health") {
     response.writeHead(200, { "content-type": "application/json" });
-    response.end(JSON.stringify({ ok: true, distinct: seen.size }));
+    response.end(JSON.stringify({ ok: true, distinct: seen.size, ledgerSha256 }));
     return;
   }
   if (request.method !== "POST" || request.url !== "/effect") {

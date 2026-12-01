@@ -708,9 +708,20 @@ async function main(): Promise<void> {
   if (workerDigestBefore !== digest) throw new Error("worker source digest does not match the reviewer checkout");
   const remoteNode = await sshRun("node --version", 30_000);
   const remoteKernel = await sshRun("uname -srm", 30_000);
-  const sinkHealth = await sshRun("curl -s --max-time 3 http://127.0.0.1:18080/health", 30_000);
-  if (sinkHealth.code !== 0 || !sinkHealth.stdout.includes('"ok":true')) {
-    throw new Error("effect sink is not reachable from the worker through the SSH tunnel");
+  const sinkUrlValue = new URL(sinkUrl);
+  const sinkHealth = await sshRun(
+    `curl -s --max-time 3 ${shellQuote(new URL("/health", sinkUrlValue).toString())}`,
+    30_000,
+  );
+  let sinkIdentity: { ok?: unknown; ledgerSha256?: unknown } = {};
+  try {
+    sinkIdentity = JSON.parse(sinkHealth.stdout) as typeof sinkIdentity;
+  } catch {
+    throw new Error("effect sink health response is malformed");
+  }
+  const expectedLedgerSha256 = createHash("sha256").update(resolve(sinkLedger)).digest("hex");
+  if (sinkHealth.code !== 0 || sinkIdentity.ok !== true || sinkIdentity.ledgerSha256 !== expectedLedgerSha256) {
+    throw new Error("effect sink or its ledger does not match the recorder configuration");
   }
   const reviewerSource = await readFile(join(repoRoot, "scripts/two-machine/reviewer.sh"));
   const reviewerSourceSha = createHash("sha256").update(reviewerSource).digest("hex");
