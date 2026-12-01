@@ -8,6 +8,7 @@ import { createHash } from "node:crypto";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { LivePreflight } from "./experiment-c-live.js";
 
 export const B5_CLI_VERSION = "2.0.31" as const;
 export const B5_MODEL = Object.freeze({
@@ -16,6 +17,29 @@ export const B5_MODEL = Object.freeze({
   variant: "max",
 });
 export const B5_ROUTE_ID = `${B5_MODEL.providerID}/${B5_MODEL.modelID}#${B5_MODEL.variant}` as const;
+
+export async function probeB5Preflight(): Promise<LivePreflight> {
+  const version = await cli(["--version"], 10_000);
+  const cliVersion = /^opencode v([0-9.]+)\s*$/u.exec(version.stdout)?.[1] ?? null;
+  const cliVersionMatchesPin = !version.timedOut && version.code === 0 && cliVersion === B5_CLI_VERSION;
+  const inventory = new Set<string>();
+  if (!cliVersionMatchesPin) return { cliVersion, cliVersionMatchesPin, inventory, failure: "host-cli-version-unavailable-or-mismatch" };
+
+  const listing = await cli(["api", "model.list"], 30_000);
+  const entries = !listing.timedOut && listing.code === 0 ? asArray(parseJsonLoose(listing.stdout)) : null;
+  if (!entries) return { cliVersion, cliVersionMatchesPin, inventory, failure: "host-model-inventory-unavailable" };
+  const matches = entries.filter((entry) => {
+    if (!entry || typeof entry !== "object") return false;
+    const model = entry as Record<string, unknown>;
+    return model.providerID === B5_MODEL.providerID && model.modelID === B5_MODEL.modelID;
+  }) as Record<string, unknown>[];
+  const model = matches[0];
+  if (matches.length === 1 && model?.enabled === true && Array.isArray(model.variants) &&
+      model.variants.some((variant) => variant?.id === B5_MODEL.variant)) {
+    inventory.add(`${B5_MODEL.providerID}/${B5_MODEL.modelID}`);
+  }
+  return { cliVersion, cliVersionMatchesPin, inventory, failure: null };
+}
 
 export interface B5LiveObservation {
   readonly kind: "model-call";

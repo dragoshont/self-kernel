@@ -32,11 +32,12 @@ import {
   B5_ROUTE_ID,
   parseB5Intent,
   parseB5Verdict,
+  probeB5Preflight,
   runB5LiveCall,
   type B5LiveObservation,
 } from "./experiment-b5-live.js";
 import { canonicalDigest } from "./experiment-c-router.js";
-import { liveNonce, probeLivePreflight, type LivePreflight } from "./experiment-c-live.js";
+import { liveNonce, type LivePreflight } from "./experiment-c-live.js";
 import { SOURCE_INCLUDES, sourceDigest } from "./source-digest.js";
 
 export const B5_EVIDENCE_SCHEMA = "self-kernel.experiment-b5.evidence/2" as const;
@@ -239,7 +240,7 @@ export interface B5Evidence {
     readonly transport: "opencode-api-cli-background-service";
     readonly operations: readonly [
       "opencode --version",
-      "opencode models",
+      "api model.list",
       "api session.create",
       "api session.get",
       "api session.prompt",
@@ -1132,7 +1133,7 @@ async function main(): Promise<void> {
     fixtureValidation = await validateB5Fixture(fixture, work);
     editControl = await runB5EditControl(fixture, work);
     const nonce = liveNonce();
-    preflight = await probeLivePreflight({ bin: "opencode", laneTimeoutMs: LANE_TIMEOUT_MS, nonce });
+    preflight = await probeB5Preflight();
     const host = makeHostGate(preflight, Date.now() + ROUND_TIMEOUT_MS, nonce);
     if (host.blocker) {
       arms = (["prompt-only", "reference-ungated", "reference-gated"] as const).map((arm) => ({
@@ -1224,7 +1225,7 @@ async function main(): Promise<void> {
       transport: "opencode-api-cli-background-service",
       operations: [
         "opencode --version",
-        "opencode models",
+        "api model.list",
         "api session.create",
         "api session.get",
         "api session.prompt",

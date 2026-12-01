@@ -63,6 +63,7 @@ import { B5_MODEL } from "./experiment-b5-live.js";
 import { B5_EVIDENCE_SCHEMA, b5EditControlMatchesExpected, loadB5Fixture } from "./experiment-b5.js";
 import { loadB6Inputs, validateB6EvidenceIntegrity } from "./experiment-b6.js";
 import { FIXTURE_TRANSPORT } from "./experiment-c-fixture-host.js";
+import { HOSTED_MANIFEST, HOSTED_VARIANT } from "./experiment-c-hosted-core.js";
 import { FIXED_CLI_VERSION, LIVE_OPERATIONS, LIVE_TRANSPORT, ROUTER_COMPARISON_TASK } from "./experiment-c-live.js";
 import {
   LIVE_TRUSTED_METADATA_SOURCES,
@@ -93,6 +94,7 @@ const ALLOWED_HISTORICAL_DIGESTS = new Set([
   "d70f4daed88b1644677be67102ebb859375fd2b9feb4f929eea3efb827a801a8",
   "76085a7084ddc239e901f6cce3348959aa12eac1487bf681db2ad0643b97d9ba",
   "7e233c6ee16d77c83c418b66eed4bb55756985ac4cbfc80c3936517ed6877393",
+  "5d3df0bd5bcd1fb11936b3cd8e551b8b0c133f763fa04cc964fa8d08f5cd392f",
 ]);
 
 /** Pinned Docker base image digest (a runtime image, not a source digest). */
@@ -130,6 +132,7 @@ const REQUIRED_FILES = [
   join("evidence", "experiments", "experiment-b4.json"),
   join("evidence", "experiments", "experiment-b5.json"),
   join("evidence", "experiments", "experiment-b6.json"),
+  join("evidence", "experiments", "experiment-c-hosted.json"),
 ];
 
 const PROTECTED_EVENT_ORDER = [
@@ -148,6 +151,7 @@ const EXPERIMENT_B6_PATH = join("evidence", "experiments", "experiment-b6.json")
 const EXPERIMENT_A4_PATH = join("evidence", "experiments", "experiment-a4.json");
 const EXPERIMENT_A5_OFFLINE_PATH = join("evidence", "experiments", "experiment-a5-offline.json");
 const EXPERIMENT_C_PATH = join("evidence", "experiments", "experiment-c.json");
+const EXPERIMENT_C_HOSTED_PATH = join("evidence", "experiments", "experiment-c-hosted.json");
 const EXPERIMENT_A3_PATH = join("evidence", "experiments", "experiment-a3.json");
 const EXPERIMENT_B3_PATH = join("evidence", "experiments", "experiment-b3.json");
 
@@ -1172,11 +1176,33 @@ async function validateHostedWorkflow(root: string, expectedDigest: string, fail
   }
 }
 
+async function validateHostedRouting(root: string, _expectedDigest: string, failures: string[]) {
+  const report = await readExperimentReport(root, EXPERIMENT_C_HOSTED_PATH, "experiment C hosted", failures);
+  if (!report) return;
+  const arms = asRecords(report.arms);
+  const expected = [["fixed", "mai-code-2"], ["task-class", "gpt-6.1-terra"]] as const;
+  assert(report.schemaVersion === "self-kernel.experiment-c-hosted.public/1" && report.ok === true &&
+    report.source?.revision === "b0a5abf74674f351cffaeb40c45011545283d18d" &&
+    report.source?.digest === "5d3df0bd5bcd1fb11936b3cd8e551b8b0c133f763fa04cc964fa8d08f5cd392f" &&
+    report.source?.dirty === false && report.source?.unchangedDuringRun === true &&
+    report.environment?.cli === FIXED_CLI_VERSION && RAW_DIGEST.test(report.privateJournalSha256 ?? "") &&
+    report.manifestDigest === canonicalDigest(HOSTED_MANIFEST) &&
+    report.taskId === ROUTER_COMPARISON_TASK.id && report.taskDigest === canonicalDigest(ROUTER_COMPARISON_TASK) &&
+    report.limits?.promptSubmissions === 2 && report.limits?.providerTokenOrDollarCeiling === false &&
+    arms.length === expected.length && arms.every((arm, index) => {
+      const [id, model] = expected[index]!;
+      return arm.arm === id && arm.route === `github-copilot/${model}#${HOSTED_VARIANT}` &&
+        Number.isInteger(arm.hostAssistantRecords) && arm.hostAssistantRecords > 0 &&
+        arm.exactSessionReadback === true && arm.exactAssistantModelReadback === true &&
+        arm.sessionRemove === "confirmed" && arm.taskResult === "pass";
+    }), failures, "experiment C hosted: provenance, pinned routing task or verified live observations differ");
+}
+
 async function validateExperiments(root: string, expectedDigest: string, failures: string[]) {
   for (const [label, validate] of [
     ["B", validateExperimentB], ["C", validateExperimentC], ["A3", validateExperimentA3], ["B3", validateExperimentB3],
     ["A4", validateInstalledPromotion], ["A5 offline", validatePromotionMatrix], ["B5", validatePressureWorkflow],
-    ["B6", validateHostedWorkflow],
+    ["B6", validateHostedWorkflow], ["C hosted", validateHostedRouting],
    ] as const) {
     await validate(root, expectedDigest, failures).catch(() => {
       failures.push(`experiment ${label}: could not validate the report structure`);

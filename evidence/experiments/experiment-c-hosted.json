@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "self-kernel.experiment-c-hosted.public/1",
+  "startedAt": "2026-12-01T19:22:45.266Z",
+  "finishedAt": "2026-12-01T19:22:54.063Z",
+  "ok": true,
+  "source": {
+    "revision": "b0a5abf74674f351cffaeb40c45011545283d18d",
+    "digest": "5d3df0bd5bcd1fb11936b3cd8e551b8b0c133f763fa04cc964fa8d08f5cd392f",
+    "dirty": false,
+    "unchangedDuringRun": true
+  },
+  "environment": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "node": "v26.10.0",
+    "transport": "installed OpenCode CLI to background-service API",
+    "cli": "2.0.31"
+  },
+  "privateJournalSha256": "820c54cdba5143b41a5094d0a89ef02f6c2b4a09490cf3e38c4a3d38c61a8b1d",
+  "manifestDigest": "sha256:6ffbf5e254e48dab6e005a5e814f144637c9c32d528edded160328388240797b",
+  "taskId": "typescript-array-trace-v1",
+  "taskDigest": "sha256:1de2c32dc61e6f7c345752c6ae955969aad323f7c6fd75febbf023cedb864a4e",
+  "limits": {
+    "promptSubmissions": 2,
+    "providerTokenOrDollarCeiling": false
+  },
+  "arms": [
+    {
+      "arm": "fixed",
+      "route": "github-copilot/mai-code-2#max",
+      "hostAssistantRecords": 1,
+      "exactSessionReadback": true,
+      "exactAssistantModelReadback": true,
+      "sessionRemove": "confirmed",
+      "taskResult": "pass"
+    },
+    {
+      "arm": "task-class",
+      "route": "github-copilot/gpt-6.1-terra#max",
+      "hostAssistantRecords": 1,
+      "exactSessionReadback": true,
+      "exactAssistantModelReadback": true,
+      "sessionRemove": "confirmed",
+      "taskResult": "pass"
+    }
+  ],
+  "boundary": "Caller selects a hosted model before session creation. Both models use GitHub Copilot. No cross-provider, in-session switching or gate-enforcement claim."
+}
