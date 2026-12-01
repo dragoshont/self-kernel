@@ -478,7 +478,7 @@ async function startHost(args: CliArgs, root: string, socketPath: string): Promi
   const env = isolatedEnvironment(xdgRoot, password);
   await mkdir(join(env["XDG_CONFIG_HOME"]!, "opencode"), { recursive: true, mode: 0o700 });
   await mkdir(env["HOME"]!, { recursive: true, mode: 0o700 });
-  const plugin = await buildPlugin(xdgRoot, socketPath);
+  const plugin = await buildPlugin(root, socketPath);
   await writeFile(
     join(env["XDG_CONFIG_HOME"]!, "opencode", "opencode.jsonc"),
     hostConfig(plugin.spec),
