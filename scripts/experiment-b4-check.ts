@@ -54,7 +54,10 @@ function freeze(value) {
   return value;
 }
 const results = cases.map(({name, checks}) => ({ name, outcomes: checks.map(({args, result, error}) => {
-  try { return error === undefined && isDeepStrictEqual(app[name](...freeze(args)), result); }
+  try {
+    const actual = app[name](...freeze(args));
+    return error === undefined && isDeepStrictEqual(actual, result);
+  }
   catch (caught) { return error !== undefined && caught instanceof Error && caught.name === error; }
 }) }));
 process.stdout.write(JSON.stringify(results));
