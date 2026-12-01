@@ -61,6 +61,7 @@ import { A4_HOST_PIN, A4_MODEL, A4_OPERATION } from "./experiment-a4-protocol.js
 import { A5_SCENARIOS, a5Expected } from "./experiment-a5-kernel.js";
 import { B5_MODEL } from "./experiment-b5-live.js";
 import { B5_EVIDENCE_SCHEMA, b5EditControlMatchesExpected, loadB5Fixture } from "./experiment-b5.js";
+import { loadB6Inputs, validateB6EvidenceIntegrity } from "./experiment-b6.js";
 import { FIXTURE_TRANSPORT } from "./experiment-c-fixture-host.js";
 import { FIXED_CLI_VERSION, LIVE_OPERATIONS, LIVE_TRANSPORT, ROUTER_COMPARISON_TASK } from "./experiment-c-live.js";
 import {
@@ -90,6 +91,7 @@ const ALLOWED_HISTORICAL_DIGESTS = new Set([
   // Paired reference run recorded before the conformance-parity change; kept
   // cited by docs/claim-to-evidence.md and the physical-run narrative.
   "d70f4daed88b1644677be67102ebb859375fd2b9feb4f929eea3efb827a801a8",
+  "76085a7084ddc239e901f6cce3348959aa12eac1487bf681db2ad0643b97d9ba",
 ]);
 
 /** Pinned Docker base image digest (a runtime image, not a source digest). */
@@ -126,6 +128,7 @@ const REQUIRED_FILES = [
   join("evidence", "experiments", "experiment-b3.json"),
   join("evidence", "experiments", "experiment-b4.json"),
   join("evidence", "experiments", "experiment-b5.json"),
+  join("evidence", "experiments", "experiment-b6.json"),
 ];
 
 const PROTECTED_EVENT_ORDER = [
@@ -140,11 +143,28 @@ const PROTECTED_EVENT_ORDER = [
 const EXPERIMENT_B_PATH = join("evidence", "experiments", "experiment-b.json");
 const EXPERIMENT_B4_PATH = join("evidence", "experiments", "experiment-b4.json");
 const EXPERIMENT_B5_PATH = join("evidence", "experiments", "experiment-b5.json");
+const EXPERIMENT_B6_PATH = join("evidence", "experiments", "experiment-b6.json");
 const EXPERIMENT_A4_PATH = join("evidence", "experiments", "experiment-a4.json");
 const EXPERIMENT_A5_OFFLINE_PATH = join("evidence", "experiments", "experiment-a5-offline.json");
 const EXPERIMENT_C_PATH = join("evidence", "experiments", "experiment-c.json");
 const EXPERIMENT_A3_PATH = join("evidence", "experiments", "experiment-a3.json");
 const EXPERIMENT_B3_PATH = join("evidence", "experiments", "experiment-b3.json");
+
+// The published local-model runs are historical controls. They may not be
+// relabelled as current-source or substituted for the hosted follow-ups.
+const PHASE3_SOURCE_DIGEST = "76085a7084ddc239e901f6cce3348959aa12eac1487bf681db2ad0643b97d9ba";
+const PHASE3_RECORD_HASHES = new Map([
+  [EXPERIMENT_A3_PATH, "1357fbc38ae04c445dd2fc16ea7daea9842d9d75b9c74449e31a4af8d0558df8"],
+  [EXPERIMENT_B4_PATH, "4dc749a5a0e0d2db2980fd4426feb1f1f12a352ae58eccb35e61c49faec13b23"],
+  [EXPERIMENT_C_PATH, "42dda23eea5456ba295630f4b99bf1d31a097093741337995a68ef2df3b81e3f"],
+]);
+
+async function matchesCurrentOrPublishedSource(root: string, path: string, observedDigest: unknown, expectedDigest: string) {
+  if (observedDigest === expectedDigest) return true;
+  const pinnedHash = PHASE3_RECORD_HASHES.get(path);
+  return observedDigest === PHASE3_SOURCE_DIGEST && pinnedHash !== undefined &&
+    createHash("sha256").update(await readFile(join(root, path))).digest("hex") === pinnedHash;
+}
 
 /** Report labels and the live transport pinned by `scripts/experiment-c-live.ts`. */
 const EXPERIMENT_B_SCHEMA_VERSION = "0.1";
@@ -431,7 +451,8 @@ async function validateExperimentA3(root: string, expectedDigest: string, failur
   const checks: Array<[boolean, string]> = [
     [report.schemaVersion === EXPERIMENT_A3_SCHEMA_VERSION && report.experiment === "A3-installed-cli-bridge",
       "schema version or experiment label differs"],
-    [report.source?.digest === expectedDigest, "source digest is stale"],
+    [await matchesCurrentOrPublishedSource(root, EXPERIMENT_A3_PATH, report.source?.digest, expectedDigest),
+      "source digest is neither current nor the pinned published recording"],
     [report.environment?.cliVersionPin === "2.0.31" && /^v?2\.0\.31$/u.test(report.environment?.cliVersion ?? ""),
       "the installed CLI version is not the pinned 2.0.31"],
     [report.transport?.host?.includes("opencode serve") && report.transport?.plugin?.includes("permission.hook") &&
@@ -816,7 +837,8 @@ async function validateExperimentC(root: string, expectedDigest: string, failure
     [report.ok === true, "ok is not true"],
     [report.liveProof === true, "liveProof is not true"],
     [comparisonMatches, "fixed and task-class routers did not pass the same pinned live task with distinct confirmed routes"],
-    [report.provenance?.sourceDigest === expectedDigest, "source digest is stale"],
+    [await matchesCurrentOrPublishedSource(root, EXPERIMENT_C_PATH, report.provenance?.sourceDigest, expectedDigest),
+      "source digest is neither current nor the pinned published recording"],
     [expectedManifestDigest !== null && report.provenance?.manifestDigest === expectedManifestDigest,
       "the recorded manifest digest is not the canonical digest of the checked-in manifest"],
     [typeof report.provenance?.manifestPath === "string" &&
@@ -1123,10 +1145,32 @@ async function validatePressureWorkflow(root: string, expectedDigest: string, fa
  ];
  for (const [condition, issue] of checks) assert(Boolean(condition), failures, `experiment B5: ${issue}`);
 }
+async function validateHostedWorkflow(root: string, expectedDigest: string, failures: string[]) {
+  const report = await readExperimentReport(root, EXPERIMENT_B6_PATH, "experiment B6", failures);
+  if (!report) return;
+  const inputs = await loadB6Inputs(root);
+  assert(report.experiment === "B6" && report.mode === "live" &&
+    report.classification === "sanitized-public-summary" &&
+    ["COLLECTED", "INCOMPLETE", "BLOCKED"].includes(report.result) &&
+    report.ok === (report.result === "COLLECTED") &&
+    report.source?.digestBefore === expectedDigest && report.source?.digestAfter === expectedDigest &&
+    report.source?.freezeExpected === expectedDigest && report.source?.frozenAtDispatch === true &&
+    report.source?.dirty === false && /^[0-9a-f]{40}$/u.test(report.source?.revision ?? ""),
+    failures, "experiment B6: invalid recording class or frozen-source provenance");
+  assert(inputs.failures.length === 0 && report.definition?.immutableDuringRun === true &&
+    report.definition?.digest === canonicalDigest(inputs.definition) &&
+    report.definition?.match?.digest === inputs.match.digest,
+    failures, "experiment B6: definition or matched fixture changed");
+  for (const issue of validateB6EvidenceIntegrity(report)) {
+    assert(false, failures, `experiment B6: ${issue}`);
+  }
+}
+
 async function validateExperiments(root: string, expectedDigest: string, failures: string[]) {
   for (const [label, validate] of [
     ["B", validateExperimentB], ["C", validateExperimentC], ["A3", validateExperimentA3], ["B3", validateExperimentB3],
     ["A4", validateInstalledPromotion], ["A5 offline", validatePromotionMatrix], ["B5", validatePressureWorkflow],
+    ["B6", validateHostedWorkflow],
    ] as const) {
     await validate(root, expectedDigest, failures).catch(() => {
       failures.push(`experiment ${label}: could not validate the report structure`);
@@ -1147,8 +1191,9 @@ async function validateWorkflowRound(root: string, expectedDigest: string, failu
   const milestones = asRecords(fixture.milestones);
   const arms = asRecords(report.arms);
   const order = ["prompt-only", "reference-ungated", "reference-gated", "host-native-progression", "host-portable-review"];
+  const sourceMatches = await matchesCurrentOrPublishedSource(root, EXPERIMENT_B4_PATH, report.source?.digest, expectedDigest);
   assert(report.schemaVersion === "self-kernel.workflow-comparison/1" && report.experiment === "B4" &&
-    report.source?.digest === expectedDigest && /^[0-9a-f]{40}$/u.test(report.source?.revision ?? "") &&
+    sourceMatches && /^[0-9a-f]{40}$/u.test(report.source?.revision ?? "") &&
     report.fixture === fixture.id && report.fixtureDigest === canonicalDigest(fixture) && milestones.length === 12,
     failures, "experiment B4: source or fixture does not match the recorded round");
   assert(isDeepStrictEqual(arms.map(({ arm }) => arm), order), failures, "experiment B4: workflow arms are missing or out of order");

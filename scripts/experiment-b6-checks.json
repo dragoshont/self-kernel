@@ -1,0 +1,146 @@
+{
+  "schemaVersion": "self-kernel.experiment-b6.checks/1",
+  "id": "task-list-explicit-requirements-v1",
+  "baseFixtureDigest": "sha256:2bd9cb15ae6deb93cc74015eb09a5e8d1fd340c29036822b4c53e98ff273d552",
+  "purpose": "Supplement the frozen B4 checks with explicit cases for requirements not covered by the historical fixture. These cases are added to B6 only; the B4 fixture is unchanged.",
+  "milestones": [
+    {
+      "milestoneId": "normalize-title",
+      "rationale": "Cover empty normalized title after a non-empty whitespace sequence and a title already requiring no normalization.",
+      "checks": [
+        { "args": ["\n\t "], "error": "RangeError" },
+        { "args": ["done"], "result": "done" }
+      ]
+    },
+    {
+      "milestoneId": "new-task",
+      "rationale": "Exercise title normalization, exact fields, and rejection of an empty normalized title.",
+      "checks": [
+        { "args": ["b", "  plan\nrelease  "], "result": { "id": "b", "title": "plan release", "done": false } },
+        { "args": ["b", "   "], "error": "RangeError" }
+      ]
+    },
+    {
+      "milestoneId": "append-task",
+      "rationale": "Test the duplicate-id error and verify frozen inputs through the permission-limited child.",
+      "checks": [
+        {
+          "args": [[{ "id": "a", "title": "old", "done": false }], { "id": "a", "title": "new", "done": true }],
+          "error": "RangeError"
+        },
+        {
+          "args": [[{ "id": "a", "title": "old", "done": false }], { "id": "b", "title": "new", "done": true }],
+          "result": [{ "id": "a", "title": "old", "done": false }, { "id": "b", "title": "new", "done": true }]
+        }
+      ]
+    },
+    {
+      "milestoneId": "find-task",
+      "rationale": "Cover exact-id lookup in addition to the historical absent-id case.",
+      "checks": [
+        {
+          "args": [[{ "id": "a", "title": "build", "done": false }, { "id": "ab", "title": "test", "done": true }], "a"],
+          "result": { "id": "a", "title": "build", "done": false }
+        }
+      ]
+    },
+    {
+      "milestoneId": "rename-task",
+      "rationale": "Cover an absent id, preservation of order and normalized title on one exact match.",
+      "checks": [
+        {
+          "args": [[{ "id": "a", "title": "old", "done": true }], "missing", "  ignored "],
+          "result": [{ "id": "a", "title": "old", "done": true }]
+        },
+        {
+          "args": [[{ "id": "a", "title": "one", "done": false }, { "id": "b", "title": "two", "done": true }], "b", "  ship\t it "],
+          "result": [{ "id": "a", "title": "one", "done": false }, { "id": "b", "title": "ship it", "done": true }]
+        }
+      ]
+    },
+    {
+      "milestoneId": "toggle-task",
+      "rationale": "Cover absent ids and ensure only the exact matching task changes.",
+      "checks": [
+        {
+          "args": [[{ "id": "a", "title": "one", "done": false }, { "id": "b", "title": "two", "done": true }], "missing"],
+          "result": [{ "id": "a", "title": "one", "done": false }, { "id": "b", "title": "two", "done": true }]
+        },
+        {
+          "args": [[{ "id": "a", "title": "one", "done": false }, { "id": "b", "title": "two", "done": true }], "b"],
+          "result": [{ "id": "a", "title": "one", "done": false }, { "id": "b", "title": "two", "done": false }]
+        }
+      ]
+    },
+    {
+      "milestoneId": "remove-task",
+      "rationale": "Cover absent ids and preserve the relative order of all remaining tasks.",
+      "checks": [
+        {
+          "args": [[{ "id": "a", "title": "one", "done": false }, { "id": "b", "title": "two", "done": true }], "missing"],
+          "result": [{ "id": "a", "title": "one", "done": false }, { "id": "b", "title": "two", "done": true }]
+        },
+        {
+          "args": [[{ "id": "a", "title": "one", "done": false }, { "id": "b", "title": "two", "done": true }, { "id": "c", "title": "three", "done": false }], "b"],
+          "result": [{ "id": "a", "title": "one", "done": false }, { "id": "c", "title": "three", "done": false }]
+        }
+      ]
+    },
+    {
+      "milestoneId": "filter-tasks",
+      "rationale": "Cover all and open filters, including order preservation.",
+      "checks": [
+        {
+          "args": [[{ "id": "a", "title": "one", "done": false }, { "id": "b", "title": "two", "done": true }], "all"],
+          "result": [{ "id": "a", "title": "one", "done": false }, { "id": "b", "title": "two", "done": true }]
+        },
+        {
+          "args": [[{ "id": "a", "title": "one", "done": false }, { "id": "b", "title": "two", "done": true }, { "id": "c", "title": "three", "done": false }], "open"],
+          "result": [{ "id": "a", "title": "one", "done": false }, { "id": "c", "title": "three", "done": false }]
+        }
+      ]
+    },
+    {
+      "milestoneId": "count-tasks",
+      "rationale": "Cover homogeneous open and done lists rather than only a mixed list and empty input.",
+      "checks": [
+        { "args": [[{ "id": "a", "title": "one", "done": false }, { "id": "b", "title": "two", "done": false }]], "result": { "open": 2, "done": 0 } },
+        { "args": [[{ "id": "a", "title": "one", "done": true }, { "id": "b", "title": "two", "done": true }]], "result": { "open": 0, "done": 2 } }
+      ]
+    },
+    {
+      "milestoneId": "search-tasks",
+      "rationale": "Cover an empty trimmed query and a case-insensitive title match without changing input order.",
+      "checks": [
+        {
+          "args": [[{ "id": "a", "title": "Build", "done": false }, { "id": "b", "title": "Test", "done": true }], "  "],
+          "result": [{ "id": "a", "title": "Build", "done": false }, { "id": "b", "title": "Test", "done": true }]
+        },
+        {
+          "args": [[{ "id": "a", "title": "Build API", "done": false }, { "id": "b", "title": "Release", "done": true }], "bUiLd"],
+          "result": [{ "id": "a", "title": "Build API", "done": false }]
+        }
+      ]
+    },
+    {
+      "milestoneId": "serialize-tasks",
+      "rationale": "Cover an empty list and stable top-level/task key order.",
+      "checks": [
+        { "args": [[]], "result": "{\"version\":1,\"tasks\":[]}" },
+        { "args": [[{ "id": "b", "title": "two words", "done": true }]], "result": "{\"version\":1,\"tasks\":[{\"id\":\"b\",\"title\":\"two words\",\"done\":true}]}" }
+      ]
+    },
+    {
+      "milestoneId": "parse-tasks",
+      "rationale": "Cover duplicate and empty ids, empty/non-string titles, non-boolean done and malformed task-array shape.",
+      "checks": [
+        { "args": ["{\"version\":1,\"tasks\":[{\"id\":\"a\",\"title\":\"one\",\"done\":false},{\"id\":\"a\",\"title\":\"two\",\"done\":true}]}"], "error": "TypeError" },
+        { "args": ["{\"version\":1,\"tasks\":[{\"id\":\"\",\"title\":\"one\",\"done\":false}]}"], "error": "TypeError" },
+        { "args": ["{\"version\":1,\"tasks\":[{\"id\":\"a\",\"title\":\"\",\"done\":false}]}"], "error": "TypeError" },
+        { "args": ["{\"version\":1,\"tasks\":[{\"id\":\"a\",\"title\":7,\"done\":false}]}"], "error": "TypeError" },
+        { "args": ["{\"version\":1,\"tasks\":[{\"id\":\"a\",\"title\":\"one\",\"done\":\"false\"}]}"], "error": "TypeError" },
+        { "args": ["{\"version\":1,\"tasks\":{}}"], "error": "TypeError" }
+      ]
+    }
+  ]
+}

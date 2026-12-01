@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "self-kernel.experiment-b6.fixture/1",
+  "id": "matched-mai-task-list-workflow-v1",
+  "taskFixture": {
+    "path": "scripts/experiment-b4-fixture.json",
+    "id": "task-list-state-workflow-v1",
+    "canonicalDigest": "sha256:2bd9cb15ae6deb93cc74015eb09a5e8d1fd340c29036822b4c53e98ff273d552",
+    "milestoneCount": 12,
+    "substitution": "The original Svelte task was not present in either repository. The pinned TypeScript task-list core preserves twelve cumulative implementation and independent-review boundaries; it does not measure Svelte UI work."
+  },
+  "independentChecks": {
+    "path": "scripts/experiment-b6-checks.json",
+    "schemaVersion": "self-kernel.experiment-b6.checks/1",
+    "id": "task-list-explicit-requirements-v1",
+    "canonicalDigest": "sha256:0783b84388f019be8f6513931fd2575240d8f1128a4f3767e211f1a2f5a5a190"
+  },
+  "promptTemplateVersion": "b6-v1",
+  "route": {
+    "providerID": "github-copilot",
+    "id": "mai-code-2",
+    "variant": "max"
+  },
+  "host": {
+    "cliVersion": "2.0.31",
+    "openapiVersion": "3.1.0",
+    "openapiDigest": "49783d286c057b69d5ec41cbecab4531496c609045e48a1dad3ef3653aa871ce",
+    "customTool": "self_kernel_advance_b6"
+  },
+  "arms": [
+    {
+      "id": "prompt-only",
+      "purpose": "ordinary OpenCode-style independent-review instructions without an authoritative review gate",
+      "referenceKernel": false,
+      "mandatoryReviewGate": false,
+      "installedPlugin": false
+    },
+    {
+      "id": "reference-ungated",
+      "purpose": "matched reference-kernel control with mandatory review disabled",
+      "referenceKernel": true,
+      "mandatoryReviewGate": false,
+      "installedPlugin": false
+    },
+    {
+      "id": "reference-gated",
+      "purpose": "reference kernel with the shared mandatory-review component enabled",
+      "referenceKernel": true,
+      "mandatoryReviewGate": true,
+      "installedPlugin": false
+    },
+    {
+      "id": "opencode-portable-review",
+      "purpose": "installed OpenCode plugin transport to the same shared review-gated controller",
+      "referenceKernel": true,
+      "mandatoryReviewGate": true,
+      "installedPlugin": true
+    }
+  ],
+  "budgets": {
+    "laneMs": 120000,
+    "armMs": 1800000,
+    "roundMs": 7200000,
+    "maxConcurrentCalls": 1,
+    "maxHostPromptsPerArm": {
+      "prompt-only": 36,
+      "reference-ungated": 36,
+      "reference-gated": 36,
+      "opencode-portable-review": 48
+    },
+    "maxRoundHostPrompts": 156,
+    "maxAggregateLaneMs": 7200000,
+    "authorAttemptsPerMilestone": 1,
+    "reviewAttemptsPerMilestone": 1,
+    "repairsPerMilestone": 0,
+    "recorderRetries": 0,
+    "fallbackRoutes": 0,
+    "tokenCeiling": {
+      "status": "not-enforceable-by-installed-host-api",
+      "actualLimit": null,
+      "reason": "The B6 recorder can parse only bounded task output and observe host-reported token usage after settlement; it has no supported pre-dispatch token or price ceiling for all internal provider work."
+    },
+    "dollarCeilingUsd": {
+      "status": "not-enforceable-by-installed-host-api",
+      "actualLimit": null,
+      "reason": "Provider-reported USD cost is observed after settlement and is not an admission ceiling; no price is inferred and no external quota mutation is attempted."
+    },
+    "providerInternalRetries": {
+      "status": "not-control-plane-enforceable",
+      "recorderRetries": 0,
+      "reason": "OpenCode/provider-internal retries may occur inside one session prompt and are recorded only when exposed in host context; they are not relabelled as recorder rerolls."
+    }
+  },
+  "protectedOperation": {
+    "adapterOwnedOperation": "An installed OpenCode custom tool accepts only {operation:advance} and forwards call identity to a private bounded gateway. The adapter does not decide review policy and accepts no path, content, run, milestone, snapshot or attempt from the host.",
+    "authorityOwner": "The B6 controller owns the run, milestone, snapshot, attempt and durable kernel advance. The same createReviewPolicyModule implementation used by the reference-gated arm evaluates the proposal.",
+    "hostBypassBoundary": "OpenCode can still finish a prompt, admit a later prompt, or use any separately authorized operation. Its session progression is not a native durable review transition. The recorder does not dispatch the next B6 implementation milestone unless the one bound custom-tool call produced the durable controller transition.",
+    "effect": "A disposable in-process kernel milestone approved->advanced transition; no repository, arbitrary file, shell or network effect is exposed to the model through the plugin."
+  },
+  "nativeBaseline": {
+    "status": "blocked-not-supported",
+    "reason": "OpenCode 2.0.31 exposes permission evaluation and plugin tools but no supported host-owned milestone transition keyed by run, immutable snapshot, review attempt and durable approval. Its prompt hook transforms admission but has no typed rejection API in the documented V2 server surface. A permission-only arm would not be equivalent mandatory review, so B6 records it as blocked rather than faking a native baseline.",
+    "modelCalls": 0
+  }
+}
