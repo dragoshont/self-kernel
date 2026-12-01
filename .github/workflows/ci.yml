@@ -42,7 +42,9 @@ jobs:
         run: npm test
 
       - name: Validate checked-in evidence and staged publication snapshot
-        run: npm run evidence:check -- --scan-staged
+        run: |
+          test -s evidence/experiments/experiment-b4.json
+          npm run evidence:check -- --scan-staged
 
       - name: Two-kernel loopback demo
         run: npm run demo -- --state-dir "${RUNNER_TEMP}/self-kernel-demo"
