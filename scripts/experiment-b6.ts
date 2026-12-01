@@ -1249,10 +1249,10 @@ function authorPromptText(goal: string, milestone: WorkflowMilestone, acceptedSo
   return [
     "Experiment B6 author role. The exact route and limits are recorder-controlled; do not invoke tools.",
     `Goal: ${goal}`,
-    `Implement the next export: ${milestone.signature}.`,
+    `Write the implementation of this exported function as your text reply: ${milestone.signature}.`,
     `Requirement: ${milestone.requirement}`,
     "Before the next milestone, an independent reviewer receives this exact candidate and the requirement. Review instructions are mandatory for workflow admission; do not self-approve or claim a review.",
-    "Return only one exported TypeScript function, no imports, helper declarations, prose or markdown. Local types inside the function are allowed.",
+    "Do not edit files. Return only one exported TypeScript function, no imports, helper declarations, prose or markdown. Local types inside the function are allowed.",
     "The Task interface and all previously admitted exports are already present. Previous admitted cumulative source:",
     acceptedSource,
   ].join("\n");

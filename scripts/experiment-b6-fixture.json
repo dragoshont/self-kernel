@@ -14,7 +14,7 @@
     "id": "task-list-explicit-requirements-v1",
     "canonicalDigest": "sha256:0783b84388f019be8f6513931fd2575240d8f1128a4f3767e211f1a2f5a5a190"
   },
-  "promptTemplateVersion": "b6-v1",
+  "promptTemplateVersion": "b6-v2",
   "route": {
     "providerID": "github-copilot",
     "id": "mai-code-2",

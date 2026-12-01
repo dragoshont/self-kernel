@@ -345,7 +345,7 @@ export function validateB6Definition(
 export function b6SessionCreateBody(workspace: string, role: B6CallRole) {
   return Object.freeze({
     title: `self-kernel experiment B6 ${role}`,
-    agent: role === "adapter-trigger" ? "build" : "plan",
+    agent: role === "author" || role === "adapter-trigger" ? "build" : "plan",
     location: { directory: workspace },
     model: B6_MODEL,
     permissions: role === "adapter-trigger" ? B6_HOST_TOOL_PERMISSIONS : [B6_DENY_ALL_RULE],

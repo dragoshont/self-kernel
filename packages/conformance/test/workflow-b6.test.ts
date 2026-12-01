@@ -252,6 +252,10 @@ describe("experiment B6 installed-host guards", () => {
       model: B6_MODEL,
       permissions: [{ action: "*", resource: "*", effect: "deny" }],
     });
+    expect(b6SessionCreateBody("/fixed", "author")).toMatchObject({
+      agent: "build",
+      permissions: [{ action: "*", resource: "*", effect: "deny" }],
+    });
     const host = b6SessionCreateBody("/fixed", "adapter-trigger");
     expect(host.agent).toBe("build");
     expect(host.permissions).toEqual([

@@ -322,7 +322,8 @@ export class B6LiveHost {
 
     try {
       stages.sessionCreate = "attempted";
-      const create = await apiCli(this.host, "session.create", b6SessionCreateBody(options.workspace, options.role), undefined,
+      const sessionBody = b6SessionCreateBody(options.workspace, options.role);
+      const create = await apiCli(this.host, "session.create", sessionBody, undefined,
         remaining(timeoutAt), options.signal);
       if (create.cancelled) {
         stages.sessionCreate = "cancelled";
@@ -386,7 +387,7 @@ export class B6LiveHost {
         try {
           await options.beforePrompt({
             sessionID,
-            agent: options.role === "adapter-trigger" ? "build" : "plan",
+            agent: sessionBody.agent,
             workspace: await realpath(options.workspace),
           });
           stages.beforePromptBinding = "succeeded";

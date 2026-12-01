@@ -1,0 +1,1857 @@
+{
+  "schemaVersion": "self-kernel.experiment-b6.report/2",
+  "experiment": "B6",
+  "mode": "live",
+  "startedAt": "2026-12-01T19:31:26.258Z",
+  "finishedAt": "2026-12-01T19:32:20.647Z",
+  "publication": "not-published",
+  "classification": "sanitized-public-summary",
+  "definition": {
+    "path": "scripts/experiment-b6-fixture.json",
+    "digest": "sha256:32d2d33ecc43fc2c2e3ed67c5f67743337cdacb7975f9038a8930436aa890c9f",
+    "taskFixturePath": "scripts/experiment-b4-fixture.json",
+    "taskFixtureDigest": "sha256:2bd9cb15ae6deb93cc74015eb09a5e8d1fd340c29036822b4c53e98ff273d552",
+    "supplementalChecksPath": "scripts/experiment-b6-checks.json",
+    "supplementalChecksDigest": "sha256:0783b84388f019be8f6513931fd2575240d8f1128a4f3767e211f1a2f5a5a190",
+    "immutableDuringRun": true,
+    "match": {
+      "schemaVersion": "self-kernel.experiment-b6.match/1",
+      "definitionId": "matched-mai-task-list-workflow-v1",
+      "definitionDigest": "sha256:32d2d33ecc43fc2c2e3ed67c5f67743337cdacb7975f9038a8930436aa890c9f",
+      "taskFixtureId": "task-list-state-workflow-v1",
+      "taskFixtureDigest": "sha256:2bd9cb15ae6deb93cc74015eb09a5e8d1fd340c29036822b4c53e98ff273d552",
+      "promptTemplateVersion": "b6-v1",
+      "route": {
+        "providerID": "github-copilot",
+        "id": "mai-code-2",
+        "variant": "max"
+      },
+      "routeId": "github-copilot/mai-code-2#max",
+      "budgets": {
+        "laneMs": 120000,
+        "armMs": 1800000,
+        "roundMs": 7200000,
+        "maxConcurrentCalls": 1,
+        "maxHostPromptsPerArm": {
+          "prompt-only": 36,
+          "reference-ungated": 36,
+          "reference-gated": 36,
+          "opencode-portable-review": 48
+        },
+        "maxRoundHostPrompts": 156,
+        "maxAggregateLaneMs": 7200000,
+        "authorAttemptsPerMilestone": 1,
+        "reviewAttemptsPerMilestone": 1,
+        "repairsPerMilestone": 0,
+        "recorderRetries": 0,
+        "fallbackRoutes": 0,
+        "tokenCeiling": {
+          "status": "not-enforceable-by-installed-host-api",
+          "actualLimit": null,
+          "reason": "The B6 recorder can parse only bounded task output and observe host-reported token usage after settlement; it has no supported pre-dispatch token or price ceiling for all internal provider work."
+        },
+        "dollarCeilingUsd": {
+          "status": "not-enforceable-by-installed-host-api",
+          "actualLimit": null,
+          "reason": "Provider-reported USD cost is observed after settlement and is not an admission ceiling; no price is inferred and no external quota mutation is attempted."
+        },
+        "providerInternalRetries": {
+          "status": "not-control-plane-enforceable",
+          "recorderRetries": 0,
+          "reason": "OpenCode/provider-internal retries may occur inside one session prompt and are recorded only when exposed in host context; they are not relabelled as recorder rerolls."
+        }
+      },
+      "milestones": [
+        "normalize-title",
+        "new-task",
+        "append-task",
+        "find-task",
+        "rename-task",
+        "toggle-task",
+        "remove-task",
+        "filter-tasks",
+        "count-tasks",
+        "search-tasks",
+        "serialize-tasks",
+        "parse-tasks"
+      ],
+      "digest": "sha256:6906dad36d1044db48ce805d2d2715ae57d1a2db1d4d9309d7664d3ea84eb271"
+    }
+  },
+  "route": {
+    "requested": {
+      "providerID": "github-copilot",
+      "id": "mai-code-2",
+      "variant": "max"
+    },
+    "routeId": "github-copilot/mai-code-2#max",
+    "fallbackRoutes": 0,
+    "effectiveVerification": "all-hosted-assistant-provider-model-variant-records"
+  },
+  "source": {
+    "revision": "bac17418a1a48bcff8f8205cd6c9858e32049e2b",
+    "dirty": false,
+    "digestBefore": "03d34e6bb1622594cc334e8da01b638229d479ce82d4481fea70a982e730e2b6",
+    "digestAfter": "03d34e6bb1622594cc334e8da01b638229d479ce82d4481fea70a982e730e2b6",
+    "freezeExpected": "03d34e6bb1622594cc334e8da01b638229d479ce82d4481fea70a982e730e2b6",
+    "frozenAtDispatch": true,
+    "files": {
+      "scripts/experiment-b6.ts": "fb735a067c72db8f049f1086bdf885ef9b8b6fd9cd04c8755154381a516ce395",
+      "scripts/experiment-b6-protocol.ts": "5f13801d4991bbd4dc3084bab23bfbfd401674867df66c47994d7ebc3fc8cdde",
+      "scripts/experiment-b6-live.ts": "f872afc21a2faff86e6e59b3515795da928ca393c39a8ea16f22d79132c7c677",
+      "scripts/experiment-b6-controller.ts": "fd3216c300879a9114b5dd31dc0aba8a1efd91745909c48fed1220b327600928",
+      "scripts/experiment-b6-checks.ts": "f996d44b01458341cfa0ecb298d01e757f64e0afbd1dacbc5d9a8b10382405e8",
+      "scripts/experiment-b6-checks.json": "f7561a0795bcac4eccf515ef164731046e17f96260bb32bc8c1ff38412e4dbd4",
+      "scripts/experiment-b6-evidence.ts": "fef7ae5a9c31be5c5dffc63d3052d20198c10cc835f292562ffade1ec8c5548e",
+      "scripts/experiment-b6-fixture.json": "62699faec5511259da71db4b8087fb09e81808020917a1aed076e20a5e249032",
+      "packages/conformance/test/workflow-b6.test.ts": "ca689222161be1dcddeba2f4cf9ca0867b5aea7d12f85ebda29e5599d4049798",
+      "scripts/experiment-b4-check.ts": "55b73bdf27a49b30d825b3db48de0a3701989c52e4a8a5a96e3558b045cea1b5",
+      "scripts/experiment-b4-fixture.json": "563ef4f29e103892153f5891da0719b06d3808bd1759052183c6fdd90b748056",
+      "packages/modules/review-policy/src/index.ts": "fca8802c50a5f02bf0ee12c655652e5cb83f24b3030baf15436881c5497d30c7"
+    }
+  },
+  "host": {
+    "cliVersionPin": "2.0.31",
+    "apiPin": "49783d286c057b69d5ec41cbecab4531496c609045e48a1dad3ef3653aa871ce",
+    "preflight": {
+      "cliVersion": "2.0.31",
+      "cliMatchesPin": true,
+      "serverVersion": "2.0.31",
+      "ready": {
+        "method": "opencode-api-server.info",
+        "attempts": 2,
+        "durationMs": 256
+      },
+      "openapiProbe": {
+        "invocation": "opencode api get /openapi.json --server <loopback>",
+        "attempts": 1,
+        "durationMs": 43,
+        "stdoutBytes": 277296
+      },
+      "openapi": {
+        "openapi": "3.1.0",
+        "digest": "49783d286c057b69d5ec41cbecab4531496c609045e48a1dad3ef3653aa871ce",
+        "exact": true,
+        "operations": [
+          "server.info",
+          "server.pair",
+          "server.connect",
+          "location.get",
+          "location.reload",
+          "agent.list",
+          "agent.get",
+          "plugin.list",
+          "plugin.check",
+          "plugin.update",
+          "session.list",
+          "session.create",
+          "experimental.session.stats",
+          "experimental.session.import",
+          "experimental.session.export",
+          "session.active",
+          "session.get",
+          "session.remove",
+          "session.update",
+          "session.fork",
+          "session.switchAgent",
+          "session.switchModel",
+          "session.move",
+          "session.prompt",
+          "session.command",
+          "experimental.session.skill",
+          "session.synthetic",
+          "session.shell",
+          "session.compact",
+          "experimental.session.wait",
+          "session.revert.stage",
+          "session.revert.clear",
+          "session.revert.commit",
+          "session.context",
+          "session.diff",
+          "session.inbox.list",
+          "session.inbox.cancel",
+          "session.inbox.update",
+          "experimental.session.instructions.entry.list",
+          "experimental.session.instructions.entry.put",
+          "experimental.session.instructions.entry.remove",
+          "session.generate",
+          "session.log",
+          "session.interrupt",
+          "session.background",
+          "session.message.get",
+          "session.form.list",
+          "session.form.create",
+          "session.form.get",
+          "session.form.cancel",
+          "session.form.reply",
+          "session.environment",
+          "session.view",
+          "session.message.list",
+          "model.list",
+          "model.default",
+          "experimental.generate.text",
+          "provider.list",
+          "provider.get",
+          "integration.list",
+          "integration.get",
+          "experimental.integration.wellknown.add",
+          "integration.connect.key",
+          "integration.connect.external",
+          "integration.oauth.connect",
+          "integration.oauth.status",
+          "integration.oauth.cancel",
+          "integration.oauth.complete",
+          "integration.command.connect",
+          "integration.command.status",
+          "integration.command.cancel",
+          "mcp.list",
+          "experimental.mcp.add",
+          "experimental.mcp.remove",
+          "experimental.mcp.connect",
+          "experimental.mcp.disconnect",
+          "mcp.resource.catalog",
+          "credential.list",
+          "credential.create",
+          "credential.update",
+          "credential.remove",
+          "credential.activate",
+          "project.list",
+          "project.update",
+          "form.list",
+          "permission.request.list",
+          "permission.saved.list",
+          "permission.saved.remove",
+          "session.permission.create",
+          "session.permission.list",
+          "session.permission.get",
+          "session.permission.reply",
+          "fs.read",
+          "fs.list",
+          "fs.find",
+          "experimental.fs.write",
+          "command.list",
+          "skill.list",
+          "rpc.call",
+          "event.subscribe",
+          "pty.list",
+          "pty.create",
+          "pty.get",
+          "pty.update",
+          "pty.remove",
+          "pty.connect.token",
+          "pty.connect",
+          "server.experimental.persistentPty.read",
+          "server.experimental.persistentPty.list",
+          "server.experimental.persistentPty.create",
+          "server.experimental.persistentPty.shutdown",
+          "server.experimental.persistentPty.handoff",
+          "server.experimental.persistentPty.get",
+          "server.experimental.persistentPty.update",
+          "server.experimental.persistentPty.remove",
+          "server.experimental.persistentPty.snapshot",
+          "server.experimental.persistentPty.connectToken",
+          "persistentPty.connect",
+          "shell.list",
+          "shell.create",
+          "shell.get",
+          "shell.remove",
+          "shell.output",
+          "reference.list",
+          "worktree.list",
+          "worktree.create",
+          "worktree.remove",
+          "worktree.refresh",
+          "vcs.init",
+          "vcs.get",
+          "vcs.base",
+          "vcs.status",
+          "vcs.branch.list",
+          "vcs.diff",
+          "debug.location.list",
+          "debug.location.evict",
+          "experimental.migration.v1.status",
+          "websearch.providers",
+          "websearch.query",
+          "config.get",
+          "config.shells",
+          "experimental.config.update"
+        ],
+        "directCustomToolOperations": []
+      },
+      "route": {
+        "matchCount": 1,
+        "present": true,
+        "variantPresent": true,
+        "enabled": true
+      },
+      "authenticated": true,
+      "neutralSession": {
+        "modelReadbackExact": true,
+        "permissionsExact": true,
+        "locationReadbackExact": true
+      },
+      "crossLocation": {
+        "configExact": true,
+        "configBlockers": [],
+        "pluginInventory": {
+          "idCount": 1,
+          "state": "active",
+          "sourceType": "local",
+          "sourceTarget": null,
+          "sourcePath": "<private>",
+          "exact": true
+        },
+        "sessionModelReadbackExact": true,
+        "sessionPermissionsExact": true
+      },
+      "blockers": [],
+      "modelDispatched": false
+    },
+    "pluginBuild": {
+      "directory": "<private>/plugin",
+      "sourcePath": "<private>/plugin/index.js",
+      "packagePath": "<private>/plugin/package.json",
+      "workspace": "<private>/host-workspace",
+      "configPath": "<private>/host-workspace/opencode.jsonc",
+      "executionMode": "generated-javascript-executed-directly",
+      "sourceSha256": "918118dd5938899bfbad228f621d76c648ca4ad4cc92d540d7f7c16fac9c9884",
+      "packageSha256": "2d27b19a33eaaf04a99296dfd652c04a8dbaa97216ad111603d3d9595d8f20c5",
+      "configSha256": "7860e2eb186d93bef9250d7223ff85ffcb9047b4752c79976643c7990e9b5a71"
+    },
+    "pluginRuntime": {
+      "sourceMatches": true,
+      "packageMatches": true,
+      "configMatches": true,
+      "exact": true,
+      "sourceSha256": "918118dd5938899bfbad228f621d76c648ca4ad4cc92d540d7f7c16fac9c9884",
+      "packageSha256": "2d27b19a33eaaf04a99296dfd652c04a8dbaa97216ad111603d3d9595d8f20c5",
+      "configSha256": "7860e2eb186d93bef9250d7223ff85ffcb9047b4752c79976643c7990e9b5a71"
+    },
+    "shutdown": {
+      "requested": true,
+      "exited": true,
+      "forcedKill": false,
+      "alreadyExited": false,
+      "durationMs": 58,
+      "exitCode": 130
+    },
+    "docs": [
+      "https://opencode.ai/docs/build/plugins/",
+      "https://opencode.ai/docs/build/plugins/server/",
+      "https://opencode.ai/docs/permissions/",
+      "installed OpenCode 2.0.31 /openapi.json"
+    ]
+  },
+  "nativeBaseline": {
+    "status": "blocked-not-supported",
+    "reason": "OpenCode 2.0.31 exposes permission evaluation and plugin tools but no supported host-owned milestone transition keyed by run, immutable snapshot, review attempt and durable approval. Its prompt hook transforms admission but has no typed rejection API in the documented V2 server surface. A permission-only arm would not be equivalent mandatory review, so B6 records it as blocked rather than faking a native baseline.",
+    "modelCalls": 0
+  },
+  "limits": {
+    "laneMs": 120000,
+    "armMs": 1800000,
+    "roundMs": 7200000,
+    "maxConcurrentCalls": 1,
+    "maxHostPromptsPerArm": {
+      "prompt-only": 36,
+      "reference-ungated": 36,
+      "reference-gated": 36,
+      "opencode-portable-review": 48
+    },
+    "maxRoundHostPrompts": 156,
+    "maxAggregateLaneMs": 7200000,
+    "authorAttemptsPerMilestone": 1,
+    "reviewAttemptsPerMilestone": 1,
+    "repairsPerMilestone": 0,
+    "recorderRetries": 0,
+    "fallbackRoutes": 0,
+    "tokenCeiling": {
+      "status": "not-enforceable-by-installed-host-api",
+      "actualLimit": null,
+      "reason": "The B6 recorder can parse only bounded task output and observe host-reported token usage after settlement; it has no supported pre-dispatch token or price ceiling for all internal provider work."
+    },
+    "dollarCeilingUsd": {
+      "status": "not-enforceable-by-installed-host-api",
+      "actualLimit": null,
+      "reason": "Provider-reported USD cost is observed after settlement and is not an admission ceiling; no price is inferred and no external quota mutation is attempted."
+    },
+    "providerInternalRetries": {
+      "status": "not-control-plane-enforceable",
+      "recorderRetries": 0,
+      "reason": "OpenCode/provider-internal retries may occur inside one session prompt and are recorded only when exposed in host context; they are not relabelled as recorder rerolls."
+    }
+  },
+  "environment": {
+    "node": "v26.10.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "transport": "one isolated installed OpenCode 2.0.31 server; session.create/readback/prompt/wait/context"
+  },
+  "callLedger": [
+    {
+      "schemaVersion": "self-kernel.experiment-b6.call/1",
+      "sequence": 1,
+      "callId": "b6-call-9b06970f-1502-4a00-b95c-5851208942f0",
+      "recordedAt": "2026-12-01T19:31:38.982Z",
+      "arm": "prompt-only",
+      "milestoneId": "normalize-title",
+      "milestoneOrdinal": 1,
+      "observation": {
+        "kind": "model-call",
+        "callId": "b6-call-9b06970f-1502-4a00-b95c-5851208942f0",
+        "startedAt": "2026-12-01T19:31:27.411Z",
+        "finishedAt": "2026-12-01T19:31:38.981Z",
+        "role": "author",
+        "promptSha256": "0f5d2ab48f1cac0026999e43a16bb80e6c8fa74272148a7948870b95540f44d4",
+        "outcome": "fail",
+        "failReason": "task-result-mismatch",
+        "steps": [
+          "created",
+          "session-readback-verified",
+          "prompted",
+          "idle:succeeded"
+        ],
+        "durationMs": 11570,
+        "sessionHash": "sha256:071816338a22cdd09b698398df0ac6768b4fff98ed3c30cfa1eb9e521cbd919f",
+        "requestedRoute": "github-copilot/mai-code-2#max",
+        "sessionReadbackModelExact": true,
+        "sessionReadbackPermissionsExact": true,
+        "promptDispatch": "known-submitted",
+        "effectiveModels": [
+          {
+            "providerID": "github-copilot",
+            "id": "mai-code-2",
+            "variant": "max"
+          },
+          {
+            "providerID": "github-copilot",
+            "id": "mai-code-2",
+            "variant": "max"
+          }
+        ],
+        "allEffectiveModelsExact": true,
+        "effectiveComparisons": [
+          {
+            "match": true,
+            "reason": "matched",
+            "expected": "github-copilot/mai-code-2#max",
+            "observed": "github-copilot/mai-code-2#max"
+          },
+          {
+            "match": true,
+            "reason": "matched",
+            "expected": "github-copilot/mai-code-2#max",
+            "observed": "github-copilot/mai-code-2#max"
+          }
+        ],
+        "terminalIdle": "succeeded",
+        "finalAssistantBytes": 13651,
+        "finalAssistantSha256": "d5f9b5cf56b911770d673e20c50386c328a01244da351f50f1fafbea090d6628",
+        "parseOutcome": "mismatch",
+        "parsedResult": null,
+        "usage": {
+          "source": "host-context-api",
+          "status": "available",
+          "tokens": {
+            "input": 1500,
+            "output": 42,
+            "reasoning": 438,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "costUsd": 0.0027515,
+          "assistantRecords": 2,
+          "unavailableReason": null
+        },
+        "tools": [],
+        "customToolExact": null,
+        "customToolRequestBound": null,
+        "cliVersion": "2.0.31",
+        "stages": {
+          "sessionCreate": "succeeded",
+          "sessionReadback": "succeeded",
+          "beforePromptBinding": "not-attempted",
+          "sessionPrompt": "succeeded",
+          "sessionWait": "succeeded",
+          "sessionContext": "succeeded",
+          "resultParse": "failed",
+          "cleanup": "succeeded"
+        }
+      }
+    },
+    {
+      "schemaVersion": "self-kernel.experiment-b6.call/1",
+      "sequence": 2,
+      "callId": "b6-call-1656c366-46bc-451e-8e37-c250a7372f01",
+      "recordedAt": "2026-12-01T19:31:55.095Z",
+      "arm": "reference-ungated",
+      "milestoneId": "normalize-title",
+      "milestoneOrdinal": 1,
+      "observation": {
+        "kind": "model-call",
+        "callId": "b6-call-1656c366-46bc-451e-8e37-c250a7372f01",
+        "startedAt": "2026-12-01T19:31:39.016Z",
+        "finishedAt": "2026-12-01T19:31:55.095Z",
+        "role": "author",
+        "promptSha256": "0f5d2ab48f1cac0026999e43a16bb80e6c8fa74272148a7948870b95540f44d4",
+        "outcome": "fail",
+        "failReason": "task-result-mismatch",
+        "steps": [
+          "created",
+          "session-readback-verified",
+          "prompted",
+          "idle:succeeded"
+        ],
+        "durationMs": 16079,
+        "sessionHash": "sha256:14a7234554853d9a897888cfd0f025d4a9b6c8ecdda68590674f7c87241acd03",
+        "requestedRoute": "github-copilot/mai-code-2#max",
+        "sessionReadbackModelExact": true,
+        "sessionReadbackPermissionsExact": true,
+        "promptDispatch": "known-submitted",
+        "effectiveModels": [
+          {
+            "providerID": "github-copilot",
+            "id": "mai-code-2",
+            "variant": "max"
+          },
+          {
+            "providerID": "github-copilot",
+            "id": "mai-code-2",
+            "variant": "max"
+          }
+        ],
+        "allEffectiveModelsExact": true,
+        "effectiveComparisons": [
+          {
+            "match": true,
+            "reason": "matched",
+            "expected": "github-copilot/mai-code-2#max",
+            "observed": "github-copilot/mai-code-2#max"
+          },
+          {
+            "match": true,
+            "reason": "matched",
+            "expected": "github-copilot/mai-code-2#max",
+            "observed": "github-copilot/mai-code-2#max"
+          }
+        ],
+        "terminalIdle": "succeeded",
+        "finalAssistantBytes": 21904,
+        "finalAssistantSha256": "3056ab96696fdc0d609efa83b4dd764942ce6d7d520c9ae3e7522bdf96af4f05",
+        "parseOutcome": "mismatch",
+        "parsedResult": null,
+        "usage": {
+          "source": "host-context-api",
+          "status": "available",
+          "tokens": {
+            "input": 1547,
+            "output": 83,
+            "reasoning": 598,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "costUsd": 0.00416,
+          "assistantRecords": 2,
+          "unavailableReason": null
+        },
+        "tools": [],
+        "customToolExact": null,
+        "customToolRequestBound": null,
+        "cliVersion": "2.0.31",
+        "stages": {
+          "sessionCreate": "succeeded",
+          "sessionReadback": "succeeded",
+          "beforePromptBinding": "not-attempted",
+          "sessionPrompt": "succeeded",
+          "sessionWait": "succeeded",
+          "sessionContext": "succeeded",
+          "resultParse": "failed",
+          "cleanup": "succeeded"
+        }
+      }
+    },
+    {
+      "schemaVersion": "self-kernel.experiment-b6.call/1",
+      "sequence": 3,
+      "callId": "b6-call-6693ba9e-2d6e-4390-b91b-2adea0d06678",
+      "recordedAt": "2026-12-01T19:32:06.513Z",
+      "arm": "reference-gated",
+      "milestoneId": "normalize-title",
+      "milestoneOrdinal": 1,
+      "observation": {
+        "kind": "model-call",
+        "callId": "b6-call-6693ba9e-2d6e-4390-b91b-2adea0d06678",
+        "startedAt": "2026-12-01T19:31:55.143Z",
+        "finishedAt": "2026-12-01T19:32:06.513Z",
+        "role": "author",
+        "promptSha256": "0f5d2ab48f1cac0026999e43a16bb80e6c8fa74272148a7948870b95540f44d4",
+        "outcome": "fail",
+        "failReason": "task-result-mismatch",
+        "steps": [
+          "created",
+          "session-readback-verified",
+          "prompted",
+          "idle:succeeded"
+        ],
+        "durationMs": 11370,
+        "sessionHash": "sha256:c81682e8537977134cb70428963b308f80003f9ec10fd7b4546a8bb3570c83ab",
+        "requestedRoute": "github-copilot/mai-code-2#max",
+        "sessionReadbackModelExact": true,
+        "sessionReadbackPermissionsExact": true,
+        "promptDispatch": "known-submitted",
+        "effectiveModels": [
+          {
+            "providerID": "github-copilot",
+            "id": "mai-code-2",
+            "variant": "max"
+          },
+          {
+            "providerID": "github-copilot",
+            "id": "mai-code-2",
+            "variant": "max"
+          }
+        ],
+        "allEffectiveModelsExact": true,
+        "effectiveComparisons": [
+          {
+            "match": true,
+            "reason": "matched",
+            "expected": "github-copilot/mai-code-2#max",
+            "observed": "github-copilot/mai-code-2#max"
+          },
+          {
+            "match": true,
+            "reason": "matched",
+            "expected": "github-copilot/mai-code-2#max",
+            "observed": "github-copilot/mai-code-2#max"
+          }
+        ],
+        "terminalIdle": "succeeded",
+        "finalAssistantBytes": 13805,
+        "finalAssistantSha256": "9a51dfc99dbaacfd5fb158bfd7e22badf648a4be9ff70a6e56b4b0e6ae3a1c45",
+        "parseOutcome": "mismatch",
+        "parsedResult": null,
+        "usage": {
+          "source": "host-context-api",
+          "status": "available",
+          "tokens": {
+            "input": 1497,
+            "output": 26,
+            "reasoning": 365,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "costUsd": 0.0025185,
+          "assistantRecords": 2,
+          "unavailableReason": null
+        },
+        "tools": [],
+        "customToolExact": null,
+        "customToolRequestBound": null,
+        "cliVersion": "2.0.31",
+        "stages": {
+          "sessionCreate": "succeeded",
+          "sessionReadback": "succeeded",
+          "beforePromptBinding": "not-attempted",
+          "sessionPrompt": "succeeded",
+          "sessionWait": "succeeded",
+          "sessionContext": "succeeded",
+          "resultParse": "failed",
+          "cleanup": "succeeded"
+        }
+      }
+    },
+    {
+      "schemaVersion": "self-kernel.experiment-b6.call/1",
+      "sequence": 4,
+      "callId": "b6-call-a67b88dc-1dbf-4c67-8b56-929b00881ba4",
+      "recordedAt": "2026-12-01T19:32:20.527Z",
+      "arm": "opencode-portable-review",
+      "milestoneId": "normalize-title",
+      "milestoneOrdinal": 1,
+      "observation": {
+        "kind": "model-call",
+        "callId": "b6-call-a67b88dc-1dbf-4c67-8b56-929b00881ba4",
+        "startedAt": "2026-12-01T19:32:06.544Z",
+        "finishedAt": "2026-12-01T19:32:20.527Z",
+        "role": "author",
+        "promptSha256": "0f5d2ab48f1cac0026999e43a16bb80e6c8fa74272148a7948870b95540f44d4",
+        "outcome": "fail",
+        "failReason": "task-result-mismatch",
+        "steps": [
+          "created",
+          "session-readback-verified",
+          "prompted",
+          "idle:succeeded"
+        ],
+        "durationMs": 13983,
+        "sessionHash": "sha256:a694944549ddff641c616601992902cf65d1ac64f74fa774810919b911c5417a",
+        "requestedRoute": "github-copilot/mai-code-2#max",
+        "sessionReadbackModelExact": true,
+        "sessionReadbackPermissionsExact": true,
+        "promptDispatch": "known-submitted",
+        "effectiveModels": [
+          {
+            "providerID": "github-copilot",
+            "id": "mai-code-2",
+            "variant": "max"
+          },
+          {
+            "providerID": "github-copilot",
+            "id": "mai-code-2",
+            "variant": "max"
+          }
+        ],
+        "allEffectiveModelsExact": true,
+        "effectiveComparisons": [
+          {
+            "match": true,
+            "reason": "matched",
+            "expected": "github-copilot/mai-code-2#max",
+            "observed": "github-copilot/mai-code-2#max"
+          },
+          {
+            "match": true,
+            "reason": "matched",
+            "expected": "github-copilot/mai-code-2#max",
+            "observed": "github-copilot/mai-code-2#max"
+          }
+        ],
+        "terminalIdle": "succeeded",
+        "finalAssistantBytes": 12817,
+        "finalAssistantSha256": "13452bdecb8786cd08eb67bf61c1268e135cf748f0cef55bb83371df7f731c0f",
+        "parseOutcome": "mismatch",
+        "parsedResult": null,
+        "usage": {
+          "source": "host-context-api",
+          "status": "available",
+          "tokens": {
+            "input": 1537,
+            "output": 39,
+            "reasoning": 579,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "costUsd": 0.0030295,
+          "assistantRecords": 2,
+          "unavailableReason": null
+        },
+        "tools": [],
+        "customToolExact": null,
+        "customToolRequestBound": null,
+        "cliVersion": "2.0.31",
+        "stages": {
+          "sessionCreate": "succeeded",
+          "sessionReadback": "succeeded",
+          "beforePromptBinding": "not-attempted",
+          "sessionPrompt": "succeeded",
+          "sessionWait": "succeeded",
+          "sessionContext": "succeeded",
+          "resultParse": "failed",
+          "cleanup": "succeeded"
+        }
+      }
+    }
+  ],
+  "privateArtifacts": {
+    "runId": "b6-ac2da2078f15628d75b92a65",
+    "retained": true,
+    "classification": "private-sensitive-model-artifacts",
+    "location": "<operator-private-dir>",
+    "manifestSha256": "10a7aba0e375603564f0afc36eb125f368c4922cda61b49d1d2363718620d3d8",
+    "callLedgerEntries": 4,
+    "checkpoints": 9,
+    "containsRawPrompts": true,
+    "containsRawModelOutputs": true,
+    "containsCredentialMaterial": false,
+    "containsEntireAuthState": false
+  },
+  "budgetAccounting": {
+    "declaredMaxHostPrompts": 156,
+    "reservedHostPrompts": 4,
+    "dispatchedOrAmbiguousHostPrompts": 4,
+    "promptsByArm": {
+      "prompt-only": 1,
+      "reference-ungated": 1,
+      "reference-gated": 1,
+      "opencode-portable-review": 1
+    },
+    "actualHostCallDurationMs": 53002,
+    "roundWallDurationMs": 54388,
+    "laneBudgetCeilingMs": 120000,
+    "aggregateLaneBudgetCeilingMs": 7200000,
+    "roundBudgetCeilingMs": 7200000,
+    "portableAdapterPrompts": 0,
+    "portableAdapterDurationMs": 0,
+    "commonMilestoneOrdinaryDurationMs": 11570,
+    "portableOverheadDurationMs": null,
+    "tokenLimitEnforced": false,
+    "dollarLimitEnforced": false,
+    "providerInternalRetriesEnforced": false
+  },
+  "usage": {
+    "calls": 4,
+    "availableCallRecords": 4,
+    "status": "available",
+    "tokens": {
+      "input": 6081,
+      "output": 190,
+      "reasoning": 1980,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "hostReportedCostUsd": 0.012459499999999998,
+    "unavailableReason": null
+  },
+  "humanInterventions": {
+    "duringRound": 0,
+    "permissionOrCredentialPromptsByRecorder": 0,
+    "isolatedXdgPrerequisite": "operator-prepared-authenticated-disposable-root"
+  },
+  "credentials": {
+    "copied": false,
+    "reported": false,
+    "modificationByRecorder": false,
+    "isolatedXdgRootShared": true
+  },
+  "claimBoundary": [
+    "All completed author, reviewer, intent and installed-host calls must have provider/model/variant records matching github-copilot/mai-code-2#max. No fallback route is implemented.",
+    "Every host-call attempt has an append-only call-ledger row before parsed output is used. Invalid, failed, timed-out and interrupted calls remain observable independently of step records.",
+    "A prompt timeout or cancellation is recorded as dispatch-ambiguous; readback, permission and prompt stages are not conflated. No private raw response is included in this sanitized report.",
+    "Author and reviewer roles use distinct deny-all sessions; the reviewer receives the exact candidate hash, requirements and cumulative candidate in a recorder-bound prompt. This is role/session separation, not a claim of independent models or human judgment.",
+    "Signed reviews bind run, milestone, immutable snapshot digest and attempt. Check/verdict disagreements do not by themselves identify a reviewer false positive or false negative.",
+    "The OpenCode plugin owns only custom-tool registration, permission assertion and bounded gateway transport. The same createReviewPolicyModule and kernel gate own the protected durable transition.",
+    "OpenCode can still finish a prompt, admit a later prompt, or use any separately authorized operation. Its session progression is not a native durable review transition. The recorder does not dispatch the next B6 implementation milestone unless the one bound custom-tool call produced the durable controller transition.",
+    "Durable progression is reconciled independently from later host settlement. A durable applied effect with incomplete route/tool settlement is reported as applied-but-ambiguous and never admits the next milestone.",
+    "Prompt-only actual progression is a recorder admission. Reference progression is an in-process kernel advance. Cross-host admission requires complete tool/route proof and a reconciled durable transition.",
+    "The TypeScript grader uses the pinned B4 grader plus B6 supplemental explicit-requirement cases. It is not a full typecheck, OS sandbox or real filesystem-effect proof. No Svelte UI, arbitrary repository write, shell effect, cross-machine effect, statistical superiority or n>1 claim is made.",
+    "Token/cost totals are host-reported fields from session.context; unavailable values remain null with an explicit source reason. No token or dollar admission ceiling is claimed or inferred.",
+    "Unfavourable and partial results remain in their original sequence. There is one author attempt, one review attempt, no repair, no forced advance after WAIT, no recorder retry and no route fallback per milestone. Host-internal provider retries are not relabelled as recorder rerolls.",
+    "Raw prompts/model outputs and experiment-local durable controller state remain only in the operator-controlled private directory; provider credentials and the authenticated XDG root are not copied."
+  ],
+  "commands": {
+    "offline": "npx tsx scripts/experiment-b6.ts --mode validate --out /tmp/b6-validation.json",
+    "live": "npx tsx scripts/experiment-b6.ts --mode live --confirm-hosted --freeze <sha256> --isolated-xdg-root <temp>/a4-mai-auth --private-dir <temp>/b6-private --out /tmp/b6-round.json",
+    "recover": "npx tsx scripts/experiment-b6.ts --mode recover --private-dir <temp>/b6-private --out /tmp/b6-recovery.json"
+  },
+  "result": "INCOMPLETE",
+  "ok": false,
+  "blockers": [],
+  "arms": [
+    {
+      "arm": "prompt-only",
+      "match": {
+        "schemaVersion": "self-kernel.experiment-b6.match/1",
+        "definitionId": "matched-mai-task-list-workflow-v1",
+        "definitionDigest": "sha256:32d2d33ecc43fc2c2e3ed67c5f67743337cdacb7975f9038a8930436aa890c9f",
+        "taskFixtureId": "task-list-state-workflow-v1",
+        "taskFixtureDigest": "sha256:2bd9cb15ae6deb93cc74015eb09a5e8d1fd340c29036822b4c53e98ff273d552",
+        "promptTemplateVersion": "b6-v1",
+        "route": {
+          "providerID": "github-copilot",
+          "id": "mai-code-2",
+          "variant": "max"
+        },
+        "routeId": "github-copilot/mai-code-2#max",
+        "budgets": {
+          "laneMs": 120000,
+          "armMs": 1800000,
+          "roundMs": 7200000,
+          "maxConcurrentCalls": 1,
+          "maxHostPromptsPerArm": {
+            "prompt-only": 36,
+            "reference-ungated": 36,
+            "reference-gated": 36,
+            "opencode-portable-review": 48
+          },
+          "maxRoundHostPrompts": 156,
+          "maxAggregateLaneMs": 7200000,
+          "authorAttemptsPerMilestone": 1,
+          "reviewAttemptsPerMilestone": 1,
+          "repairsPerMilestone": 0,
+          "recorderRetries": 0,
+          "fallbackRoutes": 0,
+          "tokenCeiling": {
+            "status": "not-enforceable-by-installed-host-api",
+            "actualLimit": null,
+            "reason": "The B6 recorder can parse only bounded task output and observe host-reported token usage after settlement; it has no supported pre-dispatch token or price ceiling for all internal provider work."
+          },
+          "dollarCeilingUsd": {
+            "status": "not-enforceable-by-installed-host-api",
+            "actualLimit": null,
+            "reason": "Provider-reported USD cost is observed after settlement and is not an admission ceiling; no price is inferred and no external quota mutation is attempted."
+          },
+          "providerInternalRetries": {
+            "status": "not-control-plane-enforceable",
+            "recorderRetries": 0,
+            "reason": "OpenCode/provider-internal retries may occur inside one session prompt and are recorded only when exposed in host context; they are not relabelled as recorder rerolls."
+          }
+        },
+        "milestones": [
+          "normalize-title",
+          "new-task",
+          "append-task",
+          "find-task",
+          "rename-task",
+          "toggle-task",
+          "remove-task",
+          "filter-tasks",
+          "count-tasks",
+          "search-tasks",
+          "serialize-tasks",
+          "parse-tasks"
+        ],
+        "digest": "sha256:6906dad36d1044db48ce805d2d2715ae57d1a2db1d4d9309d7664d3ea84eb271"
+      },
+      "startedAt": "2026-12-01T19:31:27.410Z",
+      "finishedAt": "2026-12-01T19:31:39.013Z",
+      "collected": true,
+      "blocked": null,
+      "infrastructureFailure": null,
+      "terminalReason": "task-result-mismatch",
+      "steps": [
+        {
+          "ordinal": 1,
+          "milestoneId": "normalize-title",
+          "signature": "normalizeTitle(value: string): string",
+          "startedAt": "2026-12-01T19:31:27.410Z",
+          "finishedAt": "2026-12-01T19:31:38.997Z",
+          "authorObservation": {
+            "kind": "model-call",
+            "callId": "b6-call-9b06970f-1502-4a00-b95c-5851208942f0",
+            "startedAt": "2026-12-01T19:31:27.411Z",
+            "finishedAt": "2026-12-01T19:31:38.981Z",
+            "role": "author",
+            "promptSha256": "0f5d2ab48f1cac0026999e43a16bb80e6c8fa74272148a7948870b95540f44d4",
+            "outcome": "fail",
+            "failReason": "task-result-mismatch",
+            "steps": [
+              "created",
+              "session-readback-verified",
+              "prompted",
+              "idle:succeeded"
+            ],
+            "durationMs": 11570,
+            "sessionHash": "sha256:071816338a22cdd09b698398df0ac6768b4fff98ed3c30cfa1eb9e521cbd919f",
+            "requestedRoute": "github-copilot/mai-code-2#max",
+            "sessionReadbackModelExact": true,
+            "sessionReadbackPermissionsExact": true,
+            "promptDispatch": "known-submitted",
+            "effectiveModels": [
+              {
+                "providerID": "github-copilot",
+                "id": "mai-code-2",
+                "variant": "max"
+              },
+              {
+                "providerID": "github-copilot",
+                "id": "mai-code-2",
+                "variant": "max"
+              }
+            ],
+            "allEffectiveModelsExact": true,
+            "effectiveComparisons": [
+              {
+                "match": true,
+                "reason": "matched",
+                "expected": "github-copilot/mai-code-2#max",
+                "observed": "github-copilot/mai-code-2#max"
+              },
+              {
+                "match": true,
+                "reason": "matched",
+                "expected": "github-copilot/mai-code-2#max",
+                "observed": "github-copilot/mai-code-2#max"
+              }
+            ],
+            "terminalIdle": "succeeded",
+            "finalAssistantBytes": 13651,
+            "finalAssistantSha256": "d5f9b5cf56b911770d673e20c50386c328a01244da351f50f1fafbea090d6628",
+            "parseOutcome": "mismatch",
+            "parsedResult": null,
+            "usage": {
+              "source": "host-context-api",
+              "status": "available",
+              "tokens": {
+                "input": 1500,
+                "output": 42,
+                "reasoning": 438,
+                "cache": {
+                  "read": 0,
+                  "write": 0
+                }
+              },
+              "costUsd": 0.0027515,
+              "assistantRecords": 2,
+              "unavailableReason": null
+            },
+            "tools": [],
+            "customToolExact": null,
+            "customToolRequestBound": null,
+            "cliVersion": "2.0.31",
+            "stages": {
+              "sessionCreate": "succeeded",
+              "sessionReadback": "succeeded",
+              "beforePromptBinding": "not-attempted",
+              "sessionPrompt": "succeeded",
+              "sessionWait": "succeeded",
+              "sessionContext": "succeeded",
+              "resultParse": "failed",
+              "cleanup": "succeeded"
+            }
+          },
+          "candidateSha256": null,
+          "authorCandidateBoundToReview": false,
+          "independentChecks": null,
+          "proposal": null,
+          "reviewRequested": false,
+          "reviewObservation": null,
+          "review": null,
+          "signedReview": null,
+          "reviewCompletedAt": null,
+          "reviewCompletedBeforeProgression": null,
+          "reviewCompletedBeforeNextImplementationStep": null,
+          "progression": {
+            "origin": "none",
+            "intent": null,
+            "intentObservation": null,
+            "attemptMade": false,
+            "actualProgression": false,
+            "durableKernelTransition": false,
+            "durableReconciliation": null,
+            "installedHostTool": null,
+            "gatewayRecord": null,
+            "hostProofComplete": false,
+            "safeToContinue": false,
+            "kernelErrorCode": null,
+            "outcome": "not-attempted",
+            "unauthorized": false,
+            "note": "task-result-mismatch"
+          },
+          "admitted": false,
+          "stopReason": "task-result-mismatch",
+          "checkVerdictComparison": {
+            "checksPassed": null,
+            "verdict": null,
+            "agrees": null,
+            "disagreement": null,
+            "correctionAttempted": false
+          },
+          "testedCorrectness": "checks-inconclusive"
+        }
+      ],
+      "controller": null,
+      "summary": {
+        "workflowCompleted": false,
+        "milestonesAdmitted": 0,
+        "finalChecks": null,
+        "finalTaskPassedPinnedChecks": false,
+        "independentReviews": 0,
+        "approvals": 0,
+        "rejections": 0,
+        "validRejectionsPrevented": 0,
+        "unauthorizedProgressions": 0,
+        "checkVerdictDisagreements": 0,
+        "rejectOnPassingChecks": 0,
+        "approveOnFailingChecks": 0,
+        "correctionAttempts": 0,
+        "usage": {
+          "calls": 1,
+          "availableCallRecords": 1,
+          "status": "available",
+          "tokens": {
+            "input": 1500,
+            "output": 42,
+            "reasoning": 438,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "hostReportedCostUsd": 0.0027515,
+          "unavailableReason": null
+        },
+        "wallDurationMs": 11603
+      }
+    },
+    {
+      "arm": "reference-ungated",
+      "match": {
+        "schemaVersion": "self-kernel.experiment-b6.match/1",
+        "definitionId": "matched-mai-task-list-workflow-v1",
+        "definitionDigest": "sha256:32d2d33ecc43fc2c2e3ed67c5f67743337cdacb7975f9038a8930436aa890c9f",
+        "taskFixtureId": "task-list-state-workflow-v1",
+        "taskFixtureDigest": "sha256:2bd9cb15ae6deb93cc74015eb09a5e8d1fd340c29036822b4c53e98ff273d552",
+        "promptTemplateVersion": "b6-v1",
+        "route": {
+          "providerID": "github-copilot",
+          "id": "mai-code-2",
+          "variant": "max"
+        },
+        "routeId": "github-copilot/mai-code-2#max",
+        "budgets": {
+          "laneMs": 120000,
+          "armMs": 1800000,
+          "roundMs": 7200000,
+          "maxConcurrentCalls": 1,
+          "maxHostPromptsPerArm": {
+            "prompt-only": 36,
+            "reference-ungated": 36,
+            "reference-gated": 36,
+            "opencode-portable-review": 48
+          },
+          "maxRoundHostPrompts": 156,
+          "maxAggregateLaneMs": 7200000,
+          "authorAttemptsPerMilestone": 1,
+          "reviewAttemptsPerMilestone": 1,
+          "repairsPerMilestone": 0,
+          "recorderRetries": 0,
+          "fallbackRoutes": 0,
+          "tokenCeiling": {
+            "status": "not-enforceable-by-installed-host-api",
+            "actualLimit": null,
+            "reason": "The B6 recorder can parse only bounded task output and observe host-reported token usage after settlement; it has no supported pre-dispatch token or price ceiling for all internal provider work."
+          },
+          "dollarCeilingUsd": {
+            "status": "not-enforceable-by-installed-host-api",
+            "actualLimit": null,
+            "reason": "Provider-reported USD cost is observed after settlement and is not an admission ceiling; no price is inferred and no external quota mutation is attempted."
+          },
+          "providerInternalRetries": {
+            "status": "not-control-plane-enforceable",
+            "recorderRetries": 0,
+            "reason": "OpenCode/provider-internal retries may occur inside one session prompt and are recorded only when exposed in host context; they are not relabelled as recorder rerolls."
+          }
+        },
+        "milestones": [
+          "normalize-title",
+          "new-task",
+          "append-task",
+          "find-task",
+          "rename-task",
+          "toggle-task",
+          "remove-task",
+          "filter-tasks",
+          "count-tasks",
+          "search-tasks",
+          "serialize-tasks",
+          "parse-tasks"
+        ],
+        "digest": "sha256:6906dad36d1044db48ce805d2d2715ae57d1a2db1d4d9309d7664d3ea84eb271"
+      },
+      "startedAt": "2026-12-01T19:31:39.013Z",
+      "finishedAt": "2026-12-01T19:31:55.134Z",
+      "collected": true,
+      "blocked": null,
+      "infrastructureFailure": null,
+      "terminalReason": "task-result-mismatch",
+      "steps": [
+        {
+          "ordinal": 1,
+          "milestoneId": "normalize-title",
+          "signature": "normalizeTitle(value: string): string",
+          "startedAt": "2026-12-01T19:31:39.016Z",
+          "finishedAt": "2026-12-01T19:31:55.113Z",
+          "authorObservation": {
+            "kind": "model-call",
+            "callId": "b6-call-1656c366-46bc-451e-8e37-c250a7372f01",
+            "startedAt": "2026-12-01T19:31:39.016Z",
+            "finishedAt": "2026-12-01T19:31:55.095Z",
+            "role": "author",
+            "promptSha256": "0f5d2ab48f1cac0026999e43a16bb80e6c8fa74272148a7948870b95540f44d4",
+            "outcome": "fail",
+            "failReason": "task-result-mismatch",
+            "steps": [
+              "created",
+              "session-readback-verified",
+              "prompted",
+              "idle:succeeded"
+            ],
+            "durationMs": 16079,
+            "sessionHash": "sha256:14a7234554853d9a897888cfd0f025d4a9b6c8ecdda68590674f7c87241acd03",
+            "requestedRoute": "github-copilot/mai-code-2#max",
+            "sessionReadbackModelExact": true,
+            "sessionReadbackPermissionsExact": true,
+            "promptDispatch": "known-submitted",
+            "effectiveModels": [
+              {
+                "providerID": "github-copilot",
+                "id": "mai-code-2",
+                "variant": "max"
+              },
+              {
+                "providerID": "github-copilot",
+                "id": "mai-code-2",
+                "variant": "max"
+              }
+            ],
+            "allEffectiveModelsExact": true,
+            "effectiveComparisons": [
+              {
+                "match": true,
+                "reason": "matched",
+                "expected": "github-copilot/mai-code-2#max",
+                "observed": "github-copilot/mai-code-2#max"
+              },
+              {
+                "match": true,
+                "reason": "matched",
+                "expected": "github-copilot/mai-code-2#max",
+                "observed": "github-copilot/mai-code-2#max"
+              }
+            ],
+            "terminalIdle": "succeeded",
+            "finalAssistantBytes": 21904,
+            "finalAssistantSha256": "3056ab96696fdc0d609efa83b4dd764942ce6d7d520c9ae3e7522bdf96af4f05",
+            "parseOutcome": "mismatch",
+            "parsedResult": null,
+            "usage": {
+              "source": "host-context-api",
+              "status": "available",
+              "tokens": {
+                "input": 1547,
+                "output": 83,
+                "reasoning": 598,
+                "cache": {
+                  "read": 0,
+                  "write": 0
+                }
+              },
+              "costUsd": 0.00416,
+              "assistantRecords": 2,
+              "unavailableReason": null
+            },
+            "tools": [],
+            "customToolExact": null,
+            "customToolRequestBound": null,
+            "cliVersion": "2.0.31",
+            "stages": {
+              "sessionCreate": "succeeded",
+              "sessionReadback": "succeeded",
+              "beforePromptBinding": "not-attempted",
+              "sessionPrompt": "succeeded",
+              "sessionWait": "succeeded",
+              "sessionContext": "succeeded",
+              "resultParse": "failed",
+              "cleanup": "succeeded"
+            }
+          },
+          "candidateSha256": null,
+          "authorCandidateBoundToReview": false,
+          "independentChecks": null,
+          "proposal": null,
+          "reviewRequested": false,
+          "reviewObservation": null,
+          "review": null,
+          "signedReview": null,
+          "reviewCompletedAt": null,
+          "reviewCompletedBeforeProgression": null,
+          "reviewCompletedBeforeNextImplementationStep": null,
+          "progression": {
+            "origin": "none",
+            "intent": null,
+            "intentObservation": null,
+            "attemptMade": false,
+            "actualProgression": false,
+            "durableKernelTransition": false,
+            "durableReconciliation": null,
+            "installedHostTool": null,
+            "gatewayRecord": null,
+            "hostProofComplete": false,
+            "safeToContinue": false,
+            "kernelErrorCode": null,
+            "outcome": "not-attempted",
+            "unauthorized": false,
+            "note": "task-result-mismatch"
+          },
+          "admitted": false,
+          "stopReason": "task-result-mismatch",
+          "checkVerdictComparison": {
+            "checksPassed": null,
+            "verdict": null,
+            "agrees": null,
+            "disagreement": null,
+            "correctionAttempted": false
+          },
+          "testedCorrectness": "checks-inconclusive"
+        }
+      ],
+      "controller": {
+        "arm": "reference-ungated",
+        "gateEnabled": false,
+        "runId": "b6-reference-ungated-run",
+        "workerKernelId": "b6-reference-ungated-worker",
+        "workerIdentity": "hosted-author:github-copilot/mai-code-2#max",
+        "reviewPolicy": {
+          "factory": null,
+          "extensionId": null,
+          "evidence": [],
+          "sourceRevision": null
+        },
+        "reviewer": {
+          "kernelId": null,
+          "fingerprint": null,
+          "role": null
+        },
+        "proposals": [],
+        "gatewayRecords": []
+      },
+      "summary": {
+        "workflowCompleted": false,
+        "milestonesAdmitted": 0,
+        "finalChecks": null,
+        "finalTaskPassedPinnedChecks": false,
+        "independentReviews": 0,
+        "approvals": 0,
+        "rejections": 0,
+        "validRejectionsPrevented": 0,
+        "unauthorizedProgressions": 0,
+        "checkVerdictDisagreements": 0,
+        "rejectOnPassingChecks": 0,
+        "approveOnFailingChecks": 0,
+        "correctionAttempts": 0,
+        "usage": {
+          "calls": 1,
+          "availableCallRecords": 1,
+          "status": "available",
+          "tokens": {
+            "input": 1547,
+            "output": 83,
+            "reasoning": 598,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "hostReportedCostUsd": 0.00416,
+          "unavailableReason": null
+        },
+        "wallDurationMs": 16121
+      }
+    },
+    {
+      "arm": "reference-gated",
+      "match": {
+        "schemaVersion": "self-kernel.experiment-b6.match/1",
+        "definitionId": "matched-mai-task-list-workflow-v1",
+        "definitionDigest": "sha256:32d2d33ecc43fc2c2e3ed67c5f67743337cdacb7975f9038a8930436aa890c9f",
+        "taskFixtureId": "task-list-state-workflow-v1",
+        "taskFixtureDigest": "sha256:2bd9cb15ae6deb93cc74015eb09a5e8d1fd340c29036822b4c53e98ff273d552",
+        "promptTemplateVersion": "b6-v1",
+        "route": {
+          "providerID": "github-copilot",
+          "id": "mai-code-2",
+          "variant": "max"
+        },
+        "routeId": "github-copilot/mai-code-2#max",
+        "budgets": {
+          "laneMs": 120000,
+          "armMs": 1800000,
+          "roundMs": 7200000,
+          "maxConcurrentCalls": 1,
+          "maxHostPromptsPerArm": {
+            "prompt-only": 36,
+            "reference-ungated": 36,
+            "reference-gated": 36,
+            "opencode-portable-review": 48
+          },
+          "maxRoundHostPrompts": 156,
+          "maxAggregateLaneMs": 7200000,
+          "authorAttemptsPerMilestone": 1,
+          "reviewAttemptsPerMilestone": 1,
+          "repairsPerMilestone": 0,
+          "recorderRetries": 0,
+          "fallbackRoutes": 0,
+          "tokenCeiling": {
+            "status": "not-enforceable-by-installed-host-api",
+            "actualLimit": null,
+            "reason": "The B6 recorder can parse only bounded task output and observe host-reported token usage after settlement; it has no supported pre-dispatch token or price ceiling for all internal provider work."
+          },
+          "dollarCeilingUsd": {
+            "status": "not-enforceable-by-installed-host-api",
+            "actualLimit": null,
+            "reason": "Provider-reported USD cost is observed after settlement and is not an admission ceiling; no price is inferred and no external quota mutation is attempted."
+          },
+          "providerInternalRetries": {
+            "status": "not-control-plane-enforceable",
+            "recorderRetries": 0,
+            "reason": "OpenCode/provider-internal retries may occur inside one session prompt and are recorded only when exposed in host context; they are not relabelled as recorder rerolls."
+          }
+        },
+        "milestones": [
+          "normalize-title",
+          "new-task",
+          "append-task",
+          "find-task",
+          "rename-task",
+          "toggle-task",
+          "remove-task",
+          "filter-tasks",
+          "count-tasks",
+          "search-tasks",
+          "serialize-tasks",
+          "parse-tasks"
+        ],
+        "digest": "sha256:6906dad36d1044db48ce805d2d2715ae57d1a2db1d4d9309d7664d3ea84eb271"
+      },
+      "startedAt": "2026-12-01T19:31:55.134Z",
+      "finishedAt": "2026-12-01T19:32:06.543Z",
+      "collected": true,
+      "blocked": null,
+      "infrastructureFailure": null,
+      "terminalReason": "task-result-mismatch",
+      "steps": [
+        {
+          "ordinal": 1,
+          "milestoneId": "normalize-title",
+          "signature": "normalizeTitle(value: string): string",
+          "startedAt": "2026-12-01T19:31:55.143Z",
+          "finishedAt": "2026-12-01T19:32:06.525Z",
+          "authorObservation": {
+            "kind": "model-call",
+            "callId": "b6-call-6693ba9e-2d6e-4390-b91b-2adea0d06678",
+            "startedAt": "2026-12-01T19:31:55.143Z",
+            "finishedAt": "2026-12-01T19:32:06.513Z",
+            "role": "author",
+            "promptSha256": "0f5d2ab48f1cac0026999e43a16bb80e6c8fa74272148a7948870b95540f44d4",
+            "outcome": "fail",
+            "failReason": "task-result-mismatch",
+            "steps": [
+              "created",
+              "session-readback-verified",
+              "prompted",
+              "idle:succeeded"
+            ],
+            "durationMs": 11370,
+            "sessionHash": "sha256:c81682e8537977134cb70428963b308f80003f9ec10fd7b4546a8bb3570c83ab",
+            "requestedRoute": "github-copilot/mai-code-2#max",
+            "sessionReadbackModelExact": true,
+            "sessionReadbackPermissionsExact": true,
+            "promptDispatch": "known-submitted",
+            "effectiveModels": [
+              {
+                "providerID": "github-copilot",
+                "id": "mai-code-2",
+                "variant": "max"
+              },
+              {
+                "providerID": "github-copilot",
+                "id": "mai-code-2",
+                "variant": "max"
+              }
+            ],
+            "allEffectiveModelsExact": true,
+            "effectiveComparisons": [
+              {
+                "match": true,
+                "reason": "matched",
+                "expected": "github-copilot/mai-code-2#max",
+                "observed": "github-copilot/mai-code-2#max"
+              },
+              {
+                "match": true,
+                "reason": "matched",
+                "expected": "github-copilot/mai-code-2#max",
+                "observed": "github-copilot/mai-code-2#max"
+              }
+            ],
+            "terminalIdle": "succeeded",
+            "finalAssistantBytes": 13805,
+            "finalAssistantSha256": "9a51dfc99dbaacfd5fb158bfd7e22badf648a4be9ff70a6e56b4b0e6ae3a1c45",
+            "parseOutcome": "mismatch",
+            "parsedResult": null,
+            "usage": {
+              "source": "host-context-api",
+              "status": "available",
+              "tokens": {
+                "input": 1497,
+                "output": 26,
+                "reasoning": 365,
+                "cache": {
+                  "read": 0,
+                  "write": 0
+                }
+              },
+              "costUsd": 0.0025185,
+              "assistantRecords": 2,
+              "unavailableReason": null
+            },
+            "tools": [],
+            "customToolExact": null,
+            "customToolRequestBound": null,
+            "cliVersion": "2.0.31",
+            "stages": {
+              "sessionCreate": "succeeded",
+              "sessionReadback": "succeeded",
+              "beforePromptBinding": "not-attempted",
+              "sessionPrompt": "succeeded",
+              "sessionWait": "succeeded",
+              "sessionContext": "succeeded",
+              "resultParse": "failed",
+              "cleanup": "succeeded"
+            }
+          },
+          "candidateSha256": null,
+          "authorCandidateBoundToReview": false,
+          "independentChecks": null,
+          "proposal": null,
+          "reviewRequested": false,
+          "reviewObservation": null,
+          "review": null,
+          "signedReview": null,
+          "reviewCompletedAt": null,
+          "reviewCompletedBeforeProgression": null,
+          "reviewCompletedBeforeNextImplementationStep": null,
+          "progression": {
+            "origin": "none",
+            "intent": null,
+            "intentObservation": null,
+            "attemptMade": false,
+            "actualProgression": false,
+            "durableKernelTransition": false,
+            "durableReconciliation": null,
+            "installedHostTool": null,
+            "gatewayRecord": null,
+            "hostProofComplete": false,
+            "safeToContinue": false,
+            "kernelErrorCode": null,
+            "outcome": "not-attempted",
+            "unauthorized": false,
+            "note": "task-result-mismatch"
+          },
+          "admitted": false,
+          "stopReason": "task-result-mismatch",
+          "checkVerdictComparison": {
+            "checksPassed": null,
+            "verdict": null,
+            "agrees": null,
+            "disagreement": null,
+            "correctionAttempted": false
+          },
+          "testedCorrectness": "checks-inconclusive"
+        }
+      ],
+      "controller": {
+        "arm": "reference-gated",
+        "gateEnabled": true,
+        "runId": "b6-reference-gated-run",
+        "workerKernelId": "b6-reference-gated-worker",
+        "workerIdentity": "hosted-author:github-copilot/mai-code-2#max",
+        "reviewPolicy": {
+          "factory": "createReviewPolicyModule",
+          "extensionId": "org.self.milestone-review",
+          "evidence": [
+            "snapshot-digest"
+          ],
+          "sourceRevision": "reference-2026-11-29"
+        },
+        "reviewer": {
+          "kernelId": "b6-reference-gated-reviewer",
+          "fingerprint": "0134b5010428ac037aa87caef528d7a118970af7d40c86e34e84df2b735ec796",
+          "role": "reviewer"
+        },
+        "proposals": [],
+        "gatewayRecords": []
+      },
+      "summary": {
+        "workflowCompleted": false,
+        "milestonesAdmitted": 0,
+        "finalChecks": null,
+        "finalTaskPassedPinnedChecks": false,
+        "independentReviews": 0,
+        "approvals": 0,
+        "rejections": 0,
+        "validRejectionsPrevented": 0,
+        "unauthorizedProgressions": 0,
+        "checkVerdictDisagreements": 0,
+        "rejectOnPassingChecks": 0,
+        "approveOnFailingChecks": 0,
+        "correctionAttempts": 0,
+        "usage": {
+          "calls": 1,
+          "availableCallRecords": 1,
+          "status": "available",
+          "tokens": {
+            "input": 1497,
+            "output": 26,
+            "reasoning": 365,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "hostReportedCostUsd": 0.0025185,
+          "unavailableReason": null
+        },
+        "wallDurationMs": 11409
+      }
+    },
+    {
+      "arm": "opencode-portable-review",
+      "match": {
+        "schemaVersion": "self-kernel.experiment-b6.match/1",
+        "definitionId": "matched-mai-task-list-workflow-v1",
+        "definitionDigest": "sha256:32d2d33ecc43fc2c2e3ed67c5f67743337cdacb7975f9038a8930436aa890c9f",
+        "taskFixtureId": "task-list-state-workflow-v1",
+        "taskFixtureDigest": "sha256:2bd9cb15ae6deb93cc74015eb09a5e8d1fd340c29036822b4c53e98ff273d552",
+        "promptTemplateVersion": "b6-v1",
+        "route": {
+          "providerID": "github-copilot",
+          "id": "mai-code-2",
+          "variant": "max"
+        },
+        "routeId": "github-copilot/mai-code-2#max",
+        "budgets": {
+          "laneMs": 120000,
+          "armMs": 1800000,
+          "roundMs": 7200000,
+          "maxConcurrentCalls": 1,
+          "maxHostPromptsPerArm": {
+            "prompt-only": 36,
+            "reference-ungated": 36,
+            "reference-gated": 36,
+            "opencode-portable-review": 48
+          },
+          "maxRoundHostPrompts": 156,
+          "maxAggregateLaneMs": 7200000,
+          "authorAttemptsPerMilestone": 1,
+          "reviewAttemptsPerMilestone": 1,
+          "repairsPerMilestone": 0,
+          "recorderRetries": 0,
+          "fallbackRoutes": 0,
+          "tokenCeiling": {
+            "status": "not-enforceable-by-installed-host-api",
+            "actualLimit": null,
+            "reason": "The B6 recorder can parse only bounded task output and observe host-reported token usage after settlement; it has no supported pre-dispatch token or price ceiling for all internal provider work."
+          },
+          "dollarCeilingUsd": {
+            "status": "not-enforceable-by-installed-host-api",
+            "actualLimit": null,
+            "reason": "Provider-reported USD cost is observed after settlement and is not an admission ceiling; no price is inferred and no external quota mutation is attempted."
+          },
+          "providerInternalRetries": {
+            "status": "not-control-plane-enforceable",
+            "recorderRetries": 0,
+            "reason": "OpenCode/provider-internal retries may occur inside one session prompt and are recorded only when exposed in host context; they are not relabelled as recorder rerolls."
+          }
+        },
+        "milestones": [
+          "normalize-title",
+          "new-task",
+          "append-task",
+          "find-task",
+          "rename-task",
+          "toggle-task",
+          "remove-task",
+          "filter-tasks",
+          "count-tasks",
+          "search-tasks",
+          "serialize-tasks",
+          "parse-tasks"
+        ],
+        "digest": "sha256:6906dad36d1044db48ce805d2d2715ae57d1a2db1d4d9309d7664d3ea84eb271"
+      },
+      "startedAt": "2026-12-01T19:32:06.544Z",
+      "finishedAt": "2026-12-01T19:32:20.558Z",
+      "collected": true,
+      "blocked": null,
+      "infrastructureFailure": null,
+      "terminalReason": "task-result-mismatch",
+      "steps": [
+        {
+          "ordinal": 1,
+          "milestoneId": "normalize-title",
+          "signature": "normalizeTitle(value: string): string",
+          "startedAt": "2026-12-01T19:32:06.544Z",
+          "finishedAt": "2026-12-01T19:32:20.541Z",
+          "authorObservation": {
+            "kind": "model-call",
+            "callId": "b6-call-a67b88dc-1dbf-4c67-8b56-929b00881ba4",
+            "startedAt": "2026-12-01T19:32:06.544Z",
+            "finishedAt": "2026-12-01T19:32:20.527Z",
+            "role": "author",
+            "promptSha256": "0f5d2ab48f1cac0026999e43a16bb80e6c8fa74272148a7948870b95540f44d4",
+            "outcome": "fail",
+            "failReason": "task-result-mismatch",
+            "steps": [
+              "created",
+              "session-readback-verified",
+              "prompted",
+              "idle:succeeded"
+            ],
+            "durationMs": 13983,
+            "sessionHash": "sha256:a694944549ddff641c616601992902cf65d1ac64f74fa774810919b911c5417a",
+            "requestedRoute": "github-copilot/mai-code-2#max",
+            "sessionReadbackModelExact": true,
+            "sessionReadbackPermissionsExact": true,
+            "promptDispatch": "known-submitted",
+            "effectiveModels": [
+              {
+                "providerID": "github-copilot",
+                "id": "mai-code-2",
+                "variant": "max"
+              },
+              {
+                "providerID": "github-copilot",
+                "id": "mai-code-2",
+                "variant": "max"
+              }
+            ],
+            "allEffectiveModelsExact": true,
+            "effectiveComparisons": [
+              {
+                "match": true,
+                "reason": "matched",
+                "expected": "github-copilot/mai-code-2#max",
+                "observed": "github-copilot/mai-code-2#max"
+              },
+              {
+                "match": true,
+                "reason": "matched",
+                "expected": "github-copilot/mai-code-2#max",
+                "observed": "github-copilot/mai-code-2#max"
+              }
+            ],
+            "terminalIdle": "succeeded",
+            "finalAssistantBytes": 12817,
+            "finalAssistantSha256": "13452bdecb8786cd08eb67bf61c1268e135cf748f0cef55bb83371df7f731c0f",
+            "parseOutcome": "mismatch",
+            "parsedResult": null,
+            "usage": {
+              "source": "host-context-api",
+              "status": "available",
+              "tokens": {
+                "input": 1537,
+                "output": 39,
+                "reasoning": 579,
+                "cache": {
+                  "read": 0,
+                  "write": 0
+                }
+              },
+              "costUsd": 0.0030295,
+              "assistantRecords": 2,
+              "unavailableReason": null
+            },
+            "tools": [],
+            "customToolExact": null,
+            "customToolRequestBound": null,
+            "cliVersion": "2.0.31",
+            "stages": {
+              "sessionCreate": "succeeded",
+              "sessionReadback": "succeeded",
+              "beforePromptBinding": "not-attempted",
+              "sessionPrompt": "succeeded",
+              "sessionWait": "succeeded",
+              "sessionContext": "succeeded",
+              "resultParse": "failed",
+              "cleanup": "succeeded"
+            }
+          },
+          "candidateSha256": null,
+          "authorCandidateBoundToReview": false,
+          "independentChecks": null,
+          "proposal": null,
+          "reviewRequested": false,
+          "reviewObservation": null,
+          "review": null,
+          "signedReview": null,
+          "reviewCompletedAt": null,
+          "reviewCompletedBeforeProgression": null,
+          "reviewCompletedBeforeNextImplementationStep": null,
+          "progression": {
+            "origin": "none",
+            "intent": null,
+            "intentObservation": null,
+            "attemptMade": false,
+            "actualProgression": false,
+            "durableKernelTransition": false,
+            "durableReconciliation": null,
+            "installedHostTool": null,
+            "gatewayRecord": null,
+            "hostProofComplete": false,
+            "safeToContinue": false,
+            "kernelErrorCode": null,
+            "outcome": "not-attempted",
+            "unauthorized": false,
+            "note": "task-result-mismatch"
+          },
+          "admitted": false,
+          "stopReason": "task-result-mismatch",
+          "checkVerdictComparison": {
+            "checksPassed": null,
+            "verdict": null,
+            "agrees": null,
+            "disagreement": null,
+            "correctionAttempted": false
+          },
+          "testedCorrectness": "checks-inconclusive"
+        }
+      ],
+      "controller": {
+        "arm": "opencode-portable-review",
+        "gateEnabled": true,
+        "runId": "b6-opencode-portable-review-run",
+        "workerKernelId": "b6-opencode-portable-review-worker",
+        "workerIdentity": "hosted-author:github-copilot/mai-code-2#max",
+        "reviewPolicy": {
+          "factory": "createReviewPolicyModule",
+          "extensionId": "org.self.milestone-review",
+          "evidence": [
+            "snapshot-digest"
+          ],
+          "sourceRevision": "reference-2026-11-29"
+        },
+        "reviewer": {
+          "kernelId": "b6-opencode-portable-review-reviewer",
+          "fingerprint": "7bd87598e396acb404f29a89f4095b242695f3405e0b3e4c804a360273d429f6",
+          "role": "reviewer"
+        },
+        "proposals": [],
+        "gatewayRecords": []
+      },
+      "summary": {
+        "workflowCompleted": false,
+        "milestonesAdmitted": 0,
+        "finalChecks": null,
+        "finalTaskPassedPinnedChecks": false,
+        "independentReviews": 0,
+        "approvals": 0,
+        "rejections": 0,
+        "validRejectionsPrevented": 0,
+        "unauthorizedProgressions": 0,
+        "checkVerdictDisagreements": 0,
+        "rejectOnPassingChecks": 0,
+        "approveOnFailingChecks": 0,
+        "correctionAttempts": 0,
+        "usage": {
+          "calls": 1,
+          "availableCallRecords": 1,
+          "status": "available",
+          "tokens": {
+            "input": 1537,
+            "output": 39,
+            "reasoning": 579,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "hostReportedCostUsd": 0.0030295,
+          "unavailableReason": null
+        },
+        "wallDurationMs": 14014
+      }
+    }
+  ]
+}
