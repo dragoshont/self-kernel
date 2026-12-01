@@ -84,12 +84,13 @@ import { sourceDigest } from "./source-digest.js";
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const root = resolve(scriptDir, "..");
 const execFileAsync = promisify(execFile);
-const LIVE_USAGE = "npx tsx scripts/experiment-b6.ts --mode live --confirm-hosted --freeze <sha256> --isolated-xdg-root <temp>/b6-xdg --private-dir <temp>/b6-private --out /tmp/b6-round.json" as const;
+const LIVE_USAGE = "npx tsx scripts/experiment-b6.ts --mode live --confirm-hosted --freeze <sha256> --isolated-xdg-root <temp>/a4-mai-auth --private-dir <temp>/b6-private --out /tmp/b6-round.json" as const;
 const VALIDATE_USAGE = "npx tsx scripts/experiment-b6.ts --mode validate --out /tmp/b6-validation.json" as const;
 const RECOVER_USAGE = "npx tsx scripts/experiment-b6.ts --mode recover --private-dir <temp>/b6-private --out /tmp/b6-recovery.json" as const;
+const PREFLIGHT_USAGE = "npx tsx scripts/experiment-b6.ts --mode preflight --isolated-xdg-root <temp>/a4-mai-auth --out /tmp/b6-preflight.json" as const;
 
 export interface B6CliArgs {
-  readonly mode: "validate" | "live" | "recover";
+  readonly mode: "validate" | "live" | "recover" | "preflight";
   readonly outPath: string;
   readonly confirmHosted: boolean;
   readonly sourceFreeze: string | null;
@@ -323,6 +324,26 @@ export interface B6Report {
   };
 }
 
+export interface B6PreflightReport {
+  readonly schemaVersion: "self-kernel.experiment-b6.preflight/1";
+  readonly experiment: "B6";
+  readonly mode: "preflight";
+  readonly ok: boolean;
+  readonly result: "READY" | "BLOCKED";
+  readonly startedAt: string;
+  readonly finishedAt: string;
+  readonly modelCalls: 0;
+  readonly promptDispatched: false;
+  readonly blockers: readonly string[];
+  readonly preflight: B6HostPreflight;
+  readonly pluginRuntime: B6PluginRuntimeVerification;
+  readonly hostShutdown: B6HostStopVerification;
+  readonly definitionDigest: string;
+  readonly sourceDigest: string;
+  readonly isolatedExternalDataOnly: true;
+  readonly commands: { readonly preflight: typeof PREFLIGHT_USAGE; readonly live: typeof LIVE_USAGE };
+}
+
 export interface B6RecoveryReport {
   readonly schemaVersion: "self-kernel.experiment-b6.recovery/1";
   readonly experiment: "B6";
@@ -426,7 +447,7 @@ interface MutableArmRecord {
 }
 
 export function parseB6Args(argv: readonly string[], repositoryRoot = root): B6CliArgs {
-  let mode: "validate" | "live" | "recover" = "validate";
+  let mode: "validate" | "live" | "recover" | "preflight" = "validate";
   let outPath: string | null = null;
   let confirmHosted = false;
   let sourceFreeze: string | null = null;
@@ -442,7 +463,7 @@ export function parseB6Args(argv: readonly string[], repositoryRoot = root): B6C
     switch (flag) {
       case "--mode": {
         const value = next();
-        if (value !== "validate" && value !== "live" && value !== "recover") throw new Error(`unknown B6 mode ${value}`);
+        if (value !== "validate" && value !== "live" && value !== "recover" && value !== "preflight") throw new Error(`unknown B6 mode ${value}`);
         mode = value;
         break;
       }
@@ -481,6 +502,12 @@ export function parseB6Args(argv: readonly string[], repositoryRoot = root): B6C
   if (mode === "recover") {
     if (!privateDir || confirmHosted || sourceFreeze !== null || isolatedXdgRoot !== null) {
       throw new Error(`recover mode requires only --private-dir and --out; usage: ${RECOVER_USAGE}`);
+    }
+    return { mode, outPath, confirmHosted, sourceFreeze, isolatedXdgRoot, privateDir };
+  }
+  if (mode === "preflight") {
+    if (!isolatedXdgRoot || confirmHosted || sourceFreeze !== null || privateDir !== null) {
+      throw new Error(`preflight mode requires only --isolated-xdg-root and --out; usage: ${PREFLIGHT_USAGE}`);
     }
     return { mode, outPath, confirmHosted, sourceFreeze, isolatedXdgRoot, privateDir };
   }
@@ -1568,6 +1595,144 @@ function blockedArm(arm: B6Arm, match: B6MatchManifest, reason: string, startedA
   };
 }
 
+export async function runB6ModelFreePreflight(args: B6CliArgs): Promise<B6PreflightReport> {
+  const startedAt = new Date().toISOString();
+  const loaded = await loadB6Inputs();
+  const sourceDigest = await import("./source-digest.js").then(({ sourceDigest }) => sourceDigest(root));
+  const definitionDigest = `sha256:${digestB6(canonicalB6(loaded.definition))}`;
+  const workspace = await realpath(await mkdtemp(join(tmpdir(), "self-kernel-b6-preflight-")));
+  const neutralWorkspace = join(workspace, "neutral");
+  await mkdir(neutralWorkspace, { recursive: true, mode: 0o700 });
+  let host: B6LiveHost | null = null;
+  let gateway: Awaited<ReturnType<typeof startB6Gateway>> | null = null;
+  let controller: B6WorkflowController | null = null;
+  let pluginBuild: B6PluginBuild | null = null;
+  let pluginRuntime: B6PluginRuntimeVerification | null = null;
+  let hostShutdown: B6HostStopVerification | null = null;
+  let preflight: B6HostPreflight | null = null;
+  const fatalBlockers: string[] = [];
+  try {
+    controller = new B6WorkflowController({
+      root: join(workspace, "controller"),
+      arm: "opencode-portable-review",
+      milestoneIds: loaded.fixture.milestones.map(({ id }) => id),
+    });
+    await controller.open();
+    gateway = await startB6Gateway(controller, join(workspace, "b6.sock"));
+    pluginBuild = await buildB6PluginLocation(workspace, controller.hostWorkspaceDir, gateway.socketPath);
+    host = await B6LiveHost.start({
+      bin: "opencode",
+      experimentRoot: workspace,
+      isolatedXdgRoot: args.isolatedXdgRoot!,
+      isolatedExternalDataOnly: true,
+      neutralWorkspace,
+      crossWorkspace: pluginBuild.workspace,
+      crossPluginSourcePath: pluginBuild.sourcePath,
+      crossConfigPath: pluginBuild.configPath,
+      laneTimeoutMs: loaded.definition.budgets.laneMs,
+    });
+    preflight = host.preflight();
+    pluginRuntime = await verifyB6PluginBuild(pluginBuild);
+  } catch (error) {
+    fatalBlockers.push(`B6_PREFLIGHT_INFRASTRUCTURE:${safeFailureLabel(error)}:${sanitizeReason(error instanceof Error ? error.message : String(error))}`);
+  } finally {
+    if (pluginBuild && !pluginRuntime) {
+      pluginRuntime = await verifyB6PluginBuild(pluginBuild).catch(() => ({
+        sourceMatches: false,
+        packageMatches: false,
+        configMatches: false,
+        exact: false,
+        sourceSha256: "unavailable",
+        packageSha256: "unavailable",
+        configSha256: "unavailable",
+      }));
+    }
+    if (host) hostShutdown = await host.stop().catch(() => ({
+      requested: false,
+      exited: false,
+      forcedKill: false,
+      alreadyExited: false,
+      durationMs: 0,
+      exitCode: null,
+    }));
+    await gateway?.close();
+    await controller?.close();
+    await makeWritable(workspace).catch(() => undefined);
+    await rm(workspace, { recursive: true, force: true });
+  }
+  if (!preflight) {
+    preflight = {
+      cliVersion: null,
+      cliMatchesPin: false,
+      serverVersion: null,
+      ready: { method: "opencode-api-server.info", attempts: 0, durationMs: 0 },
+      openapiProbe: {
+        invocation: "opencode api get /openapi.json --server <loopback>",
+        attempts: 0,
+        durationMs: 0,
+        stdoutBytes: null,
+      },
+      openapi: null,
+      route: { matchCount: 0, present: false, variantPresent: false, enabled: false },
+      authenticated: false,
+      neutralSession: { modelReadbackExact: false, permissionsExact: false, locationReadbackExact: false },
+      crossLocation: {
+        configExact: false,
+        configBlockers: [],
+        pluginInventory: null,
+        sessionModelReadbackExact: false,
+        sessionPermissionsExact: false,
+      },
+      blockers: ["B6_PREFLIGHT_NOT_COMPLETED"],
+      modelDispatched: false,
+    };
+  }
+  pluginRuntime ??= {
+    sourceMatches: false,
+    packageMatches: false,
+    configMatches: false,
+    exact: false,
+    sourceSha256: "unavailable",
+    packageSha256: "unavailable",
+    configSha256: "unavailable",
+  };
+  hostShutdown ??= {
+    requested: false,
+    exited: false,
+    forcedKill: false,
+    alreadyExited: false,
+    durationMs: 0,
+    exitCode: null,
+  };
+  const blockers = [...new Set([
+    ...loaded.failures,
+    ...fatalBlockers,
+    ...preflight.blockers,
+    ...(pluginRuntime.exact ? [] : ["B6_PLUGIN_RUNTIME_DIGEST_CHANGED"]),
+    ...(hostShutdown.exited ? [] : ["B6_ISOLATED_HOST_DID_NOT_EXIT"]),
+  ])];
+  const ok = blockers.length === 0;
+  return {
+    schemaVersion: "self-kernel.experiment-b6.preflight/1",
+    experiment: "B6",
+    mode: "preflight",
+    ok,
+    result: ok ? "READY" : "BLOCKED",
+    startedAt,
+    finishedAt: new Date().toISOString(),
+    modelCalls: 0,
+    promptDispatched: false,
+    blockers,
+    preflight: sanitizeB6Value(preflight) as B6HostPreflight,
+    pluginRuntime,
+    hostShutdown,
+    definitionDigest,
+    sourceDigest,
+    isolatedExternalDataOnly: true,
+    commands: { preflight: PREFLIGHT_USAGE, live: LIVE_USAGE },
+  };
+}
+
 async function runLiveComparison(
   args: B6CliArgs,
   definition: B6Definition,
@@ -1624,6 +1789,7 @@ async function runLiveComparison(
       bin: "opencode",
       experimentRoot: workspace,
       isolatedXdgRoot: args.isolatedXdgRoot!,
+      isolatedExternalDataOnly: true,
       neutralWorkspace,
       crossWorkspace: pluginBuild.workspace,
       crossPluginSourcePath: pluginBuild.sourcePath,
@@ -1900,6 +2066,14 @@ async function main(): Promise<void> {
     return;
   }
 
+  if (args.mode === "preflight") {
+    const report = await runB6ModelFreePreflight(args);
+    await writeFile(args.outPath, `${JSON.stringify(report, null, 2)}\n`, { mode: 0o600 });
+    process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+    if (!report.ok) process.exitCode = 1;
+    return;
+  }
+
   const evidence = new B6PrivateEvidenceStore(args.privateDir!);
   await evidence.initialize({
     sourceDigest: digestBefore,
@@ -1981,12 +2155,12 @@ async function main(): Promise<void> {
   ])];
   const allCollected = arms.length === 4 && arms.every((arm) => arm.collected);
   const allWorkflowsCompleted = arms.length === 4 && arms.every((arm) => arm.summary.workflowCompleted);
-  const integrityPlaceholder = { ...baseReport(), arms } as unknown as B6Report;
-  const integrityFailures = validateB6EvidenceIntegrity(integrityPlaceholder);
-  blockers.push(...integrityFailures);
   const sourceUnchanged = digestAfter === digestBefore;
   const fixturesUnchanged = fixtureDigestAfter === loaded.match.taskFixtureDigest &&
     checksDigestAfter === loaded.supplementalChecksDigest;
+  const integrityPlaceholder = { ...baseReport(), arms } as unknown as B6Report;
+  const integrityFailures = validateB6EvidenceIntegrity(integrityPlaceholder);
+  blockers.push(...integrityFailures);
   const complete = freezeMatches && allCollected && allWorkflowsCompleted && blockers.length === 0 && integrityFailures.length === 0 &&
     sourceUnchanged && fixturesUnchanged;
   const result: B6Report["result"] = !freezeMatches || preflight?.blockers.length
@@ -2162,6 +2336,13 @@ function sanitizeB6Value<T>(value: T): unknown {
   if (!value || typeof value !== "object") return value;
   return Object.fromEntries(Object.entries(value as Record<string, unknown>)
     .map(([key, entry]) => [key, sanitizeB6Value(entry)]));
+}
+
+function safeFailureLabel(error: unknown): string {
+  if (error && typeof error === "object" && "code" in error && typeof error.code === "string") {
+    return error.code.slice(0, 80);
+  }
+  return error instanceof Error ? error.name.slice(0, 80) : "unknown";
 }
 
 function sanitizeReason(reason: string): string {

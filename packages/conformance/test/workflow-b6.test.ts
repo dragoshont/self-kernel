@@ -1,4 +1,5 @@
-import { spawn } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
+import { promisify } from "node:util";
 import { createConnection } from "node:net";
 import { chmod, mkdir, mkdtemp, readFile, readdir, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -65,6 +66,7 @@ import {
   type B6AdvanceRequest,
 } from "../../../scripts/experiment-b6-protocol.js";
 
+const execFileAsync = promisify(execFile);
 const root = fileURLToPath(new URL("../../..", import.meta.url));
 const cleanup: string[] = [];
 
@@ -175,6 +177,48 @@ describe("experiment B6 matched four-arm definition", () => {
     });
   });
 
+  it("writes a zero-dispatch blocked live report when the freeze mismatches", async () => {
+    const directory = await realpath(await mkdtemp(join(tmpdir(), "experiment-b6-blocked-report-")));
+    cleanup.push(directory);
+    const output = join(directory, "blocked.json");
+    const privateDirectory = join(directory, "private");
+    const xdgRoot = join(directory, "auth-placeholder");
+    await mkdir(xdgRoot, { recursive: true });
+    let exitCode: number | null = null;
+    try {
+      await execFileAsync(process.execPath, [
+        "node_modules/tsx/dist/cli.mjs",
+        "scripts/experiment-b6.ts",
+        "--mode", "live",
+        "--confirm-hosted",
+        "--freeze", "0".repeat(64),
+        "--isolated-xdg-root", xdgRoot,
+        "--private-dir", privateDirectory,
+        "--out", output,
+      ], { cwd: root, timeout: 30_000, maxBuffer: 16 * 1024 * 1024 });
+    } catch (error) {
+      exitCode = typeof error === "object" && error && "code" in error ? Number(error.code) : null;
+    }
+    expect(exitCode).toBe(1);
+    const report = JSON.parse(await readFile(output, "utf8"));
+    expect(report).toMatchObject({
+      schemaVersion: B6_REPORT_SCHEMA,
+      mode: "live",
+      result: "BLOCKED",
+      ok: false,
+      callLedger: [],
+      blockers: ["source-freeze-mismatch-no-dispatch"],
+    });
+    expect(report.arms).toHaveLength(4);
+    expect(report.arms.every((arm: { steps: unknown[]; blocked: string }) =>
+      arm.steps.length === 0 && arm.blocked === "source-freeze-mismatch-no-dispatch",
+    )).toBe(true);
+    expect(report.budgetAccounting).toMatchObject({
+      reservedHostPrompts: 0,
+      dispatchedOrAmbiguousHostPrompts: 0,
+    });
+  }, 30_000);
+
   it("requires live approval and freeze, and refuses evidence destinations", () => {
     expect(() => parseB6Args([], root)).toThrow("--out is required");
     const output = join(tmpdir(), "b6-args.json");
@@ -182,6 +226,11 @@ describe("experiment B6 matched four-arm definition", () => {
     expect(() => parseB6Args(["--mode", "validate", "--confirm-hosted", "--out", output], root)).toThrow("validate mode");
     expect(() => assertSafeB6OutputPath(join(root, "evidence", "b6.json"), root)).toThrow("refuses");
     expect(() => assertSafeB6OutputPath(join(root, "records", "b6.json"), root)).toThrow("refuses");
+    expect(parseB6Args([
+      "--mode", "preflight",
+      "--isolated-xdg-root", join(tmpdir(), "a4-mai-auth-fixture"),
+      "--out", output,
+    ], root)).toMatchObject({ mode: "preflight", confirmHosted: false, privateDir: null });
     const valid = parseB6Args([
       "--mode", "live",
       "--confirm-hosted",

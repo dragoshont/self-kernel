@@ -1,9 +1,10 @@
-import { spawn, type ChildProcess } from "node:child_process";
-import { openSync } from "node:fs";
+import { execFile, spawn, type ChildProcess } from "node:child_process";
+import { closeSync, openSync } from "node:fs";
 import { mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join, relative, resolve } from "node:path";
+import { promisify } from "node:util";
 import { randomBytes, randomUUID } from "node:crypto";
 import {
   B6_CLI_VERSION,
@@ -33,6 +34,7 @@ import {
   type B6ToolObservation,
 } from "./experiment-b6-protocol.js";
 
+const execFileAsync = promisify(execFile);
 const OUTPUT_CAP_BYTES = 4 * 1024 * 1024;
 const STDERR_CAP_BYTES = 16 * 1024;
 const START_TIMEOUT_MS = 20_000;
@@ -43,6 +45,17 @@ export interface B6HostPreflight {
   readonly cliVersion: string | null;
   readonly cliMatchesPin: boolean;
   readonly serverVersion: string | null;
+  readonly ready: {
+    readonly method: "opencode-api-server.info";
+    readonly attempts: number;
+    readonly durationMs: number;
+  };
+  readonly openapiProbe: {
+    readonly invocation: "opencode api get /openapi.json --server <loopback>";
+    readonly attempts: number;
+    readonly durationMs: number;
+    readonly stdoutBytes: number | null;
+  };
   readonly openapi: B6OpenApiInspection | null;
   readonly route: B6RouteInventory;
   readonly authenticated: boolean;
@@ -158,6 +171,8 @@ interface RunningHost {
   readonly env: NodeJS.ProcessEnv;
   readonly bin: string;
   readonly root: string;
+  readonly readyAttempts: number;
+  readonly readyDurationMs: number;
 }
 
 interface CliResult {
@@ -187,6 +202,7 @@ export class B6LiveHost {
     bin?: string;
     experimentRoot: string;
     isolatedXdgRoot: string;
+    isolatedExternalDataOnly?: boolean;
     neutralWorkspace: string;
     crossWorkspace: string;
     crossPluginSourcePath: string;
@@ -198,6 +214,7 @@ export class B6LiveHost {
       bin,
       experimentRoot: options.experimentRoot,
       isolatedXdgRoot: options.isolatedXdgRoot,
+      isolatedExternalDataOnly: options.isolatedExternalDataOnly === true,
     });
     try {
       const preflight = await hostPreflight(host, options);
@@ -695,15 +712,28 @@ async function hostPreflight(
   if (serverVersion !== B6_CLI_VERSION) blockers.push(`B6_SERVER_VERSION_MISMATCH:${serverVersion ?? "unavailable"}`);
 
   let openapi: B6OpenApiInspection | null = null;
+  let openapiAttempts = 0;
+  let openapiStdoutBytes: number | null = null;
+  const openapiStarted = Date.now();
   try {
-    const result = await apiCliRaw(host, ["api", "get", "/openapi.json", "--server", host.url], START_TIMEOUT_MS);
-    if (result.code !== 0) throw new Error("openapi request failed");
-    openapi = inspectB6OpenApi(parseJsonLoose(result.stdout));
+    const probe = await waitFor(async () => {
+      openapiAttempts += 1;
+      const result = await apiOpenApiExec(host, Math.min(START_TIMEOUT_MS, 5_000));
+      openapiStdoutBytes = result.stdoutBytes;
+      const inspection = inspectB6OpenApi(result.value);
+      return { inspection };
+    }, 10_000);
+    openapi = probe.inspection;
     if (!openapi.exact) blockers.push("B6_OPENAPI_PIN_MISMATCH");
   } catch (error) {
-    const code = error && typeof error === "object" && "code" in error ? String(error.code) : "request";
+    const code = error && typeof error === "object" && "code" in error
+      ? String(error.code)
+      : error instanceof Error && error.message.includes("E_B6_OPENAPI")
+        ? "E_B6_OPENAPI"
+        : "request";
     blockers.push(`B6_OPENAPI_UNAVAILABLE:${code}`);
   }
+  const openapiDurationMs = Date.now() - openapiStarted;
 
   const model = await apiJson(host, "model.list", undefined, {
     "location[directory]": options.neutralWorkspace,
@@ -748,6 +778,17 @@ async function hostPreflight(
     cliVersion,
     cliMatchesPin,
     serverVersion,
+    ready: {
+      method: "opencode-api-server.info",
+      attempts: host.readyAttempts,
+      durationMs: host.readyDurationMs,
+    },
+    openapiProbe: {
+      invocation: "opencode api get /openapi.json --server <loopback>",
+      attempts: openapiAttempts,
+      durationMs: openapiDurationMs,
+      stdoutBytes: openapiStdoutBytes,
+    },
     openapi,
     route,
     authenticated,
@@ -799,10 +840,13 @@ async function startIsolatedHost(options: {
   bin: string;
   experimentRoot: string;
   isolatedXdgRoot: string;
+  isolatedExternalDataOnly: boolean;
 }): Promise<RunningHost> {
-  const xdg = resolve(options.isolatedXdgRoot);
-  const tempRoot = resolve(tmpdir());
-  if (xdg !== tempRoot && !xdg.startsWith(`${tempRoot}/`)) {
+  const requestedXdg = resolve(options.isolatedXdgRoot);
+  const tempRoot = await realpath(tmpdir());
+  const xdg = options.isolatedExternalDataOnly ? await realpath(requestedXdg) : requestedXdg;
+  const canonicalXdgForBoundary = options.isolatedExternalDataOnly ? xdg : await realpathIfPresent(xdg);
+  if (canonicalXdgForBoundary !== tempRoot && !canonicalXdgForBoundary.startsWith(`${tempRoot}/`)) {
     throw new Error("B6 isolated XDG root must remain inside the disposable system temp directory");
   }
   const password = `b6-${randomBytes(18).toString("hex")}`;
@@ -812,12 +856,26 @@ async function startIsolatedHost(options: {
       delete env[key];
     }
   }
+  const freshRoot = await realpath(options.experimentRoot);
+  let dataHome = join(xdg, "xdg", "data");
+  if (options.isolatedExternalDataOnly) {
+    const marker = await readFile(join(xdg, ".self-kernel-a4-owned"), "utf8");
+    if (marker !== "self-kernel.experiment-a4.isolated-xdg/1\n") {
+      throw new Error("B6 external-data mode requires the operator-authorized marked A4 XDG root");
+    }
+    const canonicalRoot = await realpath(xdg);
+    dataHome = await realpath(join(canonicalRoot, "xdg", "data"));
+    const relativeData = relative(canonicalRoot, dataHome);
+    if (!relativeData || relativeData.startsWith("..") || resolve(dataHome) === resolve(canonicalRoot)) {
+      throw new Error("B6 external XDG data directory is outside its marked root");
+    }
+  }
   Object.assign(env, {
-    HOME: join(xdg, "home"),
-    XDG_CONFIG_HOME: join(xdg, "xdg", "config"),
-    XDG_DATA_HOME: join(xdg, "xdg", "data"),
-    XDG_CACHE_HOME: join(xdg, "xdg", "cache"),
-    XDG_STATE_HOME: join(xdg, "xdg", "state"),
+    HOME: join(freshRoot, "host-home"),
+    XDG_CONFIG_HOME: join(freshRoot, "host-xdg", "config"),
+    XDG_DATA_HOME: dataHome,
+    XDG_CACHE_HOME: join(freshRoot, "host-xdg", "cache"),
+    XDG_STATE_HOME: join(freshRoot, "host-xdg", "state"),
     OPENCODE_PASSWORD: password,
     OPENCODE_DISABLE_AUTOUPDATE: "1",
   });
@@ -832,25 +890,36 @@ async function startIsolatedHost(options: {
   const port = await freePort();
   const logPath = join(options.experimentRoot, "opencode-serve.log");
   const out = openSync(logPath, "w", 0o600);
-  const proc = spawn(options.bin, ["serve", "--hostname", "127.0.0.1", "--port", String(port)], {
-    cwd: options.experimentRoot,
-    env,
-    stdio: ["ignore", out, out],
-    detached: false,
-  });
-  const host: RunningHost = {
+  let proc: ChildProcess;
+  try {
+    proc = spawn(options.bin, ["serve", "--hostname", "127.0.0.1", "--port", String(port)], {
+      cwd: options.experimentRoot,
+      env,
+      stdio: ["ignore", out, out],
+      detached: false,
+    });
+  } finally {
+    closeSync(out);
+  }
+  const mutableHost = {
     proc,
     url: `http://127.0.0.1:${port}`,
     logPath,
     env,
     bin: options.bin,
     root: options.experimentRoot,
+    readyAttempts: 0,
+    readyDurationMs: 0,
   };
+  const host: RunningHost = mutableHost;
+  const readyStarted = Date.now();
   await waitFor(async () => {
+    mutableHost.readyAttempts += 1;
     if (proc.exitCode !== null) throw new Error(`isolated OpenCode exited (${proc.exitCode})`);
     const result = await apiCliRaw(host, ["api", "server.info", "--server", host.url], 3_000);
     return result.code === 0 && parseJsonLoose(result.stdout) ? true : null;
   }, START_TIMEOUT_MS);
+  mutableHost.readyDurationMs = Date.now() - readyStarted;
   return host;
 }
 
@@ -923,6 +992,21 @@ async function waitFor<T>(check: () => Promise<T | null>, timeoutMs: number): Pr
     await new Promise((resolveWait) => setTimeout(resolveWait, 150));
   }
   throw new Error(`timed out after ${timeoutMs}ms${last ? `: ${String(last)}` : ""}`);
+}
+
+async function apiOpenApiExec(host: RunningHost, timeoutMs: number): Promise<{
+  value: unknown;
+  stdoutBytes: number;
+}> {
+  const { stdout } = await execFileAsync(host.bin, [
+    "api", "get", "/openapi.json", "--server", host.url,
+  ], {
+    cwd: host.root,
+    env: host.env,
+    timeout: timeoutMs,
+    maxBuffer: 16 * 1024 * 1024,
+  });
+  return { value: parseJsonLoose(stdout), stdoutBytes: Buffer.byteLength(stdout, "utf8") };
 }
 
 async function apiJson(
@@ -1026,6 +1110,10 @@ function dataRecord(value: unknown): Record<string, unknown> | null {
   const direct = asRecord(value);
   if (!direct) return null;
   return asRecord(direct["data"]) ?? direct;
+}
+
+async function realpathIfPresent(path: string): Promise<string> {
+  return await realpath(path).catch(() => resolve(path));
 }
 
 function modelRefExact(value: unknown): boolean {
