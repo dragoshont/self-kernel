@@ -15,7 +15,7 @@ import { Semaphore, withTimeout } from "./budget.js";
 import { CapabilityBroker } from "./capabilities.js";
 import { systemClock, type Clock } from "./clock.js";
 import { CancelledError, KernelError, TimeoutError } from "./errors.js";
-import { ChildProcessTransport } from "./rpc.js";
+import { ChildProcessTransport, DEFAULT_MAX_RESPONSE_BYTES } from "./rpc.js";
 import type {
   CallContext,
   HostOptions,
@@ -78,6 +78,7 @@ export class ExtensionHost {
   private readonly activeCalls = new Map<string, { controller: AbortController; runId?: string }>();
   private readonly broker: CapabilityBroker;
   private readonly clock: Clock;
+  private shuttingDown = false;
 
   constructor(private readonly options: HostOptions) {
     this.clock = options.clock ?? systemClock;
@@ -96,6 +97,7 @@ export class ExtensionHost {
   }
 
   setCurrentRun(runId: string): void {
+    this.ensureOpen();
     if (
       this.options.currentRunId &&
       this.options.currentRunId !== runId &&
@@ -117,6 +119,14 @@ export class ExtensionHost {
     }
   }
 
+  /**
+   * Trigger dispatch is exact. With a trigger, only extensions that declare
+   * that trigger in `activateOn` are activated. Without one, only extensions
+   * that declare at least one event trigger are activated. `"manual"` is
+   * never implied by an event or an untriggered sweep: a manual-only
+   * extension activates only through an explicit `"manual"` activation or a
+   * direct {@link activate} call.
+   */
   async activateAll(trigger?: import("@self/contracts").ActivationTrigger): Promise<{
     activated: string[];
     failed: Array<{ extensionId: string; error: string }>;
@@ -125,11 +135,10 @@ export class ExtensionHost {
     const failed: Array<{ extensionId: string; error: string }> = [];
     for (const [extensionId, entry] of this.entries) {
       if (entry.state !== "registered") continue;
-      if (
-        trigger !== undefined &&
-        !entry.manifest.lifecycle.activateOn.includes(trigger) &&
-        !entry.manifest.lifecycle.activateOn.includes("manual")
-      ) {
+      const activateOn = entry.manifest.lifecycle.activateOn;
+      if (trigger === undefined) {
+        if (!activateOn.some((declared) => declared !== "manual")) continue;
+      } else if (!activateOn.includes(trigger)) {
         continue;
       }
       try {
@@ -146,6 +155,7 @@ export class ExtensionHost {
   }
 
   registerModule(module: KernelModule): RegistrationResult {
+    this.ensureOpen();
     const manifest = this.validate(module.manifest);
     if (this.entries.has(manifest.id)) {
       throw new KernelError("E_DUPLICATE", `extension ${manifest.id} already registered`);
@@ -172,6 +182,7 @@ export class ExtensionHost {
   }
 
   registerProcess(registration: ProcessRegistration): RegistrationResult {
+    this.ensureOpen();
     const manifest = this.validate(registration.manifest);
     if (manifest.runtime.kind !== "rpc-process") {
       throw new KernelError(
@@ -207,7 +218,11 @@ export class ExtensionHost {
         env: { ...manifest.runtime.env, ...registration.env },
         extensionId: manifest.id,
         maxRequestBytes: manifest.limits.maxRequestBytes,
-        maxResponseBytes: manifest.limits.maxRequestBytes,
+        // Retain the old conservative request-based cap for existing manifests.
+        maxResponseBytes: manifest.limits.maxResponseBytes ?? Math.min(
+          manifest.limits.maxRequestBytes ?? DEFAULT_MAX_RESPONSE_BYTES,
+          DEFAULT_MAX_RESPONSE_BYTES,
+        ),
         onCrash: (error) => this.markFailed(manifest.id, error),
         onEvent: (type, data) => this.emit(manifest.id, type, data),
       }),
@@ -230,6 +245,7 @@ export class ExtensionHost {
   }
 
   async activate(extensionId: string): Promise<void> {
+    this.ensureOpen();
     const entry = this.requireEntry(extensionId);
     if (entry.state === "active") return;
     if (entry.activation) return entry.activation;
@@ -243,6 +259,9 @@ export class ExtensionHost {
   }
 
   private async activateEntry(extensionId: string, entry: Entry): Promise<void> {
+    // An activation queued before shutdown but not yet started fails cleanly
+    // here: module init must never begin while the host is closing.
+    this.ensureOpen();
     if (entry.missingRequired.length > 0) {
       const error = new KernelError(
         "E_CAPABILITY_DENIED",
@@ -257,6 +276,7 @@ export class ExtensionHost {
       throw error;
     }
 
+    let initializing: KernelModule | undefined;
     try {
       if (entry.manifest.runtime.kind === "wasm-component") {
         throw new KernelError(
@@ -296,6 +316,7 @@ export class ExtensionHost {
       } else {
         const module = entry.module;
         if (!module) throw new KernelError("E_PROTOCOL", "in-process module missing");
+        initializing = module;
         await withTimeout(
           module.init({
             kernelId: this.options.kernelId,
@@ -316,6 +337,12 @@ export class ExtensionHost {
       this.persist(entry);
       this.emit(extensionId, "extension.activated", {});
     } catch (error) {
+      if (initializing) {
+        try {
+          await withTimeout(Promise.resolve().then(() => initializing!.shutdown()), 1_000,
+            undefined, `extension ${extensionId} failed activation cleanup`);
+        } catch { /* preserve the activation error */ }
+      }
       this.markFailed(extensionId, error);
       throw error;
     }
@@ -323,6 +350,9 @@ export class ExtensionHost {
 
   async deactivate(extensionId: string): Promise<void> {
     const entry = this.requireEntry(extensionId);
+    // Join an activation in flight before deciding: deactivating must not
+    // strand a half-initialized extension that flips to active afterwards.
+    if (entry.activation) await entry.activation.catch(() => undefined);
     if (entry.state !== "active") return;
     try {
       if (entry.transport) {
@@ -343,12 +373,32 @@ export class ExtensionHost {
   }
 
   async shutdown(): Promise<void> {
+    this.shuttingDown = true;
     this.cancelAll("kernel shutdown");
+    // Contract 0.1 cannot cancel an in-process init, so shutdown joins every
+    // activation in flight. An activation queued but not yet started fails
+    // cleanly in activateEntry; one already awaiting module init finishes
+    // before the caller closes the store those services are bound to.
+    const inFlight = [...this.entries.values()]
+      .map((entry) => entry.activation)
+      .filter((activation): activation is Promise<void> => activation !== undefined);
+    await Promise.allSettled(inFlight);
     for (const id of [...this.entries.keys()]) {
       try {
         await this.deactivate(id);
       } catch {
         // continue shutting down the rest
+      }
+    }
+    // A failed activation can still have left a live child process behind.
+    // transport.shutdown() is idempotent; joining it guarantees no child
+    // outlives the store.
+    for (const entry of this.entries.values()) {
+      if (!entry.transport) continue;
+      try {
+        await entry.transport.shutdown();
+      } catch {
+        // already stopping or already gone
       }
     }
   }
@@ -422,6 +472,7 @@ export class ExtensionHost {
     payload: unknown,
     options: InvokeOptions = {},
   ): Promise<unknown> {
+    this.ensureOpen();
     const entry = this.requireEntry(extensionId);
     if (entry.state !== "active") {
       throw new KernelError("E_NOT_ACTIVE", `extension ${extensionId} is not active`);
@@ -597,6 +648,12 @@ export class ExtensionHost {
     return entry;
   }
 
+  private ensureOpen(): void {
+    if (this.shuttingDown) {
+      throw new KernelError("E_PROTOCOL", "extension host is shutting down");
+    }
+  }
+
   private services(entry: Entry): ModuleServices {
     const requireGrant = (capability: string, resource: ProtectedResource): CapabilityGrant => {
       const check = this.broker.check(entry.grants, capability, resource, this.clock.nowIso());
@@ -605,14 +662,17 @@ export class ExtensionHost {
     };
     return {
       nowIso: () => {
+        this.ensureOpen();
         requireGrant("clock.read", { kind: "kernel", kernelId: this.options.kernelId });
         return this.clock.nowIso();
       },
       emit: (type, data) => {
+        this.ensureOpen();
         requireGrant("observation.emit", { kind: "own-events", extensionId: entry.manifest.id });
         this.emit(entry.manifest.id, type, data);
       },
       readSnapshot: async (digest, path) => {
+        this.ensureOpen();
         const currentRunId = this.options.currentRunId ?? "";
         if (!this.options.store.snapshotBelongsToRun(digest, currentRunId)) {
           throw new KernelError(
@@ -628,6 +688,7 @@ export class ExtensionHost {
         return this.options.artifacts.readFile(digest, path);
       },
       requestReview: async (request) => {
+        this.ensureOpen();
         const reviewerIds = this.options.reviewerIds ?? [];
         const grant = requireGrant("review.request", {
           kind: "reviewers",
@@ -643,6 +704,7 @@ export class ExtensionHost {
         );
       },
       discoverPeers: async () => {
+        this.ensureOpen();
         requireGrant("peer.discover", {
           kind: "trust-domain",
           trustDomain: this.options.trustDomain ?? "",
@@ -650,6 +712,7 @@ export class ExtensionHost {
         return this.options.peers?.discover() ?? [];
       },
       connectPeer: async (peerId) => {
+        this.ensureOpen();
         requireGrant("peer.connect", {
           kind: "paired-peer",
           peerId,

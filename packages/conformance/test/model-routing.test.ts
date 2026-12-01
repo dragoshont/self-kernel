@@ -23,6 +23,7 @@ import {
   assertRoutable,
   canonicalDigest,
   compareEffectiveMetadata,
+  createRoutingPolicy,
   loadRoutingManifest,
   routeIdOf,
   routeRequest,
@@ -50,6 +51,18 @@ const manifestRaw = async (): Promise<unknown> =>
   ) as unknown;
 
 const manifest = loadRoutingManifest(await manifestRaw());
+
+it("swaps a fixed and task-class routing policy without widening the task inventory", () => {
+  const task = "architecture-review";
+  const fixed = createRoutingPolicy(manifest, { kind: "fixed", targetTaskClass: "bounded-work" });
+  const configurable = createRoutingPolicy(manifest, { kind: "task-class" });
+  const fixedRoute = fixed.select(task);
+  expect(fixedRoute.taskClass).toBe(task);
+  expect(routeIdOf(fixedRoute)).toBe(routeIdOf(routeRequest(manifest, "bounded-work")));
+  expect(configurable.select(task)).toEqual(routeRequest(manifest, task));
+  expect(routeIdOf(configurable.select(task))).not.toBe(routeIdOf(fixedRoute));
+  expect(() => fixed.select("unknown-task")).toThrow(ExperimentCRoutingError);
+});
 
 const DECOY: RoutedModel = Object.freeze({
   taskClass: "unavailable-probe",

@@ -708,6 +708,14 @@ export class ReviewGate {
     };
   }
 
+  /**
+   * Re-dispatches `pending`/`dispatch_failed` obligations of a live run before
+   * their deadline without advancing anything: the milestone only moves through
+   * `submitReview`/`advance`, so a retry that fails again simply re-records
+   * `dispatch_failed` with a fresh `lastError`. Retries reuse the durable task
+   * id, so the reviewer treats the retry as an idempotent duplicate; a task it
+   * had terminally failed is re-armed for a fresh attempt there.
+   */
   async retryDispatch(runId: string, milestoneId: string): Promise<ObligationRecord[]> {
     this.requireLiveRun(runId);
     const obligations = this.options.store.listObligations({
@@ -785,9 +793,19 @@ export class ReviewGate {
 
     const persisted = this.options.store.transaction(() => {
       if (this.pendingDispatch(obligation.id)?.taskId !== taskId) return false;
-      this.options.store.updateObligation(obligation.id, ack?.accepted
-        ? { state: "dispatched", reviewerKernelId: ack.reviewer.kernelId }
-        : { state: "dispatch_failed", lastError: error ?? "dispatch failed" });
+      this.options.store.updateObligation(
+        obligation.id,
+        ack?.accepted
+          // An accepted dispatch supersedes any earlier failed attempt for this
+          // task id, so its diagnostic is cleared explicitly. Every other
+          // transition preserves `lastError` unless it records a newer failure.
+          ? {
+              state: "dispatched",
+              reviewerKernelId: ack.reviewer.kernelId,
+              lastError: null,
+            }
+          : { state: "dispatch_failed", lastError: error ?? "dispatch failed" },
+      );
       return true;
     });
     if (!persisted) return;

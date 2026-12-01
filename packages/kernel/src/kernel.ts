@@ -84,7 +84,7 @@ export class Kernel {
   private readonly observations?: ObservationSink;
   private readonly toolLocks = new Map<string, Promise<void>>();
   private readonly toolExecutor?: ToolExecutor;
-  private closed = false;
+  private closePromise?: Promise<void>;
 
   private constructor(
     options: KernelOptions & { review: ReviewPort },
@@ -443,10 +443,14 @@ export class Kernel {
   }
 
   async close(): Promise<void> {
-    if (this.closed) return;
-    this.closed = true;
-    await this.host.shutdown();
-    this.store.close();
+    // The first close owns the teardown; concurrent closes join the same
+    // promise. host.shutdown() joins activations in flight and stops every
+    // transport, so nothing can touch the store once it closes below.
+    this.closePromise ??= (async () => {
+      await this.host.shutdown();
+      this.store.close();
+    })();
+    return this.closePromise;
   }
 
   private async withToolLock<T>(

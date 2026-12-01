@@ -602,14 +602,24 @@ export class Store {
     return rows.map(rowToObligation);
   }
 
+  /**
+   * Applies a state/diagnostic patch. `lastError` is a failure diagnostic that
+   * is preserved across unrelated transitions by default: omitting it keeps the
+   * stored value, a string records a new failure, and an explicit `null` is the
+   * only way to clear it (used when a later accepted dispatch supersedes an
+   * earlier dispatch failure). This keeps `dispatch_failed` evidence visible on
+   * later `expired`/`rejected` rows for operator diagnosis.
+   */
   updateObligation(
     id: string,
     patch: Partial<
-      Pick<ObligationRecord, "state" | "taskId" | "reviewerKernelId" | "lastError">
-    >,
+      Pick<ObligationRecord, "state" | "taskId" | "reviewerKernelId">
+    > & { lastError?: string | null },
   ): void {
     const current = this.getObligation(id);
     if (!current) throw new Error(`unknown obligation ${id}`);
+    const lastError =
+      "lastError" in patch ? patch.lastError ?? null : current.lastError ?? null;
     this.stmt(
       `UPDATE obligations SET state = ?, task_id = ?, reviewer_kernel_id = ?, last_error = ?
        WHERE id = ?`,
@@ -617,7 +627,7 @@ export class Store {
       patch.state ?? current.state,
       patch.taskId ?? current.taskId ?? null,
       patch.reviewerKernelId ?? current.reviewerKernelId ?? null,
-      patch.lastError ?? null,
+      lastError,
       id,
     );
   }

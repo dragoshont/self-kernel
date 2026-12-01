@@ -58,6 +58,7 @@ import {
   canonicalDigest,
   canonicalJson,
   compareEffectiveMetadata,
+  createRoutingPolicy,
   loadRoutingManifest,
   routeIdOf,
   routeRequest,
@@ -82,6 +83,7 @@ import {
   LIVE_OPERATIONS,
   LIVE_PROBE_TEXT,
   LIVE_TRANSPORT,
+  ROUTER_COMPARISON_TASK,
   liveNonce,
   probeLivePreflight,
   runLiveLane,
@@ -283,12 +285,13 @@ async function main(): Promise<void> {
   // host below is built from this map; the route a lane dispatches with is
   // checked AGAINST it, not written into it.
   const fixtureBackends = hostBackends(manifest.lanes);
+  const taskRouter = createRoutingPolicy(manifest, { kind: "task-class" });
 
   // --- positive lanes: routing + host-recorded effective metadata ----------------
   const laneReports: Json[] = [];
   for (const laneKey of laneKeys) {
     const lane = manifest.lanes.find((entry) => entry.taskClass === laneKey)!;
-    const route = routeRequest(manifest, laneKey);
+    const route = taskRouter.select(laneKey);
     const fixture = await runFixtureLane(route, fixtureInventory, fixtureBackends);
     const entry: Json = {
       taskClass: laneKey,
@@ -503,6 +506,7 @@ async function main(): Promise<void> {
     //     lanes resolve to the same served model.
     const hostLane = manifest.lanes.find((lane) => lane.taskClass === "bounded-work") ?? manifest.lanes[0]!;
     const foreignRoute: RoutedModel = Object.freeze({
+      taskClass: hostLane.taskClass,
       providerID: "fixture-foreign",
       modelID: "available-model",
       policyRevision: manifest.policyRevision,
@@ -566,6 +570,29 @@ async function main(): Promise<void> {
     (report) => (report["live"] as LiveLaneOutcome | null)?.outcome === "pass",
   );
   const liveLanesPassed = args.mode !== "live" || (preflightOk && selectedLiveLanesPassed);
+  const fixedLane = manifest.lanes[0]!;
+  const comparisonLane = manifest.lanes.find((candidate) => routeIdOf(candidate) !== routeIdOf(fixedLane));
+  let routerComparison: Json | null = null;
+  if (preflight && coverage.complete && comparisonLane) {
+    const taskClass = comparisonLane.taskClass;
+    const fixed = createRoutingPolicy(manifest, { kind: "fixed", targetTaskClass: fixedLane.taskClass });
+    const arms: Json[] = [];
+    for (const [implementation, policy] of [["fixed", fixed], ["task-class", taskRouter]] as const) {
+      const route = policy.select(taskClass);
+      arms.push({ implementation, route, live: await runLiveLaneRecord(route, preflight, args, ROUTER_COMPARISON_TASK) });
+    }
+    routerComparison = {
+      taskId: ROUTER_COMPARISON_TASK.id,
+      taskDigest: canonicalDigest(ROUTER_COMPARISON_TASK),
+      taskClass,
+      fixedTargetTaskClass: fixedLane.taskClass,
+      arms,
+    };
+  }
+  const routerComparisonPassed = routerComparison !== null && (routerComparison.arms as Json[]).every((arm) => {
+    const result = arm.live as LiveLaneOutcome;
+    return result.outcome === "pass" && result.taskVerified === true;
+  });
   const controlsDetected = negativeControls.every((control) => control.detected === true);
   const GATE_CHECK_TEXT_KEYS = new Set(["adapterId", "pinnedRevision", "fixedRunId"]);
   const gateOk = Object.entries(gateChecks).every(([key, value]) =>
@@ -578,7 +605,7 @@ async function main(): Promise<void> {
     liveLanesPassed &&
     controlsDetected &&
     gateOk &&
-    (args.mode !== "live" || coverage.complete);
+    (args.mode !== "live" || (coverage.complete && routerComparisonPassed));
   const liveProof =
     args.mode === "live" && coverage.complete && preflightOk && selectedLiveLanesPassed && ok;
 
@@ -590,6 +617,7 @@ async function main(): Promise<void> {
     "Effective provider/model is accepted only from host-side records (fixture host ledger, or the live host's session.context assistant record); absent or mismatched metadata fails the lane.",
     "There is no fallback or default lane anywhere in the routing layer: unknown task classes and unavailable models raise observably and dispatch nothing.",
     "No statistics are computed; the report lists raw per-case records only.",
+    "The router comparison swaps a fixed route and a task-class route at the caller's configuration boundary, on the same task and live transport. Model outputs are compared with the pinned expected result; the kernel and host adapters are unchanged.",
     "Report hygiene: user paths are redacted, and no prompts, response text, raw session ids, or credentials are recorded.",
     ...manifest.limitations,
   ];
@@ -597,6 +625,9 @@ async function main(): Promise<void> {
     disclosures.push(
       `PARTIAL LIVE COVERAGE: ${coverage.selected} of ${coverage.total} manifest lanes were selected with --lane, so liveProof is false and this run is not a complete live-routing proof even where every selected lane passed; ok is false for the same reason.`,
     );
+  }
+  if (args.mode === "live" && !comparisonLane) {
+    disclosures.push("Router comparison unavailable: the manifest does not declare two distinct targets.");
   }
 
   const report: Json = {
@@ -639,6 +670,7 @@ async function main(): Promise<void> {
           },
     disclosures,
     lanes: laneReports,
+    routerComparison,
     gateProbeChecks: gateChecks,
     negativeControls,
   };
@@ -700,6 +732,7 @@ async function runLiveLaneRecord(
   route: RoutedModel,
   preflight: LivePreflight,
   args: CliArgs,
+  task?: typeof ROUTER_COMPARISON_TASK,
 ): Promise<Json> {
   if (preflight.failure !== null) {
     return {
@@ -723,7 +756,7 @@ async function runLiveLaneRecord(
     server: args.server ?? undefined,
     nonce: "live",
     allowUnpinnedCli: args.allowUnpinnedCli,
-  }, preflight.inventory);
+  }, preflight.inventory, task);
   return { ...outcome };
 }
 

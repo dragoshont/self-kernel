@@ -262,6 +262,26 @@ export function routeRequest(manifest: RoutingManifest, taskClass: string): Rout
   });
 }
 
+export interface RoutingPolicy {
+  select(taskClass: string): RoutedModel;
+}
+
+export type RoutingPolicySelection =
+  | { kind: "task-class" }
+  | { kind: "fixed"; targetTaskClass: string };
+
+/** Select an implementation at the caller's configuration boundary, before dispatch. */
+export function createRoutingPolicy(manifest: RoutingManifest, selection: RoutingPolicySelection): RoutingPolicy {
+  if (selection.kind === "task-class") return { select: (taskClass) => routeRequest(manifest, taskClass) };
+  const { providerID, modelID } = routeRequest(manifest, selection.targetTaskClass);
+  return {
+    select(taskClass) {
+      const declared = routeRequest(manifest, taskClass); // fixed selection does not authorize unknown classes
+      return Object.freeze({ ...declared, providerID, modelID });
+    },
+  };
+}
+
 /**
  * Availability observability against an observed inventory (id set). This is a
  * routing-layer check only; it never grants or weakens kernel authority. A

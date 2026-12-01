@@ -316,6 +316,11 @@
           "type": "integer",
           "minimum": 1
         },
+        "maxResponseBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2097152
+        },
         "maxMemoryBytes": {
           "type": "integer",
           "minimum": 1

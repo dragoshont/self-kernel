@@ -39,7 +39,7 @@ describe("jsonl sink", () => {
   });
 
   it("rotation increments and keeps writing", async () => {
-    const sink = createJsonlObservationSink({ path, maxBytes: 40 });
+    const sink = createJsonlObservationSink({ path, maxBytes: 100 });
     for (let i = 0; i < 5; i++) {
       sink.emit({ type: "evt", at: "t", extensionId: "e", data: { i } });
     }
@@ -49,6 +49,20 @@ describe("jsonl sink", () => {
     expect(content.length).toBeGreaterThan(0);
     const files = await readdir(join(dir, "nested"));
     expect(files.some((f) => f.startsWith("out.jsonl."))).toBe(true);
+  });
+
+  it("keeps existing archives and counts drops when the archive limit is reached after restart", async () => {
+    const event = { type: "evt", at: "t", extensionId: "e", data: {} };
+    const options = { path, maxBytes: 70, maxArchives: 1 };
+    const sink = createJsonlObservationSink(options);
+    sink.emit(event);
+    sink.emit(event);
+    expect(sink.stats().rotations).toBe(1);
+    const before = await readdir(join(dir, "nested"));
+    const reopened = createJsonlObservationSink(options);
+    reopened.emit(event);
+    expect(reopened.stats().dropped).toBe(1);
+    expect(await readdir(join(dir, "nested"))).toEqual(before);
   });
 
   it("close is idempotent", async () => {

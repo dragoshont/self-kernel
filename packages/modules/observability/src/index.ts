@@ -1,19 +1,23 @@
 import type { ObservationEvent, ObservationSink } from "@self/kernel";
+import { randomUUID } from "node:crypto";
 import {
   appendFileSync,
   closeSync,
   fsyncSync,
   mkdirSync,
   openSync,
+  readdirSync,
   renameSync,
   statSync,
 } from "node:fs";
-import { dirname } from "node:path";
+import { basename, dirname } from "node:path";
 
 export interface JsonlSinkOptions {
   path: string;
   fsync?: boolean;
   maxBytes?: number;
+  /** Do not overwrite or delete an old archive when this limit is reached. */
+  maxArchives?: number;
 }
 
 export interface JsonlObservationSink extends ObservationSink {
@@ -25,6 +29,10 @@ const DEFAULT_MAX_BYTES = 16 * 1024 * 1024;
 
 export function createJsonlObservationSink(options: JsonlSinkOptions): JsonlObservationSink {
   const maxBytes = options.maxBytes ?? DEFAULT_MAX_BYTES;
+  const maxArchives = options.maxArchives ?? 8;
+  if (!Number.isSafeInteger(maxBytes) || maxBytes < 0 || !Number.isSafeInteger(maxArchives) || maxArchives < 0) {
+    throw new RangeError("JSONL limits must be non-negative integers");
+  }
   const fsync = options.fsync ?? false;
   const filePath = options.path;
 
@@ -52,26 +60,21 @@ export function createJsonlObservationSink(options: JsonlSinkOptions): JsonlObse
         const line = JSON.stringify(event) + "\n";
         const lineBytes = Buffer.byteLength(line, "utf8");
 
-        if (maxBytes > 0 && bytes > 0 && bytes + lineBytes > maxBytes) {
-          let rotated = false;
-          let ts = Date.now();
-          for (let attempt = 0; attempt < 1000 && !rotated; attempt++) {
-            try {
-              renameSync(filePath, `${filePath}.${ts}.1`);
-              rotated = true;
-            } catch (err) {
-              const code = (err as { code?: string } | null)?.code;
-              if (code === "EEXIST") {
-                ts += 1;
-                continue;
-              }
-              break;
-            }
+        if (maxBytes > 0 && lineBytes > maxBytes) {
+          dropped += 1;
+          return;
+        }
+        if (maxBytes > 0 && bytes + lineBytes > maxBytes) {
+          const prefix = `${basename(filePath)}.`;
+          const archived = readdirSync(dirname(filePath)).filter((name) =>
+            name.startsWith(prefix) && /^\d+(?:-[0-9a-f-]{36})?\.1$/u.test(name.slice(prefix.length)));
+          if (archived.length >= maxArchives) {
+            dropped += 1;
+            return;
           }
-          if (rotated) {
-            rotations += 1;
-            bytes = 0;
-          }
+          renameSync(filePath, `${filePath}.${Date.now()}-${randomUUID()}.1`);
+          rotations += 1;
+          bytes = 0;
         }
 
         appendFileSync(filePath, line, "utf8");

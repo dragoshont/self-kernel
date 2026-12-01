@@ -89,8 +89,25 @@ interface Cluster {
   reviewerIdentity: KernelIdentity;
   workerIdentity: KernelIdentity;
   runId: string;
+  readonly reviewerEndpoint: string;
   restartReviewer(whileOffline?: () => Promise<void>): Promise<void>;
   close(): Promise<void>;
+}
+
+/** Reads a reviewer task's durable status as the paired worker over mTLS. */
+async function pollReviewTask(
+  c: Cluster,
+  taskId: string,
+): Promise<{ state?: string; error?: string }> {
+  const response = await peerRequest({
+    identity: c.workerIdentity,
+    peerCertPem: c.workerCerts.get("reviewer-1")!,
+    peerFingerprint: c.workerRegistry.get("reviewer-1")!.fingerprint,
+    url: `${c.reviewerEndpoint}/a2a/review/${encodeURIComponent(taskId)}`,
+    method: "GET",
+  });
+  expect(response.status).toBe(200);
+  return response.json as { state?: string; error?: string };
 }
 
 /**
@@ -102,6 +119,7 @@ async function cluster(
     reviewerRoles?: string[];
     evidence?: string[];
     reviewer?: Reviewer;
+    maxConcurrentReviews?: number;
   } = {},
 ): Promise<Cluster> {
   const dir = await tempDir("a2a");
@@ -134,6 +152,7 @@ async function cluster(
     certStore: reviewerCerts,
     stateDir: join(dir, "reviewer-state"),
     reviewer: options.reviewer,
+    maxConcurrentReviews: options.maxConcurrentReviews,
   };
   let reviewer = new A2AReviewerService(reviewerOptions);
   let reviewerHandle: ReviewerServiceHandle = await reviewer.start();
@@ -193,6 +212,9 @@ async function cluster(
     reviewerIdentity,
     workerIdentity,
     runId: "run-1",
+    get reviewerEndpoint() {
+      return reviewerHandle.endpoint;
+    },
     async restartReviewer(whileOffline) {
       const port = reviewerHandle.port;
       await reviewerHandle.close();
@@ -288,6 +310,146 @@ describe("two-kernel authenticated review over mTLS", () => {
     expect(signed.payload.snapshotDigest).toBe(proposal.snapshotDigest);
     expect((await c.kernel.submitReview(signed)).state).toBe("approved");
     expect((await c.kernel.advance(c.runId, "m-restart")).advanced).toBe(true);
+    await c.close();
+  }, 60_000);
+
+  it("C09-11 a duplicate of a terminally failed task re-arms a fresh attempt instead of a misleading ack", async () => {
+    let attempts = 0;
+    const c = await cluster({
+      reviewer: async (task, context) => {
+        attempts += 1;
+        if (attempts === 1) throw new Error("first reviewer attempt failed");
+        return defaultArtifactReviewer(task, context);
+      },
+    });
+    const source = await sourceTree(await tempDir("reopen"), {
+      "test-trace.txt": "PASS\n",
+    });
+    const proposal = await c.kernel.proposeMilestone({
+      runId: c.runId,
+      milestoneId: "m-failed-dup",
+      sourceDir: source,
+    });
+    const obligation = proposal.obligations[0]!;
+    const taskId = obligation.taskId!;
+
+    // The crashed attempt is terminal and reports its reason to the requester;
+    // nothing on the worker advanced because of it.
+    let failedStatus: { state?: string; error?: string } | undefined;
+    for (let i = 0; i < 100 && !failedStatus; i += 1) {
+      const status = await pollReviewTask(c, taskId);
+      if (status.state === "failed") failedStatus = status;
+      else await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    expect(failedStatus?.error).toContain("first reviewer attempt failed");
+    await expect(c.worker.pollResult(taskId)).rejects.toMatchObject({
+      code: "E_DENIED",
+      message: /review failed/,
+    });
+
+    const task = {
+      taskId,
+      runId: c.runId,
+      milestoneId: "m-failed-dup",
+      snapshotDigest: proposal.snapshotDigest,
+      attempt: proposal.attempt,
+      evidence: obligation.evidence,
+      requestedBy: { kernelId: "worker-1", spiffeId: c.workerIdentity.spiffeId },
+      deadlineAt: obligation.deadlineAt,
+      artifactEndpoint: c.worker.endpoint!,
+    };
+    const pinnedReviewer = {
+      peerCertPem: c.workerCerts.get("reviewer-1")!,
+      peerFingerprint: c.workerRegistry.get("reviewer-1")!.fingerprint,
+    };
+
+    // Changed content stays a conflict even after a terminal failure.
+    const mismatch = await peerRequest({
+      identity: c.workerIdentity,
+      ...pinnedReviewer,
+      url: `${c.reviewerEndpoint}/a2a/review`,
+      method: "POST",
+      body: { task: { ...task, evidence: ["changed.txt"] } },
+    });
+    expect(mismatch.status).toBe(409);
+
+    expect(c.kernel.store.getObligationByTaskId(taskId)?.state).toBe("dispatch_failed");
+    const retried = await c.kernel.retryDispatch(c.runId, "m-failed-dup");
+    expect(retried).toEqual([expect.objectContaining({ taskId, state: "dispatched" })]);
+
+    // The fresh attempt yields the normal snapshot-bound result; the milestone
+    // only advances through the gate after that result is submitted.
+    const signed = await c.worker.waitForResult(taskId, { timeoutMs: 20_000 });
+    expect(signed.payload.taskId).toBe(taskId);
+    expect(signed.payload.snapshotDigest).toBe(proposal.snapshotDigest);
+    expect(signed.payload.verdict).toBe("approve");
+    expect(attempts).toBe(2);
+    expect((await c.kernel.submitReview(signed)).state).toBe("approved");
+    expect((await c.kernel.advance(c.runId, "m-failed-dup")).advanced).toBe(true);
+    await c.close();
+  }, 60_000);
+
+  it("C09-14 bounds concurrent reviewer callbacks and keeps queued accepted tasks durable", async () => {
+    let started = 0;
+    let active = 0;
+    let maxActive = 0;
+    const gates = new Map<string, PromiseWithResolvers<void>>();
+    const c = await cluster({
+      maxConcurrentReviews: 1,
+      reviewer: async (task) => {
+        started += 1;
+        active += 1;
+        maxActive = Math.max(maxActive, active);
+        const gate = Promise.withResolvers<void>();
+        gates.set(task.taskId, gate);
+        await gate.promise;
+        active -= 1;
+        return {
+          verdict: "approve" as const,
+          findings: [],
+          evidence: [{ label: "snapshot-digest", digest: task.snapshotDigest }],
+        };
+      },
+    });
+    const dir = await tempDir("capacity");
+    const first = await c.kernel.proposeMilestone({
+      runId: c.runId,
+      milestoneId: "m-a",
+      sourceDir: await sourceTree(dir, { "test-trace.txt": "A\n" }),
+    });
+    const second = await c.kernel.proposeMilestone({
+      runId: c.runId,
+      milestoneId: "m-b",
+      sourceDir: await sourceTree(dir, { "test-trace.txt": "B\n" }),
+    });
+    const taskA = first.obligations[0]!.taskId!;
+    const taskB = second.obligations[0]!.taskId!;
+    expect(first.obligations[0]!.state).toBe("dispatched");
+    expect(second.obligations[0]!.state).toBe("dispatched");
+
+    // Only maxConcurrentReviews callbacks run; the second accepted task waits
+    // with its durable `accepted` state, so the ack was honest and it is lost
+    // by no crash.
+    for (let i = 0; i < 100 && started < 1; i += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    expect(started).toBe(1);
+    expect((await pollReviewTask(c, taskB)).state).toBe("accepted");
+
+    // Freeing the slot starts the queued task; both complete.
+    gates.get(taskA)!.resolve();
+    for (let i = 0; i < 100 && started < 2; i += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    expect(started).toBe(2);
+    gates.get(taskB)!.resolve();
+
+    const resultA = await c.worker.waitForResult(taskA, { timeoutMs: 20_000 });
+    const resultB = await c.worker.waitForResult(taskB, { timeoutMs: 20_000 });
+    expect(resultA.payload.verdict).toBe("approve");
+    expect(resultB.payload.verdict).toBe("approve");
+    expect(resultB.payload.snapshotDigest).toBe(second.snapshotDigest);
+    expect(maxActive).toBe(1);
     await c.close();
   }, 60_000);
 

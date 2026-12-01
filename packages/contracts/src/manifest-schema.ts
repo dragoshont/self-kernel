@@ -187,6 +187,7 @@ export const manifestSchema = {
           maximum: 64,
         },
         maxRequestBytes: { type: "integer", minimum: 1 },
+        maxResponseBytes: { type: "integer", minimum: 1, maximum: 2 * 1024 * 1024 },
         maxMemoryBytes: { type: "integer", minimum: 1 },
       },
     },

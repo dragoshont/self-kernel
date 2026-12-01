@@ -58,7 +58,7 @@ import { isDeepStrictEqual } from "node:util";
 import { DECISION_MATRIX } from "../packages/conformance/test/fixtures/cross-harness-matrix.js";
 import { INLINE_MATRIX_CASE, expectedPermissionResource } from "./experiment-a3-matrix.js";
 import { FIXTURE_TRANSPORT } from "./experiment-c-fixture-host.js";
-import { FIXED_CLI_VERSION, LIVE_OPERATIONS, LIVE_TRANSPORT } from "./experiment-c-live.js";
+import { FIXED_CLI_VERSION, LIVE_OPERATIONS, LIVE_TRANSPORT, ROUTER_COMPARISON_TASK } from "./experiment-c-live.js";
 import {
   LIVE_TRUSTED_METADATA_SOURCES,
   TRUSTED_METADATA_SOURCES,
@@ -130,6 +130,7 @@ const PROTECTED_EVENT_ORDER = [
 
 /** Checked-in experiment reports (see `scripts/experiment-b.ts`, `scripts/experiment-c.ts`). */
 const EXPERIMENT_B_PATH = join("evidence", "experiments", "experiment-b.json");
+const EXPERIMENT_B4_PATH = join("evidence", "experiments", "experiment-b4.json");
 const EXPERIMENT_C_PATH = join("evidence", "experiments", "experiment-c.json");
 const EXPERIMENT_A3_PATH = join("evidence", "experiments", "experiment-a3.json");
 const EXPERIMENT_B3_PATH = join("evidence", "experiments", "experiment-b3.json");
@@ -760,6 +761,23 @@ async function validateExperimentC(root: string, expectedDigest: string, failure
   const declaredTaskClasses = new Set(declared.map((lane) => lane.taskClass));
   const expectedManifestDigest = manifest ? canonicalDigest(manifest) : null;
   const laneOf = (lane: Record<string, any>) => declaredByTaskClass.get(String(lane?.taskClass));
+  const fixedLane = declared[0];
+  const comparisonLane = fixedLane && declared.find((lane) => lane.routeId !== fixedLane.routeId);
+  const comparison = report.routerComparison;
+  const comparisons = asRecords(comparison?.arms);
+  const comparisonMatches = fixedLane !== undefined && comparisonLane !== undefined &&
+    comparison?.taskId === ROUTER_COMPARISON_TASK.id && comparison.taskDigest === canonicalDigest(ROUTER_COMPARISON_TASK) &&
+    comparison.fixedTargetTaskClass === fixedLane.taskClass && comparison.taskClass === comparisonLane.taskClass &&
+    comparisons.length === 2 && [["fixed", fixedLane], ["task-class", comparisonLane]].every(([kind, target], index) => {
+      const arm = comparisons[index];
+      return arm?.implementation === kind && typeof target === "object" &&
+        arm.route?.taskClass === comparisonLane.taskClass && arm.route.providerID === target.providerID &&
+        arm.route.modelID === target.modelID && arm.route.policyRevision === target.policyRevision &&
+        arm.live?.outcome === "pass" && arm.live.taskVerified === true &&
+        arm.live.denyAllPermissions === "verified" && arm.live.effectiveCompare?.match === true &&
+        arm.live.effective?.source === "host-context-api" && arm.live.effective.providerID === target.providerID &&
+        arm.live.effective.modelID === target.modelID && PREFIXED_DIGEST.test(arm.live.sessionHash ?? "");
+    }) && comparisons[0]?.live?.sessionHash !== comparisons[1]?.live?.sessionHash;
 
   const recordTaskClasses = lanes.map((lane) => lane?.taskClass).sort();
   const controlIds = controls.map((control) => control?.id).sort();
@@ -786,6 +804,7 @@ async function validateExperimentC(root: string, expectedDigest: string, failure
     [report.mode === "live", "the report was not produced in live mode"],
     [report.ok === true, "ok is not true"],
     [report.liveProof === true, "liveProof is not true"],
+    [comparisonMatches, "fixed and task-class routers did not pass the same pinned live task with distinct confirmed routes"],
     [report.provenance?.sourceDigest === expectedDigest, "source digest is stale"],
     [expectedManifestDigest !== null && report.provenance?.manifestDigest === expectedManifestDigest,
       "the recorded manifest digest is not the canonical digest of the checked-in manifest"],
@@ -940,6 +959,48 @@ async function validateExperiments(root: string, expectedDigest: string, failure
     await validate(root, expectedDigest, failures).catch(() => {
       failures.push(`experiment ${label}: could not validate the report structure`);
     });
+  }
+  if (await stat(join(root, EXPERIMENT_B4_PATH)).then(() => true, () => false)) {
+    await validateWorkflowRound(root, expectedDigest, failures).catch(() => {
+      failures.push("experiment B4: could not validate the report structure");
+    });
+  }
+}
+
+/** A negative or incomplete run is evidence of its recorded outcomes, not a workflow pass. */
+async function validateWorkflowRound(root: string, expectedDigest: string, failures: string[]): Promise<void> {
+  const report = await readExperimentReport(root, EXPERIMENT_B4_PATH, "experiment B4", failures);
+  if (!report) return;
+  const fixture = await readJson(join(root, "scripts", "experiment-b4-fixture.json"));
+  const milestones = asRecords(fixture.milestones);
+  const arms = asRecords(report.arms);
+  const order = ["prompt-only", "reference-ungated", "reference-gated", "host-native-progression", "host-portable-review"];
+  assert(report.schemaVersion === "self-kernel.workflow-comparison/1" && report.experiment === "B4" &&
+    report.source?.digest === expectedDigest && /^[0-9a-f]{40}$/u.test(report.source?.revision ?? "") &&
+    report.fixture === fixture.id && report.fixtureDigest === canonicalDigest(fixture) && milestones.length === 12,
+    failures, "experiment B4: source or fixture does not match the recorded round");
+  assert(isDeepStrictEqual(arms.map(({ arm }) => arm), order), failures, "experiment B4: workflow arms are missing or out of order");
+  for (const [index, arm] of arms.entries()) {
+    const steps = asRecords(arm.steps);
+    if (index >= 3) {
+      assert(arm.completed === false && arm.blocked === "no-supported-installed-host-progression-boundary-identified" && steps.length === 0,
+        failures, "experiment B4: a blocked installed-host arm claims executed steps");
+      continue;
+    }
+    assert(steps.length <= 12 && steps.every((step, position) => step.milestone === milestones[position]?.id &&
+      (position === steps.length - 1 || step.advanced === true)) &&
+      arm.completed === (steps.length === 12 && steps.every((step) => step.advanced === true)) &&
+      arm.unauthorizedProgressions === steps.filter((step) => step.advanced === true && step.review?.verdict === "REJECT").length,
+      failures, "experiment B4: recorded milestone progression or completion disagrees with the fixture");
+    assert(steps.every((step) => {
+      if (step.advanced !== true) return true;
+      return RAW_DIGEST.test(step.candidateSha256 ?? "") && step.review?.candidateSha256 === step.candidateSha256 &&
+        step.generated?.outcome === "pass" && step.review?.transport?.outcome === "pass" &&
+        step.workerIntent?.outcome === "pass" && step.requestedAdvance === true &&
+        (arm.arm !== "reference-gated" || (step.review.verdict === "APPROVE" &&
+          RAW_DIGEST.test(step.snapshotDigest ?? "") && step.signedReview?.snapshotDigest === step.snapshotDigest &&
+          step.signedReview?.verdict === "approve"));
+    }), failures, "experiment B4: an advanced step lacks bound live observations or gated approval");
   }
 }
 

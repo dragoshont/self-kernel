@@ -568,6 +568,85 @@ describe("protected milestone transition", () => {
     await reopened.close();
   });
 
+  it("C09-11 keeps a dispatch_failed obligation retryable on the same task id and clears lastError only on an accepted dispatch", async () => {
+    const { kernel, dir, runId, review } = await createTestKernel({
+      modules: [policyModule("test.review", async () => deferDecision)],
+    });
+    const acceptReview = review.requestReview.bind(review);
+    let reviewerOffline = true;
+    review.requestReview = async (request) => {
+      if (reviewerOffline) throw new Error("reviewer endpoint offline");
+      return acceptReview(request);
+    };
+    const source = await makeArtifacts(dir, { "a.txt": "x" });
+    const proposal = await kernel.proposeMilestone({
+      runId,
+      milestoneId: "m-retry",
+      sourceDir: source,
+    });
+    const obligation = proposal.obligations[0]!;
+    expect(obligation.state).toBe("dispatch_failed");
+    expect(obligation.taskId).toBeTruthy();
+    expect(obligation.lastError).toContain("reviewer endpoint offline");
+    await expect(kernel.advance(runId, "m-retry")).rejects.toMatchObject({
+      code: "E_DENIED",
+    });
+
+    // Retrying against an offline reviewer re-records the failure on the same
+    // durable task id and still does not advance the milestone.
+    const retried = await kernel.retryDispatch(runId, "m-retry");
+    const failedAgain = retried.find((item) => item.id === obligation.id)!;
+    expect(failedAgain.state).toBe("dispatch_failed");
+    expect(failedAgain.taskId).toBe(obligation.taskId);
+    expect(failedAgain.lastError).toContain("reviewer endpoint offline");
+    await expect(kernel.advance(runId, "m-retry")).rejects.toMatchObject({
+      code: "E_DENIED",
+    });
+
+    // The recovered reviewer accepts the retry: dispatch succeeds on the same
+    // task id and only that accepted dispatch clears the superseded failure.
+    reviewerOffline = false;
+    const recovered = await kernel.retryDispatch(runId, "m-retry");
+    const dispatched = recovered.find((item) => item.id === obligation.id)!;
+    expect(dispatched.state).toBe("dispatched");
+    expect(dispatched.taskId).toBe(obligation.taskId);
+    expect(dispatched.lastError).toBeUndefined();
+    await kernel.close();
+  });
+
+  it("C09-11 preserves the dispatch failure reason when a superseded attempt expires", async () => {
+    const { kernel, dir, runId, review } = await createTestKernel({
+      modules: [policyModule("test.review", async () => deferDecision)],
+    });
+    const acceptReview = review.requestReview.bind(review);
+    review.requestReview = async (request) => {
+      if (request.attempt === 1) throw new Error("reviewer endpoint offline");
+      return acceptReview(request);
+    };
+    const source = await makeArtifacts(dir, { "a.txt": "x" });
+    const firstAttempt = await kernel.proposeMilestone({
+      runId,
+      milestoneId: "m-expire",
+      sourceDir: source,
+    });
+    const failed = firstAttempt.obligations[0]!;
+    expect(failed.state).toBe("dispatch_failed");
+    expect(failed.lastError).toContain("reviewer endpoint offline");
+
+    const secondAttempt = await kernel.proposeMilestone({
+      runId,
+      milestoneId: "m-expire",
+      sourceDir: source,
+    });
+    expect(secondAttempt.attempt).toBe(2);
+    const superseded = kernel.store.getObligation(failed.id)!;
+    expect(superseded.state).toBe("expired");
+    // The unrelated `expired` transition must not silently wipe the diagnostic
+    // that explains why the first attempt never reached the reviewer.
+    expect(superseded.lastError).toContain("reviewer endpoint offline");
+    await kernel.close();
+  });
+
   it("C09-09 does not allow a cancelled run to advance", async () => {
     const { kernel, dir, runId } = await createTestKernel({
       modules: [policyModule("test.allow", async () => ({ kind: "allow" }))],

@@ -71,6 +71,7 @@ export interface ExtensionManifest {
     decisionTimeoutMs: number;
     maxConcurrentDecisions: number;
     maxRequestBytes?: number;
+    maxResponseBytes?: number;
     maxMemoryBytes?: number;
   };
   adapter?: {

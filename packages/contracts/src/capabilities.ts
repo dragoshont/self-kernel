@@ -67,7 +67,7 @@ export const CAPABILITY_NAMES = Object.keys(CAPABILITY_REGISTRY) as CapabilityNa
 export interface CapabilityRequest {
   capability: CapabilityName;
   scope: DeclarativeScope;
-  /** Optional requests are granted only when host policy allows; they never fail activation. */
+  /** @deprecated Array membership in `permissions.required` or `permissions.optional` is authoritative. */
   optional?: boolean;
 }
 

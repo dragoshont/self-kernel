@@ -21,6 +21,7 @@ import {
 import {
   KernelError,
   newId,
+  Semaphore,
   systemClock,
   type ArtifactPort,
   type Clock,
@@ -285,16 +286,51 @@ export class RemoteTaskStore {
     }));
   }
 
-  setState(taskId: string, state: RemoteTaskRecord["state"], at: string, error?: string): void {
+  /**
+   * Moves the task to `state`. `error` mirrors the gate's obligation
+   * `lastError` rule: omit it to preserve the stored failure, pass a string to
+   * record one, or pass an explicit null to clear it.
+   */
+  setState(
+    taskId: string,
+    state: RemoteTaskRecord["state"],
+    at: string,
+    error?: string | null,
+  ): void {
+    if (error === undefined) {
+      this.db
+        .prepare("UPDATE remote_tasks SET state = ?, updated_at = ? WHERE task_id = ?")
+        .run(state, at, taskId);
+      return;
+    }
     this.db
       .prepare("UPDATE remote_tasks SET state = ?, error = ?, updated_at = ? WHERE task_id = ?")
-      .run(state, error ?? null, at, taskId);
+      .run(state, error, at, taskId);
+  }
+
+  /**
+   * Re-arms a terminally failed task for a fresh attempt with the same task id
+   * and request. Only a `failed` row is reopened (the conditional update keeps
+   * a racing duplicate from starting the same task twice) and the recorded
+   * failure is preserved until the new attempt records its own failure or
+   * completes. Nothing durable advances on this transition.
+   */
+  reopenFailed(taskId: string, at: string): boolean {
+    const result = this.db
+      .prepare(
+        `UPDATE remote_tasks SET state = 'accepted', updated_at = ?
+         WHERE task_id = ? AND state = 'failed'`,
+      )
+      .run(at, taskId);
+    return Number(result.changes) > 0;
   }
 
   setResult(taskId: string, result: SignedReviewResult, at: string): void {
+    // Explicit clear: a completed signed result supersedes any recorded
+    // failure, so the stale error text never accompanies a `completed` state.
     this.db
       .prepare(
-        `UPDATE remote_tasks SET state = 'completed', result_json = ?, updated_at = ?
+        `UPDATE remote_tasks SET state = 'completed', result_json = ?, error = NULL, updated_at = ?
          WHERE task_id = ?`,
       )
       .run(JSON.stringify(result), at, taskId);
@@ -331,6 +367,13 @@ export interface ReviewerServiceOptions {
   maxBodyBytes?: number;
   maxReviewTtlMs?: number;
   maxConcurrentRequests?: number;
+  /**
+   * Upper bound on reviewer callbacks executing at the same time, shared by
+   * live task admissions and durable recovery. Defaults to 4. Tasks beyond the
+   * bound stay durably `accepted` in FIFO order and start when a slot frees or
+   * when a successor service recovers them.
+   */
+  maxConcurrentReviews?: number;
   minVersion?: "TLSv1.2" | "TLSv1.3";
   /** Defaults to loopback. Explicitly configure for a physical-machine run. */
   listenHost?: string;
@@ -355,6 +398,8 @@ export class A2AReviewerService {
   private server?: RunningServer;
   private readonly reviewer: Reviewer;
   private readonly maxBodyBytes: number;
+  private readonly reviewSlots: Semaphore;
+  private readonly closing = new AbortController();
   private closed = false;
   private readonly inflight = new Set<Promise<void>>();
   private readonly reviewControllers = new Set<AbortController>();
@@ -364,6 +409,11 @@ export class A2AReviewerService {
     this.clock = options.clock ?? systemClock;
     this.reviewer = options.reviewer ?? defaultArtifactReviewer;
     this.maxBodyBytes = options.maxBodyBytes ?? 256 * 1024;
+    const maxConcurrentReviews = options.maxConcurrentReviews ?? 4;
+    if (!Number.isInteger(maxConcurrentReviews) || maxConcurrentReviews < 1) {
+      throw new RangeError("maxConcurrentReviews must be an integer >= 1");
+    }
+    this.reviewSlots = new Semaphore(maxConcurrentReviews);
   }
 
   async start(): Promise<ReviewerServiceHandle> {
@@ -438,12 +488,37 @@ export class A2AReviewerService {
             sendJson(res, 409, { error: "task id already exists with different content" });
             return;
           }
+          let ackReason: string | undefined;
           if (created.created) {
-            this.track(this.runTask(created.record));
+            this.scheduleReview(created.record);
+          } else if (created.record.state === "failed") {
+            // A duplicate of a terminally failed task must never ack work that
+            // can no longer run. Re-arm the durable record and start a fresh
+            // attempt under the same task id, so the honest ack is backed by
+            // real scheduled work. Nothing durable advances on this failure:
+            // the fresh attempt ends in a bound result or a new recorded
+            // failure (immediately so if the deadline already passed).
+            if (Date.parse(task.deadlineAt) <= Date.now()) {
+              sendJson(res, 410, { error: "failed review task expired; propose a fresh attempt" });
+              return;
+            }
+            const reopened = this.tasks.reopenFailed(
+              created.record.taskId,
+              this.clock.nowIso(),
+            );
+            if (reopened) {
+              this.scheduleReview({
+                ...created.record,
+                state: "accepted",
+                error: undefined,
+              });
+              ackReason = "failed task reopened for a fresh attempt";
+            }
           }
           const ack: ReviewTaskAck = {
             taskId: task.taskId,
             accepted: true,
+            reason: ackReason,
             reviewer: {
               kernelId: this.options.identity.kernelId,
               spiffeId: this.options.identity.spiffeId,
@@ -476,8 +551,11 @@ export class A2AReviewerService {
       },
     });
     this.server = server;
+    // Recovery shares the review-slot bound with live admissions. Tasks beyond
+    // the bound stay durably accepted and start FIFO as slots free, or again
+    // after a crash because the durable record was never lost.
     for (const pending of this.tasks.listIncomplete()) {
-      this.track(this.runTask(pending));
+      this.scheduleReview(pending);
     }
     return {
       port: server.port,
@@ -489,6 +567,9 @@ export class A2AReviewerService {
       service: this,
       close: async () => {
         this.closed = true;
+        // Wake queued starts so they stop without touching task state; their
+        // durable accepted/reviewing records resume in a successor service.
+        this.closing.abort(new KernelError("E_CANCELLED", "reviewer service is closing"));
         for (const controller of this.reviewControllers) {
           controller.abort(new KernelError("E_CANCELLED", "reviewer service is closing"));
         }
@@ -501,11 +582,40 @@ export class A2AReviewerService {
     };
   }
 
+  /**
+   * Runs the task once a review slot is free, bounding reviewer callback work
+   * across live admissions and durable recovery. The durable record is already
+   * `accepted` when this is called, so a queued task is never lost: it starts
+   * in this process when a slot frees, or in a successor service after a
+   * restart. A timed-out callback still holds its slot until it settles. A
+   * callback that ignores cancellation can reduce capacity, but can't leave a
+   * durable approval or allow active work to exceed the configured limit.
+   */
+  private scheduleReview(record: RemoteTaskRecord): void {
+    this.track(this.runWhenSlotFree(record));
+  }
+
+  private async runWhenSlotFree(record: RemoteTaskRecord): Promise<void> {
+    let release: (() => void) | undefined;
+    try {
+      release = await this.reviewSlots.acquire(this.closing.signal);
+    } catch {
+      return; // closing: the durable task stays incomplete for recovery
+    }
+    let callback: Promise<ReviewDecision> | undefined;
+    try {
+      if (this.closed) return; // durable record resumes after restart
+      await this.runTask(record, (work) => { callback = work; });
+    } finally {
+      await callback?.catch(() => undefined);
+      release();
+    }
+  }
+
   private track(task: Promise<void>): void {
     this.inflight.add(task);
-    void task.finally(() => {
-      this.inflight.delete(task);
-    });
+    const remove = () => { this.inflight.delete(task); };
+    void task.then(remove, remove);
   }
 
   /** Re-reads the pinned trust bundle after pairing or revocation. */
@@ -531,7 +641,7 @@ export class A2AReviewerService {
       .filter((pem): pem is string => typeof pem === "string" && pem.length > 0);
   }
 
-  private async runTask(record: RemoteTaskRecord): Promise<void> {
+  private async runTask(record: RemoteTaskRecord, trackCallback: (work: Promise<ReviewDecision>) => void): Promise<void> {
     if (this.closed) return;
     const at = this.clock.nowIso();
     this.tasks.setState(record.taskId, "reviewing", at);
@@ -551,13 +661,15 @@ export class A2AReviewerService {
       cancelTimer.unref();
       let decision: ReviewDecision;
       try {
-        decision = await withTimeout(
-          this.reviewer(record.request, {
+        const work = Promise.resolve().then(() => this.reviewer(record.request, {
             reviewer: this.options.identity,
             registry: this.options.registry,
             certStore: this.options.certStore,
             signal: activeController.signal,
-          }),
+          }));
+        trackCallback(work);
+        decision = await withTimeout(
+          work,
           remainingMs,
           activeController.signal,
           `review task ${record.taskId}`,
@@ -884,6 +996,13 @@ export class A2APeerService implements ReviewPort {
       error?: string;
     };
     if (body?.state === "failed") {
+      this.options.store.transaction(() => {
+        const assigned = this.options.store.getObligationByTaskId(taskId);
+        if (assigned?.state === "dispatched" && assigned.reviewerKernelId === reviewerId &&
+          this.options.store.getRun(assigned.runId)?.status === "blocked") {
+          this.options.store.updateObligation(assigned.id, { state: "dispatch_failed", lastError: "reviewer reported a failed task" });
+        }
+      });
       throw new KernelError(
         "E_DENIED",
         `review failed: ${body.error ?? "reviewer did not report a reason"}`,

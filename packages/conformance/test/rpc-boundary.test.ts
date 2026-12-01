@@ -219,6 +219,54 @@ describe("C09-13 RPC resource boundary", () => {
     });
     await kernel.close();
   });
+
+  it("a declared request budget cannot raise the response budget above the transport default", async () => {
+    // A manifest declaring a huge maxRequestBytes must not widen the response
+    // buffer past the conservative transport default: the 3 MB reply exceeds
+    // the default 2 MB but stays below the declared 8 MB request budget.
+    const script = [
+      "const rl=require('node:readline').createInterface({input:process.stdin});",
+      "const send=(v)=>process.stdout.write(JSON.stringify(v)+'\\n');",
+      "rl.on('line',(line)=>{let m;try{m=JSON.parse(line)}catch{return}",
+      "if(m.method==='$/initialize')",
+      "{send({jsonrpc:'2.0',id:m.id,result:{ok:true,value:{extensionId:'test.rpc-policy',",
+      "manifestId:'test.rpc-policy',manifestVersion:'0.1.0',ready:true,",
+      "provides:['policy.evaluate.v1']}}});return}",
+      "if(m.method==='$/shutdown')",
+      "{send({jsonrpc:'2.0',id:m.id,result:{ok:true,value:null}});",
+      "setTimeout(()=>process.exit(0),5);return}",
+      "if(typeof m.id==='string')",
+      "{send({jsonrpc:'2.0',id:m.id,result:{ok:true,value:'x'.repeat(3*1024*1024)}})}});",
+    ].join("");
+    const dir = await tempDir("self-rpc-cap");
+    const kernel = rpcKernel(dir);
+    kernel.createRun({
+      runId: "run-rpc",
+      workerKernelId: "rpc-worker",
+      workerIdentity: "worker",
+      roles: ["worker"],
+    });
+    const manifest = rpcManifest("allow");
+    manifest.runtime.command = [process.execPath, "-e", script];
+    manifest.limits = {
+      ...manifest.limits,
+      decisionTimeoutMs: 2000,
+      maxRequestBytes: 8 * 1024 * 1024,
+    };
+    kernel.registerProcess({ manifest, command: manifest.runtime.command });
+    expect((await kernel.activateAll("run.start")).failed).toEqual([]);
+    const source = await makeArtifacts(dir, { "a.txt": "x" });
+    const proposal = await kernel.proposeMilestone({
+      runId: "run-rpc",
+      milestoneId: "m-cap",
+      sourceDir: source,
+    });
+    expect(proposal.state).toBe("denied");
+    expect(proposal.decisions[0]).toMatchObject({
+      decision: { kind: "failure", code: "E_BUDGET_EXCEEDED" },
+    });
+    await kernel.close();
+  });
 });
 
 describe("C09-04 RPC unsupported host callbacks", () => {

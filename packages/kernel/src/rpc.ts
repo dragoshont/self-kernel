@@ -17,6 +17,10 @@ import { newId } from "./clock.js";
 import { CancelledError, KernelError, TimeoutError } from "./errors.js";
 import type { CallContext, KernelModule, ModuleServices } from "./types.js";
 
+/** Conservative transport limits used when nothing stricter is supplied. */
+export const DEFAULT_MAX_REQUEST_BYTES = 1024 * 1024;
+export const DEFAULT_MAX_RESPONSE_BYTES = 2 * 1024 * 1024;
+
 interface Pending {
   resolve: (value: unknown) => void;
   reject: (error: Error) => void;
@@ -203,7 +207,7 @@ export class ChildProcessTransport {
     if (!child) return Promise.reject(new KernelError("E_PROTOCOL", "transport not started"));
 
     const encoded = `${JSON.stringify(request)}\n`;
-    const max = this.options.maxRequestBytes ?? 1024 * 1024;
+    const max = this.options.maxRequestBytes ?? DEFAULT_MAX_REQUEST_BYTES;
     if (Buffer.byteLength(encoded, "utf8") > max) {
       return Promise.reject(
         new KernelError("E_BUDGET_EXCEEDED", `request exceeds ${max} bytes`),
@@ -263,7 +267,7 @@ export class ChildProcessTransport {
 
   private onData(chunk: string): void {
     this.buffer += chunk;
-    const max = this.options.maxResponseBytes ?? 2 * 1024 * 1024;
+    const max = this.options.maxResponseBytes ?? DEFAULT_MAX_RESPONSE_BYTES;
     if (Buffer.byteLength(this.buffer, "utf8") > max) {
       const error = new KernelError(
         "E_BUDGET_EXCEEDED",
@@ -372,6 +376,7 @@ export function serveProcessModule(module: KernelModule): void {
 
   const rl = createInterface({ input: process.stdin });
   let initialized = false;
+  let initializing = false;
 
   rl.on("line", (line) => {
     const trimmed = line.trim();
@@ -400,19 +405,24 @@ export function serveProcessModule(module: KernelModule): void {
 
     if (message.method === "$/initialize") {
       const params = message.params;
-      if (!initialized && params.extensionId !== module.manifest.id) {
+      if (!params || params.extensionId !== module.manifest.id) {
         respondError(message.id, "E_PROTOCOL", "extension id mismatch");
         return;
       }
+      if (initialized || initializing) {
+        respondError(message.id, "E_PROTOCOL", "extension initialization is already in progress or complete");
+        return;
+      }
+      initializing = true;
       const grants = (params as unknown as RpcInitializeParams).grants ?? [];
-      module
-        .init({
+      void Promise.resolve()
+        .then(() => module.init({
           kernelId: (params as unknown as { kernel?: { kernelId?: string } }).kernel?.kernelId ?? "unknown",
           extensionId: module.manifest.id,
           grants: grants as never,
           config: (params as unknown as { config?: Record<string, unknown> }).config ?? {},
           services,
-        })
+        }))
         .then(() => {
           initialized = true;
           const result: RpcInitializeResult = {
@@ -426,6 +436,9 @@ export function serveProcessModule(module: KernelModule): void {
         })
         .catch((error: unknown) => {
           respondError(message.id, errorCode(error), errorMessage(error));
+        })
+        .finally(() => {
+          initializing = false;
         });
       return;
     }

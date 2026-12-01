@@ -68,6 +68,12 @@ export const FIXED_CLI_VERSION = "2.0.31" as const;
 export const LIVE_PROBE_TEXT =
   "Routing probe. Reply with exactly this token and nothing else: SELF_KERNEL_C_ROUTE_PROBE";
 
+export const ROUTER_COMPARISON_TASK = {
+  id: "typescript-array-trace-v1",
+  prompt: "Compute the exact result of this TypeScript expression: JSON.stringify([1, 2, 3, 4].filter(n => n % 2 === 0).map(n => n * n)). Reply with only the resulting JSON, without prose or code fences.",
+  expected: "[4,16]",
+} as const;
+
 export const LIVE_OPERATIONS = [
   "session.create",
   "session.get",
@@ -83,6 +89,13 @@ export interface LiveCliOptions {
   nonce: string;
   /** Escape hatch for operator diagnostics only; default false (pinned). */
   allowUnpinnedCli?: boolean;
+}
+
+export interface LiveTask {
+  prompt: string;
+  expected?: string;
+  /** Called locally after matching effective metadata. The answer is never returned in the report. */
+  accept?: (answer: string) => boolean;
 }
 
 export type LiveLaneOutcomeKind =
@@ -108,6 +121,7 @@ export interface LiveLaneOutcome {
   readonly denyAllPermissions: "verified" | "not-dispatched";
   readonly cliVersion: string | null;
   readonly workspaceRedacted: string;
+  readonly taskVerified?: boolean;
 }
 
 export interface LivePreflight {
@@ -248,6 +262,7 @@ interface CompletedAssistant {
   variant: string | null;
   rawBytes: number;
   rawSha256: string;
+  text: string;
 }
 
 function readContext(entries: unknown[]): {
@@ -279,6 +294,13 @@ function readContext(entries: unknown[]): {
       variant: typeof variant === "string" ? variant : null,
       rawBytes: Buffer.byteLength(serialized),
       rawSha256: "sha256:" + createHash("sha256").update(serialized).digest("hex"),
+      text: Array.isArray(record["content"])
+        ? record["content"].map((part: unknown) => {
+            if (!part || typeof part !== "object") return "";
+            const value = part as Record<string, unknown>;
+            return value.type === "text" && typeof value.text === "string" ? value.text : "";
+          }).join("")
+        : "",
     };
   }
   return { terminalIdle, lastCompletedAssistant: found };
@@ -335,6 +357,7 @@ export async function runLiveLane(
   route: RoutedModel,
   options: LiveCliOptions,
   observedInventory?: ReadonlySet<string>,
+  task?: LiveTask,
 ): Promise<LiveLaneOutcome> {
   const started = Date.now();
   const steps: string[] = [];
@@ -431,7 +454,7 @@ export async function runLiveLane(
         "--param",
         `sessionID=${sessionID}`,
         "--data",
-        JSON.stringify({ text: LIVE_PROBE_TEXT }),
+        JSON.stringify({ text: task?.prompt ?? LIVE_PROBE_TEXT }),
       ]),
       Math.max(1_000, Math.min(CALL_TIMEOUT_MS, remaining())),
     );
@@ -461,7 +484,7 @@ export async function runLiveLane(
         if (parsed) {
           steps.push("context-read");
           if (readContext(parsed).terminalIdle) {
-            return judge(parsed, route, settle, steps, dispatched);
+            return judge(parsed, route, settle, steps, dispatched, task);
           }
         }
       }
@@ -483,6 +506,7 @@ function judge(
   ) => LiveLaneOutcome,
   steps: string[],
   dispatched: { sessionHash: string; denyAllPermissions: "verified" },
+  task?: LiveTask,
 ): LiveLaneOutcome {
   const { terminalIdle, lastCompletedAssistant } = readContext(entries);
   // terminalIdle presence is guaranteed by the caller; re-check for types.
@@ -512,6 +536,15 @@ function judge(
   steps.push("metadata-compared");
   if (!comparison.match) return settle("fail", `effective-metadata-${comparison.reason}`, extra);
   steps.push("matched");
+  if (task?.expected !== undefined || task?.accept) {
+    let taskVerified = false;
+    try {
+      taskVerified = task.accept?.(lastCompletedAssistant.text) ??
+        JSON.stringify(JSON.parse(lastCompletedAssistant.text)) === task.expected;
+    }
+    catch { /* an unparseable answer is a failed task */ }
+    return settle(taskVerified ? "pass" : "fail", taskVerified ? null : "task-result-mismatch", { ...extra, taskVerified });
+  }
   return settle("pass", null, extra);
 }
 
