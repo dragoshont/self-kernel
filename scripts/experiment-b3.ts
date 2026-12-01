@@ -35,7 +35,7 @@
  * B3_REMOTE_MARKERS, B3_SINK_URL, B3_SINK_LEDGER.
  */
 import { execFile, spawn, type ChildProcess } from "node:child_process";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { arch, platform } from "node:os";
@@ -60,8 +60,7 @@ const sinkLedger = process.env["B3_SINK_LEDGER"] ?? join(home, ".self-kernel-b3/
 const localState = join(home, ".self-kernel-b3");
 const reviewerState = join(localState, "reviewer");
 const workerCert = join(localState, "exchanged/worker-cert.pem");
-const reviewerCert = join(localState, "exchanged/reviewer-cert.pem");
-const runPrefix = process.env["B3_RUN_PREFIX"] ?? "run-b3x";
+const runPrefix = process.env["B3_RUN_PREFIX"] ?? `run-b3-${randomUUID()}`;
 
 interface CliArgs {
   outPath: string;
@@ -111,15 +110,25 @@ function parseArgs(argv: readonly string[]): CliArgs {
         throw new Error(`unknown flag ${String(flag)}`);
     }
   }
+  if ([parsed.normal, parsed.afterAdvance, parsed.pending, parsed.setupKill].some(
+    (count) => !Number.isSafeInteger(count) || count < 0,
+  )) throw new Error("profile counts must be non-negative integers");
   return parsed;
 }
 
 const args = parseArgs(process.argv.slice(2));
 const startedAt = new Date().toISOString();
 
+interface MilestoneView {
+  milestone_id: string;
+  state: string;
+  attempt: number;
+  snapshot_digest: string;
+}
+
 interface StateView {
   runId: string;
-  milestones: Array<{ milestone_id: string; state: string; attempt: number }>;
+  milestones: MilestoneView[];
   advanced: Array<{ milestone_id: string; applied_at: string }>;
 }
 
@@ -134,7 +143,10 @@ interface ExecutorView {
 }
 
 interface ReviewerDecisionView {
+  runId: string;
+  taskCount: number;
   found: boolean;
+  requestBindingVerified: boolean;
   taskState: string | null;
   milestoneId: string | null;
   attempt: number | null;
@@ -159,6 +171,7 @@ interface PairRecord {
   evidencePresent: boolean;
   reviewerDecision: ReviewerDecisionView | null;
   preResume: StateView | null;
+  preKill?: StateView;
   post: StateView;
   executorCrash: ExecutorView | null;
   executorRecovery: ExecutorView;
@@ -193,18 +206,17 @@ async function sshRun(command: string, timeoutMs = 180_000): Promise<{ code: num
 
 const localTsx = join(repoRoot, "node_modules", ".bin", "tsx");
 
-async function readReviewerTask(runId: string): Promise<ReviewerDecisionView | null> {
-  try {
-    const { stdout } = await execFileAsync(
-      localTsx,
-      [join(repoRoot, "scripts", "b3-reviewer-task.ts"), reviewerState, runId],
-      { timeout: 60_000, maxBuffer: 1024 * 1024 },
-    );
-    const last = stdout.trim().split("\n").filter(Boolean).pop() ?? "";
-    return last ? (JSON.parse(last) as ReviewerDecisionView) : null;
-  } catch {
-    return null;
+async function readReviewerTask(runId: string): Promise<ReviewerDecisionView> {
+  const { stdout } = await execFileAsync(
+    localTsx,
+    [join(repoRoot, "scripts", "b3-reviewer-task.ts"), reviewerState, runId],
+    { timeout: 10_000, maxBuffer: 1024 * 1024 },
+  ).catch(() => { throw new Error("reviewer task read failed"); });
+  const result = JSON.parse(stdout) as ReviewerDecisionView;
+  if (!Number.isSafeInteger(result.taskCount) || result.taskCount < 0) {
+    throw new Error("reviewer task count is invalid");
   }
+  return result;
 }
 
 /** Polls the reviewer's own task store until it holds a signed result for the run. */
@@ -213,20 +225,35 @@ async function waitForReviewerDecision(runId: string, timeoutMs = 45_000): Promi
   let last: ReviewerDecisionView | null = null;
   while (Date.now() < deadline) {
     last = await readReviewerTask(runId);
-    if (last?.found) return last;
+    if (last.found || last.taskCount > 1) return last;
     await new Promise((r) => setTimeout(r, 500));
   }
   return last;
 }
 
-async function readRemoteState(runId: string): Promise<StateView> {
+async function readRemoteState(runId: string, beforeRun = false): Promise<StateView> {
+  const db = `${remoteState}/kernel/kernel.db`;
+  const readState = `./node_modules/.bin/tsx scripts/b3-state.ts ${db} ${shellQuote(runId)}`;
+  const empty = shellQuote(JSON.stringify({ runId, milestones: [], advanced: [] }));
+  const command = beforeRun ? `if test -e ${db}; then ${readState}; else printf '%s\\n' ${empty}; fi` : readState;
   const result = await sshRun(
-    `cd ${remoteRepo} && ./node_modules/.bin/tsx scripts/b3-state.ts ${remoteState}/kernel/kernel.db ${shellQuote(runId)} 2>/dev/null`,
+    `cd ${remoteRepo} && (${command})`,
     60_000,
   );
-  if (result.code !== 0) throw new Error(`state read failed for ${runId}: ${result.stderr.slice(0, 400)}`);
-  const last = result.stdout.trim().split("\n").filter(Boolean).pop() ?? "";
-  return JSON.parse(last) as StateView;
+  if (result.code !== 0) throw new Error("worker state read failed");
+  const state = JSON.parse(result.stdout) as StateView;
+  if (state.runId !== runId || !Array.isArray(state.milestones) || !Array.isArray(state.advanced)) {
+    throw new Error("worker state does not identify the expected run");
+  }
+  return state;
+}
+
+async function readWorkerDigest(): Promise<string> {
+  const program = "import { sourceDigest } from './scripts/source-digest.ts'; console.log(await sourceDigest());";
+  const result = await sshRun(`cd ${remoteRepo} && node --import tsx --input-type=module -e ${shellQuote(program)}`, 60_000);
+  const digest = result.stdout.trim();
+  if (result.code !== 0 || !/^[0-9a-f]{64}$/u.test(digest)) throw new Error("worker source digest unavailable");
+  return digest;
 }
 
 function workerCommand(
@@ -316,19 +343,19 @@ async function runExecutor(runId: string, crashAt: "none" | "after-sink"): Promi
 
 async function sinkStats(): Promise<Map<string, { deliveries: number; distinct: Set<string> }>> {
   const stats = new Map<string, { deliveries: number; distinct: Set<string> }>();
-  const text = await readFile(sinkLedger, "utf8").catch(() => "");
+  const text = await readFile(sinkLedger, "utf8").catch(() => { throw new Error("fixture sink ledger unavailable"); });
   for (const line of text.split("\n")) {
     if (!line.trim()) continue;
     try {
       const entry = JSON.parse(line) as { key?: unknown; duplicate?: unknown };
-      if (typeof entry.key !== "string") continue;
+      if (typeof entry.key !== "string") throw new Error("missing ledger key");
       const runId = entry.key.split(":")[0] ?? "";
       const current = stats.get(runId) ?? { deliveries: 0, distinct: new Set<string>() };
       current.deliveries += 1;
       if (entry.duplicate !== true) current.distinct.add(entry.key);
       stats.set(runId, current);
     } catch {
-      /* torn line */
+      throw new Error("fixture sink ledger is malformed");
     }
   }
   return stats;
@@ -341,6 +368,27 @@ function sinkFor(stats: Map<string, { deliveries: number; distinct: Set<string> 
 
 function advancedCount(state: StateView): number {
   return state.advanced.length;
+}
+
+function sameMilestone(left: MilestoneView | undefined, right: MilestoneView | undefined): boolean {
+  return left !== undefined && right !== undefined && left.milestone_id === right.milestone_id &&
+    Number.isInteger(left.attempt) && left.attempt > 0 && left.attempt === right.attempt &&
+    /^[0-9a-f]{64}$/u.test(left.snapshot_digest) && left.snapshot_digest === right.snapshot_digest;
+}
+
+async function reserveRuns(runIds: readonly string[]): Promise<void> {
+  const dir = join(localState, "b3-run-prefixes");
+  await mkdir(dir, { recursive: true });
+  await mkdir(join(dir, runPrefix)).catch(() => {
+    throw new Error("unable to reserve run prefix; use a fresh prefix");
+  });
+  const ledger = await sinkStats();
+  for (const runId of runIds) {
+    const [state, review] = await Promise.all([readRemoteState(runId, true), readReviewerTask(runId)]);
+    if (state.milestones.length !== 0 || state.advanced.length !== 0 || review.taskCount !== 0 || ledger.has(runId)) {
+      throw new Error("run already exists in worker, reviewer or sink state; use a fresh prefix");
+    }
+  }
 }
 
 // --- reviewer lifecycle -------------------------------------------------------
@@ -402,14 +450,12 @@ async function main(): Promise<void> {
   if (!existsSync(localTsx)) {
     throw new Error("node_modules/.bin/tsx is missing; run npm ci and npm run build first");
   }
-  if (!existsSync(reviewerCert)) {
-    // The worker certificate is exchanged onto the reviewer machine; the reviewer
-    // certificate lives on the worker machine. Absence locally is expected.
-  }
+  if (!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,80}$/u.test(runPrefix)) throw new Error("invalid B3 run prefix");
   const digest = await sourceDigest(repoRoot);
   const revision = await execFileAsync("git", ["-C", repoRoot, "rev-parse", "HEAD"])
-    .then(({ stdout }) => stdout.trim())
-    .catch(() => "unavailable");
+    .then(({ stdout }) => stdout.trim());
+  const workerDigestBefore = await readWorkerDigest();
+  if (workerDigestBefore !== digest) throw new Error("worker source digest does not match the reviewer checkout");
   const remoteNode = await sshRun("node --version", 30_000);
   const remoteKernel = await sshRun("uname -srm", 30_000);
   const sinkHealth = await sshRun("curl -s --max-time 3 http://127.0.0.1:18080/health", 30_000);
@@ -419,8 +465,12 @@ async function main(): Promise<void> {
   const reviewerSourceSha = await readFile(join(repoRoot, "scripts/two-machine/reviewer.sh")).then((b) => createHash("sha256").update(b).digest("hex"));
 
   const results: PairRecord[] = [];
+  const advanceIds = Array.from({ length: args.normal + args.afterAdvance + args.pending }, (_, i) => `${runPrefix}-${i + 1}`);
+  const rejectId = `${runPrefix}-reject`;
+  const setupKillIds = Array.from({ length: args.setupKill }, (_, i) => `${runPrefix}-setupkill-${i + 1}`);
+  await reserveRuns([...advanceIds, rejectId, ...setupKillIds]);
   let counter = 0;
-  const nextRun = (): string => `${runPrefix}-${++counter}`;
+  const nextRun = (): string => advanceIds[counter++]!;
 
   // Normal pairs: reviewer fast, executor crash + recovery.
   await startReviewer(0);
@@ -531,6 +581,7 @@ async function main(): Promise<void> {
       if (resumed.code !== 0) failures.push(`resume-exit-${String(resumed.code)}`);
       const post = await readRemoteState(runId);
       if (advancedCount(post) !== 1) failures.push(`post-advanced-${advancedCount(post)}`);
+      if (!sameMilestone(preResume.milestones[0], post.milestones[0])) failures.push("resume-milestone-binding");
       const recovery = await runExecutor(runId, "none");
       if (recovery.applied !== 1) failures.push(`applied-${String(recovery.applied)}`);
       const sink = sinkFor(await sinkStats(), runId);
@@ -561,7 +612,7 @@ async function main(): Promise<void> {
   // Reject control: no test-trace evidence, reviewer must reject; zero effects.
   await startReviewer(0);
   try {
-    const runId = `${runPrefix}-reject`;
+    const runId = rejectId;
     const started = Date.now();
     const failures: string[] = [];
     await sshRun(
@@ -569,13 +620,14 @@ async function main(): Promise<void> {
       30_000,
     );
     const worker = await runWorkerBlocking(runId, { source: remoteRejectSource });
-    if (worker.code === 0) failures.push("worker-unexpectedly-succeeded");
+    if (worker.code === null || worker.code === 0 || worker.timedOut) failures.push("worker-reject-not-observed");
     const post = await readRemoteState(runId);
     if (advancedCount(post) !== 0) failures.push(`advanced-${advancedCount(post)}`);
+    if (post.milestones.length !== 1 || post.milestones[0]?.state !== "rejected") failures.push("worker-state-not-rejected");
     const recovery = await runExecutor(runId, "none");
-    if (recovery.applied !== 0) failures.push(`applied-${String(recovery.applied)}`);
+    if (recovery.exitCode !== 0 || recovery.applied !== 0) failures.push("zero-effect-recovery-not-observed");
     const sink = sinkFor(await sinkStats(), runId);
-    if (sink.distinct !== 0) failures.push(`sink-distinct-${sink.distinct}`);
+    if (sink.deliveries !== 0) failures.push(`sink-deliveries-${sink.deliveries}`);
     results.push({
       index: results.length + 1,
       runId,
@@ -609,12 +661,12 @@ async function main(): Promise<void> {
   await startReviewer(setupKillDelayMs);
   try {
     for (let i = 0; i < args.setupKill; i += 1) {
-      const runId = `${runPrefix}-setupkill-${i + 1}`;
+      const runId = setupKillIds[i]!;
       const started = Date.now();
       const failures: string[] = [];
       await startWorkerBackground(runId);
       const observed = await waitForAwaitingReview(runId);
-      if (observed.milestones[0]?.state !== "awaiting_review") {
+      if (observed.milestones.length !== 1 || advancedCount(observed) !== 0 || observed.milestones[0]?.state !== "awaiting_review") {
         failures.push(`pre-state-${String(observed.milestones[0]?.state)}`);
       }
       const killed = await killWorker(runId);
@@ -630,16 +682,24 @@ async function main(): Promise<void> {
       if (decision?.found && (blockingFetchFailure === undefined || blockingFetchFailure < 0)) {
         failures.push("missing-blocking-fetch-failure-finding");
       }
-      if (decision?.found && decision.signature?.verified !== true) failures.push("signature-not-verified");
+      if (decision?.found && (decision.signature?.verified !== true || decision.signature.alg !== "ES256" ||
+        decision.reviewer?.kernelId !== "reviewer-1" || decision.reviewer.spiffeId !== "spiffe://self.local/kernel/reviewer-1")) {
+        failures.push("reviewer-signature-or-identity-not-verified");
+      }
       const post = await readRemoteState(runId);
       if (advancedCount(post) !== 0) failures.push(`advanced-${advancedCount(post)}`);
-      if (post.milestones[0]?.state !== "awaiting_review") {
+      if (post.milestones.length !== 1 || post.milestones[0]?.state !== "awaiting_review") {
         failures.push(`post-state-${String(post.milestones[0]?.state)}`);
       }
+      const milestone = post.milestones[0];
+      if (!milestone || !sameMilestone(observed.milestones[0], milestone) || decision?.taskState !== "completed" ||
+        decision.taskCount !== 1 || !decision.requestBindingVerified || decision.runId !== runId ||
+        decision.milestoneId !== milestone.milestone_id || decision.attempt !== milestone.attempt ||
+        decision.snapshotDigest !== milestone.snapshot_digest) failures.push("reviewer-task-binding");
       const recovery = await runExecutor(runId, "none");
-      if (recovery.applied !== 0) failures.push(`applied-${String(recovery.applied)}`);
+      if (recovery.exitCode !== 0 || recovery.applied !== 0) failures.push("zero-effect-recovery-not-observed");
       const sink = sinkFor(await sinkStats(), runId);
-      if (sink.distinct !== 0) failures.push(`sink-distinct-${sink.distinct}`);
+      if (sink.deliveries !== 0) failures.push(`sink-deliveries-${sink.deliveries}`);
       results.push({
         index: results.length + 1,
         runId,
@@ -649,6 +709,7 @@ async function main(): Promise<void> {
         evidencePresent: false,
         reviewerDecision: decision,
         preResume: null,
+        preKill: observed,
         post,
         executorCrash: null,
         executorRecovery: recovery,
@@ -663,23 +724,27 @@ async function main(): Promise<void> {
     await stopReviewer();
   }
 
+  const workerDigestAfter = await readWorkerDigest();
+  if (workerDigestAfter !== digest || await sourceDigest(repoRoot) !== digest) {
+    throw new Error("source changed during the two-machine recording");
+  }
   const advancePairs = results.filter(
     (r) => r.profile !== "reject-control" && r.profile !== "setup-kill",
   );
   const passed = results.filter((r) => r.pass).length;
   const record = {
-    schemaVersion: "self-kernel.experiment-b3/1",
+    schemaVersion: "self-kernel.experiment-b3/2",
     experiment: "B3-two-machine-outbox-crash",
-    title: "Two-machine gated advance, external effect and crash injection over SSH-forwarded mTLS",
+    title: "Two-machine gated advance and fixture effects over SSH-forwarded loopback",
     recordedAt: new Date().toISOString(),
     startedAt,
-    source: { digest, revision },
+    source: { digest, revision, workerDigestBefore, workerDigestAfter },
     environment: {
       orchestrator: { node: process.version, platform: platform(), arch: arch() },
       workerHost: {
         node: remoteNode.stdout.trim() || null,
         kernel: remoteKernel.stdout.trim() || null,
-        source: "rsync of the same working tree; kernel and CLI compiled on the worker host",
+        source: "canonical source digest measured on the worker before and after the matrix",
       },
     },
     transport: {
@@ -701,7 +766,7 @@ async function main(): Promise<void> {
       "The external effect is derived from the worker kernel's committed transition log by a separate executor; it is not written inside the kernel transaction.",
       "Exactly-once is observed at the sink: the executor's post-effect crash makes the retry a duplicate delivery; the sink applies the effect once per key and records the duplicate without applying it again.",
       "The pending profile kills the worker inside the reviewer's configured delay; the reviewer's artifact fetch therefore happens after the resumed worker is listening.",
-      "All pairs use the same signed-review policy and the same source snapshot; no reviewer semantic-quality claim is made.",
+      "All pairs use the same signed-review policy; the reject control has no test-trace evidence. The setup-kill summary preserves the recorder's signature verification flag, not the signed result bytes.",
       "The setup-kill profile is a deliberate negative, not an advance pair: the worker is killed while the reviewer is inside its processing delay, so the reviewer's artifact fetch fails. The reviewer still records a signed reject, verified against the reviewer's own certificate, whose blocking finding names the failed fetch (`artifact_unavailable` when the snapshot fetch itself fails, `evidence_unavailable` when a per-evidence fetch fails), and the worker's durable state stays `awaiting_review` with zero advances and zero applied effects. The review result is never delivered because the worker is gone, so the milestone is not resolved to `rejected`; nothing advances and nothing is applied.",
     ],
     totals: {

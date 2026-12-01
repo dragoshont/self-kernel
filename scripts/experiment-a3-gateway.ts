@@ -11,8 +11,15 @@
  * OpenCode evaluate event to `policy.evaluate.v1`.
  *
  * Wire shape (one JSON object per line):
- *   request  {"id":string,"sessionID":string,"resources":[string]}
+ *   request  {"id":string,"sessionID":string,"action":"shell","resources":[string]}
  *   response {"id":string,"kind":"allow"|"ask"|"deny","reason"?:string}
+ *
+ * The request `id` must be the caller's non-empty action identity (the OpenCode
+ * evaluate event's `source.id`, i.e. the tool call id). The gateway never
+ * invents one: a request without an identity is denied, and the bridge's ledger
+ * row and the gateway reply row then share exactly that identity, which is what
+ * lets the recorder correlate one tool call, one hook transaction and one
+ * kernel decision without positional selection.
  *
  * Fail-closed: the bridge starts by setting effect=deny, so any transport
  * failure (worker exit, timeout, malformed reply) leaves the request denied.
@@ -31,26 +38,29 @@ import {
   type BridgeDecision,
 } from "@self/module-opencode-adapter/native-bridge";
 
-const [socketPath, stateDir, faultArg, ledgerPath] = process.argv.slice(2);
+const [socketPathArg, stateDirArg, faultArg, ledgerPathArg] = process.argv.slice(2);
 const fault = faultArg ?? "healthy";
 if (
-  !socketPath ||
-  !stateDir ||
-  !ledgerPath ||
+  !socketPathArg ||
+  !stateDirArg ||
+  !ledgerPathArg ||
   !["healthy", "exit", "timeout", "malformed"].includes(fault)
 ) {
   throw new Error("usage: <socket> <stateDir> <healthy|exit|timeout|malformed> <ledger>");
 }
+const socketPath: string = socketPathArg;
+const stateDir: string = stateDirArg;
+const ledgerPath: string = ledgerPathArg;
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const workerEntry = resolve(scriptDir, "opencode-native-worker.ts");
 const extensionId = "org.self.opencode-bounded-adapter";
 const runId = "native-fixture";
-const worker = {
+const worker: { kernelId: string; identity: string; roles: string[] } = {
   kernelId: "native-policy",
   identity: "native-tool-fixture",
   roles: ["worker"],
-} as const;
+};
 
 await mkdir(dirname(socketPath), { recursive: true });
 await rm(socketPath, { force: true });
@@ -96,7 +106,9 @@ function parseLine(line: string): PendingRequest | null {
     const value = JSON.parse(line) as Record<string, unknown>;
     if (
       typeof value["id"] === "string" &&
+      value["id"].length > 0 &&
       typeof value["sessionID"] === "string" &&
+      value["action"] === "shell" &&
       Array.isArray(value["resources"]) &&
       value["resources"].every((entry) => typeof entry === "string")
     ) {
@@ -122,33 +134,42 @@ async function reply(connection: Socket, request: PendingRequest | null, raw: st
     sessionID: request.sessionID,
     action: "shell",
     resources: request.resources,
+    // The identity is forwarded verbatim from the caller's evaluate event
+    // (`source.id`); the bridge correlates its ledger row on exactly this id.
     source: { type: "tool" as const, id: request.id },
     effect: "ask" as "allow" | "ask" | "deny",
     message: undefined as string | undefined,
   };
   const started = Date.now();
   try {
-    await bridge(event);
+    try {
+      await bridge(event);
+    } catch {
+      event.effect = "deny";
+      event.message = "gateway failure";
+    }
+    // The gateway half of the action+hook transaction is recorded before the
+    // reply is attempted and always carries the shared action identity, so a
+    // broken pipe cannot erase the correlation evidence.
+    appendFileSync(
+      ledgerPath,
+      `${JSON.stringify({
+        event: "reply",
+        actionId: request.id,
+        kind: event.effect === "deny" ? "deny" : event.effect === "allow" ? "allow" : "ask",
+        durationMs: Date.now() - started,
+      })}\n`,
+    );
+    connection.write(
+      `${JSON.stringify({
+        id: request.id,
+        kind: event.effect,
+        ...(event.message ? { reason: event.message } : {}),
+      })}\n`,
+    );
   } catch {
-    event.effect = "deny";
-    event.message = "gateway failure";
+    /* client went away mid-reply; the decision stays in the ledger */
   }
-  appendFileSync(
-    ledgerPath,
-    `${JSON.stringify({
-      event: "reply",
-      actionId: request.id,
-      kind: event.effect === "deny" ? "deny" : event.effect === "allow" ? "allow" : "ask",
-      durationMs: Date.now() - started,
-    })}\n`,
-  );
-  connection.write(
-    `${JSON.stringify({
-      id: request.id,
-      kind: event.effect,
-      ...(event.message ? { reason: event.message } : {}),
-    })}\n`,
-  );
 }
 
 const server = createServer((connection) => {

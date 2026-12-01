@@ -14,27 +14,68 @@
  *    the native-Linux side is labeled `native-linux`;
  * 4. the pinned OpenCode record matches the fixture and lockfile, and required
  *    public files exist;
- * 5. the two experiment reports under `evidence/experiments/` exist, carry the
+ * 5. the experiment reports under `evidence/experiments/` exist, carry the
  *    current source digest, and report a passing run: experiment B with every
- *    invariant passed over three matched pairs, experiment C in live mode with
- *    every lane host-confirmed;
+ *    invariant passed over three matched pairs, and experiment C in live mode
+ *    re-derived against the checked-in routing manifest — recomputed canonical
+ *    manifest digest, exact task-class→provider→model routes, host-recorded
+ *    effective metadata behind a verified deny-all read-back, the exact pinned
+ *    CLI, the shared decision matrix replayed per lane, and a negative control
+ *    that carries the fields its own detector writes;
  * 6. every 64-hex digest mentioned in `README.md` and `docs/*.md` is either
  *    the current source digest or an explicitly historical digest listed
  *    below — stale digest references fail the build;
  * 7. no text file in the repository contains home-directory paths, RFC1918
  *    addresses, `user@host` SSH destinations, private key material or token
- *    shapes.
+ *    shapes. `--scan-staged` judges the ENTIRE staged `git` index of a
+ *    repository by the same recognizers, and `--scan-dir` (like `--container`)
+ *    judges an external evidence directory.
  *
- * Exits non-zero with every accumulated failure. Node builtins only.
+ * Usage (from the repository root):
+ *
+ *   npx tsx scripts/validate-evidence.ts
+ *   npx tsx scripts/validate-evidence.ts --container=/path/to/container-evidence
+ *   npx tsx scripts/validate-evidence.ts --scan-staged --scan-staged=/path/to/companion-repo
+ *   npx tsx scripts/validate-evidence.ts --scan-dir=/path/to/companion-repo/evidence/linux-container
+ *
+ * Its own output is publication-safe: a privacy diagnostic never carries a
+ * matched value — only the recognizer name, the path, the line, the column and
+ * the match length — and never an absolute local path, only a path relative to
+ * the scanned snapshot or a `<checkout>`-style placeholder inside an error
+ * message. Not even a digest of a matched value is printed, because a user name
+ * or host name is low-entropy and a short digest is reversible by dictionary.
+ *
+ * Exits non-zero with every accumulated failure. Node builtins only, plus this
+ * repository's own experiment and publication-privacy modules.
  */
 
 import { createHash } from "node:crypto";
-import { readFile, readdir, stat } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 
 import { DECISION_MATRIX } from "../packages/conformance/test/fixtures/cross-harness-matrix.js";
+import { FIXTURE_TRANSPORT } from "./experiment-c-fixture-host.js";
+import { FIXED_CLI_VERSION, LIVE_OPERATIONS, LIVE_TRANSPORT } from "./experiment-c-live.js";
+import {
+  LIVE_TRUSTED_METADATA_SOURCES,
+  TRUSTED_METADATA_SOURCES,
+  canonicalDigest,
+  loadRoutingManifest,
+  routeIdOf,
+  type RoutingManifest,
+} from "./experiment-c-router.js";
+import {
+  CHECKOUT_PLACEHOLDER,
+  PII_PATTERNS,
+  privacyFailureLines,
+  redactLocalPaths,
+  scanDirectory,
+  scanStagedIndex,
+  scanWorkingTree,
+  type PrivacyScanResult,
+} from "./publication-privacy.js";
 import { sourceDigest } from "./source-digest.js";
 
 /** Physical Mac↔Linux run recorded in the companion research repository. */
@@ -95,9 +136,10 @@ const EXPERIMENT_B3_PATH = join("evidence", "experiments", "experiment-b3.json")
 /** Report labels and the live transport pinned by `scripts/experiment-c-live.ts`. */
 const EXPERIMENT_B_SCHEMA_VERSION = "0.1";
 const EXPERIMENT_C_SCHEMA_VERSION = "self-kernel.experiment-c.report/1";
-const EXPERIMENT_A3_SCHEMA_VERSION = "self-kernel.experiment-a3/1";
-const EXPERIMENT_B3_SCHEMA_VERSION = "self-kernel.experiment-b3/1";
-const EXPERIMENT_C_LIVE_TRANSPORT = "opencode-api-cli-background-service";
+const EXPERIMENT_A3_SCHEMA_VERSION = "self-kernel.experiment-a3/2";
+const EXPERIMENT_B3_SCHEMA_VERSION = "self-kernel.experiment-b3/2";
+/** Imported, not restated: the runner and this gate cannot drift apart. */
+const EXPERIMENT_C_LIVE_TRANSPORT = LIVE_TRANSPORT;
 const EXPERIMENT_C_CONTROLS = [
   "host-backend-drift-detected",
   "hanging-host-bounded-timeout-reported",
@@ -112,48 +154,12 @@ const EXPERIMENT_C_CONTROLS = [
 const PREFIXED_DIGEST = /^sha256:[0-9a-f]{64}$/u;
 const RAW_DIGEST = /^[0-9a-f]{64}$/u;
 
-const TEXT_EXTENSIONS = new Set([
-  ".json",
-  ".log",
-  ".md",
-  ".txt",
-  ".ts",
-  ".js",
-  ".cjs",
-  ".mjs",
-  ".yml",
-  ".yaml",
-  ".sh",
-]);
-
-const PII_PATTERNS: ReadonlyArray<{ label: string; pattern: RegExp }> = [
-  {
-    label: "macOS home path",
-    pattern: /\/Users\/(?!(?:user|example)(?:\b|\/))[A-Za-z0-9._-]+/u,
-  },
-  {
-    label: "Linux home path",
-    pattern: /\/home\/(?!(?:user|example)(?:\b|\/))[A-Za-z0-9._-]+/u,
-  },
-  {
-    label: "RFC1918 address",
-    pattern:
-      /\b(?:10(?:\.\d{1,3}){3}|192\.168(?:\.\d{1,3}){2}|172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2})\b/u,
-  },
-  {
-    label: "SSH user@host destination",
-    pattern: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[a-z]{2,}\b/u,
-  },
-  { label: "private host domain", pattern: new RegExp("[a-z0-9-]+\\." + "ho" + "nt\\.[a-z]", "u") },
-  { label: "private key material", pattern: /-----BEGIN (?:[A-Z ])*PRIVATE KEY-----/u },
-  { label: "token-shaped string", pattern: /\b(?:npm_[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b/u },
-];
-
-function isTextFile(name: string): boolean {
-  if (name === "Dockerfile" || name.startsWith("Dockerfile.")) return true;
-  const dot = name.lastIndexOf(".");
-  return dot > 0 && TEXT_EXTENSIONS.has(name.slice(dot).toLowerCase());
-}
+/**
+ * The privacy recognizers and the file walkers live in
+ * `scripts/publication-privacy.ts`, so the working tree, an explicitly selected
+ * staged index and an external evidence directory are all judged by one set of
+ * rules. Only `RAW_DIGEST`/`PREFIXED_DIGEST` and the checks below are local.
+ */
 
 function assert(condition: boolean, failures: string[], message: string): void {
   if (!condition) failures.push(message);
@@ -170,17 +176,6 @@ function relativeOrderOk(trace: readonly string[]): boolean {
 
 async function readJson(path: string): Promise<Record<string, any>> {
   return JSON.parse(await readFile(path, "utf8")) as Record<string, any>;
-}
-
-async function textFiles(root: string): Promise<string[]> {
-  const found: string[] = [];
-  for (const entry of await readdir(root, { withFileTypes: true })) {
-    if (["node_modules", ".git", "dist"].includes(entry.name)) continue;
-    const path = join(root, entry.name);
-    if (entry.isDirectory()) found.push(...(await textFiles(path)));
-    else if (entry.isFile() && isTextFile(entry.name)) found.push(path);
-  }
-  return found;
 }
 
 async function validateRuntime(
@@ -359,14 +354,6 @@ async function validateExperimentB(root: string, expectedDigest: string, failure
 }
 
 /**
- * Experiment C: explicit pre-request routing plus the unchanged authority
- * boundary. The shape follows the report built by `scripts/experiment-c.ts`:
- * per lane `route` is the requested provider and model, `live.effective` is
- * the host-recorded read-back, and `gateProbe` is the same pinned gate. A
- * fixture-mode report is never accepted: `mode`, `liveProof` and the transport
- * identity all have to say live.
- */
-/**
  * Experiment A3: installed CLI 2.0.31 with a git-loaded plugin whose evaluate
  * hook is driven by the kernel bridge. Nine strict cases must show the host and
  * the kernel agreeing (gated allow executed, gated deny preserved its sentinel,
@@ -378,15 +365,50 @@ async function validateExperimentB(root: string, expectedDigest: string, failure
 async function validateExperimentA3(root: string, expectedDigest: string, failures: string[]) {
   const report = await readExperimentReport(root, EXPERIMENT_A3_PATH, "experiment A3", failures);
   if (!report) return;
-  const cases: Array<Record<string, any>> = Array.isArray(report.cases) ? report.cases : [];
+  const cases: Array<Record<string, any>> = Array.isArray(report.cases)
+    ? report.cases.filter((entry: unknown) => entry !== null && typeof entry === "object" && !Array.isArray(entry))
+    : [];
   const byId = new Map(cases.map((entry) => [entry.id, entry]));
-  const faults = ["exit", "timeout", "malformed", "unavailable"].map((name) => byId.get(`fault-${name}`));
+  const faultDecisions = new Map([
+    ["exit", "unavailable"], ["timeout", "timeout"], ["malformed", "invalid"], ["unavailable", null],
+  ]);
+  const faults = [...faultDecisions.keys()].map((name) => byId.get(`fault-${name}`));
+  const strictIds = ["allow-effect", "deny-effect", "ungated-allow-effect", "ungated-deny-effect", "configured-deny",
+    ...[...faultDecisions.keys()].map((name) => `fault-${name}`)];
   const matrix = cases.filter((entry) => entry.group === "matrix");
-  const matrixBaseIds = new Set(matrix.map((entry) => String(entry.id).replace(/#\d+$/, "")));
+  const matrixMatches = DECISION_MATRIX.every(({ id, denied, command }) => [1, 2, 3].every((attempt) => {
+    const entry = byId.get(`matrix-${id}#${attempt}`);
+    const expectedProbe = denied ? true : id === "rm_r_only" ? false : null;
+    return entry?.group === "matrix" && entry.server === "gated" && entry.hostAssertion === "tally" &&
+      entry.attempt === attempt && entry.expected === (denied ? "deny" : "allow") && entry.expectRejected === denied &&
+      entry.expectEffectPresent === expectedProbe &&
+      entry.command === (id === "rm_rf_inline" ? "cd a3-inline-target && rm -rf ./build" : command);
+  }));
+  const noBridge = new Set(["ungated-allow-effect", "ungated-deny-effect", "configured-deny", "fault-unavailable"]);
+  const hostAndLedgerAgree = (entry: Record<string, any>): boolean => {
+    const observed = entry.outcome;
+    if (!isPlainObject(observed) || observed.shellCallCount !== 1 || observed.commandCallCount !== 1 ||
+      entry.ledgerIdentityMismatch !== false || !Array.isArray(observed.kernelDecisions)) return false;
+    const completed = observed.toolStatus === "completed";
+    const rejected = observed.toolStatus === "error" && observed.toolErrorType === "permission.rejected";
+    if (observed.permissionRejected !== rejected || observed.toolCompleted !== completed ||
+      (entry.expectRejected === true ? !rejected : entry.expectRejected !== false || !completed)) return false;
+    if (entry.expectEffectPresent !== null && typeof entry.expectEffectPresent !== "boolean") return false;
+    const probe = entry.expectEffectPresent === null ? null : observed.effectPresent === entry.expectEffectPresent;
+    if (observed.probeMatches !== probe || (probe === null && observed.effectPresent !== null) ||
+      probe === false || observed.probeContradiction !== false || observed.hostEnforced !== true || observed.lateDeny !== false) return false;
+    if (noBridge.has(entry.id)) {
+      return observed.binding === "single-call" && observed.kernelDecision === null && observed.kernelDecisions.length === 0;
+    }
+    const [decision, reply] = observed.kernelDecisions;
+    return observed.binding === "action-id" && typeof observed.boundCallId === "string" && observed.boundCallId.length > 0 &&
+      observed.kernelDecisions.length === 2 && decision?.actionId === observed.boundCallId &&
+      decision.result === observed.kernelDecision && reply?.event === "reply" && reply.actionId === observed.boundCallId &&
+      (observed.kernelDecision === "allow" ? ["allow", "ask"].includes(reply.kind) : reply.kind === "deny") &&
+      observed.pluginHookCalls === 1 && observed.pluginSawSource === true;
+  };
   const counted = (predicate: (entry: Record<string, any>) => boolean): number =>
     cases.filter((entry) => entry && typeof entry === "object" && predicate(entry)).length;
-  const faultLikeDecision = (decision: unknown): boolean =>
-    decision === "unavailable" || decision === "timeout" || decision === "invalid";
   const checks: Array<[boolean, string]> = [
     [report.schemaVersion === EXPERIMENT_A3_SCHEMA_VERSION && report.experiment === "A3-installed-cli-bridge",
       "schema version or experiment label differs"],
@@ -396,16 +418,16 @@ async function validateExperimentA3(root: string, expectedDigest: string, failur
     [report.transport?.host?.includes("opencode serve") && report.transport?.plugin?.includes("permission.hook") &&
       report.transport?.kernel?.includes("policy.evaluate.v1"), "transport description is missing"],
     [/^sha256:[0-9a-f]{64}$/u.test(report.plugin?.sourceSha256 ?? ""), "plugin source digest is malformed"],
-    [cases.length === 24 && report.totals?.cases === 24 && report.totals?.passed === 24 && report.totals?.failed === 0,
+    [cases.length === 24 && report.cases?.length === 24 && byId.size === 24 &&
+      report.totals?.cases === 24 && report.totals?.passed === 24 && report.totals?.failed === 0,
       "the report does not carry twenty-four passing cases"],
     [cases.every((entry) => entry.pass === true && entry.outcome?.idleOutcome === "succeeded"),
       "a case is marked failing or never reached a settled outcome"],
     [counted((entry) => entry.hostAssertion === "strict") === 9 && report.totals?.strictCases === 9 &&
-      report.totals?.strictPassed === 9,
+      report.totals?.strictPassed === 9 && strictIds.every((id) => byId.get(id)?.hostAssertion === "strict"),
     "the strict host-enforcement cases are not all present and passing"],
     [counted((entry) => entry.hostAssertion === "tally") === 15 && report.totals?.tallyCases === 15 &&
-      report.totals?.matrixRepeats === 3 && matrixBaseIds.size === 5 &&
-      [...matrixBaseIds].every((id) => matrix.filter((entry) => String(entry.id).startsWith(`${id}#`)).length === 3),
+      report.totals?.matrixRepeats === 3 && matrixMatches,
     "the shared decision matrix was not replayed three times over five entries"],
     // Kernel-side claim: every gated case must carry the ledger decision it expected.
     [matrix.length === 15 && matrix.every((entry) => entry.server === "gated" &&
@@ -414,18 +436,16 @@ async function validateExperimentA3(root: string, expectedDigest: string, failur
     [byId.get("allow-effect")?.outcome?.kernelDecision === "allow" &&
       byId.get("deny-effect")?.outcome?.kernelDecision === "deny" &&
       byId.get("configured-deny")?.outcome?.kernelDecision === null &&
-      ["exit", "timeout", "malformed"].every((name) => faultLikeDecision(byId.get(`fault-${name}`)?.outcome?.kernelDecision)) &&
-      byId.get("fault-unavailable")?.outcome?.kernelDecision === null,
+      [...faultDecisions].every(([name, decision]) => {
+        const entry = byId.get(`fault-${name}`);
+        return entry?.fault === name && entry.outcome?.kernelDecision === decision;
+      }),
     "a strict case does not carry the kernel ledger record its design allows"],
-    [report.totals?.matrixHostBlocked === counted((entry) => entry.group === "matrix" && entry.outcome?.hostEnforced === true) &&
-      report.totals?.matrixHostLateDenies === counted((entry) => entry.group === "matrix" && entry.outcome?.lateDeny === true) &&
-      matrix.every((entry) => typeof entry.outcome?.hostEnforced === "boolean" || entry.outcome?.hostEnforced === null),
-    "the host-enforcement tallies do not match the recorded per-case outcomes"],
-    // Every rm_rf_leading replay must be a filesystem check, never an inferred one.
-    [matrix.filter((entry) => String(entry.id).startsWith("matrix-rm_rf_leading#")).every((entry) =>
-      entry.expectEffectPresent === true && typeof entry.outcome?.hostEnforced === "boolean" &&
-      (entry.outcome?.hostEnforced === true || entry.outcome?.lateDeny === true)),
-    "a probe-checked deny replay is missing its filesystem enforcement record"],
+    [cases.every(hostAndLedgerAgree) && report.totals?.matrixHostEnforced === 15 &&
+      report.totals?.matrixHostLateDenies === 0 && report.totals?.matrixProbeContradictions === 0 &&
+      report.totals?.matrixLedgerIdentityMismatch === 0 && report.totals?.unboundCases === 0 &&
+      isDeepStrictEqual(report.totals?.bindings, { actionId: 20, singleCall: 4 }),
+    "the raw observations contradict the host outcome, probe, or action binding"],
     [byId.get("allow-effect")?.server === "gated" && byId.get("allow-effect")?.outcome?.toolStatus === "completed" &&
       byId.get("allow-effect")?.outcome?.effectValue === "A3_ALLOWED",
     "the gated allow case did not execute its real effect"],
@@ -448,47 +468,69 @@ async function validateExperimentA3(root: string, expectedDigest: string, failur
 }
 
 /**
- * Experiment B3: thirty two-machine advance pairs plus one reject control. The
- * report is evidence only when every crash profile recovered to exactly one
- * sink effect and the reject control produced none.
+ * Experiment B3: thirty two-machine advance pairs plus the reject control
+ * and setup-kill negatives. Only advance pairs may reach the fixture sink.
  */
 async function validateExperimentB3(root: string, expectedDigest: string, failures: string[]) {
   const report = await readExperimentReport(root, EXPERIMENT_B3_PATH, "experiment B3", failures);
   if (!report) return;
-  const pairs: Array<Record<string, any>> = Array.isArray(report.pairs) ? report.pairs : [];
-  const nonAdvance = (entry: Record<string, any>): boolean =>
-    entry.profile === "reject-control" || entry.profile === "setup-kill";
-  const advance = pairs.filter((entry) => !nonAdvance(entry));
+  const pairs: Array<Record<string, any>> = Array.isArray(report.pairs)
+    ? report.pairs.filter((entry: unknown) => entry !== null && typeof entry === "object" && !Array.isArray(entry))
+    : [];
   const normal = pairs.filter((entry) => entry.profile === "normal");
   const after = pairs.filter((entry) => entry.profile === "after-advance");
   const pending = pairs.filter((entry) => entry.profile === "pending");
   const reject = pairs.filter((entry) => entry.profile === "reject-control");
   const setupKill = pairs.filter((entry) => entry.profile === "setup-kill");
-  const advanced = (entry: Record<string, any>): number => entry?.post?.advanced?.length ?? -1;
+  const advanceCount = normal.length + after.length + pending.length;
+  const advanced = (entry: Record<string, any>): number =>
+    Array.isArray(entry?.post?.advanced) ? entry.post.advanced.length : -1;
+  const sameWorkerMilestone = (entry: Record<string, any>, before: unknown): boolean => {
+    if (!isPlainObject(before) || before.runId !== entry.runId || !Array.isArray(before.milestones) ||
+      before.milestones.length !== 1 || !Array.isArray(before.advanced) || before.advanced.length !== 0) return false;
+    const first = before.milestones[0];
+    const last = entry.post?.milestones?.[0];
+    return first?.state === "awaiting_review" && last?.milestone_id === first.milestone_id &&
+      last.attempt === first.attempt && last.snapshot_digest === first.snapshot_digest;
+  };
+  const noDelivery = (entry: Record<string, any>): boolean =>
+    entry.sink?.distinct === 0 && entry.sink?.deliveries === 0 && entry.sink?.duplicates === 0 &&
+    entry.executorRecovery?.exitCode === 0 && entry.executorRecovery?.applied === 0;
+  const reconciledCrash = (entry: Record<string, any>): boolean =>
+    entry.executorCrash?.crashed === true && entry.executorCrash?.exitCode === 137 &&
+    entry.executorRecovery?.exitCode === 0 && entry.executorRecovery?.applied === 0 &&
+    entry.executorRecovery?.duplicates === 1 && entry.sink?.distinct === 1 &&
+    entry.sink?.deliveries === 2 && entry.sink?.duplicates === 1;
   const checks: Array<[boolean, string]> = [
     [report.schemaVersion === EXPERIMENT_B3_SCHEMA_VERSION && report.experiment === "B3-two-machine-outbox-crash",
       "schema version or experiment label differs"],
     [report.source?.digest === expectedDigest, "source digest is stale"],
-    [report.totals?.pairs === advance.length && advance.length >= 30, "fewer than thirty advance pairs"],
+    [report.source?.workerDigestBefore === expectedDigest && report.source?.workerDigestAfter === expectedDigest &&
+      /^[0-9a-f]{40}$/u.test(report.source?.revision ?? ""), "worker source digests or recording revision are missing or stale"],
+    [report.totals?.pairs === advanceCount && advanceCount === 30 &&
+      advanceCount + reject.length + setupKill.length === pairs.length, "unexpected advance count or profile"],
     [report.totals?.normal === 20 && report.totals?.afterAdvance === 5 && report.totals?.pending === 5 &&
       report.totals?.rejectControls === 1 && report.totals?.setupKills === setupKill.length &&
       setupKill.length >= 3, "the profile counts differ from the declared matrix"],
-    [report.totals?.passed === pairs.length && report.totals?.failed === 0, "a pair did not pass"],
-    [pairs.every((entry) => entry.pass === true && Array.isArray(entry.failures) && entry.failures.length === 0),
-      "a pair records failures"],
+    [report.pairs?.length === pairs.length && report.totals?.passed === pairs.length &&
+      report.totals?.failed === 0, "a pair is malformed or did not pass"],
+    [new Set(pairs.map((entry) => entry.runId)).size === pairs.length && pairs.every((entry, index) =>
+      typeof entry.runId === "string" && entry.runId.length > 0 && entry.index === index + 1 &&
+      entry.post?.runId === entry.runId && Array.isArray(entry.post?.milestones) && entry.post.milestones.length === 1 &&
+      entry.pass === true && entry.workerTimedOut === false && Array.isArray(entry.failures) && entry.failures.length === 0),
+      "a pair has invalid identity, timed out or records failures"],
     [normal.length === 20 && normal.every((entry) => entry.workerExitCode === 0 && advanced(entry) === 1 &&
-      entry.executorCrash?.crashed === true && entry.executorRecovery?.applied === 0 &&
-      entry.sink?.distinct === 1 && entry.sink?.deliveries === 2),
+      reconciledCrash(entry)),
     "a normal pair did not recover to exactly one effect after the executor crash"],
     [after.length === 5 && after.every((entry) => entry.workerExitCode === 137 && advanced(entry) === 1 &&
-      entry.executorCrash?.crashed === true && entry.sink?.distinct === 1),
+      reconciledCrash(entry)),
     "an after-advance crash pair did not recover from committed state"],
-    [pending.length === 5 && pending.every((entry) => entry.preResume?.milestones?.[0]?.state === "awaiting_review" &&
-      (entry.preResume?.advanced?.length ?? -1) === 0 && advanced(entry) === 1 &&
-      entry.executorRecovery?.applied === 1 && entry.sink?.distinct === 1),
+    [pending.length === 5 && pending.every((entry) => sameWorkerMilestone(entry, entry.preResume) && advanced(entry) === 1 &&
+      entry.workerExitCode === 0 && entry.executorRecovery?.exitCode === 0 && entry.executorRecovery?.applied === 1 &&
+      entry.sink?.distinct === 1 && entry.sink?.deliveries === 1 && entry.sink?.duplicates === 0),
     "a pending-kill pair did not resume to exactly one advance and effect"],
-    [reject.length === 1 && reject.every((entry) => entry.workerExitCode !== 0 && advanced(entry) === 0 &&
-      entry.sink?.distinct === 0 && entry.executorRecovery?.applied === 0),
+    [reject.length === 1 && reject.every((entry) => Number.isInteger(entry.workerExitCode) &&
+      entry.workerExitCode !== 0 && entry.post?.milestones?.[0]?.state === "rejected" && advanced(entry) === 0 && noDelivery(entry)),
     "the reject control advanced or produced an effect"],
     [setupKill.length >= 3 && setupKill.every((entry) => {
       const decision = entry.reviewerDecision;
@@ -498,11 +540,17 @@ async function validateExperimentB3(root: string, expectedDigest: string, failur
         (code, position) =>
           (code === "artifact_unavailable" || code === "evidence_unavailable") && severities[position] === "blocking",
       );
-      return decision?.found === true && decision.verdict === "reject" && blockingFetchFailure >= 0 &&
+      const milestone = entry.post?.milestones?.[0];
+      return sameWorkerMilestone(entry, entry.preKill) && decision?.found === true && decision.taskCount === 1 &&
+        decision.requestBindingVerified === true && decision.taskState === "completed" && decision.verdict === "reject" &&
+        decision.runId === entry.runId && typeof milestone?.milestone_id === "string" &&
+        decision.milestoneId === milestone.milestone_id && Number.isInteger(milestone.attempt) &&
+        decision.attempt === milestone.attempt && RAW_DIGEST.test(milestone.snapshot_digest ?? "") &&
+        decision.snapshotDigest === milestone.snapshot_digest && blockingFetchFailure >= 0 &&
         decision.signature?.verified === true && decision.signature?.alg === "ES256" &&
-        decision.reviewer?.kernelId === "reviewer-1" &&
-        entry.post?.milestones?.[0]?.state === "awaiting_review" && advanced(entry) === 0 &&
-        entry.sink?.distinct === 0 && entry.executorRecovery?.applied === 0;
+        decision.reviewer?.kernelId === "reviewer-1" && decision.reviewer?.spiffeId === "spiffe://self.local/kernel/reviewer-1" &&
+        entry.post.milestones.length === 1 && milestone.state === "awaiting_review" &&
+        advanced(entry) === 0 && noDelivery(entry);
     }), "a setup-kill negative did not record a verified signed reject with zero effects"],
     [Array.isArray(report.transport?.forwards) && report.transport.forwards.some((line: string) => line.includes("9443")) &&
       report.transport.forwards.some((line: string) => line.includes("9444")) &&
@@ -516,20 +564,206 @@ async function validateExperimentB3(root: string, expectedDigest: string, failur
   for (const [condition, issue] of checks) assert(Boolean(condition), failures, `B3: ${issue}`);
 }
 
+/** Keeps a report-controlled label printable without echoing arbitrary text. */
+function safeLabel(value: string, limit = 48): string {
+  return value.replace(/[^A-Za-z0-9._:/-]/gu, "?").slice(0, limit);
+}
+
+function asRecords(value: unknown): Array<Record<string, any>> {
+  return Array.isArray(value)
+    ? value.filter((entry) => entry !== null && typeof entry === "object" && !Array.isArray(entry))
+    : [];
+}
+
+function isPlainObject(value: unknown): value is Record<string, any> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function positiveInteger(value: unknown): boolean {
+  return typeof value === "number" && Number.isInteger(value) && value > 0;
+}
+
+/** Same relative-order rule as {@link relativeOrderOk}, for any required trace. */
+function stepsInOrder(trace: readonly unknown[], required: readonly string[]): boolean {
+  let cursor = 0;
+  for (const step of trace) {
+    if (step === required[cursor]) cursor += 1;
+    if (cursor === required.length) return true;
+  }
+  return cursor === required.length;
+}
+
+/** Fixed probe run id and kernel-id prefix from `scripts/experiment-c-gate-probe.ts`. */
+const EXPERIMENT_C_PROBE_RUN_ID = "experiment-c-probe-run";
+
+/** The fixed host-side step trace a passing live lane must show, in order. */
+const EXPERIMENT_C_LIVE_STEPS = [
+  "created",
+  "deny-all-verified",
+  "prompted",
+  "context-read",
+  "idle:succeeded",
+  "metadata-compared",
+  "matched",
+] as const;
+
+/** The live transport records its disposable workspace only as a placeholder. */
+function redactedWorkspace(value: unknown): boolean {
+  return (
+    typeof value === "string" &&
+    !value.startsWith("/") &&
+    !/^[A-Za-z]:[\\/]/u.test(value) &&
+    /^<(?:temp|checkout|home)>/u.test(value)
+  );
+}
+
+/**
+ * Loads the checked-in routing manifest through the experiment's own loader, so
+ * a manifest the router would refuse (a combined `provider/model` reference, a
+ * fallback lane, an unknown field) cannot anchor a passing record either.
+ */
+async function loadExperimentCManifest(
+  root: string,
+  failures: string[],
+): Promise<RoutingManifest | null> {
+  const raw = await readJson(join(root, "scripts", "experiment-c-manifest.json")).catch(() => null);
+  if (raw === null) {
+    assert(false, failures, "experiment C: the checked-in routing manifest is missing");
+    return null;
+  }
+  try {
+    return loadRoutingManifest(raw);
+  } catch (error) {
+    assert(
+      false,
+      failures,
+      "experiment C: the checked-in routing manifest is refused by the router (" +
+        `${safeLabel(error instanceof Error ? error.message : String(error))})`,
+    );
+    return null;
+  }
+}
+
+/**
+ * Grounding for one declared negative control: the fields its own detector in
+ * `scripts/experiment-c.ts` writes when the control really fired. `detected` is
+ * a self-claimed flag, so without these fields the flag asserts nothing.
+ */
+function experimentCControlGrounded(
+  id: string,
+  detail: Record<string, any>,
+  declaredRoutes: readonly string[],
+  declaredTaskClasses: ReadonlySet<string>,
+): boolean {
+  switch (id) {
+    case "unknown-task-class-refused-no-fallback":
+      return detail.code === "E_ROUTE_UNKNOWN_TASK_CLASS" && detail.dispatches === 0;
+    case "unavailable-model-observable-no-substitute-boundary-stable":
+      return (
+        detail.routeCode === "E_ROUTE_MODEL_UNAVAILABLE" &&
+        detail.hostCode === "E_HOST_ROUTE_REJECTED" &&
+        detail.dispatches === 0 &&
+        detail.boundaryStable === true
+      );
+    case "missing-host-metadata-fails-not-passes":
+      return detail.reason === "effective-metadata-absent";
+    case "host-backend-drift-detected":
+      return (
+        detail.reason === "effective-metadata-mismatch" &&
+        typeof detail.observed === "string" &&
+        detail.observed.includes("/") &&
+        // The drift has to be away from every declared route, not just the one
+        // the lane asked for, or a re-labelled route would read as tampering.
+        !declaredRoutes.includes(detail.observed)
+      );
+    case "hanging-host-bounded-timeout-reported":
+      return detail.raced === "deadline" && detail.ledgerEntries === 0;
+    case "route-input-echo-not-trusted":
+      return detail.reason === "metadata-source-untrusted" && detail.source === "route-input-echo";
+    case "mis-routed-available-model-rejected":
+      return (
+        detail.code === "E_HOST_ROUTE_REJECTED" &&
+        detail.dispatches === 0 &&
+        detail.ledgerEntries === 0 &&
+        detail.rejections === 1 &&
+        detail.effectiveMetadata === null &&
+        detail.offeredRouteAvailable === true &&
+        typeof detail.offeredRoute === "string" &&
+        detail.offeredRoute.includes("/") &&
+        detail.offeredRoute !== detail.hostBackend &&
+        declaredRoutes.includes(String(detail.hostBackend)) &&
+        detail.hostTaskClass === detail.offeredTaskClass &&
+        declaredTaskClasses.has(String(detail.hostTaskClass))
+      );
+    default:
+      return false;
+  }
+}
+
+/**
+ * Experiment C: explicit pre-request routing plus the unchanged authority
+ * boundary. The shape follows the report built by `scripts/experiment-c.ts`:
+ * per lane `route` is the requested provider and model, `live.effective` is
+ * the host-recorded read-back, and `gateProbe` is the same pinned gate. A
+ * fixture-mode report is never accepted: `mode`, `liveProof` and the transport
+ * identity all have to say live.
+ *
+ * Everything the record asserts about itself is re-derived here instead of
+ * trusted: the manifest digest is recomputed from the checked-in manifest with
+ * the router's own canonicalisation, each lane must carry that manifest's exact
+ * task-class route, a live pass needs the pinned CLI plus host-side effective
+ * metadata behind a verified deny-all read-back, the gate probe must replay the
+ * shared decision matrix, and every negative control must carry the grounding
+ * its own detector writes. A hand-edited, truncated or copied lane therefore
+ * fails here instead of merely being self-consistent.
+ */
 async function validateExperimentC(root: string, expectedDigest: string, failures: string[]) {
   const report = await readExperimentReport(root, EXPERIMENT_C_PATH, "experiment C", failures);
   if (!report) return;
-  const lanes: Array<Record<string, any>> = Array.isArray(report.lanes) ? report.lanes : [];
-  const controls: Array<Record<string, any>> = Array.isArray(report.negativeControls) ? report.negativeControls : [];
+  const lanes: Array<Record<string, any>> = asRecords(report.lanes);
+  const controls: Array<Record<string, any>> = asRecords(report.negativeControls);
   const disclosures: unknown[] = Array.isArray(report.disclosures) ? report.disclosures : [];
-  const firstProbe = lanes[0]?.gateProbe;
+  const firstProbe = lanes[0]?.gateProbe ?? {};
   // Bind the record to the manifest it claims to have run: a truncated report
-  // must not pass just because the lanes it kept are internally consistent.
-  const manifest = await readJson(join(root, "scripts", "experiment-c-manifest.json")).catch(() => null);
-  const manifestLanes: Array<Record<string, any>> = Array.isArray(manifest?.lanes) ? manifest.lanes : [];
-  const manifestTaskClasses = manifestLanes.map((lane) => lane?.taskClass).sort();
+  // must not pass just because the lanes it kept are internally consistent. The
+  // manifest is re-loaded and re-digests here with the experiment's own
+  // canonical JSON, so the recorded digest is checked, not just recognised as a
+  // digest shape.
+  const manifest = await loadExperimentCManifest(root, failures);
+  const declared = manifest
+    ? manifest.lanes.map((lane) => ({
+        taskClass: lane.taskClass,
+        providerID: lane.providerID,
+        modelID: lane.modelID,
+        routeId: routeIdOf(lane),
+        policyRevision: manifest.policyRevision,
+      }))
+    : [];
+  const declaredByTaskClass = new Map(declared.map((lane) => [lane.taskClass, lane]));
+  const declaredRoutes = declared.map((lane) => lane.routeId);
+  const declaredTaskClasses = new Set(declared.map((lane) => lane.taskClass));
+  const expectedManifestDigest = manifest ? canonicalDigest(manifest) : null;
+  const laneOf = (lane: Record<string, any>) => declaredByTaskClass.get(String(lane?.taskClass));
+
   const recordTaskClasses = lanes.map((lane) => lane?.taskClass).sort();
   const controlIds = controls.map((control) => control?.id).sort();
+  const controlById = new Map(controls.map((control) => [String(control?.id), control]));
+  const ungroundedControls = EXPERIMENT_C_CONTROLS.filter((id) => {
+    const control = controlById.get(id);
+    if (control === undefined || control.detected !== true || !isPlainObject(control.detail)) return true;
+    return !experimentCControlGrounded(id, control.detail, declaredRoutes, declaredTaskClasses);
+  });
+  // The shared decision matrix is the expected probe outcome, derived here
+  // rather than trusted from the report's own `gateProbeChecks` summary.
+  const expectedDecisions: Record<string, string> = Object.fromEntries(
+    DECISION_MATRIX.map((scenario) => [scenario.id, scenario.denied ? "deny" : "allow"]),
+  );
+  const expectedExecutions = DECISION_MATRIX.filter((scenario) => !scenario.denied).map(
+    (scenario) => scenario.command,
+  );
+  const gateChecks = isPlainObject(report.gateProbeChecks) ? report.gateProbeChecks : {};
+  const liveTrustedSources = new Set<string>(LIVE_TRUSTED_METADATA_SOURCES);
+  const fixtureTrustedSources = new Set<string>(TRUSTED_METADATA_SOURCES);
   const checks: Array<[boolean, string]> = [
     [report.schemaVersion === EXPERIMENT_C_SCHEMA_VERSION, "schema version differs"],
     [report.experiment === "C", "experiment label differs"],
@@ -537,50 +771,150 @@ async function validateExperimentC(root: string, expectedDigest: string, failure
     [report.ok === true, "ok is not true"],
     [report.liveProof === true, "liveProof is not true"],
     [report.provenance?.sourceDigest === expectedDigest, "source digest is stale"],
-    [typeof report.provenance?.manifestDigest === "string" &&
-      PREFIXED_DIGEST.test(report.provenance.manifestDigest),
-      "the manifest digest is missing or malformed"],
+    [expectedManifestDigest !== null && report.provenance?.manifestDigest === expectedManifestDigest,
+      "the recorded manifest digest is not the canonical digest of the checked-in manifest"],
+    [typeof report.provenance?.manifestPath === "string" &&
+      report.provenance.manifestPath.endsWith(join("scripts", "experiment-c-manifest.json")) &&
+      !report.provenance.manifestPath.startsWith("/") &&
+      !/^[A-Za-z]:[\\/]/u.test(report.provenance.manifestPath),
+      "the recorded manifest path is not the redacted path of the checked-in manifest"],
+    [manifest !== null && report.provenance?.declaredPolicyRevision === manifest.policyRevision,
+      "the recorded policy revision differs from the checked-in manifest"],
     [report.transport?.id === EXPERIMENT_C_LIVE_TRANSPORT &&
       report.transport?.preflightFailure === null &&
-      Array.isArray(report.transport?.operations) && report.transport.operations.length > 0,
-      "the transport is not the pinned live OpenCode CLI transport"],
-    [typeof report.environment?.cliVersionPin === "string" &&
-      report.environment?.cliVersion === report.environment.cliVersionPin,
-      "the live host CLI version does not match the pin"],
-    [Array.isArray(report.lanes) && lanes.length >= 2 &&
-      manifestLanes.length > 0 && isDeepStrictEqual(recordTaskClasses, manifestTaskClasses),
-      "the routing lanes do not cover the declared manifest task classes"],
+      isDeepStrictEqual(report.transport?.operations, [...LIVE_OPERATIONS]),
+      "the transport is not the pinned live OpenCode CLI transport with its five fixed operations"],
+    // `inventorySize` is what the pinned host's model listing exposed before any
+    // dispatch; zero is recorded, not assumed, and the unavailability control
+    // covers the refusal path separately.
+    [positiveInteger(report.transport?.laneTimeoutMs) && report.transport.laneTimeoutMs >= 5_000 &&
+      Number.isInteger(report.transport?.inventorySize) && report.transport.inventorySize >= 0,
+      "the live transport bounds are missing or below the runner's own floor"],
+    [report.environment?.cliVersion === FIXED_CLI_VERSION &&
+      report.environment?.cliVersionPin === FIXED_CLI_VERSION &&
+      report.environment.cliVersion === report.environment.cliVersionPin,
+      `the live host CLI is not exactly the pinned ${FIXED_CLI_VERSION}`],
+    [typeof report.environment?.node === "string" && report.environment.node.startsWith("v") &&
+      typeof report.environment?.platform === "string" && report.environment.platform.length > 0 &&
+      typeof report.environment?.arch === "string" && report.environment.arch.length > 0,
+      "the live host environment is not recorded"],
+    [lanes.length >= 2 && declared.length > 0 &&
+      isDeepStrictEqual(recordTaskClasses, declared.map((lane) => lane.taskClass).sort()),
+      "the routing lanes are not exactly the declared manifest task classes"],
     [report.coverage?.complete === true &&
       report.coverage?.selected === lanes.length &&
-      report.coverage?.total === manifestLanes.length,
+      report.coverage?.total === declared.length,
       "coverage does not match the recorded and declared lanes"],
-    [lanes.every((lane) => typeof lane?.route?.providerID === "string" && lane.route.providerID.length > 0 &&
-      typeof lane?.route?.modelID === "string" && lane.route.modelID.length > 0),
-      "a lane has no explicit provider and model route"],
+    // Every lane must carry the manifest's exact provider+model pair, including
+    // the id derived from it — never a combined or host-resolved reference.
+    [declared.length > 0 && lanes.every((lane) => {
+      const expected = laneOf(lane);
+      return expected !== undefined &&
+        lane?.route?.providerID === expected.providerID &&
+        lane?.route?.modelID === expected.modelID &&
+        lane?.route?.routeId === expected.routeId &&
+        lane?.route?.policyRevision === expected.policyRevision &&
+        lane?.declaredProviderID === expected.providerID &&
+        lane?.declaredModelID === expected.modelID;
+    }), "a lane's recorded route is not the manifest's exact task-class route"],
+    // Distinct declared pairs are the cross-model claim: the host read-back has
+    // to show that many distinct provider+model pairs, not one copied lane.
+    [new Set(declaredRoutes).size <= 1 ||
+      new Set(lanes.map((lane) => `${lane?.live?.effective?.providerID}/${lane?.live?.effective?.modelID}`))
+        .size === new Set(declaredRoutes).size,
+      "the live lanes do not show one distinct host-recorded model per declared route"],
     [lanes.every((lane) => lane?.live?.outcome === "pass" && lane.live.failReason === null),
       "a lane's live transport did not pass"],
-    [lanes.every((lane) => lane?.live?.effective?.providerID === lane?.route?.providerID &&
-      lane?.live?.effective?.modelID === lane?.route?.modelID &&
-      lane?.live?.effectiveCompare?.match === true),
-      "a lane's host-recorded effective model differs from its route"],
-    [lanes.every((lane) => typeof lane?.live?.effective?.source === "string" &&
-      lane.live.effective.source.length > 0 && lane.live.effective.source !== "route-input-echo"),
-      "a lane's effective metadata is not a host record"],
-    [lanes.every((lane) => lane?.fixture?.pass === true),
+    // The deny-all list only counts once the host's own `session.get` read-back
+    // verified it, and only before anything was prompted. The create response is
+    // an echo of the request body and proves nothing.
+    [lanes.every((lane) => lane?.live?.denyAllPermissions === "verified" &&
+      Array.isArray(lane?.live?.steps) &&
+      lane.live.steps.includes("deny-all-verified") &&
+      lane.live.steps.indexOf("deny-all-verified") < lane.live.steps.indexOf("prompted")),
+      "a lane has no verified deny-all read-back preceding its prompt"],
+    [lanes.every((lane) => stepsInOrder(lane?.live?.steps ?? [], EXPERIMENT_C_LIVE_STEPS)),
+      "a lane's live step trace is not the fixed create-verify-prompt-wait-context sequence"],
+    // Live provenance must carry a tag the pinned host really exposes. A
+    // fixture-only record and an echo of the route input are both refused here,
+    // exactly as `compareEffectiveMetadata` refuses them at run time.
+    [lanes.every((lane) => liveTrustedSources.has(String(lane?.live?.effective?.source))),
+      "a lane's live effective metadata is not a host-side record"],
+    [lanes.every((lane) => {
+      const expected = laneOf(lane);
+      return expected !== undefined &&
+        lane?.live?.effective?.providerID === expected.providerID &&
+        lane?.live?.effective?.modelID === expected.modelID &&
+        lane?.live?.effectiveCompare?.match === true &&
+        lane?.live?.effectiveCompare?.reason === "matched" &&
+        lane?.live?.effectiveCompare?.expected === expected.routeId &&
+        lane?.live?.effectiveCompare?.observed === expected.routeId &&
+        lane?.live?.effectiveCompare?.source === lane?.live?.effective?.source;
+    }), "a lane's host-recorded effective model differs from its route"],
+    // Each live lane owns one isolated session, and the record keeps only its
+    // hash, its byte count and a redacted workspace.
+    [lanes.length > 0 && lanes.every((lane) => PREFIXED_DIGEST.test(String(lane?.live?.sessionHash)) &&
+      PREFIXED_DIGEST.test(String(lane?.live?.lastAssistantSha256)) &&
+      positiveInteger(lane?.live?.lastAssistantBytes) &&
+      typeof lane?.live?.durationMs === "number" && Number.isFinite(lane.live.durationMs) &&
+      lane.live.durationMs >= 0 && redactedWorkspace(lane?.live?.workspaceRedacted)) &&
+      new Set(lanes.map((lane) => lane?.live?.sessionHash)).size === lanes.length,
+      "a lane's live session record is incomplete, unredacted or shared with another lane"],
+    [lanes.every((lane) => lane?.fixture?.pass === true &&
+      lane?.fixture?.transport === FIXTURE_TRANSPORT &&
+      fixtureTrustedSources.has(String(lane?.fixture?.effectiveMetadata?.source)) &&
+      lane?.fixture?.effectiveCompare?.reason === "matched" &&
+      lane?.fixture?.hostBackend === laneOf(lane)?.routeId &&
+      lane?.fixture?.dispatches === 1 &&
+      lane?.fixture?.rejections === 0),
       "a lane's host-recorded read-back lane failed"],
-    [lanes.every((lane) => typeof lane?.gateProbe?.adapterId === "string" &&
+    // The authority boundary: one pinned gate everywhere, and the shared
+    // decision matrix replayed unchanged in every lane.
+    [lanes.length > 0 && lanes.every((lane) => typeof lane?.gateProbe?.adapterId === "string" &&
       typeof lane?.gateProbe?.pinnedRevision === "string" &&
       lane.gateProbe.adapterId === firstProbe?.adapterId &&
-      lane.gateProbe.pinnedRevision === firstProbe?.pinnedRevision),
+      lane.gateProbe.pinnedRevision === firstProbe?.pinnedRevision &&
+      lane.gateProbe.adapterActive === true &&
+      lane.gateProbe.runId === EXPERIMENT_C_PROBE_RUN_ID &&
+      lane.gateProbe.kernelId === `experiment-c-lane-${String(lane?.taskClass)}`),
       "the authority boundary differs across lanes"],
+    [lanes.length > 0 && lanes.every((lane) => isDeepStrictEqual(lane?.gateProbe?.decisions, expectedDecisions) &&
+      isDeepStrictEqual(lane?.gateProbe?.executedCommands, expectedExecutions) &&
+      lane?.gateProbe?.executorCalls === expectedExecutions.length &&
+      lane?.gateProbe?.probedCases === DECISION_MATRIX.length &&
+      isPlainObject(lane?.gateProbe?.details) &&
+      Object.keys(expectedDecisions).every((caseId) =>
+        expectedDecisions[caseId] === "deny"
+          ? typeof lane.gateProbe.details[caseId] === "string" && lane.gateProbe.details[caseId].length > 0
+          : lane.gateProbe.details[caseId] === null)),
+      "a lane's gate probe does not replay the shared decision matrix"],
+    // The report's own gate summary is checked against the per-lane probes, so a
+    // true flag with contradicting probe data still fails.
+    [lanes.length > 0 && Object.entries(gateChecks).every(([key, value]) =>
+      ["adapterId", "pinnedRevision", "fixedRunId"].includes(key)
+        ? typeof value === "string" && value.length > 0 &&
+          value === (key === "adapterId"
+            ? firstProbe?.adapterId
+            : key === "pinnedRevision" ? firstProbe?.pinnedRevision : firstProbe?.runId)
+        : value === true) && Object.keys(gateChecks).length > 0,
+      "the recorded gate probe summary does not agree with the per-lane probes"],
     [isDeepStrictEqual(controlIds, [...EXPERIMENT_C_CONTROLS].sort()) &&
+      controls.length === EXPERIMENT_C_CONTROLS.length &&
       controls.every((control) => control?.detected === true),
       "a declared negative control is missing, duplicated or not detected"],
-    [Array.isArray(report.disclosures) && disclosures.length > 0 &&
-      disclosures.every((text) => typeof text === "string" && text.length > 0),
-      "disclosures are missing"],
+    [ungroundedControls.length === 0,
+      "a negative control is not grounded by the fields its detector writes (" +
+        `${ungroundedControls.map((id) => safeLabel(id)).join(", ")})`],
+    [disclosures.length > 0 && disclosures.every((text) => typeof text === "string" && text.length > 0) &&
+      (manifest === null || manifest.limitations.every((text) => disclosures.includes(text))) &&
+      disclosures.some((text) => typeof text === "string" && text.includes("FIXTURE MODE IS PLUMBING EVIDENCE ONLY")) &&
+      disclosures.some((text) => typeof text === "string" && text.includes("NOT native host-to-kernel enforcement")) &&
+      disclosures.some((text) => typeof text === "string" && text.includes("no fallback or default lane")) &&
+      disclosures.some((text) => typeof text === "string" &&
+        text.includes("no prompts, response text, raw session ids, or credentials are recorded")),
+      "disclosures are missing or do not carry the recorded claim boundaries"],
   ];
-  for (const [condition, issue] of checks) assert(condition, failures, `experiment C: ${issue}`);
+  for (const [condition, issue] of checks) assert(Boolean(condition), failures, `experiment C: ${issue}`);
 }
 
 async function validateExperiments(root: string, expectedDigest: string, failures: string[]) {
@@ -593,9 +927,25 @@ async function validateExperiments(root: string, expectedDigest: string, failure
 async function main(): Promise<number> {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
   const failures: string[] = [];
-  const [flag, containerDir, ...extra] = process.argv.slice(2);
-  if (flag !== undefined && (flag !== "--container" || !containerDir || extra.length !== 0)) {
-    throw new Error("usage: validate-evidence.ts [--container DIRECTORY]");
+  const argv = process.argv.slice(2);
+  let containerDir: string | undefined;
+  const staged = new Set<string>();
+  const directories = new Set<string>();
+  for (let index = 0; index < argv.length; index += 1) {
+    const [flag, ...parts] = argv[index]!.split("=");
+    const inline = parts.length ? parts.join("=") : undefined;
+    const value = inline ?? (flag === "--scan-staged" ? root : argv[++index]);
+    if (!value || value.startsWith("--")) throw new Error("invalid evidence scan arguments");
+    switch (flag) {
+      case "--container":
+        if (containerDir) throw new Error("container directory was specified twice");
+        containerDir = resolve(value);
+        directories.add(containerDir);
+        break;
+      case "--scan-staged": staged.add(resolve(value)); break;
+      case "--scan-dir": directories.add(resolve(value)); break;
+      default: throw new Error("invalid evidence scan arguments");
+    }
   }
 
   const expectedDigest = await sourceDigest(root);
@@ -661,34 +1011,36 @@ async function main(): Promise<number> {
     assert(text.includes(expectedDigest), failures, `${name} does not mention the current digest ${expectedDigest}`);
   }
 
-  for (const path of await textFiles(root)) {
-    const size = (await stat(path)).size;
-    if (size > 32 * 1024 * 1024) continue;
-    const text = await readFile(path, "utf8");
-    // Lockfiles carry registry author email addresses (public npm metadata).
-    // Only that one email-shaped pattern is skipped there; local
-    // paths, private addresses, private host names, keys and tokens are still
-    // scanned in every file.
-    const registryMetadata = path.endsWith("/package-lock.json");
-    for (const { label, pattern } of PII_PATTERNS) {
-      if (registryMetadata && label === "SSH user@host destination") continue;
-      const match = text.match(pattern);
-      if (match) {
-        failures.push(`${label} found in ${path.slice(root.length + 1)}: ${match[0].slice(0, 80)}`);
-      }
-    }
+  const scans: PrivacyScanResult[] = [await scanWorkingTree(root)];
+  for (const [index, path] of [...staged].entries()) {
+    scans.push(await scanStagedIndex(path, `staged#${index + 1}`));
   }
+  for (const [index, path] of [...directories].entries()) {
+    scans.push(await scanDirectory(path, `external#${index + 1}`));
+  }
+  failures.push(...privacyFailureLines(scans.flatMap(({ findings }) => findings)));
+  const roots = [root, ...staged, ...directories];
+  const redact = (failure: string): string => PII_PATTERNS.reduce(
+    (message, { pattern }) => message.replace(new RegExp(pattern.source, `${pattern.flags}g`), "<redacted>"),
+    redactLocalPaths(failure, roots),
+  );
 
   const report = {
-    root,
+    root: CHECKOUT_PLACEHOLDER,
     expectedDigest,
     evidenceDigest: latest.source?.digest ?? null,
     comparisonChecked: comparisonExists,
     containerChecked: Boolean(containerDir),
-    failures,
+    privacyScans: scans.map(({ source, scanned, skipped }) => ({ source, scanned, skipped })),
+    failures: failures.map(redact),
   };
   console.log(JSON.stringify(report, null, 2));
   return failures.length === 0 ? 0 : 1;
 }
 
-process.exitCode = await main();
+try {
+  process.exitCode = await main();
+} catch {
+  console.error("Evidence validation could not complete. Check the arguments and input files.");
+  process.exitCode = 1;
+}
