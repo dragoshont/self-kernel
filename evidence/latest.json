@@ -1,7 +1,7 @@
 {
-  "recordedAt": "2026-12-01T19:35:03.329Z",
+  "recordedAt": "2026-12-01T19:46:53.293Z",
   "source": {
-    "digest": "92b3e8738f6f74600b6c9efc74698ca5aaab45ec089071d8d95f7c70af0b90f4",
+    "digest": "96aa6d5d8bb9a6dac20a3ec4e53da9307e723ff80c4f222b1ae5da343f4c804b",
     "algorithm": "sha256 canonical paths+raw bytes",
     "includes": [
       "package.json",
@@ -42,7 +42,7 @@
   },
   "demo": {
     "exitCode": 0,
-    "runDirName": "local-demo-CSCxk0",
+    "runDirName": "local-demo-cXgd5N",
     "runtimeStateRetained": false,
     "evidence": {
       "scenario": "two-kernel authenticated review (single worker process)",
@@ -61,12 +61,12 @@
         "roles": [
           "worker"
         ],
-        "fingerprint": "ac2493ce984e710ec196eb210ce0743db04318cc08d1a33e28aaebd70f922fc6",
-        "endpoint": "https://127.0.0.1:64501"
+        "fingerprint": "9eb0696b5ca417a72d6714e0c9591b609eb41e23659c2887be53cabc537dab42",
+        "endpoint": "https://127.0.0.1:51080"
       },
       "reviewer": {
         "kernelId": "reviewer-1",
-        "endpoint": "https://127.0.0.1:64500",
+        "endpoint": "https://127.0.0.1:51079",
         "identity": {
           "kernelId": "reviewer-1",
           "spiffeId": "spiffe://self.local/kernel/reviewer-1",
@@ -74,7 +74,7 @@
           "roles": [
             "reviewer"
           ],
-          "fingerprint": "2e5b4686910807012d10df9f85e46994270bace57a44d04fbb87c9b8e2eab929"
+          "fingerprint": "a17f522e8218ea87b76a1faf80d41704974400b6610af49f3ca812b9c6d3d9a7"
         }
       },
       "proposal": {
@@ -83,13 +83,13 @@
         "snapshotDigest": "ef594c332092a50e7ab1be4b8134485221e61834b1e2e773e23baf1b7a075310",
         "blocked": true,
         "resumed": false,
-        "taskId": "task_0fa357da-8836-48c9-aa6f-425bd012ea39"
+        "taskId": "task_67845f01-ce14-439d-9a69-b29c094dc3d1"
       },
       "review": {
-        "reviewId": "rev_5f1b26b5-df39-473f-9cca-0775c0e9e5f4",
-        "taskId": "task_0fa357da-8836-48c9-aa6f-425bd012ea39",
+        "reviewId": "rev_4670bc34-86a9-437a-8f73-bd408d59d582",
+        "taskId": "task_67845f01-ce14-439d-9a69-b29c094dc3d1",
         "verdict": "approve",
-        "runId": "run_1796153703124",
+        "runId": "run_1796154413093",
         "milestoneId": "demo",
         "snapshotDigest": "ef594c332092a50e7ab1be4b8134485221e61834b1e2e773e23baf1b7a075310",
         "attempt": 1,
@@ -100,7 +100,7 @@
         },
         "signature": {
           "alg": "ES256",
-          "kid": "2e5b4686910807012d10df9f85e46994270bace57a44d04fbb87c9b8e2eab929"
+          "kid": "a17f522e8218ea87b76a1faf80d41704974400b6610af49f3ca812b9c6d3d9a7"
         }
       },
       "submission": {
@@ -113,7 +113,7 @@
       "advance": {
         "advanced": true,
         "state": "advanced",
-        "effectId": "advance:run_1796153703124:demo:ef594c332092a50e7ab1be4b8134485221e61834b1e2e773e23baf1b7a075310:1",
+        "effectId": "advance:run_1796154413093:demo:ef594c332092a50e7ab1be4b8134485221e61834b1e2e773e23baf1b7a075310:1",
         "alreadyApplied": false
       },
       "veto": {
@@ -137,21 +137,21 @@
         "tool.denied"
       ],
       "measurements": {
-        "workerStartupMs": 47.844749999999976,
-        "reviewElapsedMs": 100.99820799999998,
+        "workerStartupMs": 46.52808400000001,
+        "reviewElapsedMs": 99.13904199999999,
         "policyDecisions": [
           {
             "extensionId": "org.self.milestone-review",
-            "elapsedMs": 0
+            "elapsedMs": 1
           },
           {
             "extensionId": "org.self.pi-bounded-adapter",
             "elapsedMs": 0
           }
         ],
-        "processPeakRssKiB": 101728,
-        "processCpuUserMs": 326.706,
-        "processCpuSystemMs": 59.345
+        "processPeakRssKiB": 101184,
+        "processCpuUserMs": 318.07,
+        "processCpuSystemMs": 56.933
       },
       "observations": {
         "emitted": 12,
@@ -163,7 +163,7 @@
         "id": "org.self.milestone-review",
         "classification": "authorization"
       },
-      "runDirName": "local-demo-CSCxk0"
+      "runDirName": "local-demo-cXgd5N"
     }
   }
 }

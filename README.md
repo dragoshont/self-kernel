@@ -27,10 +27,10 @@ The demo runs two logical kernels on one machine over mutual TLS. Look for `awai
 | [Two-machine gated effect](evidence/experiments/experiment-b3.json) | All 30 advance pairs produced one distinct fixture-sink effect; the reject control and three setup-kill cases produced zero sink deliveries. Review and artifacts used mTLS; effect delivery used HTTP to the fixture sink. Both used SSH forwards. For each setup-kill reject the recorder verified the reviewer signature and stored a verification flag; the worker remained `awaiting_review`. |
 | [Physical Mac–Linux restart][physical] (historical source digest `d70f4dae…`) | The Linux reviewer stopped with no result; the Mac worker timed out while still blocked. The resumed run used the same task, snapshot and attempt and advanced once over SSH-forwarded mTLS. |
 
-The paired [source digest comparison](evidence/platform-comparison.json) at implementation `b2b07c6` uses `92b3e8738f6f74600b6c9efc74698ca5aaab45ec089071d8d95f7c70af0b90f4`. See the [conformance matrix](docs/conformance.md) for the scope of each test.
+The paired [source digest comparison](evidence/platform-comparison.json) at implementation `c9d84a1` uses `96aa6d5d8bb9a6dac20a3ec4e53da9307e723ff80c4f222b1ae5da343f4c804b`. See the [conformance matrix](docs/conformance.md) for the scope of each test.
 
 [physical]: https://github.com/dragoshont/self-kernel-research/tree/82c3cf5/evidence/physical-mac-linux/2026-11-29-run2
-[container]: https://github.com/dragoshont/self-kernel-research/tree/48915097adc2616c53fa51a624d8f5b803254e5f/evidence/linux-container
+[container]: https://github.com/dragoshont/self-kernel-research/tree/54a25c2ffef8607d48ceeffc65022e09efb7411f/evidence/linux-container
 
 ## Contract and scope
 

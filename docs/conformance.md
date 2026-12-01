@@ -2,7 +2,7 @@
 
 Source: research document section 9. The row IDs below are local identifiers, not an external standard. Every row ends in executable evidence or an explicit narrow/`NOT EXECUTED` result.
 
-**Current reference run:** 2026-12-01, implementation `b2b07c6`, source digest `92b3e8738f6f74600b6c9efc74698ca5aaab45ec089071d8d95f7c70af0b90f4`.
+**Current reference run:** 2026-12-01, implementation `c9d84a1`, source digest `96aa6d5d8bb9a6dac20a3ec4e53da9307e723ff80c4f222b1ae5da343f4c804b`.
 
 | Record | Environment | Result | Evidence |
 |---|---|---:|---|
@@ -29,7 +29,7 @@ The platform pair proves the exact source revision and recorded harnesses. It do
 **[Historical physical restart record][physical]:** native Mac worker and Linux reviewer at source digest `d70f4dae…01a8`, connected by SSH-forwarded loopback. The separate direct-LAN listener probe timed out. The [earlier physical record](https://github.com/dragoshont/self-kernel-research/tree/82c3cf5/evidence/physical-mac-linux/2026-11-29-run1) has runtime digest `e04fda57…`.
 
 [physical]: https://github.com/dragoshont/self-kernel-research/tree/82c3cf5/evidence/physical-mac-linux/2026-11-29-run2
-[container]: https://github.com/dragoshont/self-kernel-research/tree/48915097adc2616c53fa51a624d8f5b803254e5f/evidence/linux-container
+[container]: https://github.com/dragoshont/self-kernel-research/tree/54a25c2ffef8607d48ceeffc65022e09efb7411f/evidence/linux-container
 
 ## Status vocabulary
 

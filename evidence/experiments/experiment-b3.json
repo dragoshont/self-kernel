@@ -2,15 +2,15 @@
   "schemaVersion": "self-kernel.experiment-b3/2",
   "experiment": "B3-two-machine-outbox-crash",
   "title": "Two-machine gated advance and fixture effects over SSH-forwarded loopback",
-  "recordedAt": "2026-12-01T19:39:19.038Z",
-  "startedAt": "2026-12-01T19:35:25.320Z",
+  "recordedAt": "2026-12-01T19:51:09.963Z",
+  "startedAt": "2026-12-01T19:47:17.254Z",
   "recordingAborted": false,
   "source": {
-    "digest": "92b3e8738f6f74600b6c9efc74698ca5aaab45ec089071d8d95f7c70af0b90f4",
-    "revision": "b2b07c65c05fa4a930211e7f35e80b6135d73b1a",
-    "workerDigestBefore": "92b3e8738f6f74600b6c9efc74698ca5aaab45ec089071d8d95f7c70af0b90f4",
-    "workerDigestAfter": "92b3e8738f6f74600b6c9efc74698ca5aaab45ec089071d8d95f7c70af0b90f4",
-    "localDigestAfter": "92b3e8738f6f74600b6c9efc74698ca5aaab45ec089071d8d95f7c70af0b90f4"
+    "digest": "96aa6d5d8bb9a6dac20a3ec4e53da9307e723ff80c4f222b1ae5da343f4c804b",
+    "revision": "c9d84a17d8dd5a45c54bccf0d6392eb7536accad",
+    "workerDigestBefore": "96aa6d5d8bb9a6dac20a3ec4e53da9307e723ff80c4f222b1ae5da343f4c804b",
+    "workerDigestAfter": "96aa6d5d8bb9a6dac20a3ec4e53da9307e723ff80c4f222b1ae5da343f4c804b",
+    "localDigestAfter": "96aa6d5d8bb9a6dac20a3ec4e53da9307e723ff80c4f222b1ae5da343f4c804b"
   },
   "environment": {
     "orchestrator": {
@@ -59,7 +59,7 @@
   "pairs": [
     {
       "index": 1,
-      "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-1",
+      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-1",
       "profile": "normal",
       "workerExitCode": 0,
       "workerTimedOut": false,
@@ -67,7 +67,7 @@
       "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-1",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-1",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -81,7 +81,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:35:43.959Z"
+            "applied_at": "2026-12-01T19:47:34.950Z"
           }
         ]
       },
@@ -110,11 +110,11 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 3007
+      "durationMs": 2854
     },
     {
       "index": 2,
-      "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-2",
+      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-2",
       "profile": "normal",
       "workerExitCode": 0,
       "workerTimedOut": false,
@@ -122,7 +122,7 @@
       "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-2",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-2",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -136,7 +136,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:35:46.845Z"
+            "applied_at": "2026-12-01T19:47:37.855Z"
           }
         ]
       },
@@ -165,11 +165,11 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 2957
+      "durationMs": 2807
     },
     {
       "index": 3,
-      "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-3",
+      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-3",
       "profile": "normal",
       "workerExitCode": 0,
       "workerTimedOut": false,
@@ -177,7 +177,7 @@
       "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-3",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-3",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -191,7 +191,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:35:49.826Z"
+            "applied_at": "2026-12-01T19:47:40.641Z"
           }
         ]
       },
@@ -220,11 +220,11 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 2949
+      "durationMs": 2880
     },
     {
       "index": 4,
-      "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-4",
+      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-4",
       "profile": "normal",
       "workerExitCode": 0,
       "workerTimedOut": false,
@@ -232,7 +232,7 @@
       "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-4",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-4",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -246,7 +246,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:35:52.775Z"
+            "applied_at": "2026-12-01T19:47:43.488Z"
           }
         ]
       },
@@ -275,11 +275,11 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 2931
+      "durationMs": 2825
     },
     {
       "index": 5,
-      "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-5",
+      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-5",
       "profile": "normal",
       "workerExitCode": 0,
       "workerTimedOut": false,
@@ -287,7 +287,7 @@
       "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-5",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-5",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -301,7 +301,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:35:55.760Z"
+            "applied_at": "2026-12-01T19:47:46.420Z"
           }
         ]
       },
@@ -330,11 +330,11 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 2922
+      "durationMs": 3005
     },
     {
       "index": 6,
-      "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-6",
+      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-6",
       "profile": "normal",
       "workerExitCode": 0,
       "workerTimedOut": false,
@@ -342,7 +342,7 @@
       "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-6",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-6",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -356,7 +356,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:35:58.672Z"
+            "applied_at": "2026-12-01T19:47:49.431Z"
           }
         ]
       },
@@ -385,11 +385,11 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 3337
+      "durationMs": 3289
     },
     {
       "index": 7,
-      "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-7",
+      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-7",
       "profile": "normal",
       "workerExitCode": 0,
       "workerTimedOut": false,
@@ -397,7 +397,7 @@
       "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-7",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-7",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -411,7 +411,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:36:01.947Z"
+            "applied_at": "2026-12-01T19:47:52.633Z"
           }
         ]
       },
@@ -440,11 +440,11 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 2694
+      "durationMs": 2748
     },
     {
       "index": 8,
-      "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-8",
+      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-8",
       "profile": "normal",
       "workerExitCode": 0,
       "workerTimedOut": false,
@@ -452,7 +452,7 @@
       "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-8",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-8",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -466,7 +466,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:36:04.630Z"
+            "applied_at": "2026-12-01T19:47:55.442Z"
           }
         ]
       },
@@ -495,11 +495,11 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 2722
+      "durationMs": 2782
     },
     {
       "index": 9,
-      "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-9",
+      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-9",
       "profile": "normal",
       "workerExitCode": 0,
       "workerTimedOut": false,
@@ -507,7 +507,7 @@
       "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-9",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-9",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -521,7 +521,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:36:07.476Z"
+            "applied_at": "2026-12-01T19:47:58.283Z"
           }
         ]
       },
@@ -550,11 +550,11 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 3053
+      "durationMs": 3102
     },
     {
       "index": 10,
-      "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-10",
+      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-10",
       "profile": "normal",
       "workerExitCode": 0,
       "workerTimedOut": false,
@@ -562,7 +562,7 @@
       "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-10",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-10",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -576,7 +576,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:36:10.472Z"
+            "applied_at": "2026-12-01T19:48:01.276Z"
           }
         ]
       },
@@ -605,11 +605,11 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 2848
+      "durationMs": 2765
     },
     {
       "index": 11,
-      "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-11",
+      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-11",
       "profile": "normal",
       "workerExitCode": 0,
       "workerTimedOut": false,
@@ -617,7 +617,7 @@
       "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-11",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-11",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -631,7 +631,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:36:13.301Z"
+            "applied_at": "2026-12-01T19:48:04.027Z"
           }
         ]
       },
@@ -660,11 +660,11 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 2924
+      "durationMs": 2914
     },
     {
       "index": 12,
-      "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-12",
+      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-12",
       "profile": "normal",
       "workerExitCode": 0,
       "workerTimedOut": false,
@@ -672,7 +672,7 @@
       "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-12",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-12",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -686,7 +686,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:36:16.355Z"
+            "applied_at": "2026-12-01T19:48:06.954Z"
           }
         ]
       },
@@ -715,11 +715,11 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 3153
+      "durationMs": 3035
     },
     {
       "index": 13,
-      "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-13",
+      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-13",
       "profile": "normal",
       "workerExitCode": 0,
       "workerTimedOut": false,
@@ -727,7 +727,7 @@
       "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-13",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-13",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -741,7 +741,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:36:19.457Z"
+            "applied_at": "2026-12-01T19:48:10.041Z"
           }
         ]
       },
@@ -770,11 +770,11 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 3001
+      "durationMs": 2883
     },
     {
       "index": 14,
-      "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-14",
+      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-14",
       "profile": "normal",
       "workerExitCode": 0,
       "workerTimedOut": false,
@@ -782,7 +782,7 @@
       "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-14",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-14",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -796,7 +796,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:36:22.348Z"
+            "applied_at": "2026-12-01T19:48:12.850Z"
           }
         ]
       },
@@ -825,11 +825,11 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 2867
+      "durationMs": 2874
     },
     {
       "index": 15,
-      "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-15",
+      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-15",
       "profile": "normal",
       "workerExitCode": 0,
       "workerTimedOut": false,
@@ -837,7 +837,7 @@
       "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-15",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-15",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -851,7 +851,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:36:25.347Z"
+            "applied_at": "2026-12-01T19:48:15.876Z"
           }
         ]
       },
@@ -880,11 +880,11 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 2891
+      "durationMs": 3059
     },
     {
       "index": 16,
-      "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-16",
+      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-16",
       "profile": "normal",
       "workerExitCode": 0,
       "workerTimedOut": false,
@@ -892,7 +892,7 @@
       "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-16",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-16",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -906,7 +906,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:36:28.179Z"
+            "applied_at": "2026-12-01T19:48:18.844Z"
           }
         ]
       },
@@ -935,11 +935,11 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 2897
+      "durationMs": 2908
     },
     {
       "index": 17,
-      "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-17",
+      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-17",
       "profile": "normal",
       "workerExitCode": 0,
       "workerTimedOut": false,
@@ -947,7 +947,7 @@
       "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-17",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-17",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -961,7 +961,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:36:30.995Z"
+            "applied_at": "2026-12-01T19:48:21.738Z"
           }
         ]
       },
@@ -990,11 +990,11 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 2747
+      "durationMs": 2818
     },
     {
       "index": 18,
-      "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-18",
+      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-18",
       "profile": "normal",
       "workerExitCode": 0,
       "workerTimedOut": false,
@@ -1002,7 +1002,7 @@
       "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-18",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-18",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1016,7 +1016,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:36:33.727Z"
+            "applied_at": "2026-12-01T19:48:24.555Z"
           }
         ]
       },
@@ -1045,11 +1045,11 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 2954
+      "durationMs": 2992
     },
     {
       "index": 19,
-      "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-19",
+      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-19",
       "profile": "normal",
       "workerExitCode": 0,
       "workerTimedOut": false,
@@ -1057,7 +1057,7 @@
       "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-19",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-19",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1071,7 +1071,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:36:36.712Z"
+            "applied_at": "2026-12-01T19:48:27.505Z"
           }
         ]
       },
@@ -1100,11 +1100,11 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 2938
+      "durationMs": 2771
     },
     {
       "index": 20,
-      "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-20",
+      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-20",
       "profile": "normal",
       "workerExitCode": 0,
       "workerTimedOut": false,
@@ -1112,7 +1112,7 @@
       "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-20",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-20",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1126,7 +1126,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:36:39.735Z"
+            "applied_at": "2026-12-01T19:48:30.418Z"
           }
         ]
       },
@@ -1155,11 +1155,11 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 3027
+      "durationMs": 3087
     },
     {
       "index": 21,
-      "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-21",
+      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-21",
       "profile": "after-advance",
       "workerExitCode": 137,
       "workerTimedOut": false,
@@ -1167,7 +1167,7 @@
       "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-21",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-21",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1181,7 +1181,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:36:42.679Z"
+            "applied_at": "2026-12-01T19:48:33.358Z"
           }
         ]
       },
@@ -1210,11 +1210,11 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 2423
+      "durationMs": 2583
     },
     {
       "index": 22,
-      "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-22",
+      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-22",
       "profile": "after-advance",
       "workerExitCode": 137,
       "workerTimedOut": false,
@@ -1222,7 +1222,7 @@
       "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-22",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-22",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1236,7 +1236,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:36:45.228Z"
+            "applied_at": "2026-12-01T19:48:35.967Z"
           }
         ]
       },
@@ -1265,11 +1265,11 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 2778
+      "durationMs": 2653
     },
     {
       "index": 23,
-      "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-23",
+      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-23",
       "profile": "after-advance",
       "workerExitCode": 137,
       "workerTimedOut": false,
@@ -1277,7 +1277,7 @@
       "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-23",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-23",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1291,7 +1291,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:36:47.929Z"
+            "applied_at": "2026-12-01T19:48:38.658Z"
           }
         ]
       },
@@ -1320,11 +1320,11 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 2797
+      "durationMs": 2631
     },
     {
       "index": 24,
-      "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-24",
+      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-24",
       "profile": "after-advance",
       "workerExitCode": 137,
       "workerTimedOut": false,
@@ -1332,7 +1332,7 @@
       "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-24",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-24",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1346,7 +1346,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:36:50.674Z"
+            "applied_at": "2026-12-01T19:48:41.370Z"
           }
         ]
       },
@@ -1375,11 +1375,11 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 2513
+      "durationMs": 2599
     },
     {
       "index": 25,
-      "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-25",
+      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-25",
       "profile": "after-advance",
       "workerExitCode": 137,
       "workerTimedOut": false,
@@ -1387,7 +1387,7 @@
       "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-25",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-25",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1401,7 +1401,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:36:53.268Z"
+            "applied_at": "2026-12-01T19:48:43.805Z"
           }
         ]
       },
@@ -1430,18 +1430,18 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 2588
+      "durationMs": 2607
     },
     {
       "index": 26,
-      "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-26",
+      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-26",
       "profile": "pending",
       "workerExitCode": 0,
       "workerTimedOut": false,
       "evidencePresent": null,
       "reviewerDecision": null,
       "preResume": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-26",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-26",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1453,7 +1453,7 @@
         "advanced": []
       },
       "post": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-26",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-26",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1467,7 +1467,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:37:11.649Z"
+            "applied_at": "2026-12-01T19:49:02.422Z"
           }
         ]
       },
@@ -1488,18 +1488,18 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 17393
+      "durationMs": 17492
     },
     {
       "index": 27,
-      "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-27",
+      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-27",
       "profile": "pending",
       "workerExitCode": 0,
       "workerTimedOut": false,
       "evidencePresent": null,
       "reviewerDecision": null,
       "preResume": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-27",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-27",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1511,7 +1511,7 @@
         "advanced": []
       },
       "post": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-27",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-27",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1525,7 +1525,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:37:29.042Z"
+            "applied_at": "2026-12-01T19:49:19.784Z"
           }
         ]
       },
@@ -1546,18 +1546,18 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 17058
+      "durationMs": 17203
     },
     {
       "index": 28,
-      "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-28",
+      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-28",
       "profile": "pending",
       "workerExitCode": 0,
       "workerTimedOut": false,
       "evidencePresent": null,
       "reviewerDecision": null,
       "preResume": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-28",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-28",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1569,7 +1569,7 @@
         "advanced": []
       },
       "post": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-28",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-28",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1583,7 +1583,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:37:46.056Z"
+            "applied_at": "2026-12-01T19:49:37.014Z"
           }
         ]
       },
@@ -1604,18 +1604,18 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 17263
+      "durationMs": 17178
     },
     {
       "index": 29,
-      "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-29",
+      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-29",
       "profile": "pending",
       "workerExitCode": 0,
       "workerTimedOut": false,
       "evidencePresent": null,
       "reviewerDecision": null,
       "preResume": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-29",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-29",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1627,7 +1627,7 @@
         "advanced": []
       },
       "post": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-29",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-29",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1641,7 +1641,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:38:03.397Z"
+            "applied_at": "2026-12-01T19:49:54.190Z"
           }
         ]
       },
@@ -1662,18 +1662,18 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 17078
+      "durationMs": 17269
     },
     {
       "index": 30,
-      "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-30",
+      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-30",
       "profile": "pending",
       "workerExitCode": 0,
       "workerTimedOut": false,
       "evidencePresent": null,
       "reviewerDecision": null,
       "preResume": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-30",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-30",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1685,7 +1685,7 @@
         "advanced": []
       },
       "post": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-30",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-30",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1699,7 +1699,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:38:20.445Z"
+            "applied_at": "2026-12-01T19:50:11.423Z"
           }
         ]
       },
@@ -1720,11 +1720,11 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 17570
+      "durationMs": 17435
     },
     {
       "index": 31,
-      "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-reject",
+      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-reject",
       "profile": "reject-control",
       "workerExitCode": 1,
       "workerTimedOut": false,
@@ -1732,7 +1732,7 @@
       "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-reject",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-reject",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1760,17 +1760,17 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 2433
+      "durationMs": 2222
     },
     {
       "index": 32,
-      "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-setupkill-1",
+      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-setupkill-1",
       "profile": "setup-kill",
       "workerExitCode": null,
       "workerTimedOut": false,
       "evidencePresent": null,
       "reviewerDecision": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-setupkill-1",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-setupkill-1",
         "taskCount": 1,
         "found": true,
         "requestBindingVerified": true,
@@ -1797,12 +1797,12 @@
           "alg": "ES256",
           "verified": true
         },
-        "issuedAt": "2026-12-01T19:38:42.120Z",
-        "expiresAt": "2026-12-01T19:43:27.049Z"
+        "issuedAt": "2026-12-01T19:50:32.869Z",
+        "expiresAt": "2026-12-01T19:55:17.792Z"
       },
       "preResume": null,
       "preKill": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-setupkill-1",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-setupkill-1",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1814,7 +1814,7 @@
         "advanced": []
       },
       "post": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-setupkill-1",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-setupkill-1",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1842,17 +1842,17 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 17380
+      "durationMs": 17450
     },
     {
       "index": 33,
-      "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-setupkill-2",
+      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-setupkill-2",
       "profile": "setup-kill",
       "workerExitCode": null,
       "workerTimedOut": false,
       "evidencePresent": null,
       "reviewerDecision": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-setupkill-2",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-setupkill-2",
         "taskCount": 1,
         "found": true,
         "requestBindingVerified": true,
@@ -1879,12 +1879,12 @@
           "alg": "ES256",
           "verified": true
         },
-        "issuedAt": "2026-12-01T19:38:59.451Z",
-        "expiresAt": "2026-12-01T19:43:44.391Z"
+        "issuedAt": "2026-12-01T19:50:50.262Z",
+        "expiresAt": "2026-12-01T19:55:35.185Z"
       },
       "preResume": null,
       "preKill": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-setupkill-2",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-setupkill-2",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1896,7 +1896,7 @@
         "advanced": []
       },
       "post": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-setupkill-2",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-setupkill-2",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1924,17 +1924,17 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 17390
+      "durationMs": 17417
     },
     {
       "index": 34,
-      "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-setupkill-3",
+      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-setupkill-3",
       "profile": "setup-kill",
       "workerExitCode": null,
       "workerTimedOut": false,
       "evidencePresent": null,
       "reviewerDecision": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-setupkill-3",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-setupkill-3",
         "taskCount": 1,
         "found": true,
         "requestBindingVerified": true,
@@ -1961,12 +1961,12 @@
           "alg": "ES256",
           "verified": true
         },
-        "issuedAt": "2026-12-01T19:39:16.861Z",
-        "expiresAt": "2026-12-01T19:44:01.798Z"
+        "issuedAt": "2026-12-01T19:51:07.705Z",
+        "expiresAt": "2026-12-01T19:55:52.650Z"
       },
       "preResume": null,
       "preKill": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-setupkill-3",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-setupkill-3",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1978,7 +1978,7 @@
         "advanced": []
       },
       "post": {
-        "runId": "run-b3-39085649-bcd3-4980-a6e6-e75d0e5a17a9-setupkill-3",
+        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-setupkill-3",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -2006,7 +2006,7 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 17348
+      "durationMs": 17566
     }
   ]
 }

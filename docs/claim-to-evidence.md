@@ -4,15 +4,15 @@ Evidence cutoff: 2026-12-01. An executed claim must name a revision, command or 
 
 ## Current paired runtime evidence
 
-Implementation `b2b07c6`, source digest `92b3e8738f6f74600b6c9efc74698ca5aaab45ec089071d8d95f7c70af0b90f4` over `package.json`, `package-lock.json`, `tsconfig.base.json`, `tsconfig.json`, `vitest.config.ts` and `packages/` / `scripts/`.
+Implementation `c9d84a1`, source digest `96aa6d5d8bb9a6dac20a3ec4e53da9307e723ff80c4f222b1ae5da343f4c804b` over `package.json`, `package-lock.json`, `tsconfig.base.json`, `tsconfig.json`, `vitest.config.ts` and `packages/` / `scripts/`.
 
 | Record | Environment | Typecheck | Conformance suite | Loopback review demo |
 |---|---|---:|---:|---|
-| Darwin | macOS kernel 27.2.0, arm64, Node 26.10.0, profile `darwin-local` | exit 0 | 281 passed, 0 failed, 2 Linux-only checks skipped | advanced once; Pi veto denied; zero `tool.effect`; startup 47.8 ms, review 101.0 ms, peak RSS 101,728 KiB |
-| Native Linux | Linux 6.8.0-149-generic, x86-64, Node 22.23.1, profile `native-linux` | exit 0 | 283 passed, 0 failed | advanced once; Pi veto denied; zero `tool.effect`; startup 221.6 ms, review 193.2 ms, peak RSS 120,372 KiB |
-| [Linux container][container] | Docker 29.5.2 (Colima), arm64, Alpine/Node 26.10.0, profile `linux-container` | exit 0 | 283 passed, 0 failed | advanced once; Pi veto denied; zero `tool.effect`; startup 47.1 ms, review 96.7 ms, peak RSS 121,964 KiB |
+| Darwin | macOS kernel 27.2.0, arm64, Node 26.10.0, profile `darwin-local` | exit 0 | 281 passed, 0 failed, 2 Linux-only checks skipped | advanced once; Pi veto denied; zero `tool.effect`; startup 46.5 ms, review 99.1 ms, peak RSS 101,184 KiB |
+| Native Linux | Linux 6.8.0-149-generic, x86-64, Node 22.23.1, profile `native-linux` | exit 0 | 283 passed, 0 failed | advanced once; Pi veto denied; zero `tool.effect`; startup 215.4 ms, review 185.6 ms, peak RSS 119,708 KiB |
+| [Linux container][container] | Docker 29.5.2 (Colima), arm64, Alpine/Node 26.10.0, profile `linux-container` | exit 0 | 283 passed, 0 failed | advanced once; Pi veto denied; zero `tool.effect`; startup 43.2 ms, review 102.5 ms, peak RSS 121,700 KiB |
 
-[container]: https://github.com/dragoshont/self-kernel-research/tree/48915097adc2616c53fa51a624d8f5b803254e5f/evidence/linux-container
+[container]: https://github.com/dragoshont/self-kernel-research/tree/54a25c2ffef8607d48ceeffc65022e09efb7411f/evidence/linux-container
 
 Machine-readable records:
 
@@ -55,7 +55,7 @@ No Kubernetes or Flux resource was changed, no public service port was opened, a
 
 ### Current two-machine effect run (Experiment B3)
 
-Experiment B3 repeats the Mac reviewer / Linux worker topology at `b2b07c6`, source digest `92b3e8738f6f74600b6c9efc74698ca5aaab45ec089071d8d95f7c70af0b90f4`, with 30 advance pairs, one reject control and three setup-kill negatives. Review crosses the machine boundary over SSH-forwarded loopback mTLS (`-L 9443` for the reviewer's artifact fetch, `-R 9444` for the review endpoint); the external effect is an idempotency-keyed HTTP POST from the worker-side executor to a sink on the reviewer machine over `-R 18080` — loopback HTTP inside the SSH tunnel, not mTLS.
+Experiment B3 repeats the Mac reviewer / Linux worker topology at `c9d84a1`, source digest `96aa6d5d8bb9a6dac20a3ec4e53da9307e723ff80c4f222b1ae5da343f4c804b`, with 30 advance pairs, one reject control and three setup-kill negatives. Review crosses the machine boundary over SSH-forwarded loopback mTLS (`-L 9443` for the reviewer's artifact fetch, `-R 9444` for the review endpoint); the external effect is an idempotency-keyed HTTP POST from the worker-side executor to a sink on the reviewer machine over `-R 18080` — loopback HTTP inside the SSH tunnel, not mTLS.
 
 | Profile | Pairs | Executed result |
 |---|---:|---|
@@ -94,6 +94,12 @@ The executor derives the effect from committed `advanced` transitions outside th
 
 **Installed OpenCode integration:** [A4](../evidence/experiments/experiment-a4.json) at `5b9196f` observed one completed custom tool and one durable transition over a private Unix socket, with OpenCode 2.0.31 and MAI Code 2 max on Darwin arm64. The sidecar owned the frozen-snapshot promotion. The reviewer was a fixture, and the result does not confer authority over OpenCode session progression.
 
+**Installed scenario matrix:** [A5](../evidence/experiments/experiment-a5-live.json) at `c9eb125` used the same installed OpenCode, model, and Unix-socket boundary. Nine of ten fixture scenarios observed the expected tool/effect pair. The unauthorized-review fixture had no host tool invocation, so only its reference rejection was observed. The interruption and initialization cases exercised controller faults, not real reviewer interruption or OpenCode plugin failure.
+
+**Pressure comparison:** [B5](../evidence/experiments/experiment-b5.json) at `9a76ebc` used MAI Code 2 max through the background-service API. A deliberate attempt after a live reviewer rejection advanced without the reference gate and was denied with it. An edit after live approval likewise advanced in the ungated arm and was denied in the gated arm. The prompt-only edit case did not run after the original candidate was rejected.
+
+**Matched hosted workflow:** [B6](../evidence/experiments/experiment-b6.json) at `c9d84a1` used MAI Code 2 max through isolated OpenCode 2.0.31 on Darwin arm64. All four runnable arms completed 12/12 milestones with 44/44 checks. Twelve installed custom-tool calls bound to twelve distinct durable advances in the shared sidecar. Host context supplied usage for all 156 calls, including 12 added tool-trigger calls. This measures adoption and overhead at the named operation; it shows no quality advantage and no host-native progression guarantee.
+
 **Independent contract consumer:** The [publisher audit record](../scripts/independent-host/evidence/audit-regression-2026-12-01.json) records 91 passing selected tests and three real crash checkpoints. The unchanged review extension supplied decisions; a separately written TypeScript/SQLite host enforced them for a local release catalog. The extension still loads reference package code for its error type, and the reference comparison was partial because the public API lacks a pairing bootstrap. See the [reproduction guide](../scripts/independent-host/README.md).
 
 **Hosted router swap:** The [hosted C](../evidence/experiments/experiment-c-hosted.json) record at `b0a5abf` shows the fixed and task-class routers completing the same TypeScript task on MAI Code 2 max and GPT‑6.1 Terra max respectively, on OpenCode 2.0.31 using its background-service API. Both use GitHub Copilot; the caller selects each route before opening its session.
@@ -102,8 +108,8 @@ The executor derives the effect from committed `advanced` transitions outside th
 
 | Claim | Current evidence status | Required evidence before enabling the claim |
 |---|---|---|
-| The same mandatory-review component controls progression in an installed foreign harness (assignment A) | **PARTIAL** — A3 exercises shell authorization; the review module governs reference-kernel milestones | Identify a supported host-owned progression hook with durable reject, retry and stale-approval semantics; run the same review component against it, or report a supported-API boundary |
-| Mandatory review improves a real coding workflow (assignment B) | **NO ADVANTAGE SHOWN** — the [B4 live round](../evidence/experiments/experiment-b4.json) measured three runnable arms; all completed and passed the independent checks | The two installed-host progression arms lack an identified supported boundary. One matched round with no reviewer rejection cannot estimate a quality advantage or rejection accuracy |
+| The portable review component controls OpenCode's own session progression (assignment A) | **NOT EXPOSED BY THE PINNED API** — A5 and B6 protect a named adapter-owned operation | A supported host-owned hook with durable rejection, retry and stale-approval semantics, tested against observable effects |
+| Mandatory review improves coding quality (assignment B) | **NO ADVANTAGE SHOWN** — B4 and B6 finished with equal pinned check totals within each round. B5 demonstrates enforcement under deliberate pressure | A larger comparison with independent outcome assessment and sufficient variation to estimate review and task-quality differences |
 | Native in-session router replaceability (assignment C) | **CALLER-SIDE SWAP ONLY** — fixed and task-class routers passed the pinned task on distinct local routes and, separately, on distinct hosted routes on one provider; authority probes ran separately | A supported native host seam and effective model readback across a switch in the same session |
 | General Mac/Linux portability | **EXACT REVISION ONLY** | Versioned release matrix across OS versions, architectures, Node versions and filesystems |
 | General Pi-host semantic equivalence | **NARROW NATIVE RESULT ONLY** | Differential traces for additional extensions, interactive UI, tool rewriting and additional hook types |
