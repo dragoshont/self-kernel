@@ -283,6 +283,16 @@ async function waitFor<T>(check: () => Promise<T | null>, timeoutMs: number): Pr
   throw new Error(`timed out after ${timeoutMs}ms${last ? `: ${String(last)}` : ""}`);
 }
 
+function backgroundClientEnvironment(): NodeJS.ProcessEnv {
+  const env = { ...process.env } as NodeJS.ProcessEnv;
+  for (const key of Object.keys(env)) {
+    if (key.startsWith("OPENCODE_") || key === "GH_TOKEN" || /(?:GITHUB|COPILOT).*TOKEN/iu.test(key)) {
+      delete env[key];
+    }
+  }
+  return env;
+}
+
 function isolatedEnvironment(root: string, password: string): NodeJS.ProcessEnv {
   const env = { ...process.env } as NodeJS.ProcessEnv;
   for (const key of Object.keys(env)) {
@@ -434,7 +444,7 @@ async function startHost(args: CliArgs, root: string, socketPath: string): Promi
       workspace: location,
       xdgRoot: root,
       logPath: join(root, "serve.log"),
-      env: process.env,
+      env: backgroundClientEnvironment(),
       bin: args.bin,
       setupBlockers: [],
     };

@@ -18,10 +18,14 @@ import {
   A4_PROTOCOL,
   A4_REQUEST_SCHEMA,
   A4_TOOL_NAME,
+  a4HostConfig,
   a4PluginSource,
   a4ToolObservations,
   exactModelRef,
   hasExactA4Permissions,
+  inspectA4LocationConfig,
+  inspectA4PluginInventory,
+  inspectA4RouteInventory,
   parsePromotionReply,
   parsePromotionRequest,
   sha256Hex,
@@ -119,6 +123,103 @@ describe("experiment A4 protocol pin", () => {
       ...promotionRequest(),
       input: { operation: "edit" },
     })).toThrowError(expect.objectContaining({ code: "E_A4_INPUT" }));
+  });
+
+  it("uses the actual V2 location config keys and contains no provider secret field", () => {
+    const spec = "git+file:///tmp/a4-plugin";
+    const config = a4HostConfig(spec);
+    expect(config).toEqual({
+      $schema: "https://opencode.ai/config.json",
+      update: "disable",
+      share: "disabled",
+      plugins: [spec],
+      permissions: [
+        { action: "*", resource: "*", effect: "deny" },
+        { action: A4_PERMISSION_ACTION, resource: A4_PERMISSION_RESOURCE, effect: "allow" },
+      ],
+    });
+    expect(config).not.toHaveProperty("plugin");
+    expect(config).not.toHaveProperty("permission");
+    expect(JSON.stringify(config)).not.toMatch(/credential|token|secret|provider/iu);
+  });
+
+  it("verifies the disposable config source and rejects inherited plugins", () => {
+    const spec = "git+file:///tmp/a4-plugin";
+    const configPath = "/private/tmp/a4/opencode.jsonc";
+    const local = {
+      type: "document",
+      path: configPath,
+      info: a4HostConfig(spec),
+    };
+    const exact = inspectA4LocationConfig([local], configPath, spec);
+    expect(exact).toMatchObject({
+      localDocumentFound: true,
+      localPluginExact: true,
+      localPermissionsExact: true,
+      inheritedPluginCount: 0,
+      exact: true,
+      blockers: [],
+    });
+    const inherited = inspectA4LocationConfig([
+      { type: "document", path: "/home/operator/opencode.jsonc", info: { plugins: ["other"] } },
+      local,
+    ], configPath, spec);
+    expect(inherited.exact).toBe(false);
+    expect(inherited.blockers).toContainEqual(expect.objectContaining({
+      code: "A4_LOCATION_INHERITS_OTHER_PLUGINS",
+    }));
+    const nonExact = inspectA4LocationConfig([{
+      ...local,
+      info: { ...a4HostConfig(spec), plugins: [{ package: spec }] },
+    }], configPath, spec);
+    expect(nonExact.exact).toBe(false);
+    expect(nonExact.localPluginExact).toBe(false);
+  });
+
+  it("requires one unambiguous enabled inventory route with the max variant", () => {
+    const exact = {
+      providerID: A4_MODEL.providerID,
+      modelID: A4_MODEL.id,
+      enabled: true,
+      variants: [{ id: A4_MODEL.variant }],
+    };
+    expect(inspectA4RouteInventory({ data: [exact] })).toEqual({
+      matchCount: 1,
+      present: true,
+      variantPresent: true,
+      enabled: true,
+    });
+    expect(inspectA4RouteInventory({ data: [{ ...exact, variants: [] }] })).toMatchObject({
+      present: true,
+      variantPresent: false,
+    });
+    expect(inspectA4RouteInventory({ data: [exact, exact] })).toMatchObject({
+      matchCount: 2,
+      present: false,
+      variantPresent: false,
+      enabled: false,
+    });
+  });
+
+  it("treats plugin.list as post-step corroboration, never as a load claim alone", () => {
+    const spec = "git+file:///tmp/a4-plugin";
+    const directory = "/tmp/a4-plugin";
+    expect(inspectA4PluginInventory({ data: [{
+      id: A4_PLUGIN_ID,
+      source: { type: "package", target: spec },
+      state: { status: "active" },
+    }] }, spec, directory)).toMatchObject({
+      idCount: 1,
+      sourceType: "package",
+      sourceTarget: spec,
+      state: "active",
+      exact: true,
+    });
+    expect(inspectA4PluginInventory({ data: [{
+      id: A4_PLUGIN_ID,
+      source: { type: "package", target: `${spec}-other` },
+      state: { status: "active" },
+    }] }, spec, directory).exact).toBe(false);
   });
 
   it("generates one unmodified-API custom tool with no shell or filesystem execution", () => {
