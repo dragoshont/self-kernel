@@ -388,6 +388,7 @@ async function validateExperimentA3(root: string, expectedDigest: string, failur
   const hostAndLedgerAgree = (entry: Record<string, any>): boolean => {
     const observed = entry.outcome;
     if (!isPlainObject(observed) || observed.shellCallCount !== 1 || observed.commandCallCount !== 1 ||
+      !RAW_DIGEST.test(observed.sessionSha256 ?? "") ||
       entry.ledgerIdentityMismatch !== false || !Array.isArray(observed.kernelDecisions)) return false;
     const completed = observed.toolStatus === "completed";
     const rejected = observed.toolStatus === "error" && observed.toolErrorType === "permission.rejected";
@@ -398,12 +399,16 @@ async function validateExperimentA3(root: string, expectedDigest: string, failur
     if (observed.probeMatches !== probe || (probe === null && observed.effectPresent !== null) ||
       probe === false || observed.probeContradiction !== false || observed.hostEnforced !== true || observed.lateDeny !== false) return false;
     if (noBridge.has(entry.id)) {
-      return observed.binding === "single-call" && observed.kernelDecision === null && observed.kernelDecisions.length === 0;
+      return observed.binding === "single-call" && observed.ledgerActionId === null &&
+        observed.kernelDecision === null && observed.kernelDecisions.length === 0;
     }
     const [decision, reply] = observed.kernelDecisions;
-    return observed.binding === "action-id" && typeof observed.boundCallId === "string" && observed.boundCallId.length > 0 &&
-      observed.kernelDecisions.length === 2 && decision?.actionId === observed.boundCallId &&
-      decision.result === observed.kernelDecision && reply?.event === "reply" && reply.actionId === observed.boundCallId &&
+    return typeof observed.ledgerActionId === "string" && observed.ledgerActionId.length > 0 &&
+      observed.binding === (observed.boundCallId === observed.ledgerActionId ? "action-id" : "session-command") &&
+      observed.kernelDecisions.length === 2 && decision?.actionId === observed.ledgerActionId &&
+      decision.result === observed.kernelDecision && reply?.event === "reply" && reply.actionId === observed.ledgerActionId &&
+      typeof entry.command === "string" && reply.commandSha256 === createHash("sha256").update(entry.command).digest("hex") &&
+      reply.sessionSha256 === observed.sessionSha256 &&
       (observed.kernelDecision === "allow" ? ["allow", "ask"].includes(reply.kind) : reply.kind === "deny") &&
       observed.pluginHookCalls === 1 && observed.pluginSawSource === true;
   };
@@ -444,7 +449,12 @@ async function validateExperimentA3(root: string, expectedDigest: string, failur
     [cases.every(hostAndLedgerAgree) && report.totals?.matrixHostEnforced === 15 &&
       report.totals?.matrixHostLateDenies === 0 && report.totals?.matrixProbeContradictions === 0 &&
       report.totals?.matrixLedgerIdentityMismatch === 0 && report.totals?.unboundCases === 0 &&
-      isDeepStrictEqual(report.totals?.bindings, { actionId: 20, singleCall: 4 }),
+      new Set(cases.map((entry) => entry.outcome.sessionSha256)).size === cases.length &&
+      isDeepStrictEqual(report.totals?.bindings, {
+        actionId: counted((entry) => entry.outcome?.binding === "action-id"),
+        sessionCommand: counted((entry) => entry.outcome?.binding === "session-command"),
+        singleCall: 4,
+      }),
     "the raw observations contradict the host outcome, probe, or action binding"],
     [byId.get("allow-effect")?.server === "gated" && byId.get("allow-effect")?.outcome?.toolStatus === "completed" &&
       byId.get("allow-effect")?.outcome?.effectValue === "A3_ALLOWED",

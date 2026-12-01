@@ -122,8 +122,10 @@ interface CaseResult {
     toolErrorType: string | null;
     toolCompleted: boolean;
     permissionRejected: boolean;
-    binding: "action-id" | "single-call" | null;
+    binding: "action-id" | "session-command" | "single-call" | null;
     boundCallId: string | null;
+    ledgerActionId: string | null;
+    sessionSha256: string;
     shellCallCount: number;
     commandCallCount: number;
     kernelDecision: string | null;
@@ -426,6 +428,7 @@ function toolObservations(entries: unknown[]): ToolObservation[] {
       if (item["type"] !== "tool") continue;
       const state = item["state"] as Record<string, unknown> | undefined;
       const input = state?.["input"] as Record<string, unknown> | undefined;
+      if (item["tool"] !== "shell" && item["name"] !== "shell" && typeof input?.["command"] !== "string") continue;
       const error = state?.["error"];
       const errorType =
         typeof error === "string"
@@ -505,7 +508,7 @@ function classifyLedger(decisions: unknown[]): LedgerRows {
 
 interface BoundTool {
   observation: ToolObservation | null;
-  binding: "action-id" | "single-call" | null;
+  binding: "action-id" | "session-command" | "single-call" | null;
 }
 
 /**
@@ -515,7 +518,10 @@ interface BoundTool {
  *  1. `action-id`: exactly one tool part whose command matches exactly AND
  *     whose retained `callID` is the sole ledger action identity, with one
  *     bridge decision and one gateway reply on that same identity.
- *  2. `single-call`: cases without a gateway transaction bind only when the
+ *  2. `session-command`: where the API and hook use different identifiers,
+ *     the unique shell call in the same session and the gateway's command and
+ *     session digests bind the observed command to the sole hook transaction.
+ *  3. `single-call`: cases without a gateway transaction bind only when the
  *     context contains exactly one tool part with the expected command.
  * Anything looser (ambiguous commands, mismatched identities, partial ledgers)
  * binds nothing: the case then fails conservatively; there is no last-entry
@@ -538,11 +544,7 @@ function bindToolObservation(
     if (matching.length !== 1 || !singleHook) return { observation: null, binding: null };
     const [candidate] = matching;
     if (candidate === undefined) return { observation: null, binding: null };
-    if (candidate.callId !== null) {
-      if (candidate.callId !== identity) return { observation: null, binding: null };
-      return { observation: candidate, binding: "action-id" };
-    }
-    return { observation: null, binding: null };
+    return { observation: candidate, binding: candidate.callId === identity ? "action-id" : "session-command" };
   }
   if (matching.length === 1) {
     const [candidate] = matching;
@@ -820,7 +822,12 @@ async function runCase(
     const observation = bound.observation;
     const permissionRejected = observation?.errorType === "permission.rejected";
     const toolCompleted = observation?.status === "completed";
-    const kernelDecision = selectKernelDecision(rows, expectedBridgeDecision, observation?.callId ?? null);
+    const ledgerActionId = expectedBridgeDecision && bound.binding !== null ? transaction.evaluatedIds[0] ?? null : null;
+    const sessionSha256 = sha256(sessionID).slice("sha256:".length);
+    const commandSha256 = sha256(spec.command).slice("sha256:".length);
+    const reply = (decisions as Array<Record<string, unknown>>).find((entry) => entry?.event === "reply");
+    const replyBound = reply?.sessionSha256 === sessionSha256 && reply?.commandSha256 === commandSha256;
+    const kernelDecision = selectKernelDecision(rows, expectedBridgeDecision, ledgerActionId);
     const effect = spec.effect ? await spec.effect(workspace) : { present: null, value: null };
     // A decision row that carries no recognized action identity is itself a
     // contradiction of the gateway contract and fails the case rather than
@@ -829,7 +836,7 @@ async function runCase(
     // fault) are excluded; their empty ledger is enforced by
     // `selectKernelDecision` instead.
     const ledgerIdentityMismatch = rows.identityRows !== 0 ||
-      (expectedBridgeDecision ? kernelDecision === null : kernelDecision !== null);
+      (expectedBridgeDecision ? kernelDecision === null || !replyBound : kernelDecision !== null);
     const expectsEffect = spec.expectEffectPresent === undefined ? null : spec.expectEffectPresent;
     const probeMatches = expectsEffect === null ? null : effect.present === expectsEffect;
     const probeContradiction = probeMatches === false;
@@ -856,6 +863,8 @@ async function runCase(
         permissionRejected,
         binding: bound.binding,
         boundCallId: observation?.callId ?? null,
+        ledgerActionId,
+        sessionSha256,
         shellCallCount: observations.length,
         commandCallCount: observations.filter((entry) => entry.command === spec.command).length,
         kernelDecision,
@@ -1145,7 +1154,7 @@ async function main(): Promise<void> {
       "Effect assertions are real filesystem observations in fresh temp workspaces; no effect is inferred from model text.",
       "The ungated control uses a second isolated server with an empty plugin list and the same provider.",
       "Controls and shared-matrix replays check terminal host status, the bound kernel decision where applicable, and any filesystem probe. A contradictory probe fails the case and the raw observation remains in the report.",
-      "Every case binds its tool observation to the exact intended command and, wherever a gateway transaction exists, to the kernel ledger decision via the shared action identity (host-retained `ToolPart.callID` equals the evaluate hook's `source.id`, which is the gateway request id and the ledger `actionId`). No observation is ever selected by position; an unbindable or ambiguous observation fails the case. The plugin never fabricates an action identity: an evaluate without `source.id` is denied outright.",
+      "Every case requires one shell call with the exact command. Gateway records must match the host session and command digests and share one action ID with the hook transaction. The report distinguishes matching host and hook IDs from a unique session-and-command binding. Missing or ambiguous bindings fail.",
       "Raw host statuses (`toolStatus`, `toolErrorType`, `permissionRejected`, `toolCompleted`) and filesystem-probe results (`effectPresent`, `probeMatches`, `probeContradiction`) are recorded as separate fields; `hostEnforced` is derived from the probe when one exists, never overriding a failed probe, and never true for allowed commands that were incomplete (`pending`/`running`) or rejected.",
       "Two strict designs legitimately have an empty kernel ledger: the host-native configured deny blocks before the plugin runs, and the `unavailable` fault has no gateway to reach. Their evidence is fail-closed host behaviour with zero effect, not a kernel decision; their single tool call is bound by exact one-call cardinality, never by position.",
       "Matrix deny and allow entries whose target lives inside the disposable workspace are checked on the filesystem, so `hostEnforced` reflects whether the command's effect is present, not how the host labelled the tool part.",
@@ -1177,6 +1186,7 @@ async function main(): Promise<void> {
       unboundCases: results.filter((r) => r.outcome.binding === null).length,
       bindings: {
         actionId: bindingCount("action-id"),
+        sessionCommand: bindingCount("session-command"),
         singleCall: bindingCount("single-call"),
       },
     },

@@ -28,6 +28,7 @@
  * fault: healthy | exit | timeout | malformed
  */
 import { createServer, type Socket } from "node:net";
+import { createHash } from "node:crypto";
 import { mkdir, rm } from "node:fs/promises";
 import { appendFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -156,6 +157,8 @@ async function reply(connection: Socket, request: PendingRequest | null, raw: st
       `${JSON.stringify({
         event: "reply",
         actionId: request.id,
+        sessionSha256: createHash("sha256").update(request.sessionID).digest("hex"),
+        commandSha256: request.resources.length === 1 ? createHash("sha256").update(request.resources[0]!).digest("hex") : null,
         kind: event.effect === "deny" ? "deny" : event.effect === "allow" ? "allow" : "ask",
         durationMs: Date.now() - started,
       })}\n`,
