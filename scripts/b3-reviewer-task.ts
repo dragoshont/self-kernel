@@ -46,6 +46,7 @@ if (existsSync(dbPath)) {
   const db = new DatabaseSync(dbPath, { readOnly: true });
   let rows: Record<string, SQLOutputValue>[];
   try {
+    db.exec("PRAGMA busy_timeout = 3000");
     rows = db
       .prepare(
         `SELECT task_id, request_json, state, result_json

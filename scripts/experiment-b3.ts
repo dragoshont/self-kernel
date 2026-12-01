@@ -168,7 +168,7 @@ interface PairRecord {
   profile: "normal" | "after-advance" | "pending" | "reject-control" | "setup-kill";
   workerExitCode: number | null;
   workerTimedOut: boolean;
-  evidencePresent: boolean;
+  evidencePresent: boolean | null;
   reviewerDecision: ReviewerDecisionView | null;
   preResume: StateView | null;
   preKill?: StateView;
@@ -312,12 +312,16 @@ async function killWorker(runId: string): Promise<{ killed: number[] }> {
     `cd ${remoteRepo} && ./node_modules/.bin/tsx scripts/b3-kill.ts ${shellQuote(runId)} SIGKILL 2>/dev/null`,
     60_000,
   );
-  const last = result.stdout.trim().split("\n").filter(Boolean).pop() ?? "{}";
-  return JSON.parse(last) as { killed: number[] };
+  if (result.code !== 0) throw new Error("worker stop helper failed");
+  const parsed = JSON.parse(result.stdout) as { killed?: unknown };
+  if (!Array.isArray(parsed.killed) || !parsed.killed.every(Number.isSafeInteger)) {
+    throw new Error("worker stop helper returned invalid data");
+  }
+  return { killed: parsed.killed };
 }
 
 function executorCommand(runId: string, crashAt: "none" | "after-sink"): string {
-  return `cd ${remoteRepo} && ./node_modules/.bin/tsx scripts/b3-outbox.ts --worker-state ${remoteState} --markers ${remoteMarkers} --sink ${sinkUrl} --run ${shellQuote(runId)} --crash-at ${crashAt} 2>/dev/null`;
+  return `cd ${remoteRepo} && ./node_modules/.bin/tsx scripts/b3-outbox.ts --worker-state ${remoteState} --markers ${remoteMarkers} --sink ${sinkUrl} --run ${shellQuote(runId)} --crash-at ${crashAt}`;
 }
 
 async function runExecutor(runId: string, crashAt: "none" | "after-sink"): Promise<ExecutorView> {
@@ -441,37 +445,9 @@ async function stopReviewer(): Promise<void> {
   await new Promise((r) => setTimeout(r, 300));
 }
 
-// --- main ---------------------------------------------------------------------
-
-async function main(): Promise<void> {
-  if (!existsSync(workerCert)) {
-    throw new Error("the worker certificate is missing under ~/.self-kernel-b3/exchanged");
-  }
-  if (!existsSync(localTsx)) {
-    throw new Error("node_modules/.bin/tsx is missing; run npm ci and npm run build first");
-  }
-  if (!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,80}$/u.test(runPrefix)) throw new Error("invalid B3 run prefix");
-  const digest = await sourceDigest(repoRoot);
-  const revision = await execFileAsync("git", ["-C", repoRoot, "rev-parse", "HEAD"])
-    .then(({ stdout }) => stdout.trim());
-  const workerDigestBefore = await readWorkerDigest();
-  if (workerDigestBefore !== digest) throw new Error("worker source digest does not match the reviewer checkout");
-  const remoteNode = await sshRun("node --version", 30_000);
-  const remoteKernel = await sshRun("uname -srm", 30_000);
-  const sinkHealth = await sshRun("curl -s --max-time 3 http://127.0.0.1:18080/health", 30_000);
-  if (sinkHealth.code !== 0 || !sinkHealth.stdout.includes('"ok":true')) {
-    throw new Error("effect sink is not reachable from the worker through the SSH tunnel");
-  }
-  const reviewerSourceSha = await readFile(join(repoRoot, "scripts/two-machine/reviewer.sh")).then((b) => createHash("sha256").update(b).digest("hex"));
-
-  const results: PairRecord[] = [];
-  const advanceIds = Array.from({ length: args.normal + args.afterAdvance + args.pending }, (_, i) => `${runPrefix}-${i + 1}`);
-  const rejectId = `${runPrefix}-reject`;
-  const setupKillIds = Array.from({ length: args.setupKill }, (_, i) => `${runPrefix}-setupkill-${i + 1}`);
-  await reserveRuns([...advanceIds, rejectId, ...setupKillIds]);
+async function collectPairs(results: PairRecord[], advanceIds: string[], rejectId: string, setupKillIds: string[]): Promise<void> {
   let counter = 0;
   const nextRun = (): string => advanceIds[counter++]!;
-
   // Normal pairs: reviewer fast, executor crash + recovery.
   await startReviewer(0);
   try {
@@ -522,9 +498,6 @@ async function main(): Promise<void> {
       const failures: string[] = [];
       const worker = await runWorkerBlocking(runId, { crashAfterAdvance: true });
       if (worker.code !== 137) failures.push(`worker-exit-${String(worker.code)}`);
-      const evidencePresent = await sshRun(`test -f ${remoteState}/evidence.json && stat -c %Y ${remoteState}/evidence.json || echo no`, 30_000)
-        .then((r) => r.stdout.trim() !== "no")
-        .catch(() => false);
       const post = await readRemoteState(runId);
       if (advancedCount(post) !== 1) failures.push(`advanced-${advancedCount(post)}`);
       const crash = await runExecutor(runId, "after-sink");
@@ -541,7 +514,7 @@ async function main(): Promise<void> {
         profile: "after-advance",
         workerExitCode: worker.code,
         workerTimedOut: worker.timedOut,
-        evidencePresent,
+        evidencePresent: null,
         reviewerDecision: null,
         preResume: null,
         post,
@@ -592,7 +565,7 @@ async function main(): Promise<void> {
         profile: "pending",
         workerExitCode: resumed.code,
         workerTimedOut: resumed.timedOut,
-        evidencePresent: true,
+        evidencePresent: null,
         reviewerDecision: null,
         preResume,
         post,
@@ -634,7 +607,7 @@ async function main(): Promise<void> {
       profile: "reject-control",
       workerExitCode: worker.code,
       workerTimedOut: worker.timedOut,
-      evidencePresent: false,
+      evidencePresent: null,
       reviewerDecision: null,
       preResume: null,
       post,
@@ -657,7 +630,7 @@ async function main(): Promise<void> {
   // A kill before the snapshot fetch yields `artifact_unavailable`; a kill
   // between the snapshot and a per-evidence fetch yields `evidence_unavailable`.
   const fetchFailureCodes = ["artifact_unavailable", "evidence_unavailable"];
-  const setupKillDelayMs = 6_000;
+  const setupKillDelayMs = 15_000;
   await startReviewer(setupKillDelayMs);
   try {
     for (let i = 0; i < args.setupKill; i += 1) {
@@ -706,7 +679,7 @@ async function main(): Promise<void> {
         profile: "setup-kill",
         workerExitCode: null,
         workerTimedOut: false,
-        evidencePresent: false,
+        evidencePresent: null,
         reviewerDecision: decision,
         preResume: null,
         preKill: observed,
@@ -723,10 +696,40 @@ async function main(): Promise<void> {
   } finally {
     await stopReviewer();
   }
+}
 
-  const workerDigestAfter = await readWorkerDigest();
-  if (workerDigestAfter !== digest || await sourceDigest(repoRoot) !== digest) {
-    throw new Error("source changed during the two-machine recording");
+async function main(): Promise<void> {
+  if (!existsSync(workerCert)) throw new Error("the exchanged worker certificate is missing");
+  if (!existsSync(localTsx)) throw new Error("tsx is missing; run npm ci and npm run build first");
+  if (!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,80}$/u.test(runPrefix)) throw new Error("invalid B3 run prefix");
+  const digest = await sourceDigest(repoRoot);
+  const revision = await execFileAsync("git", ["-C", repoRoot, "rev-parse", "HEAD"]).then(({ stdout }) => stdout.trim());
+  const workerDigestBefore = await readWorkerDigest();
+  if (workerDigestBefore !== digest) throw new Error("worker source digest does not match the reviewer checkout");
+  const remoteNode = await sshRun("node --version", 30_000);
+  const remoteKernel = await sshRun("uname -srm", 30_000);
+  const sinkHealth = await sshRun("curl -s --max-time 3 http://127.0.0.1:18080/health", 30_000);
+  if (sinkHealth.code !== 0 || !sinkHealth.stdout.includes('"ok":true')) {
+    throw new Error("effect sink is not reachable from the worker through the SSH tunnel");
+  }
+  const reviewerSource = await readFile(join(repoRoot, "scripts/two-machine/reviewer.sh"));
+  const reviewerSourceSha = createHash("sha256").update(reviewerSource).digest("hex");
+  const results: PairRecord[] = [];
+  const advanceIds = Array.from({ length: args.normal + args.afterAdvance + args.pending }, (_, i) => `${runPrefix}-${i + 1}`);
+  const rejectId = `${runPrefix}-reject`;
+  const setupKillIds = Array.from({ length: args.setupKill }, (_, i) => `${runPrefix}-setupkill-${i + 1}`);
+  await reserveRuns([...advanceIds, rejectId, ...setupKillIds]);
+  let recordingAborted = false;
+  await collectPairs(results, advanceIds, rejectId, setupKillIds).catch(async () => {
+    recordingAborted = true;
+    await stopReviewer();
+    console.error(`B3 recording stopped after ${results.length} completed pairs.`);
+  });
+  const workerDigestAfter = await readWorkerDigest().catch(() => null);
+  const localDigestAfter = await sourceDigest(repoRoot).catch(() => null);
+  if (workerDigestAfter !== digest || localDigestAfter !== digest) {
+    recordingAborted = true;
+    console.error("The final source measurement was unavailable or differed from the initial digest.");
   }
   const advancePairs = results.filter(
     (r) => r.profile !== "reject-control" && r.profile !== "setup-kill",
@@ -738,7 +741,8 @@ async function main(): Promise<void> {
     title: "Two-machine gated advance and fixture effects over SSH-forwarded loopback",
     recordedAt: new Date().toISOString(),
     startedAt,
-    source: { digest, revision, workerDigestBefore, workerDigestAfter },
+    recordingAborted,
+    source: { digest, revision, workerDigestBefore, workerDigestAfter, localDigestAfter },
     environment: {
       orchestrator: { node: process.version, platform: platform(), arch: arch() },
       workerHost: {
@@ -789,7 +793,7 @@ async function main(): Promise<void> {
   if (!args.keep) {
     await rm(join(localState, "reviewer-run.log"), { force: true });
   }
-  if (passed !== results.length) process.exitCode = 1;
+  if (recordingAborted || passed !== results.length) process.exitCode = 1;
 }
 
 await main();

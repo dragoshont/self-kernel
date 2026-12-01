@@ -138,6 +138,7 @@ interface CaseResult {
     kernelDecisions: unknown[];
     pluginSawSource: boolean | null;
     pluginHookCalls: number;
+    preDeniedHookCalls: number;
   };
 }
 
@@ -453,6 +454,7 @@ function toolObservations(entries: unknown[]): ToolObservation[] {
 interface PluginTransaction {
   evaluates: number;
   evaluatesWithIdentity: number;
+  preDenied: number;
   evaluatedIds: string[];
   completedIds: string[];
 }
@@ -787,6 +789,7 @@ async function runCase(
     const transaction: PluginTransaction = {
       evaluates: 0,
       evaluatesWithIdentity: 0,
+      preDenied: 0,
       evaluatedIds: [],
       completedIds: [],
     };
@@ -796,6 +799,7 @@ async function runCase(
     for (const line of pluginLines) {
       if (line["phase"] === "evaluate") {
         transaction.evaluates += 1;
+        if (line["skipped"] === "pre-denied") transaction.preDenied += 1;
         if (line["hasSource"] === true) transaction.evaluatesWithIdentity += 1;
         if (typeof line["sourceId"] === "string") transaction.evaluatedIds.push(line["sourceId"]);
       } else if (line["phase"] === "decision" && typeof line["id"] === "string") {
@@ -847,7 +851,7 @@ async function runCase(
       command: redact(spec.command, root),
       outcome: {
         toolStatus: observation?.status ?? null,
-        toolErrorType: observation?.errorType ?? null,
+        toolErrorType: permissionRejected ? "permission.rejected" : observation?.errorType ? "other" : null,
         toolCompleted,
         permissionRejected,
         binding: bound.binding,
@@ -872,6 +876,7 @@ async function runCase(
           ? transaction.evaluatesWithIdentity === transaction.evaluates
           : null,
         pluginHookCalls: transaction.evaluates,
+        preDeniedHookCalls: transaction.preDenied,
       },
       ledgerIdentityMismatch,
     };
@@ -912,6 +917,7 @@ function verdict(result: CaseResult): boolean {
   // the gateway at all. Those must show an empty ledger, not a fabricated one.
   if (result.group === "configured-deny" || (result.group === "fault" && result.fault === "unavailable")) {
     if (outcome.kernelDecision !== null) return false;
+    if (result.group === "configured-deny" && outcome.pluginHookCalls !== outcome.preDeniedHookCalls) return false;
   } else if (result.group === "fault") {
     if (!faultLike(outcome.kernelDecision)) return false;
   } else if (result.server === "gated" && outcome.kernelDecision !== result.expected) {
@@ -965,6 +971,7 @@ async function main(): Promise<void> {
   const gated = await startServer("gated", root, pluginSpec);
   const ungated = await startServer("ungated", root, null);
   const results: CaseResult[] = [];
+  let recordingAborted = false;
   try {
     const allowEffect: CaseSpec = {
       id: "allow-effect",
@@ -1090,6 +1097,9 @@ async function main(): Promise<void> {
         ),
       );
     }
+  } catch {
+    recordingAborted = true;
+    console.error(`A3 recording stopped after ${results.length} completed cases.`);
   } finally {
     await stopServer(gated);
     await stopServer(ungated);
@@ -1106,6 +1116,7 @@ async function main(): Promise<void> {
     title: "Installed OpenCode CLI: real shell effect gated by a git-loaded plugin and kernel authority",
     recordedAt: new Date().toISOString(),
     startedAt,
+    recordingAborted,
     source: { digest, revision },
     environment: {
       cliVersion: version.replace(/^opencode\s+/i, ""),
@@ -1174,7 +1185,7 @@ async function main(): Promise<void> {
   console.log(`experiment-a3 cases=${results.length} passed=${passed} failed=${results.length - passed} out=${args.outPath}`);
   if (args.keep) console.log(`kept ${root}`);
   else await rm(root, { recursive: true, force: true });
-  if (passed !== results.length) process.exitCode = 1;
+  if (recordingAborted || passed !== results.length) process.exitCode = 1;
 }
 
 await main();

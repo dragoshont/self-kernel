@@ -5,6 +5,7 @@ import { DatabaseSync } from "node:sqlite";
 const [dbPath, runId] = process.argv.slice(2);
 if (!dbPath || !runId) throw new Error("usage: <kernel.db> <runId>");
 const db = new DatabaseSync(dbPath, { readOnly: true });
+db.exec("PRAGMA busy_timeout = 3000");
 const milestones = db
   .prepare("SELECT milestone_id, state, attempt, snapshot_digest FROM milestones WHERE run_id = ?")
   .all(runId) as Array<Record<string, unknown>>;

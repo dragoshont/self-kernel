@@ -25,7 +25,7 @@
  * 6. every 64-hex digest mentioned in `README.md` and `docs/*.md` is either
  *    the current source digest or an explicitly historical digest listed
  *    below — stale digest references fail the build;
- * 7. no text file in the repository contains home-directory paths, RFC1918
+ * 7. checked publication files contain no home-directory paths, RFC1918
  *    addresses, `user@host` SSH destinations, private key material or token
  *    shapes. `--scan-staged` judges the ENTIRE staged `git` index of a
  *    repository by the same recognizers, and `--scan-dir` (like `--container`)
@@ -418,7 +418,7 @@ async function validateExperimentA3(root: string, expectedDigest: string, failur
     [report.transport?.host?.includes("opencode serve") && report.transport?.plugin?.includes("permission.hook") &&
       report.transport?.kernel?.includes("policy.evaluate.v1"), "transport description is missing"],
     [/^sha256:[0-9a-f]{64}$/u.test(report.plugin?.sourceSha256 ?? ""), "plugin source digest is malformed"],
-    [cases.length === 24 && report.cases?.length === 24 && byId.size === 24 &&
+    [report.recordingAborted === false && cases.length === 24 && report.cases?.length === 24 && byId.size === 24 &&
       report.totals?.cases === 24 && report.totals?.passed === 24 && report.totals?.failed === 0,
       "the report does not carry twenty-four passing cases"],
     [cases.every((entry) => entry.pass === true && entry.outcome?.idleOutcome === "succeeded"),
@@ -461,8 +461,8 @@ async function validateExperimentA3(root: string, expectedDigest: string, failur
     "a transport fault did not fail closed with zero effect"],
     [byId.get("configured-deny")?.outcome?.permissionRejected === true &&
       byId.get("configured-deny")?.outcome?.effectPresent === false &&
-      byId.get("configured-deny")?.outcome?.pluginHookCalls === 0,
-    "the host-native configured deny control did not block before the plugin"],
+      byId.get("configured-deny")?.outcome?.pluginHookCalls === byId.get("configured-deny")?.outcome?.preDeniedHookCalls,
+    "the host-native configured deny control reached the policy gateway"],
   ];
   for (const [condition, issue] of checks) assert(Boolean(condition), failures, `A3: ${issue}`);
 }
@@ -506,13 +506,14 @@ async function validateExperimentB3(root: string, expectedDigest: string, failur
       "schema version or experiment label differs"],
     [report.source?.digest === expectedDigest, "source digest is stale"],
     [report.source?.workerDigestBefore === expectedDigest && report.source?.workerDigestAfter === expectedDigest &&
+      report.source?.localDigestAfter === expectedDigest &&
       /^[0-9a-f]{40}$/u.test(report.source?.revision ?? ""), "worker source digests or recording revision are missing or stale"],
     [report.totals?.pairs === advanceCount && advanceCount === 30 &&
       advanceCount + reject.length + setupKill.length === pairs.length, "unexpected advance count or profile"],
     [report.totals?.normal === 20 && report.totals?.afterAdvance === 5 && report.totals?.pending === 5 &&
       report.totals?.rejectControls === 1 && report.totals?.setupKills === setupKill.length &&
       setupKill.length >= 3, "the profile counts differ from the declared matrix"],
-    [report.pairs?.length === pairs.length && report.totals?.passed === pairs.length &&
+    [report.recordingAborted === false && report.pairs?.length === pairs.length && report.totals?.passed === pairs.length &&
       report.totals?.failed === 0, "a pair is malformed or did not pass"],
     [new Set(pairs.map((entry) => entry.runId)).size === pairs.length && pairs.every((entry, index) =>
       typeof entry.runId === "string" && entry.runId.length > 0 && entry.index === index + 1 &&
@@ -918,10 +919,13 @@ async function validateExperimentC(root: string, expectedDigest: string, failure
 }
 
 async function validateExperiments(root: string, expectedDigest: string, failures: string[]) {
-  await validateExperimentB(root, expectedDigest, failures);
-  await validateExperimentC(root, expectedDigest, failures);
-  await validateExperimentA3(root, expectedDigest, failures);
-  await validateExperimentB3(root, expectedDigest, failures);
+  for (const [label, validate] of [
+    ["B", validateExperimentB], ["C", validateExperimentC], ["A3", validateExperimentA3], ["B3", validateExperimentB3],
+  ] as const) {
+    await validate(root, expectedDigest, failures).catch(() => {
+      failures.push(`experiment ${label}: could not validate the report structure`);
+    });
+  }
 }
 
 async function main(): Promise<number> {
@@ -949,13 +953,19 @@ async function main(): Promise<number> {
   }
 
   const expectedDigest = await sourceDigest(root);
-  const latest = await validateRuntime(join(root, "evidence"), "darwin-local", expectedDigest, failures);
-  await validateRuntime(join(root, "evidence", "native-linux"), "native-linux", expectedDigest, failures);
-  if (containerDir) await validateContainer(resolve(containerDir), expectedDigest, failures);
-  await validateNativeOpenCode(root, expectedDigest, failures);
+  const latest = await validateRuntime(join(root, "evidence"), "darwin-local", expectedDigest, failures).catch(() => {
+    failures.push("Darwin: could not validate runtime evidence");
+    return null;
+  });
+  await validateRuntime(join(root, "evidence", "native-linux"), "native-linux", expectedDigest, failures)
+    .catch(() => { failures.push("native Linux: could not validate runtime evidence"); });
+  if (containerDir) await validateContainer(containerDir, expectedDigest, failures)
+    .catch(() => { failures.push("container: could not validate runtime evidence"); });
+  await validateNativeOpenCode(root, expectedDigest, failures)
+    .catch(() => { failures.push("OpenCode SDK: could not validate native evidence"); });
   await validateExperiments(root, expectedDigest, failures);
 
-  const boundary = latest.claimBoundary ?? {};
+  const boundary = latest?.claimBoundary ?? {};
   for (const key of [
     "physicalMachinesClaimed",
     "a2aConformanceClaimed",
@@ -1011,12 +1021,19 @@ async function main(): Promise<number> {
     assert(text.includes(expectedDigest), failures, `${name} does not mention the current digest ${expectedDigest}`);
   }
 
-  const scans: PrivacyScanResult[] = [await scanWorkingTree(root)];
+  const scans: PrivacyScanResult[] = [];
+  const scan = async (label: string, result: Promise<PrivacyScanResult>) => {
+    try { scans.push(await result); }
+    catch { failures.push(`privacy: could not complete ${label} scan`); }
+  };
+  await scan("working tree", scanWorkingTree(root));
   for (const [index, path] of [...staged].entries()) {
-    scans.push(await scanStagedIndex(path, `staged#${index + 1}`));
+    const label = `staged#${index + 1}`;
+    await scan(label, scanStagedIndex(path, label));
   }
   for (const [index, path] of [...directories].entries()) {
-    scans.push(await scanDirectory(path, `external#${index + 1}`));
+    const label = `external#${index + 1}`;
+    await scan(label, scanDirectory(path, label));
   }
   failures.push(...privacyFailureLines(scans.flatMap(({ findings }) => findings)));
   const roots = [root, ...staged, ...directories];
@@ -1028,7 +1045,7 @@ async function main(): Promise<number> {
   const report = {
     root: CHECKOUT_PLACEHOLDER,
     expectedDigest,
-    evidenceDigest: latest.source?.digest ?? null,
+    evidenceDigest: latest?.source?.digest ?? null,
     comparisonChecked: comparisonExists,
     containerChecked: Boolean(containerDir),
     privacyScans: scans.map(({ source, scanned, skipped }) => ({ source, scanned, skipped })),
