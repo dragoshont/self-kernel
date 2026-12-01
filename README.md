@@ -30,7 +30,7 @@ The demo runs two logical kernels on one machine over mutual TLS. Look for `awai
 The current paired [source digest comparison](evidence/platform-comparison.json) uses `76085a7084ddc239e901f6cce3348959aa12eac1487bf681db2ad0643b97d9ba`. See the [conformance matrix](docs/conformance.md) for the scope of each test.
 
 [physical]: https://github.com/dragoshont/self-kernel-research/tree/82c3cf5/evidence/physical-mac-linux/2026-11-29-run2
-[container]: https://github.com/dragoshont/self-kernel-research/tree/747bc2857e290bb484a7aef188daf603d4113ab7/evidence/linux-container
+[container]: https://github.com/dragoshont/self-kernel-research/tree/2efcce614333112a6adbb4a030fec4c3074fc370/evidence/linux-container
 
 ## Contract and scope
 
