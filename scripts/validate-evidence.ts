@@ -413,7 +413,7 @@ async function validateExperimentA3(root: string, expectedDigest: string, failur
     [report.schemaVersion === EXPERIMENT_A3_SCHEMA_VERSION && report.experiment === "A3-installed-cli-bridge",
       "schema version or experiment label differs"],
     [report.source?.digest === expectedDigest, "source digest is stale"],
-    [typeof report.environment?.cliVersion === "string" && report.environment.cliVersion.includes("2.0.31"),
+    [report.environment?.cliVersionPin === "2.0.31" && /^v?2\.0\.31$/u.test(report.environment?.cliVersion ?? ""),
       "the installed CLI version is not the pinned 2.0.31"],
     [report.transport?.host?.includes("opencode serve") && report.transport?.plugin?.includes("permission.hook") &&
       report.transport?.kernel?.includes("policy.evaluate.v1"), "transport description is missing"],

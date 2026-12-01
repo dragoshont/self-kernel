@@ -935,7 +935,8 @@ async function main(): Promise<void> {
   const version = await execFileAsync(process.env["EXPERIMENT_A3_OPENCODE_BIN"] ?? "opencode", ["--version"])
     .then(({ stdout }) => stdout.trim())
     .catch(() => "unavailable");
-  if (version.replace(/^(?:opencode\s+|v)/i, "") !== cliVersionPin) throw new Error("installed CLI does not match the A3 version pin");
+  const cliVersion = version.replace(/^opencode\s+/i, "");
+  if (cliVersion.replace(/^v/i, "") !== cliVersionPin) throw new Error("installed CLI does not match the A3 version pin");
 
   const root = await mkdtemp(join(tmpdir(), "self-kernel-a3-"));
   const gatewayEntry = join(scriptDir, "experiment-a3-gateway.ts");
@@ -1119,7 +1120,7 @@ async function main(): Promise<void> {
     recordingAborted,
     source: { digest, revision },
     environment: {
-      cliVersion: version.replace(/^opencode\s+/i, ""),
+      cliVersion,
       cliVersionPin,
       node: process.version,
       platform: process.platform,
