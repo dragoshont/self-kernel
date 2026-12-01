@@ -18,16 +18,16 @@ The demo runs two logical kernels on one machine over mutual TLS. Look for `awai
 
 | Experiment | Result |
 |---|---|
-| [Darwin arm64](evidence/latest.json) | 139 passed, 2 Linux-only checks skipped; typecheck and loopback demo passed |
-| [Native Linux x86-64](evidence/native-linux/latest.json) | 141 passed; typecheck, loopback demo and simultaneous local/reviewer work passed |
-| [Linux container][container] | 141 passed with Docker 29.5.2 (arm64) and Node 26.10.0; recorded startup, review latency and process resource use |
+| [Darwin arm64](evidence/latest.json) | 150 passed, 2 Linux-only checks skipped; typecheck and loopback demo passed |
+| [Native Linux x86-64](evidence/native-linux/latest.json) | 152 passed; typecheck, loopback demo and simultaneous local/reviewer work passed |
+| [Linux container][container] | 152 passed with Docker 29.5.2 (arm64) and Node 26.10.0; recorded startup, review latency and process resource use |
 | [Native Pi differential test](packages/conformance/test/pi-native.test.ts) | Pi 1.7.0 and the kernel adapter loaded the same pinned upstream extension. Both denied the scripted destructive call before the executor and allowed the benign call exactly once. |
 | [Native OpenCode SDK](evidence/opencode-native/latest.json) | A native SDK tool matched five standalone and kernel-bridged outcomes. A configured deny stayed final; unavailability, timeout and a malformed reply each blocked the marker effect. This run used a scripted provider. |
 | [Installed CLI bridge](evidence/experiments/experiment-a3.json) | OpenCode CLI v2.0.31 loaded the kernel bridge plugin. Nine strict cases passed, including a real gated allow, a gated deny that preserved the sentinel, and four transport faults with zero effects. All 15 matrix replays matched the expected ledger decision. The separate host tally was 15/15 in this isolated run, with nine filesystem observations and six status-only replays. |
 | [Two-machine gated effect](evidence/experiments/experiment-b3.json) | All 30 advance pairs produced one distinct fixture-sink effect; the reject control and three setup-kill cases produced zero sink deliveries. Review and artifacts used mTLS; effect delivery used HTTP to the fixture sink. Both used SSH forwards. For each setup-kill reject the recorder verified the reviewer signature and stored a verification flag; the worker remained `awaiting_review`. |
 | [Physical Mac–Linux restart][physical] (historical source digest `d70f4dae…`) | The Linux reviewer stopped with no result; the Mac worker timed out while still blocked. The resumed run used the same task, snapshot and attempt and advanced once over SSH-forwarded mTLS. |
 
-The current paired [source digest comparison](evidence/platform-comparison.json) uses `ce4249fc42245852bfbbf1eb0f2f1e581a336c2b562f884fe7078ff6d83701b5`. See the [conformance matrix](docs/conformance.md) for the scope of each test.
+The current paired [source digest comparison](evidence/platform-comparison.json) uses `76085a7084ddc239e901f6cce3348959aa12eac1487bf681db2ad0643b97d9ba`. See the [conformance matrix](docs/conformance.md) for the scope of each test.
 
 [physical]: https://github.com/dragoshont/self-kernel-research/tree/82c3cf5/evidence/physical-mac-linux/2026-11-29-run2
 [container]: https://github.com/dragoshont/self-kernel-research/tree/747bc2857e290bb484a7aef188daf603d4113ab7/evidence/linux-container

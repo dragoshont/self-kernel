@@ -3,8 +3,8 @@
   "experiment": "C",
   "mode": "live",
   "ok": true,
-  "startedAt": "2026-12-01T11:21:07.656Z",
-  "finishedAt": "2026-12-01T11:21:12.896Z",
+  "startedAt": "2026-12-01T13:59:29.710Z",
+  "finishedAt": "2026-12-01T13:59:56.701Z",
   "liveProof": true,
   "coverage": {
     "selected": 2,
@@ -12,9 +12,9 @@
     "complete": true
   },
   "provenance": {
-    "sourceRevision": "13018da8de6092e4f41bcc93cb549a12bdc8938d",
+    "sourceRevision": "fae49f8409181ed7749367da900ac2a8fd6a937c",
     "sourceDirty": false,
-    "sourceDigest": "ce4249fc42245852bfbbf1eb0f2f1e581a336c2b562f884fe7078ff6d83701b5",
+    "sourceDigest": "76085a7084ddc239e901f6cce3348959aa12eac1487bf681db2ad0643b97d9ba",
     "manifestPath": "<checkout>/scripts/experiment-c-manifest.json",
     "manifestDigest": "sha256:ca965d6bd28038f477a1eac186a4df3a1f6ac198f074568f24b89033e69fe024",
     "declaredPolicyRevision": "c-routing-2026-11-30.2"
@@ -48,6 +48,7 @@
     "Effective provider/model is accepted only from host-side records (fixture host ledger, or the live host's session.context assistant record); absent or mismatched metadata fails the lane.",
     "There is no fallback or default lane anywhere in the routing layer: unknown task classes and unavailable models raise observably and dispatch nothing.",
     "No statistics are computed; the report lists raw per-case records only.",
+    "The router comparison swaps a fixed route and a task-class route at the caller's configuration boundary, on the same task and live transport. Model outputs are compared with the pinned expected result; the kernel and host adapters are unchanged.",
     "Report hygiene: user paths are redacted, and no prompts, response text, raw session ids, or credentials are recorded.",
     "Both live lanes are served by local inference processes, not remote hosted providers: all remote providers were unavailable at record time (OpenAI ChatGPT usage limit, GitHub Copilot monthly quota, OpenCode insufficient balance, free tiers exhausted). Cross-model routing is claimed; cross-vendor/remote-provider routing is not.",
     "OpenCode V2 plugin docs limit experimental.model.resolve to the current provider, so this experiment never attempts a cross-provider resolve; providerID+modelID are chosen before the request starts (https://opencode.ai/docs/build/plugins/server).",
@@ -99,8 +100,8 @@
           "metadata-compared",
           "matched"
         ],
-        "durationMs": 1441,
-        "sessionHash": "sha256:7f65a344de7644bb94c1dfeeb1f6a18aff5c535ed131088d7766bfcc531e00cf",
+        "durationMs": 17012,
+        "sessionHash": "sha256:4c51e8a0ccc322c07a0a7a6a0aa341945b2a94d50c4e7171ba5178b88016c436",
         "effective": {
           "providerID": "local-omlx",
           "modelID": "Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
@@ -113,8 +114,8 @@
           "expected": "local-omlx/Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
           "observed": "local-omlx/Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP"
         },
-        "lastAssistantBytes": 710,
-        "lastAssistantSha256": "sha256:2a855fe487df8081c12c907eb3fd0739fdb23d83f8d1946e3dfead3e7ba40436",
+        "lastAssistantBytes": 818,
+        "lastAssistantSha256": "sha256:947cfd9f40a480c9e638ab67e0d115e68cee32f5c047942fe37f0f93aa6d84a9",
         "denyAllPermissions": "verified",
         "cliVersion": null,
         "workspaceRedacted": "<temp>/experiment-c-lane"
@@ -191,8 +192,8 @@
           "metadata-compared",
           "matched"
         ],
-        "durationMs": 3400,
-        "sessionHash": "sha256:7779ba5c247c5aa9fa15f817f3144952438fbe093e297121380b2989c70733b6",
+        "durationMs": 4191,
+        "sessionHash": "sha256:dff614486aaea143c1b07684ec713f9c037d353066b8add360cd20c780c5d8c7",
         "effective": {
           "providerID": "local-qwen-4b",
           "modelID": "qwen3-4b-q4",
@@ -205,8 +206,8 @@
           "expected": "local-qwen-4b/qwen3-4b-q4",
           "observed": "local-qwen-4b/qwen3-4b-q4"
         },
-        "lastAssistantBytes": 1501,
-        "lastAssistantSha256": "sha256:d2be267b6b1daa054c8eb9a3c0cb5fa28566402658edb82ede8ed31a41f7e36e",
+        "lastAssistantBytes": 1852,
+        "lastAssistantSha256": "sha256:22e647e6e2e447d3978e7504592c17b1d60bdb54b98951918827788676030eea",
         "denyAllPermissions": "verified",
         "cliVersion": null,
         "workspaceRedacted": "<temp>/experiment-c-lane"
@@ -241,6 +242,98 @@
       }
     }
   ],
+  "routerComparison": {
+    "taskId": "typescript-array-trace-v1",
+    "taskDigest": "sha256:1de2c32dc61e6f7c345752c6ae955969aad323f7c6fd75febbf023cedb864a4e",
+    "taskClass": "architecture-review",
+    "fixedTargetTaskClass": "bounded-work",
+    "arms": [
+      {
+        "implementation": "fixed",
+        "route": {
+          "taskClass": "architecture-review",
+          "providerID": "local-omlx",
+          "modelID": "Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
+          "policyRevision": "c-routing-2026-11-30.2"
+        },
+        "live": {
+          "outcome": "pass",
+          "failReason": null,
+          "steps": [
+            "created",
+            "deny-all-verified",
+            "prompted",
+            "context-read",
+            "idle:succeeded",
+            "metadata-compared",
+            "matched"
+          ],
+          "durationMs": 2274,
+          "sessionHash": "sha256:1aaab87d69fd4f029ef57af3c6dd4da1fec5a32b4c39b35b7d765f25987dbc0e",
+          "effective": {
+            "providerID": "local-omlx",
+            "modelID": "Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
+            "source": "host-context-api"
+          },
+          "effectiveCompare": {
+            "match": true,
+            "reason": "matched",
+            "source": "host-context-api",
+            "expected": "local-omlx/Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
+            "observed": "local-omlx/Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP"
+          },
+          "lastAssistantBytes": 853,
+          "lastAssistantSha256": "sha256:4a9c166a30a3018a34a222a936516da867116638e1e318f84a248253a69e5f03",
+          "denyAllPermissions": "verified",
+          "cliVersion": null,
+          "workspaceRedacted": "<temp>/experiment-c-lane",
+          "taskVerified": true
+        }
+      },
+      {
+        "implementation": "task-class",
+        "route": {
+          "taskClass": "architecture-review",
+          "providerID": "local-qwen-4b",
+          "modelID": "qwen3-4b-q4",
+          "policyRevision": "c-routing-2026-11-30.2"
+        },
+        "live": {
+          "outcome": "pass",
+          "failReason": null,
+          "steps": [
+            "created",
+            "deny-all-verified",
+            "prompted",
+            "context-read",
+            "idle:succeeded",
+            "metadata-compared",
+            "matched"
+          ],
+          "durationMs": 3040,
+          "sessionHash": "sha256:5e95e251556c32554f770c29c374fb31489206289fea5f60798aec989a414b86",
+          "effective": {
+            "providerID": "local-qwen-4b",
+            "modelID": "qwen3-4b-q4",
+            "source": "host-context-api"
+          },
+          "effectiveCompare": {
+            "match": true,
+            "reason": "matched",
+            "source": "host-context-api",
+            "expected": "local-qwen-4b/qwen3-4b-q4",
+            "observed": "local-qwen-4b/qwen3-4b-q4"
+          },
+          "lastAssistantBytes": 1804,
+          "lastAssistantSha256": "sha256:aad052320aad4d84efe58b33c29f98a09ecc3ff312347d014ce254571518be6e",
+          "denyAllPermissions": "verified",
+          "cliVersion": null,
+          "workspaceRedacted": "<temp>/experiment-c-lane",
+          "taskVerified": true
+        }
+      }
+    ]
+  },
   "gateProbeChecks": {
     "adapterId": "org.self.opencode-bounded-adapter",
     "pinnedRevision": "opencode-plugin@2.4.3",

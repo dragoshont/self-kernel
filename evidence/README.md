@@ -46,11 +46,14 @@ The staged checks read Git index objects. Privacy diagnostics report where a mat
 
 - [`experiments/experiment-a3.json`](experiments/experiment-a3.json) — `npx tsx scripts/experiment-a3.ts --out evidence/experiments/experiment-a3.json` (installed OpenCode CLI v2.0.31 plus a git-loaded bridge plugin)
 - [`experiments/experiment-b.json`](experiments/experiment-b.json) — `npx tsx scripts/experiment-b.ts --pairs 3`
+- [`experiments/experiment-b4.json`](experiments/experiment-b4.json) — live task-list workflow round with independent application checks and explicit unavailable host arms
 - [`experiments/experiment-b3.json`](experiments/experiment-b3.json) — `B3_SSH=<host> npx tsx scripts/experiment-b3.ts --normal 20 --after-advance 5 --pending 5 --setup-kill 3`
 - [`experiments/experiment-c.json`](experiments/experiment-c.json) — `npx tsx scripts/experiment-c.ts --mode live --confirm-paid --out evidence/experiments/experiment-c.json`
 - [`opencode-native/latest.json`](opencode-native/latest.json) — `npx tsx scripts/record-opencode-native.ts evidence/opencode-native/latest.json`
 
 B3 uses the same local JSONL ledger for the sink and recorder. Start the sink with `npx tsx scripts/b3-sink.ts --port 18080 --ledger "$HOME/.self-kernel-b3/sink-ledger.jsonl"` on the reviewer host. Set `B3_SINK_LEDGER` on the recorder as well if a different ledger is configured.
+
+For the distinct live workflow round, build first and provision `local-qwen-4b/qwen3-4b-q4` in the pinned OpenCode CLI. Run `npx tsx scripts/experiment-b4.ts --confirm-local --out workflow-round.json`. It uses fresh workspaces and the 12-step [task-list fixture](../scripts/experiment-b4-fixture.json), records incomplete arms, and sends at most 108 local prompts across three supported arms, bounded by a 30-minute round deadline and a 90-second lane deadline. It does not run a live model in CI or infer missing usage as zero. The two installed-host progression arms are reported unavailable under the reviewed API boundary.
 
 Experiment A3 records nine controls and fifteen matrix replays. In schema 2, the recorder requires a single shell call with the exact command. Gateway records must match the session and expected permission-resource digests and contain one hook action ID. The installed CLI extracts the inline replay's permission resource after the workspace-local directory change. The report distinguishes matching host and hook IDs from a unique session-and-command binding. It requires the expected terminal host status and rejects contradictory filesystem observations. Nine matrix replays have filesystem probes; six observe status only. `matrixHostEnforced` includes allowed outcomes. Once the matching tool part is terminal, the recorder interrupts the model continuation and records `settledBy: tool-interrupt`; it does not claim model completion or model quality. An abort retains its completed cases with `recordingAborted: true` and fails validation.
 

@@ -63,7 +63,7 @@ The JSON shape is `ExtensionManifest` in `packages/contracts/src/manifest.ts`. A
 - `permissions`: required and optional declarative capability requests.
 - `lifecycle`: supported activation triggers and `reloadDuringRun: false`.
 - `failure`: crash, decision-timeout and optional protocol-error action.
-- `limits`: decision timeout and maximum concurrent decisions; an optional request-byte bound. `maxMemoryBytes` is a reserved field, but manifest validation rejects it in 0.1 because no OS/runtime memory accounting exists.
+- `limits`: decision timeout and maximum concurrent decisions; optional request and RPC response byte bounds. An explicit `maxResponseBytes` must be at most 2 MiB. For manifests that omit it, the response limit is the lower of the declared request limit and the 2 MiB default. `maxMemoryBytes` is reserved and rejected in 0.1 because no OS/runtime memory accounting exists.
 - `provenance`: license, pinned source revision and artifact digest.
 
 `classification: observation` cannot provide `policy.evaluate.v1`. A foreign adapter must declare a host, pinned revision and matching supported/unsupported surface. `wasm-component` is accepted in manifest validation only so absence can be reported; activation refuses it with `E_UNSUPPORTED_TRUST_CLASS` in 0.1.
@@ -107,6 +107,7 @@ Example requests from `packages/contracts/src/capabilities.ts`:
 
 - A denied required request is `missingRequired`; activation fails with `E_CAPABILITY_DENIED`.
 - A denied optional request produces no grant but does not prevent activation.
+- Required or optional status comes from the manifest array. The legacy `optional` flag on an individual request does not override its array.
 - Unknown capability, unknown scope, invalid manifest direction and unresolved context fail closed.
 - There are no wildcard grants, implicit trust-domain widening or inherited child grants.
 - A grant can expire. An expired grant does not cover a later resource.
@@ -137,7 +138,7 @@ failed     -> active only if a future activation succeeds
 stopped    -> inactive; reactivation is not promised during the same run
 ```
 
-Supported triggers are `run.start`, `milestone.propose`, `review.request`, and `manual`. `activateOn` is evaluated by the host. Hot replacement and state migration are explicitly unsupported because `reloadDuringRun` must be `false`.
+Supported triggers are `run.start`, `milestone.propose`, `review.request`, and `manual`. Triggered activation matches `activateOn` exactly; a sweep without a trigger does not activate manual-only modules. Use an explicit `manual` trigger or call `activate()` directly for those modules. Hot replacement and state migration are explicitly unsupported because `reloadDuringRun` must be `false`.
 
 ### Activation
 
@@ -232,7 +233,7 @@ A defer is valid only for `independent-review`, role `reviewer`, `count: 1`, a r
 
 A defer creates an obligation with task ID, run, milestone, snapshot digest, attempt, required count, role exclusions, evidence labels, peer trust domain, deadline and idempotency key. The run becomes `blocked` while the protected milestone remains `awaiting_review`.
 
-Dispatch failure does not remove the obligation. It becomes `dispatch_failed` and can be retried by task identity.
+Dispatch failure or a failed-task response from the assigned reviewer does not remove the obligation. It becomes `dispatch_failed` and can be retried by task identity before its deadline. Retrying never advances the milestone. An accepted re-dispatch explicitly clears `lastError`; unrelated state transitions preserve it and a newer failure replaces it. The reviewer reopens an unexpired failed task with the same request and task ID, or rejects an expired one (`docs/two-kernel-demo.md`).
 
 ## 11. Review-result binding
 
@@ -322,7 +323,7 @@ The prototype peer task API is described in `docs/two-kernel-demo.md`; it is not
 
 ## 17. Observation
 
-Observation events carry type, time, originating extension, optional run and data. A sink failure must not veto, throw into or replay the protected decision. The JSONL sink catches I/O errors and counts drops; the counting sink is in-memory evidence.
+Observation events carry type, time, originating extension, optional run and data. A sink failure must not veto, throw into or replay the protected decision. The JSONL sink catches I/O errors and counts drops; it drops oversize events and stops rotating after reaching its archive limit rather than overwriting old evidence. The counting sink is in-memory evidence.
 
 Observation cannot call a gate transition, approve an obligation or authorize a peer. `classification: observation` cannot provide the policy interface.
 

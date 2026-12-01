@@ -4,13 +4,13 @@ Evidence cutoff: 2026-12-01. An executed claim must name a revision, command or 
 
 ## Current paired runtime evidence
 
-Source digest: `ce4249fc42245852bfbbf1eb0f2f1e581a336c2b562f884fe7078ff6d83701b5` over `package.json`, `package-lock.json`, `tsconfig.base.json`, `tsconfig.json`, `vitest.config.ts` and `packages/` / `scripts/`.
+Source digest: `76085a7084ddc239e901f6cce3348959aa12eac1487bf681db2ad0643b97d9ba` over `package.json`, `package-lock.json`, `tsconfig.base.json`, `tsconfig.json`, `vitest.config.ts` and `packages/` / `scripts/`.
 
 | Record | Environment | Typecheck | Conformance suite | Loopback review demo |
 |---|---|---:|---:|---|
-| Darwin | macOS kernel 27.2.0, arm64, Node 26.10.0, profile `darwin-local` | exit 0 | 139 passed, 0 failed, 2 Linux-only checks skipped | advanced once; Pi veto denied; zero `tool.effect`; startup 46.4 ms, review 97.1 ms, peak RSS 101,424 KiB |
-| Native Linux | Linux 6.8.0-149-generic, x86-64, Node 22.23.1, profile `native-linux` | exit 0 | 141 passed, 0 failed | advanced once; Pi veto denied; zero `tool.effect`; startup 250.5 ms, review 220.1 ms, peak RSS 109,928 KiB |
-| [Linux container][container] | Docker 29.5.2 (Colima), arm64, Alpine/Node 26.10.0, profile `linux-container` | exit 0 | 141 passed, 0 failed | advanced once; Pi veto denied; zero `tool.effect`; startup 40.6 ms, review 93.9 ms, peak RSS 121,448 KiB |
+| Darwin | macOS kernel 27.2.0, arm64, Node 26.10.0, profile `darwin-local` | exit 0 | 150 passed, 0 failed, 2 Linux-only checks skipped | advanced once; Pi veto denied; zero `tool.effect`; startup 51.4 ms, review 96.2 ms, peak RSS 100,448 KiB |
+| Native Linux | Linux 6.8.0-149-generic, x86-64, Node 22.23.1, profile `native-linux` | exit 0 | 152 passed, 0 failed | advanced once; Pi veto denied; zero `tool.effect`; startup 211.2 ms, review 206.4 ms, peak RSS 103,692 KiB |
+| [Linux container][container] | Docker 29.5.2 (Colima), arm64, Alpine/Node 26.10.0, profile `linux-container` | exit 0 | 152 passed, 0 failed | advanced once; Pi veto denied; zero `tool.effect`; startup 45.1 ms, review 95.1 ms, peak RSS 121,772 KiB |
 
 [container]: https://github.com/dragoshont/self-kernel-research/tree/747bc2857e290bb484a7aef188daf603d4113ab7/evidence/linux-container
 
@@ -55,7 +55,7 @@ No Kubernetes or Flux resource was changed, no public service port was opened, a
 
 ### Current two-machine effect run (Experiment B3)
 
-Experiment B3 repeats the Mac reviewer / Linux worker topology at source digest `ce4249fc42245852bfbbf1eb0f2f1e581a336c2b562f884fe7078ff6d83701b5` with 30 advance pairs, one reject control and three setup-kill negatives. Review crosses the machine boundary over SSH-forwarded loopback mTLS (`-L 9443` for the reviewer's artifact fetch, `-R 9444` for the review endpoint); the external effect is an idempotency-keyed HTTP POST from the worker-side executor to a sink on the reviewer machine over `-R 18080` — loopback HTTP inside the SSH tunnel, not mTLS.
+Experiment B3 repeats the Mac reviewer / Linux worker topology at source digest `76085a7084ddc239e901f6cce3348959aa12eac1487bf681db2ad0643b97d9ba` with 30 advance pairs, one reject control and three setup-kill negatives. Review crosses the machine boundary over SSH-forwarded loopback mTLS (`-L 9443` for the reviewer's artifact fetch, `-R 9444` for the review endpoint); the external effect is an idempotency-keyed HTTP POST from the worker-side executor to a sink on the reviewer machine over `-R 18080` — loopback HTTP inside the SSH tunnel, not mTLS.
 
 | Profile | Pairs | Executed result |
 |---|---:|---|
@@ -94,6 +94,9 @@ The executor derives the effect from committed `advanced` transitions outside th
 
 | Claim | Current evidence status | Required evidence before enabling the claim |
 |---|---|---|
+| The same mandatory-review component controls progression in an installed foreign harness (assignment A) | **PARTIAL** — A3 exercises shell authorization; the review module governs reference-kernel milestones | Identify a supported host-owned progression hook with durable reject, retry and stale-approval semantics; run the same review component against it, or report a supported-API boundary |
+| Mandatory review improves a real coding workflow (assignment B) | **NO ADVANTAGE SHOWN** — the [B4 live round](../evidence/experiments/experiment-b4.json) measured three runnable arms; all completed and passed the independent checks | The two installed-host progression arms lack an identified supported boundary. One matched round with no reviewer rejection cannot estimate a quality advantage or rejection accuracy |
+| Hosted or native in-session router replaceability (assignment C) | **LOCAL CALLER-SIDE SWAP ONLY** — fixed and task-class routers passed the same live task on distinct, confirmed local routes; authority probes ran separately | A suitable hosted-model budget and a supported native host seam before claiming either hosted routing or native in-session replacement |
 | General Mac/Linux portability | **EXACT REVISION ONLY** | Versioned release matrix across OS versions, architectures, Node versions and filesystems |
 | General Pi-host semantic equivalence | **NARROW NATIVE RESULT ONLY** | Differential traces for additional extensions, interactive UI, tool rewriting and additional hook types |
 | Full A2A, ACP or AHP compatibility | **NOT IMPLEMENTED** | Official protocol vectors, independent clients and negative interoperability tests |

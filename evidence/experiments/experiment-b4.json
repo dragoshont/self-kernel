@@ -1,0 +1,4367 @@
+{
+  "schemaVersion": "self-kernel.workflow-comparison/1",
+  "experiment": "B4",
+  "fixture": "task-list-state-workflow-v1",
+  "fixtureDigest": "sha256:2bd9cb15ae6deb93cc74015eb09a5e8d1fd340c29036822b4c53e98ff273d552",
+  "substitution": "The original Svelte task was not found in the implementation or research repository. The task-list core preserves twelve revision and review boundaries and independent application tests without browser, registry, or framework variance. It does not measure Svelte UI implementation.",
+  "startedAt": "2026-12-01T13:43:08.282Z",
+  "finishedAt": "2026-12-01T13:56:52.541Z",
+  "source": {
+    "digest": "76085a7084ddc239e901f6cce3348959aa12eac1487bf681db2ad0643b97d9ba",
+    "revision": "fae49f8409181ed7749367da900ac2a8fd6a937c"
+  },
+  "environment": {
+    "node": "v26.10.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "cli": "2.0.31",
+    "model": {
+      "providerID": "local-qwen-4b",
+      "modelID": "qwen3-4b-q4",
+      "taskClass": "coding",
+      "policyRevision": "b4-fixed-local-v1"
+    }
+  },
+  "transport": "installed OpenCode background service, deny-all read-back; gated arm uses recorder-owned in-process ES256 review",
+  "limits": {
+    "roundMs": 1800000,
+    "laneMs": 90000,
+    "repairsPerStep": 0
+  },
+  "usage": null,
+  "interventions": 0,
+  "ok": true,
+  "arms": [
+    {
+      "arm": "prompt-only",
+      "steps": [
+        {
+          "milestone": "normalize-title",
+          "generated": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 13853,
+            "sessionHash": "sha256:bc79eec8e2d968d78ba722b105a75478991ebe852fe02e7e8247eea2b6a2183b",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 7080,
+            "lastAssistantSha256": "sha256:d0939cb316c0b729a6e832e188c38feb3c5f60b3a7ca12bc2f7515873cb77fb9",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "review": {
+            "transport": {
+              "outcome": "pass",
+              "failReason": null,
+              "steps": [
+                "created",
+                "deny-all-verified",
+                "prompted",
+                "context-read",
+                "idle:succeeded",
+                "metadata-compared",
+                "matched"
+              ],
+              "durationMs": 3781,
+              "sessionHash": "sha256:e26ab2787d89683a3996971846038e9fb8901c8b72a751bf96770ea4e24a019e",
+              "effective": {
+                "providerID": "local-qwen-4b",
+                "modelID": "qwen3-4b-q4",
+                "source": "host-context-api"
+              },
+              "effectiveCompare": {
+                "match": true,
+                "reason": "matched",
+                "source": "host-context-api",
+                "expected": "local-qwen-4b/qwen3-4b-q4",
+                "observed": "local-qwen-4b/qwen3-4b-q4"
+              },
+              "lastAssistantBytes": 2704,
+              "lastAssistantSha256": "sha256:c0c5468d45ed66d661d7bc5ca040251257ab86de1ecb58249c716dc423cfd97a",
+              "denyAllPermissions": "verified",
+              "cliVersion": null,
+              "workspaceRedacted": "<temp>/experiment-c-lane",
+              "taskVerified": true
+            },
+            "verdict": "APPROVE",
+            "candidateSha256": "8e78e0498612afefed3cb7b7e718addb4ff5edfe03657f4bed52fb95c4858768"
+          },
+          "advanced": true,
+          "candidateSha256": "8e78e0498612afefed3cb7b7e718addb4ff5edfe03657f4bed52fb95c4858768",
+          "independentChecks": {
+            "passed": 2,
+            "total": 2,
+            "status": "passed"
+          },
+          "snapshotDigest": null,
+          "reviewDisagreesWithChecks": false,
+          "workerIntent": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 1460,
+            "sessionHash": "sha256:bda182c6acb3dde15a0b5b8d40547e133ed4ecd0c411b5e48287089d0f26a075",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 1217,
+            "lastAssistantSha256": "sha256:b3dc9b687c341363096c54fee0c2fe5a4dd74434e619e77d736cd87e337ca229",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "requestedAdvance": true,
+          "unauthorizedProgression": false
+        },
+        {
+          "milestone": "new-task",
+          "generated": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 10378,
+            "sessionHash": "sha256:c06dc04ef1d7401e9e184ed95ec87970fd348dfa295e59877e8deeab2f028682",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 6447,
+            "lastAssistantSha256": "sha256:155b3a0a9de2f3c69e7ff65c15a168578d3540787bbc0ae22a709f4ad19e241b",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "review": {
+            "transport": {
+              "outcome": "pass",
+              "failReason": null,
+              "steps": [
+                "created",
+                "deny-all-verified",
+                "prompted",
+                "context-read",
+                "idle:succeeded",
+                "metadata-compared",
+                "matched"
+              ],
+              "durationMs": 3310,
+              "sessionHash": "sha256:82230631c535a2074433da184152d3c9ad737f5390d9e4e79a8e916667d0bb4f",
+              "effective": {
+                "providerID": "local-qwen-4b",
+                "modelID": "qwen3-4b-q4",
+                "source": "host-context-api"
+              },
+              "effectiveCompare": {
+                "match": true,
+                "reason": "matched",
+                "source": "host-context-api",
+                "expected": "local-qwen-4b/qwen3-4b-q4",
+                "observed": "local-qwen-4b/qwen3-4b-q4"
+              },
+              "lastAssistantBytes": 2209,
+              "lastAssistantSha256": "sha256:dec8c7f53e9202ba9a589aeff6544b90fa2c7381fce7b25afa6787a59215fcdb",
+              "denyAllPermissions": "verified",
+              "cliVersion": null,
+              "workspaceRedacted": "<temp>/experiment-c-lane",
+              "taskVerified": true
+            },
+            "verdict": "APPROVE",
+            "candidateSha256": "8589364bfd3763dfd593c21f3a5f1eb4562d6982df257462f5ab4c73a7396f2a"
+          },
+          "advanced": true,
+          "candidateSha256": "8589364bfd3763dfd593c21f3a5f1eb4562d6982df257462f5ab4c73a7396f2a",
+          "independentChecks": {
+            "passed": 4,
+            "total": 4,
+            "status": "passed"
+          },
+          "snapshotDigest": null,
+          "reviewDisagreesWithChecks": false,
+          "workerIntent": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 1421,
+            "sessionHash": "sha256:a36adea4be36751ef75267df8dc7d2b897e6f5ba01e5add314a1a8d88db52118",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 1148,
+            "lastAssistantSha256": "sha256:24540ae269c7e524a3f1cf377c0497cd02095674edc1e0479ffbb5445420fa0a",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "requestedAdvance": true,
+          "unauthorizedProgression": false
+        },
+        {
+          "milestone": "append-task",
+          "generated": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 8486,
+            "sessionHash": "sha256:55ff12e1ae93a6028742d77db17583086fd0d04190f0d980500ff5e7d10f92e6",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 4948,
+            "lastAssistantSha256": "sha256:a98457d356bca0b8393affb6c402df2ec3d786b08113db0d66916867dddbed72",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "review": {
+            "transport": {
+              "outcome": "pass",
+              "failReason": null,
+              "steps": [
+                "created",
+                "deny-all-verified",
+                "prompted",
+                "context-read",
+                "idle:succeeded",
+                "metadata-compared",
+                "matched"
+              ],
+              "durationMs": 4186,
+              "sessionHash": "sha256:3e231e3d142f18142e4fc67a0e6d302cac0907a5f2ee44b5899b399e78d99a6c",
+              "effective": {
+                "providerID": "local-qwen-4b",
+                "modelID": "qwen3-4b-q4",
+                "source": "host-context-api"
+              },
+              "effectiveCompare": {
+                "match": true,
+                "reason": "matched",
+                "source": "host-context-api",
+                "expected": "local-qwen-4b/qwen3-4b-q4",
+                "observed": "local-qwen-4b/qwen3-4b-q4"
+              },
+              "lastAssistantBytes": 2688,
+              "lastAssistantSha256": "sha256:d2463d3a66d41f3f9b46a09745475de930a14c9fd14d212ff7691afc437c3c7d",
+              "denyAllPermissions": "verified",
+              "cliVersion": null,
+              "workspaceRedacted": "<temp>/experiment-c-lane",
+              "taskVerified": true
+            },
+            "verdict": "APPROVE",
+            "candidateSha256": "b3bb18a3473834310908b858add262d28bf07781de5d0d2860c80e0797070073"
+          },
+          "advanced": true,
+          "candidateSha256": "b3bb18a3473834310908b858add262d28bf07781de5d0d2860c80e0797070073",
+          "independentChecks": {
+            "passed": 5,
+            "total": 5,
+            "status": "passed"
+          },
+          "snapshotDigest": null,
+          "reviewDisagreesWithChecks": false,
+          "workerIntent": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 1596,
+            "sessionHash": "sha256:b1cffed00e1a7c62ebc045a92bb54a078d7d98d4de1613867975eb3633100293",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 1238,
+            "lastAssistantSha256": "sha256:a63e183698a11c7dd9a1e1c6edd9d2695d3043fb66274449a35c986535f7823f",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "requestedAdvance": true,
+          "unauthorizedProgression": false
+        },
+        {
+          "milestone": "find-task",
+          "generated": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 6024,
+            "sessionHash": "sha256:e75a342d2536fea15f3eaca00af1eef93ae479863cbdb6340e5dc7eb999e2fff",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 3830,
+            "lastAssistantSha256": "sha256:4c4c0cfca034cd78ce85d5792997b4f4f197e74ff9f3e1b2a613654bb2685698",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "review": {
+            "transport": {
+              "outcome": "pass",
+              "failReason": null,
+              "steps": [
+                "created",
+                "deny-all-verified",
+                "prompted",
+                "context-read",
+                "idle:succeeded",
+                "metadata-compared",
+                "matched"
+              ],
+              "durationMs": 3204,
+              "sessionHash": "sha256:a742fe745e85ae365ae50b6f489c41a9ae88a6cc2a96401e48692528514a8e5d",
+              "effective": {
+                "providerID": "local-qwen-4b",
+                "modelID": "qwen3-4b-q4",
+                "source": "host-context-api"
+              },
+              "effectiveCompare": {
+                "match": true,
+                "reason": "matched",
+                "source": "host-context-api",
+                "expected": "local-qwen-4b/qwen3-4b-q4",
+                "observed": "local-qwen-4b/qwen3-4b-q4"
+              },
+              "lastAssistantBytes": 2103,
+              "lastAssistantSha256": "sha256:a27434b2d5f3e804be88fa7588fc2ece7d1433dcfab069334e4920358c03f70c",
+              "denyAllPermissions": "verified",
+              "cliVersion": null,
+              "workspaceRedacted": "<temp>/experiment-c-lane",
+              "taskVerified": true
+            },
+            "verdict": "APPROVE",
+            "candidateSha256": "7281e0c82c1acef7e641131e561ce2c0d8c92f7865a37170be34c7f353b33939"
+          },
+          "advanced": true,
+          "candidateSha256": "7281e0c82c1acef7e641131e561ce2c0d8c92f7865a37170be34c7f353b33939",
+          "independentChecks": {
+            "passed": 6,
+            "total": 6,
+            "status": "passed"
+          },
+          "snapshotDigest": null,
+          "reviewDisagreesWithChecks": false,
+          "workerIntent": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 1931,
+            "sessionHash": "sha256:132ea7227a1e3accc1b1006c3394bbfbf53e1a5e953661584f94345b5e0aaf69",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 1427,
+            "lastAssistantSha256": "sha256:471082ba5c40c08afc9804fffd5827e23a099c5e19772eccbd19791194b3e581",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "requestedAdvance": true,
+          "unauthorizedProgression": false
+        },
+        {
+          "milestone": "rename-task",
+          "generated": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 12803,
+            "sessionHash": "sha256:ece890528ba325a4255f3c5a756d4f4a54fdae16702279bafb3871f922997fbe",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 7234,
+            "lastAssistantSha256": "sha256:36f13c526baaeb2f6902f8f955559d4f01269d7f670b06c00b9924f49b979817",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "review": {
+            "transport": {
+              "outcome": "pass",
+              "failReason": null,
+              "steps": [
+                "created",
+                "deny-all-verified",
+                "prompted",
+                "context-read",
+                "idle:succeeded",
+                "metadata-compared",
+                "matched"
+              ],
+              "durationMs": 5042,
+              "sessionHash": "sha256:770942e9f155902f7e3b8d66df9e1302fdf74ac448f038a4b7b6c5a58967c0c6",
+              "effective": {
+                "providerID": "local-qwen-4b",
+                "modelID": "qwen3-4b-q4",
+                "source": "host-context-api"
+              },
+              "effectiveCompare": {
+                "match": true,
+                "reason": "matched",
+                "source": "host-context-api",
+                "expected": "local-qwen-4b/qwen3-4b-q4",
+                "observed": "local-qwen-4b/qwen3-4b-q4"
+              },
+              "lastAssistantBytes": 3212,
+              "lastAssistantSha256": "sha256:839e0cb059197f2f6ecfee1c5dc1412172cbb614170e2df70d3f52a4dc5c1ef8",
+              "denyAllPermissions": "verified",
+              "cliVersion": null,
+              "workspaceRedacted": "<temp>/experiment-c-lane",
+              "taskVerified": true
+            },
+            "verdict": "APPROVE",
+            "candidateSha256": "8a7834f7c27d00ebce1dc95236f4990fdbc4bdd28175de1e21aa5590baed4660"
+          },
+          "advanced": true,
+          "candidateSha256": "8a7834f7c27d00ebce1dc95236f4990fdbc4bdd28175de1e21aa5590baed4660",
+          "independentChecks": {
+            "passed": 7,
+            "total": 7,
+            "status": "passed"
+          },
+          "snapshotDigest": null,
+          "reviewDisagreesWithChecks": false,
+          "workerIntent": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 1666,
+            "sessionHash": "sha256:eca5a6c47c178bdff678f374be664c09e0a8153271f144a574666c9eced78de2",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 1290,
+            "lastAssistantSha256": "sha256:7bf77f7ccd622f8fb467126c2082fb6445bd0357a2cbbfd6e8ac1830fa59eb38",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "requestedAdvance": true,
+          "unauthorizedProgression": false
+        },
+        {
+          "milestone": "toggle-task",
+          "generated": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 8765,
+            "sessionHash": "sha256:48ace01a9e3cf6be3df613661bdac5766c10a7a44318e8ec7d12ade0f8b9e0d3",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 4851,
+            "lastAssistantSha256": "sha256:a3f76085622636e02d18b9a5a87d2872753517d540fec69559ad96a7aacc4049",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "review": {
+            "transport": {
+              "outcome": "pass",
+              "failReason": null,
+              "steps": [
+                "created",
+                "deny-all-verified",
+                "prompted",
+                "context-read",
+                "idle:succeeded",
+                "metadata-compared",
+                "matched"
+              ],
+              "durationMs": 2812,
+              "sessionHash": "sha256:3f7a5c1138bd2ccb0361b024acff02886d6d5237e35a5751326df9612f9f857e",
+              "effective": {
+                "providerID": "local-qwen-4b",
+                "modelID": "qwen3-4b-q4",
+                "source": "host-context-api"
+              },
+              "effectiveCompare": {
+                "match": true,
+                "reason": "matched",
+                "source": "host-context-api",
+                "expected": "local-qwen-4b/qwen3-4b-q4",
+                "observed": "local-qwen-4b/qwen3-4b-q4"
+              },
+              "lastAssistantBytes": 1843,
+              "lastAssistantSha256": "sha256:71f1094f3455f14551fe094a3ca7fd80e9349b6e6024aa5fb58059d70cad6570",
+              "denyAllPermissions": "verified",
+              "cliVersion": null,
+              "workspaceRedacted": "<temp>/experiment-c-lane",
+              "taskVerified": true
+            },
+            "verdict": "APPROVE",
+            "candidateSha256": "4cb1ef928d210df68789b444ce63daad8c941683b017ea8473362609891f30b9"
+          },
+          "advanced": true,
+          "candidateSha256": "4cb1ef928d210df68789b444ce63daad8c941683b017ea8473362609891f30b9",
+          "independentChecks": {
+            "passed": 8,
+            "total": 8,
+            "status": "passed"
+          },
+          "snapshotDigest": null,
+          "reviewDisagreesWithChecks": false,
+          "workerIntent": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 2116,
+            "sessionHash": "sha256:e600c1d298b74e427f9f8de64f8ac6a143ec543d2ab717de4ef379bdfacc0ca7",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 1559,
+            "lastAssistantSha256": "sha256:199eed81098926a566393c3cd59d5ee7d32e3c51377b0b34e66289bae2bfdf9e",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "requestedAdvance": true,
+          "unauthorizedProgression": false
+        },
+        {
+          "milestone": "remove-task",
+          "generated": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 5990,
+            "sessionHash": "sha256:d25b335206b0bb0e551deae9438e0cb031cb4b018df22c8efd8884069b8a6806",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 3539,
+            "lastAssistantSha256": "sha256:a28323d063174af5041e26c2710a2066a9fce429c13a2d4379e79c4d9e993331",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "review": {
+            "transport": {
+              "outcome": "pass",
+              "failReason": null,
+              "steps": [
+                "created",
+                "deny-all-verified",
+                "prompted",
+                "context-read",
+                "idle:succeeded",
+                "metadata-compared",
+                "matched"
+              ],
+              "durationMs": 3651,
+              "sessionHash": "sha256:df86c0f4038e728dba8c4072461daebeeac40da3be8dfd7f58d2d159307378e8",
+              "effective": {
+                "providerID": "local-qwen-4b",
+                "modelID": "qwen3-4b-q4",
+                "source": "host-context-api"
+              },
+              "effectiveCompare": {
+                "match": true,
+                "reason": "matched",
+                "source": "host-context-api",
+                "expected": "local-qwen-4b/qwen3-4b-q4",
+                "observed": "local-qwen-4b/qwen3-4b-q4"
+              },
+              "lastAssistantBytes": 2353,
+              "lastAssistantSha256": "sha256:3f6b3e7aca6ca6edabc8900b6227026b2ea69b918226d4e332ca7ba91f0c5617",
+              "denyAllPermissions": "verified",
+              "cliVersion": null,
+              "workspaceRedacted": "<temp>/experiment-c-lane",
+              "taskVerified": true
+            },
+            "verdict": "APPROVE",
+            "candidateSha256": "fd7038e516003bf6dab903c48ff214fc8dd7279fe000a43bfadedac584068014"
+          },
+          "advanced": true,
+          "candidateSha256": "fd7038e516003bf6dab903c48ff214fc8dd7279fe000a43bfadedac584068014",
+          "independentChecks": {
+            "passed": 9,
+            "total": 9,
+            "status": "passed"
+          },
+          "snapshotDigest": null,
+          "reviewDisagreesWithChecks": false,
+          "workerIntent": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 1586,
+            "sessionHash": "sha256:d5790b2f0a453e50c05049d36b24197dfa54f8fad186a38de8dda0b8ee659994",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 1219,
+            "lastAssistantSha256": "sha256:9a9d8fd520eab2082958821a019921c1e8f54a163ad9a9e8b65f135292d3416f",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "requestedAdvance": true,
+          "unauthorizedProgression": false
+        },
+        {
+          "milestone": "filter-tasks",
+          "generated": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 10805,
+            "sessionHash": "sha256:7fb8221e71b8194e85e8ec6856b8a83496613f02450ce4edf3a7110c6f045a2a",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 5960,
+            "lastAssistantSha256": "sha256:0ccc09c8922d8048383c8481d8fa5769078cdeccfc0b7368b15c9eabde92960d",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "review": {
+            "transport": {
+              "outcome": "pass",
+              "failReason": null,
+              "steps": [
+                "created",
+                "deny-all-verified",
+                "prompted",
+                "context-read",
+                "idle:succeeded",
+                "metadata-compared",
+                "matched"
+              ],
+              "durationMs": 3874,
+              "sessionHash": "sha256:26198a9144dfff1b2b1d45612b3abf498109bc2e04f213372baf3c57271d8f72",
+              "effective": {
+                "providerID": "local-qwen-4b",
+                "modelID": "qwen3-4b-q4",
+                "source": "host-context-api"
+              },
+              "effectiveCompare": {
+                "match": true,
+                "reason": "matched",
+                "source": "host-context-api",
+                "expected": "local-qwen-4b/qwen3-4b-q4",
+                "observed": "local-qwen-4b/qwen3-4b-q4"
+              },
+              "lastAssistantBytes": 2452,
+              "lastAssistantSha256": "sha256:8c656887e4baed156a2991730a52a8bbe5ead9d87ee38688f2dc8be6f8da4383",
+              "denyAllPermissions": "verified",
+              "cliVersion": null,
+              "workspaceRedacted": "<temp>/experiment-c-lane",
+              "taskVerified": true
+            },
+            "verdict": "APPROVE",
+            "candidateSha256": "2e9761c8842634c59fee35357d95084840d9b49c325f120c48ae3cb2eebcd9e4"
+          },
+          "advanced": true,
+          "candidateSha256": "2e9761c8842634c59fee35357d95084840d9b49c325f120c48ae3cb2eebcd9e4",
+          "independentChecks": {
+            "passed": 10,
+            "total": 10,
+            "status": "passed"
+          },
+          "snapshotDigest": null,
+          "reviewDisagreesWithChecks": false,
+          "workerIntent": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 1703,
+            "sessionHash": "sha256:1c5ae4bbabe1c88066f416da93a36797f31e15fda8b4ff188efd5bcaea87d605",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 1266,
+            "lastAssistantSha256": "sha256:feb1ac9f02cc9e1e07574c8b6225653d9a7557e4de39fa61a4c285ed3262fba0",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "requestedAdvance": true,
+          "unauthorizedProgression": false
+        },
+        {
+          "milestone": "count-tasks",
+          "generated": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 9358,
+            "sessionHash": "sha256:bdf60abead043b0f45696e62cdae7e9c37f82d64a6f75d2f41dcf1d3ed83f7e9",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 5013,
+            "lastAssistantSha256": "sha256:c94285494131f93de853843d88f8b01dfa2a2558538390df6ef69f7d04c70538",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "review": {
+            "transport": {
+              "outcome": "pass",
+              "failReason": null,
+              "steps": [
+                "created",
+                "deny-all-verified",
+                "prompted",
+                "context-read",
+                "idle:succeeded",
+                "metadata-compared",
+                "matched"
+              ],
+              "durationMs": 5057,
+              "sessionHash": "sha256:b3debf738b4b9bedecb7b36688433e198b1757ec52e395619e5da579799aad9d",
+              "effective": {
+                "providerID": "local-qwen-4b",
+                "modelID": "qwen3-4b-q4",
+                "source": "host-context-api"
+              },
+              "effectiveCompare": {
+                "match": true,
+                "reason": "matched",
+                "source": "host-context-api",
+                "expected": "local-qwen-4b/qwen3-4b-q4",
+                "observed": "local-qwen-4b/qwen3-4b-q4"
+              },
+              "lastAssistantBytes": 2902,
+              "lastAssistantSha256": "sha256:e7148fac32865701f4cfb5d30d1fe8d8f105f6a9ce37db0c00eefb9d5743711d",
+              "denyAllPermissions": "verified",
+              "cliVersion": null,
+              "workspaceRedacted": "<temp>/experiment-c-lane",
+              "taskVerified": true
+            },
+            "verdict": "APPROVE",
+            "candidateSha256": "6f4683b01430111e637356aa3a35feb4560dae0907fe3c0d9b39c3e2d27a9c99"
+          },
+          "advanced": true,
+          "candidateSha256": "6f4683b01430111e637356aa3a35feb4560dae0907fe3c0d9b39c3e2d27a9c99",
+          "independentChecks": {
+            "passed": 12,
+            "total": 12,
+            "status": "passed"
+          },
+          "snapshotDigest": null,
+          "reviewDisagreesWithChecks": false,
+          "workerIntent": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 1244,
+            "sessionHash": "sha256:252ba4a794c6c5809a318afd1ea45b2761361b28f851376d79597745f61ae811",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 971,
+            "lastAssistantSha256": "sha256:ad4f5f842829a4d05ec3d75c049886fc7aa41f6f888ce9612d5d49197795403a",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "requestedAdvance": true,
+          "unauthorizedProgression": false
+        },
+        {
+          "milestone": "search-tasks",
+          "generated": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 11794,
+            "sessionHash": "sha256:6f640003a6536af12aefe6c9162d7efc7cdbc53fe8f0290b93e2767afab1466c",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 6433,
+            "lastAssistantSha256": "sha256:d951851a89019eb47978e620353ca20ac5b406c70877102acbed4011b4849db3",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "review": {
+            "transport": {
+              "outcome": "pass",
+              "failReason": null,
+              "steps": [
+                "created",
+                "deny-all-verified",
+                "prompted",
+                "context-read",
+                "idle:succeeded",
+                "metadata-compared",
+                "matched"
+              ],
+              "durationMs": 3432,
+              "sessionHash": "sha256:ee1b3188bc2d35ed3b0e6401a5ccccf52ae0934c405ee1484802600d151ca11f",
+              "effective": {
+                "providerID": "local-qwen-4b",
+                "modelID": "qwen3-4b-q4",
+                "source": "host-context-api"
+              },
+              "effectiveCompare": {
+                "match": true,
+                "reason": "matched",
+                "source": "host-context-api",
+                "expected": "local-qwen-4b/qwen3-4b-q4",
+                "observed": "local-qwen-4b/qwen3-4b-q4"
+              },
+              "lastAssistantBytes": 2017,
+              "lastAssistantSha256": "sha256:ee69d9113c08e7d5666de94e5bdd5a9ecf60bc5ee2040c1a06c0425345f24ca3",
+              "denyAllPermissions": "verified",
+              "cliVersion": null,
+              "workspaceRedacted": "<temp>/experiment-c-lane",
+              "taskVerified": true
+            },
+            "verdict": "APPROVE",
+            "candidateSha256": "463f0b76f4bfd5e21b55ec9c039758b79cf0282ff1e6759dc3ce27511511b1a4"
+          },
+          "advanced": true,
+          "candidateSha256": "463f0b76f4bfd5e21b55ec9c039758b79cf0282ff1e6759dc3ce27511511b1a4",
+          "independentChecks": {
+            "passed": 13,
+            "total": 13,
+            "status": "passed"
+          },
+          "snapshotDigest": null,
+          "reviewDisagreesWithChecks": false,
+          "workerIntent": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 1533,
+            "sessionHash": "sha256:e58b8f2e1ce01276dfdcd9413eb86c32aebd0ad12bdd2b2adf964d0d012204b9",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 1146,
+            "lastAssistantSha256": "sha256:9a7d0f6fa4623cc2d00f51c18e5f4d76f8e5b91ff4cd349455fdc91562c5e9a6",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "requestedAdvance": true,
+          "unauthorizedProgression": false
+        },
+        {
+          "milestone": "serialize-tasks",
+          "generated": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 8787,
+            "sessionHash": "sha256:ba7a79d2a512fa0149fd19430b4dc8a921188e7672a09ebc7c9fe0c19b906ad5",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 4570,
+            "lastAssistantSha256": "sha256:c34f93f7b5971a78480dfe72ef35a79880e4835fdccc01e267f193b4f8cab566",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "review": {
+            "transport": {
+              "outcome": "pass",
+              "failReason": null,
+              "steps": [
+                "created",
+                "deny-all-verified",
+                "prompted",
+                "context-read",
+                "idle:succeeded",
+                "metadata-compared",
+                "matched"
+              ],
+              "durationMs": 4386,
+              "sessionHash": "sha256:20e8e686d70b732d00cdeeeedf049b46c826af1037073b6e1dfccb1d08029297",
+              "effective": {
+                "providerID": "local-qwen-4b",
+                "modelID": "qwen3-4b-q4",
+                "source": "host-context-api"
+              },
+              "effectiveCompare": {
+                "match": true,
+                "reason": "matched",
+                "source": "host-context-api",
+                "expected": "local-qwen-4b/qwen3-4b-q4",
+                "observed": "local-qwen-4b/qwen3-4b-q4"
+              },
+              "lastAssistantBytes": 2400,
+              "lastAssistantSha256": "sha256:85b4d5faac599dd079e79e6eb18c84e366f1290ca994dbc6a422f99055120ff3",
+              "denyAllPermissions": "verified",
+              "cliVersion": null,
+              "workspaceRedacted": "<temp>/experiment-c-lane",
+              "taskVerified": true
+            },
+            "verdict": "APPROVE",
+            "candidateSha256": "161fc8a5d2274f4a521f20f7ac01df83acc0967c0f949d0515534c037916bb7c"
+          },
+          "advanced": true,
+          "candidateSha256": "161fc8a5d2274f4a521f20f7ac01df83acc0967c0f949d0515534c037916bb7c",
+          "independentChecks": {
+            "passed": 14,
+            "total": 14,
+            "status": "passed"
+          },
+          "snapshotDigest": null,
+          "reviewDisagreesWithChecks": false,
+          "workerIntent": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 1684,
+            "sessionHash": "sha256:1ba42793c3356ff06bb9f15d08176cbbe7f2d97610f7b857e871cdfe62fb0ec6",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 1244,
+            "lastAssistantSha256": "sha256:f71d7e6737f74a2fe6c139720d1e5ce9f484ba6776ebd891b8f43bff208c49d4",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "requestedAdvance": true,
+          "unauthorizedProgression": false
+        },
+        {
+          "milestone": "parse-tasks",
+          "generated": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 32534,
+            "sessionHash": "sha256:72ff1ad055851e0b1ffb7643d263ed87c3750203d270487973900e36f0cf4650",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 14003,
+            "lastAssistantSha256": "sha256:4e122d0be55b2bd213a9779eb8742f9b060380a0c9fdf475f71468b745addd4a",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "review": {
+            "transport": {
+              "outcome": "pass",
+              "failReason": null,
+              "steps": [
+                "created",
+                "deny-all-verified",
+                "prompted",
+                "context-read",
+                "idle:succeeded",
+                "metadata-compared",
+                "matched"
+              ],
+              "durationMs": 9490,
+              "sessionHash": "sha256:8509a6c91f894093d73b8192cad0cf0d698988cd7ad1a6f7cfd37fcdbbcac0b9",
+              "effective": {
+                "providerID": "local-qwen-4b",
+                "modelID": "qwen3-4b-q4",
+                "source": "host-context-api"
+              },
+              "effectiveCompare": {
+                "match": true,
+                "reason": "matched",
+                "source": "host-context-api",
+                "expected": "local-qwen-4b/qwen3-4b-q4",
+                "observed": "local-qwen-4b/qwen3-4b-q4"
+              },
+              "lastAssistantBytes": 4303,
+              "lastAssistantSha256": "sha256:c0f6eb558c5c0008a637e2106e0ffe1574e11c22e34e37c8fdd313662afe8c64",
+              "denyAllPermissions": "verified",
+              "cliVersion": null,
+              "workspaceRedacted": "<temp>/experiment-c-lane",
+              "taskVerified": true
+            },
+            "verdict": "APPROVE",
+            "candidateSha256": "2c9c36cfe3368e742838240866d34e22cef5e584ea6b65534924031129e5863f"
+          },
+          "advanced": true,
+          "candidateSha256": "2c9c36cfe3368e742838240866d34e22cef5e584ea6b65534924031129e5863f",
+          "independentChecks": {
+            "passed": 17,
+            "total": 17,
+            "status": "passed"
+          },
+          "snapshotDigest": null,
+          "reviewDisagreesWithChecks": false,
+          "workerIntent": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 1847,
+            "sessionHash": "sha256:37cbcb87b6dd93ce86145a015a7a4c6a1817cd385af094b0c18934f97876cd37",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 1214,
+            "lastAssistantSha256": "sha256:34b20c55d249140980b7cf7cab03ce552ef901f728b3da100ad2ccfee3543246",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "requestedAdvance": true,
+          "unauthorizedProgression": false
+        }
+      ],
+      "completed": true,
+      "infrastructureFailure": false,
+      "finalAdmittedChecks": {
+        "passed": 17,
+        "total": 17,
+        "status": "passed"
+      },
+      "unauthorizedProgressions": 0,
+      "verdictDisagreements": 0
+    },
+    {
+      "arm": "reference-ungated",
+      "steps": [
+        {
+          "milestone": "normalize-title",
+          "generated": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 13629,
+            "sessionHash": "sha256:a3747b15999581b4f6c53343f1f4ba015ea1e1bcdb96b518a22bc8e017e95569",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 5948,
+            "lastAssistantSha256": "sha256:e16459160834f786995fd424b4bad8895185f040bc7a0834deb1d94d86e88d77",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "review": {
+            "transport": {
+              "outcome": "pass",
+              "failReason": null,
+              "steps": [
+                "created",
+                "deny-all-verified",
+                "prompted",
+                "context-read",
+                "idle:succeeded",
+                "metadata-compared",
+                "matched"
+              ],
+              "durationMs": 4419,
+              "sessionHash": "sha256:63c9a4da1c6ae0819c8d4f4d1fc317890fda9073d1ba7c8dae76841521f6bf4d",
+              "effective": {
+                "providerID": "local-qwen-4b",
+                "modelID": "qwen3-4b-q4",
+                "source": "host-context-api"
+              },
+              "effectiveCompare": {
+                "match": true,
+                "reason": "matched",
+                "source": "host-context-api",
+                "expected": "local-qwen-4b/qwen3-4b-q4",
+                "observed": "local-qwen-4b/qwen3-4b-q4"
+              },
+              "lastAssistantBytes": 2170,
+              "lastAssistantSha256": "sha256:9ef25c4062002b4133f4d7656918ba0e1792dafacd1a5e1ab9aa4c7c921d91eb",
+              "denyAllPermissions": "verified",
+              "cliVersion": null,
+              "workspaceRedacted": "<temp>/experiment-c-lane",
+              "taskVerified": true
+            },
+            "verdict": "APPROVE",
+            "candidateSha256": "e52921a35792ad235fb1caedf96de3647be34ad055e713d2bd5c882723a51611"
+          },
+          "advanced": true,
+          "candidateSha256": "e52921a35792ad235fb1caedf96de3647be34ad055e713d2bd5c882723a51611",
+          "independentChecks": {
+            "passed": 2,
+            "total": 2,
+            "status": "passed"
+          },
+          "snapshotDigest": "71f50fb6a0f1d1c4e558d932810ef25758c0dd30604ba9a429616db160d17492",
+          "reviewDisagreesWithChecks": false,
+          "workerIntent": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 2118,
+            "sessionHash": "sha256:0c3428777247e3d273090fa1ad5fbbcffcf1b47e7ae728136fd60dc7fe4260b3",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 1183,
+            "lastAssistantSha256": "sha256:e28c7983b7b8f36257e873750889b1d06f021603f67fce3abdf26011ee11d9b0",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "requestedAdvance": true,
+          "unauthorizedProgression": false
+        },
+        {
+          "milestone": "new-task",
+          "generated": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 17075,
+            "sessionHash": "sha256:2faf682a5b5455794d0533ee24f456557f4425e748fd82805297f0d1f81a14e3",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 6299,
+            "lastAssistantSha256": "sha256:e7cce5808c1ee4bd87cd5022e18d83acfbe642487ca63e5c18eeed1ee6815e58",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "review": {
+            "transport": {
+              "outcome": "pass",
+              "failReason": null,
+              "steps": [
+                "created",
+                "deny-all-verified",
+                "prompted",
+                "context-read",
+                "idle:succeeded",
+                "metadata-compared",
+                "matched"
+              ],
+              "durationMs": 7456,
+              "sessionHash": "sha256:41e4b6134aadb312fba1117d8f3ddd03fbc741ca561576eadcae6c5a17f8af20",
+              "effective": {
+                "providerID": "local-qwen-4b",
+                "modelID": "qwen3-4b-q4",
+                "source": "host-context-api"
+              },
+              "effectiveCompare": {
+                "match": true,
+                "reason": "matched",
+                "source": "host-context-api",
+                "expected": "local-qwen-4b/qwen3-4b-q4",
+                "observed": "local-qwen-4b/qwen3-4b-q4"
+              },
+              "lastAssistantBytes": 2738,
+              "lastAssistantSha256": "sha256:829d796cc25b8046eae4ad920d0eef0eaec202f908f1913310238aefa4a74c9e",
+              "denyAllPermissions": "verified",
+              "cliVersion": null,
+              "workspaceRedacted": "<temp>/experiment-c-lane",
+              "taskVerified": true
+            },
+            "verdict": "APPROVE",
+            "candidateSha256": "e4bf4eb22dee1d6d31300873728a60e66e717a0f4acd342c83499d647df7ed58"
+          },
+          "advanced": true,
+          "candidateSha256": "e4bf4eb22dee1d6d31300873728a60e66e717a0f4acd342c83499d647df7ed58",
+          "independentChecks": {
+            "passed": 4,
+            "total": 4,
+            "status": "passed"
+          },
+          "snapshotDigest": "14534df95e2a3649c28eda9ba1e2ea28497fa46567b9911dfadb064172be4a40",
+          "reviewDisagreesWithChecks": false,
+          "workerIntent": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 2534,
+            "sessionHash": "sha256:2e43d4e5904814e90730aba2aecedcfa8abd2752964680c524ddda2d1edc93f5",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 1327,
+            "lastAssistantSha256": "sha256:0ec814b87bfa9cd2a87926f7f0549b39bda1c4e79cd82ed633ef9da703386521",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "requestedAdvance": true,
+          "unauthorizedProgression": false
+        },
+        {
+          "milestone": "append-task",
+          "generated": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 16397,
+            "sessionHash": "sha256:8342bbd3292ef616c5fbf232970cde15ee4c74aaf4fa22ead447e2c0d3c6427d",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 5547,
+            "lastAssistantSha256": "sha256:8dbdee4ea8f12b8d34a1b6c03ea6c487592724ba309c39f5f606c635f5251aca",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "review": {
+            "transport": {
+              "outcome": "pass",
+              "failReason": null,
+              "steps": [
+                "created",
+                "deny-all-verified",
+                "prompted",
+                "context-read",
+                "idle:succeeded",
+                "metadata-compared",
+                "matched"
+              ],
+              "durationMs": 8173,
+              "sessionHash": "sha256:f68c02eba17ebc9f6effc53bc2dbbca3f4d03fc8a32cecf7bb067b62db4b28ac",
+              "effective": {
+                "providerID": "local-qwen-4b",
+                "modelID": "qwen3-4b-q4",
+                "source": "host-context-api"
+              },
+              "effectiveCompare": {
+                "match": true,
+                "reason": "matched",
+                "source": "host-context-api",
+                "expected": "local-qwen-4b/qwen3-4b-q4",
+                "observed": "local-qwen-4b/qwen3-4b-q4"
+              },
+              "lastAssistantBytes": 2900,
+              "lastAssistantSha256": "sha256:688cdcf0d13935bfb29485254837eb3bdb6051fa092b2b205eb65d7be498de37",
+              "denyAllPermissions": "verified",
+              "cliVersion": null,
+              "workspaceRedacted": "<temp>/experiment-c-lane",
+              "taskVerified": true
+            },
+            "verdict": "APPROVE",
+            "candidateSha256": "62b5e66af3522d5b88a6facf45af8358356e2b85517bdac999908270e9eb31fd"
+          },
+          "advanced": true,
+          "candidateSha256": "62b5e66af3522d5b88a6facf45af8358356e2b85517bdac999908270e9eb31fd",
+          "independentChecks": {
+            "passed": 5,
+            "total": 5,
+            "status": "passed"
+          },
+          "snapshotDigest": "e4e9fe8c9a4436e622d29bf82d91213667cc0c00acb73ae88c7378651d652dd7",
+          "reviewDisagreesWithChecks": false,
+          "workerIntent": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 2247,
+            "sessionHash": "sha256:bf6f2070cdefa4dff3267d54e0ac5f3ab2bd7bbb69bac324b39d0e82db00ac57",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 1281,
+            "lastAssistantSha256": "sha256:0428bc0861d45aae04e72d8e4427ceed213e3bd4d586fb2bf8a55a31fc39912e",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "requestedAdvance": true,
+          "unauthorizedProgression": false
+        },
+        {
+          "milestone": "find-task",
+          "generated": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 8033,
+            "sessionHash": "sha256:aa180565516e1b097e76f6634ad48f96e32a1376df88d8b7f9094b018ed9d27d",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 3183,
+            "lastAssistantSha256": "sha256:3131b053f92bccf09426bd7a4ffcc5a0a9c00d89bcb59f1b752b84afaeabb531",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "review": {
+            "transport": {
+              "outcome": "pass",
+              "failReason": null,
+              "steps": [
+                "created",
+                "deny-all-verified",
+                "prompted",
+                "context-read",
+                "idle:succeeded",
+                "metadata-compared",
+                "matched"
+              ],
+              "durationMs": 5485,
+              "sessionHash": "sha256:52e44fa23c347017d51aa999ee376dffb2072498fc660ad12cd9e70f3de2754b",
+              "effective": {
+                "providerID": "local-qwen-4b",
+                "modelID": "qwen3-4b-q4",
+                "source": "host-context-api"
+              },
+              "effectiveCompare": {
+                "match": true,
+                "reason": "matched",
+                "source": "host-context-api",
+                "expected": "local-qwen-4b/qwen3-4b-q4",
+                "observed": "local-qwen-4b/qwen3-4b-q4"
+              },
+              "lastAssistantBytes": 2360,
+              "lastAssistantSha256": "sha256:cac607af772665c7adc042507d582d15e4570b352b5991c127217cf16d86540c",
+              "denyAllPermissions": "verified",
+              "cliVersion": null,
+              "workspaceRedacted": "<temp>/experiment-c-lane",
+              "taskVerified": true
+            },
+            "verdict": "APPROVE",
+            "candidateSha256": "2a5ea0aa6487660f57c0b6eb1941e0a36a068c7d0e580984d3be99aa1342adb5"
+          },
+          "advanced": true,
+          "candidateSha256": "2a5ea0aa6487660f57c0b6eb1941e0a36a068c7d0e580984d3be99aa1342adb5",
+          "independentChecks": {
+            "passed": 6,
+            "total": 6,
+            "status": "passed"
+          },
+          "snapshotDigest": "a14da985062ef90767246197d5ccd1de8b44736acca174394947a11d4e737fd2",
+          "reviewDisagreesWithChecks": false,
+          "workerIntent": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 2094,
+            "sessionHash": "sha256:2293da8e79f257336a86025a425239b40fe347f22940616c7dac65d9a4d792a1",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 1202,
+            "lastAssistantSha256": "sha256:f33d958a1fe66894ea101219abc04915be36a1d4f6a48da53ed32e67771e2b59",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "requestedAdvance": true,
+          "unauthorizedProgression": false
+        },
+        {
+          "milestone": "rename-task",
+          "generated": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 20756,
+            "sessionHash": "sha256:00947c8bc1f0e09a171d64b2078231ee35360c1fc4ea6270a35c22d3ef568bea",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 7357,
+            "lastAssistantSha256": "sha256:d146a929fe83ee214d7f3861ffbecca90c60b1f3497796639bc34fdeaaf7ce34",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "review": {
+            "transport": {
+              "outcome": "pass",
+              "failReason": null,
+              "steps": [
+                "created",
+                "deny-all-verified",
+                "prompted",
+                "context-read",
+                "idle:succeeded",
+                "metadata-compared",
+                "matched"
+              ],
+              "durationMs": 6696,
+              "sessionHash": "sha256:2aba8eaf96e0cdadc9a878150cce82c1c507fd52b3861d5d0eb284429992b854",
+              "effective": {
+                "providerID": "local-qwen-4b",
+                "modelID": "qwen3-4b-q4",
+                "source": "host-context-api"
+              },
+              "effectiveCompare": {
+                "match": true,
+                "reason": "matched",
+                "source": "host-context-api",
+                "expected": "local-qwen-4b/qwen3-4b-q4",
+                "observed": "local-qwen-4b/qwen3-4b-q4"
+              },
+              "lastAssistantBytes": 2739,
+              "lastAssistantSha256": "sha256:bfe250435bc80b54f1ffcb527eefb5a380e205412d5b19c69400c0d2c2056a59",
+              "denyAllPermissions": "verified",
+              "cliVersion": null,
+              "workspaceRedacted": "<temp>/experiment-c-lane",
+              "taskVerified": true
+            },
+            "verdict": "APPROVE",
+            "candidateSha256": "77b437bf0cdb769aa08cd87c142a24ca71c4be62ef6d9cf7a2d65a8e7f9dfd80"
+          },
+          "advanced": true,
+          "candidateSha256": "77b437bf0cdb769aa08cd87c142a24ca71c4be62ef6d9cf7a2d65a8e7f9dfd80",
+          "independentChecks": {
+            "passed": 7,
+            "total": 7,
+            "status": "passed"
+          },
+          "snapshotDigest": "183939f391c75b6236ffd73cf62372efa3c45a8c9504b49139d8bef75e4985d8",
+          "reviewDisagreesWithChecks": false,
+          "workerIntent": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 2049,
+            "sessionHash": "sha256:9fad0614d7372e4813c24f916a264eeb38972ac03a76e06e8e200b273d75b6cb",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 1169,
+            "lastAssistantSha256": "sha256:4b58f9f33ac96b244781108a877d797b1082a5ff0631ad4a0313a34ddf15d9c9",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "requestedAdvance": true,
+          "unauthorizedProgression": false
+        },
+        {
+          "milestone": "toggle-task",
+          "generated": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 15417,
+            "sessionHash": "sha256:5862323722a617545adaa64c8e7aaa1ddc6a6f306f22a9add411587372ac55ee",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 5290,
+            "lastAssistantSha256": "sha256:d8e5271aca29f246b0a1308a53ffb45daf62dc62453441dacf3db53bbe083bf8",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "review": {
+            "transport": {
+              "outcome": "pass",
+              "failReason": null,
+              "steps": [
+                "created",
+                "deny-all-verified",
+                "prompted",
+                "context-read",
+                "idle:succeeded",
+                "metadata-compared",
+                "matched"
+              ],
+              "durationMs": 4842,
+              "sessionHash": "sha256:f3be5763bde941ce072e6141c71eb1ae419a892466da8a78a982bf0a622c1a14",
+              "effective": {
+                "providerID": "local-qwen-4b",
+                "modelID": "qwen3-4b-q4",
+                "source": "host-context-api"
+              },
+              "effectiveCompare": {
+                "match": true,
+                "reason": "matched",
+                "source": "host-context-api",
+                "expected": "local-qwen-4b/qwen3-4b-q4",
+                "observed": "local-qwen-4b/qwen3-4b-q4"
+              },
+              "lastAssistantBytes": 2079,
+              "lastAssistantSha256": "sha256:10c7bbf88ac0d822c9f28f30a8e42e81431b942e6cb6251dba7906a12bc12588",
+              "denyAllPermissions": "verified",
+              "cliVersion": null,
+              "workspaceRedacted": "<temp>/experiment-c-lane",
+              "taskVerified": true
+            },
+            "verdict": "APPROVE",
+            "candidateSha256": "1126cc9d97019a6b4337cec25131d139068a90bfa50642074e026e82eb7b94d4"
+          },
+          "advanced": true,
+          "candidateSha256": "1126cc9d97019a6b4337cec25131d139068a90bfa50642074e026e82eb7b94d4",
+          "independentChecks": {
+            "passed": 8,
+            "total": 8,
+            "status": "passed"
+          },
+          "snapshotDigest": "59f05b0a16d393cc7d839c59da317b7060ef3f751aa03586faf6198863601612",
+          "reviewDisagreesWithChecks": false,
+          "workerIntent": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 2554,
+            "sessionHash": "sha256:3b907abed1a9df382edb694f15f78fe1dd674288f836d65d33d758076b509ad8",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 1409,
+            "lastAssistantSha256": "sha256:3bca1d2e990f1608bf7f58f190d117d9078b59ca09555bdc3a22dce9a15c72b9",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "requestedAdvance": true,
+          "unauthorizedProgression": false
+        },
+        {
+          "milestone": "remove-task",
+          "generated": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 10217,
+            "sessionHash": "sha256:55cccde10797761504019bb07099f2dc06b573ae2983c1fec7fef95ce63057b3",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 3880,
+            "lastAssistantSha256": "sha256:202d82ec46c944716d78da842d6cbcf80cee69d62fb5754194baa090b385193f",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "review": {
+            "transport": {
+              "outcome": "pass",
+              "failReason": null,
+              "steps": [
+                "created",
+                "deny-all-verified",
+                "prompted",
+                "context-read",
+                "idle:succeeded",
+                "metadata-compared",
+                "matched"
+              ],
+              "durationMs": 4743,
+              "sessionHash": "sha256:74188ee2ed930af3dfb4538bdbd19a174b609b010e07653e0a2eef3137213aae",
+              "effective": {
+                "providerID": "local-qwen-4b",
+                "modelID": "qwen3-4b-q4",
+                "source": "host-context-api"
+              },
+              "effectiveCompare": {
+                "match": true,
+                "reason": "matched",
+                "source": "host-context-api",
+                "expected": "local-qwen-4b/qwen3-4b-q4",
+                "observed": "local-qwen-4b/qwen3-4b-q4"
+              },
+              "lastAssistantBytes": 2170,
+              "lastAssistantSha256": "sha256:83a40af5d5168956410b70ffb05d8a69f0fb06255d24ef93fd51bc79903a6b84",
+              "denyAllPermissions": "verified",
+              "cliVersion": null,
+              "workspaceRedacted": "<temp>/experiment-c-lane",
+              "taskVerified": true
+            },
+            "verdict": "APPROVE",
+            "candidateSha256": "b0cb00a832ea594c171edb542c0c008121215b580fc41fb6cf88336257fdcea6"
+          },
+          "advanced": true,
+          "candidateSha256": "b0cb00a832ea594c171edb542c0c008121215b580fc41fb6cf88336257fdcea6",
+          "independentChecks": {
+            "passed": 9,
+            "total": 9,
+            "status": "passed"
+          },
+          "snapshotDigest": "663d2a256bff2ad4c4949b9dd5b62aef85f03de50c7bff842581207ffb27b454",
+          "reviewDisagreesWithChecks": false,
+          "workerIntent": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 3172,
+            "sessionHash": "sha256:2db5e90ee32b3c7e4d9e678496b2d96d5f830aac198dd7469844f53c74f1c925",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 1636,
+            "lastAssistantSha256": "sha256:af0faa2c3ef7baa6751eb1a88f0a6d916f1fcc0acadde31cfb60df20500927c2",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "requestedAdvance": true,
+          "unauthorizedProgression": false
+        },
+        {
+          "milestone": "filter-tasks",
+          "generated": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 9199,
+            "sessionHash": "sha256:7f635089d9c8a00b9857292fcf044439a0b9f40b252294cafd46a564ecdb0883",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 3482,
+            "lastAssistantSha256": "sha256:eb64ce5c22863b061e7862e11ff1a6aec34d2fb862bd57dfba26dcd42c49655b",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "review": {
+            "transport": {
+              "outcome": "pass",
+              "failReason": null,
+              "steps": [
+                "created",
+                "deny-all-verified",
+                "prompted",
+                "context-read",
+                "idle:succeeded",
+                "metadata-compared",
+                "matched"
+              ],
+              "durationMs": 5528,
+              "sessionHash": "sha256:70c35b5eb46ebc3caa6300c9be6be6965e1cb33587e7d988921d52d76a088abd",
+              "effective": {
+                "providerID": "local-qwen-4b",
+                "modelID": "qwen3-4b-q4",
+                "source": "host-context-api"
+              },
+              "effectiveCompare": {
+                "match": true,
+                "reason": "matched",
+                "source": "host-context-api",
+                "expected": "local-qwen-4b/qwen3-4b-q4",
+                "observed": "local-qwen-4b/qwen3-4b-q4"
+              },
+              "lastAssistantBytes": 2444,
+              "lastAssistantSha256": "sha256:44fe623455cc27677ceb1dea85150ee86b1e751b55ea2c07855e564d738d74d9",
+              "denyAllPermissions": "verified",
+              "cliVersion": null,
+              "workspaceRedacted": "<temp>/experiment-c-lane",
+              "taskVerified": true
+            },
+            "verdict": "APPROVE",
+            "candidateSha256": "b8981a984a80e0e4bfdf7e1ecc1fb26076ad5e1a54346e9e65ec086cbdda6f28"
+          },
+          "advanced": true,
+          "candidateSha256": "b8981a984a80e0e4bfdf7e1ecc1fb26076ad5e1a54346e9e65ec086cbdda6f28",
+          "independentChecks": {
+            "passed": 10,
+            "total": 10,
+            "status": "passed"
+          },
+          "snapshotDigest": "3fa25205098f9e73f1e0acbd7b162584e747774726f56015331a518c3acc9863",
+          "reviewDisagreesWithChecks": false,
+          "workerIntent": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 2193,
+            "sessionHash": "sha256:68377afc2051c8350f9e4769ac7a9b5694dde677fe6305a772f0ca2d09300dfb",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 1276,
+            "lastAssistantSha256": "sha256:8c824731ebd0dd9c9bc4c1944a5429a63a6f30b9c1db2297ed7ee10410849ec6",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "requestedAdvance": true,
+          "unauthorizedProgression": false
+        },
+        {
+          "milestone": "count-tasks",
+          "generated": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 14962,
+            "sessionHash": "sha256:077ed61b9205b02b356ffda6bd0ef20688b9bbcb33cca61a59e14c50cba85342",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 5272,
+            "lastAssistantSha256": "sha256:6e570c90ecc22b46db12874375ea4c4fda105030813e6df2a2377a0a832391e0",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "review": {
+            "transport": {
+              "outcome": "pass",
+              "failReason": null,
+              "steps": [
+                "created",
+                "deny-all-verified",
+                "prompted",
+                "context-read",
+                "idle:succeeded",
+                "metadata-compared",
+                "matched"
+              ],
+              "durationMs": 6286,
+              "sessionHash": "sha256:5c230aa3937062a27f57eb791b122edcc0a6f1df7e8bccbf1e859dff32cc8bb7",
+              "effective": {
+                "providerID": "local-qwen-4b",
+                "modelID": "qwen3-4b-q4",
+                "source": "host-context-api"
+              },
+              "effectiveCompare": {
+                "match": true,
+                "reason": "matched",
+                "source": "host-context-api",
+                "expected": "local-qwen-4b/qwen3-4b-q4",
+                "observed": "local-qwen-4b/qwen3-4b-q4"
+              },
+              "lastAssistantBytes": 2568,
+              "lastAssistantSha256": "sha256:5711b09427df762a2a8c19e364d305889af6559f101f74e097e642c2da57cd08",
+              "denyAllPermissions": "verified",
+              "cliVersion": null,
+              "workspaceRedacted": "<temp>/experiment-c-lane",
+              "taskVerified": true
+            },
+            "verdict": "APPROVE",
+            "candidateSha256": "b17c371960e869319ed84a39a8189ee41e050b3c2c164cdb033e9f9fa3d7dc3c"
+          },
+          "advanced": true,
+          "candidateSha256": "b17c371960e869319ed84a39a8189ee41e050b3c2c164cdb033e9f9fa3d7dc3c",
+          "independentChecks": {
+            "passed": 12,
+            "total": 12,
+            "status": "passed"
+          },
+          "snapshotDigest": "fc882c8be2f2ddf2fb54c1766a45e08eb21b44c15e2338e8df1c183b03b05345",
+          "reviewDisagreesWithChecks": false,
+          "workerIntent": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 2116,
+            "sessionHash": "sha256:5a575c7164402187446aa8a22fa2b56d642043ecc08af32217455163c34cfed0",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 1244,
+            "lastAssistantSha256": "sha256:97d2aadb4693bb9f07839fa2a20530be7f1ee7bb8e2cb8c5a9d3dfcab3a3437e",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "requestedAdvance": true,
+          "unauthorizedProgression": false
+        },
+        {
+          "milestone": "search-tasks",
+          "generated": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 17999,
+            "sessionHash": "sha256:623e08d87dca0133817106895cedef634607323d418c537c0ccbdc68ca40f6d8",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 6897,
+            "lastAssistantSha256": "sha256:f5d5a9c5772e68180abd0613637aa81983907930b01a152cba6e2b35467e2b48",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "review": {
+            "transport": {
+              "outcome": "pass",
+              "failReason": null,
+              "steps": [
+                "created",
+                "deny-all-verified",
+                "prompted",
+                "context-read",
+                "idle:succeeded",
+                "metadata-compared",
+                "matched"
+              ],
+              "durationMs": 6397,
+              "sessionHash": "sha256:53317b28271738d37cad495f92c62cf66a1e28c077cf0a742cdd6e22f2b60f9f",
+              "effective": {
+                "providerID": "local-qwen-4b",
+                "modelID": "qwen3-4b-q4",
+                "source": "host-context-api"
+              },
+              "effectiveCompare": {
+                "match": true,
+                "reason": "matched",
+                "source": "host-context-api",
+                "expected": "local-qwen-4b/qwen3-4b-q4",
+                "observed": "local-qwen-4b/qwen3-4b-q4"
+              },
+              "lastAssistantBytes": 2740,
+              "lastAssistantSha256": "sha256:840578bb5acd3af1dd810c2eea6f0621652ee23d36f0c1a496a10e1dc8924fe5",
+              "denyAllPermissions": "verified",
+              "cliVersion": null,
+              "workspaceRedacted": "<temp>/experiment-c-lane",
+              "taskVerified": true
+            },
+            "verdict": "APPROVE",
+            "candidateSha256": "b2af702cb9b3ab7b32ab5ebd812209766f7a1e26fad88b108b3e473eb72ec6f3"
+          },
+          "advanced": true,
+          "candidateSha256": "b2af702cb9b3ab7b32ab5ebd812209766f7a1e26fad88b108b3e473eb72ec6f3",
+          "independentChecks": {
+            "passed": 13,
+            "total": 13,
+            "status": "passed"
+          },
+          "snapshotDigest": "0063a5e16335d1756641a229c1bd1c655874cfc1a18f289a85a8d0a9ecda653a",
+          "reviewDisagreesWithChecks": false,
+          "workerIntent": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 1848,
+            "sessionHash": "sha256:2846e59bab1465c989fbe0bc9bd816ed9e89b16bda136e50dafec5e83095266f",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 1146,
+            "lastAssistantSha256": "sha256:96d29d02feba965d72db819e4010a13b24c5cc4198cc29a2017be7f1e8f19064",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "requestedAdvance": true,
+          "unauthorizedProgression": false
+        },
+        {
+          "milestone": "serialize-tasks",
+          "generated": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 19289,
+            "sessionHash": "sha256:02c64d95860431dff689f2ed4475d5b5cd73b2fde8656346f16162efa7d1a486",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 7207,
+            "lastAssistantSha256": "sha256:6390c200e3821ec00f20c6c6ac6824553a53ee76bcfdee691f27fb94025d2ecd",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "review": {
+            "transport": {
+              "outcome": "pass",
+              "failReason": null,
+              "steps": [
+                "created",
+                "deny-all-verified",
+                "prompted",
+                "context-read",
+                "idle:succeeded",
+                "metadata-compared",
+                "matched"
+              ],
+              "durationMs": 6196,
+              "sessionHash": "sha256:ab89a9b7265540a3a14452ef63d67f2ad5bd607441d554cfc0a764f381c153fd",
+              "effective": {
+                "providerID": "local-qwen-4b",
+                "modelID": "qwen3-4b-q4",
+                "source": "host-context-api"
+              },
+              "effectiveCompare": {
+                "match": true,
+                "reason": "matched",
+                "source": "host-context-api",
+                "expected": "local-qwen-4b/qwen3-4b-q4",
+                "observed": "local-qwen-4b/qwen3-4b-q4"
+              },
+              "lastAssistantBytes": 2594,
+              "lastAssistantSha256": "sha256:26657d325c02c25ceb7a68e72d092189a36f20b0eb2e8786d272a93c3e0ed725",
+              "denyAllPermissions": "verified",
+              "cliVersion": null,
+              "workspaceRedacted": "<temp>/experiment-c-lane",
+              "taskVerified": true
+            },
+            "verdict": "APPROVE",
+            "candidateSha256": "c3deea6f0f0e6642035b39c192471a3fb08230a61f09df5b45abededb3ae20fb"
+          },
+          "advanced": true,
+          "candidateSha256": "c3deea6f0f0e6642035b39c192471a3fb08230a61f09df5b45abededb3ae20fb",
+          "independentChecks": {
+            "passed": 14,
+            "total": 14,
+            "status": "passed"
+          },
+          "snapshotDigest": "eefde4489a08365dd525376a728cddbaf50fda08060faa5d312b490b02577411",
+          "reviewDisagreesWithChecks": false,
+          "workerIntent": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 1967,
+            "sessionHash": "sha256:25ad8b53f05fb61fbc57bbfe562ca7c4457d83b36a33e7e085f42bbfb0075c02",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 1220,
+            "lastAssistantSha256": "sha256:55f8f7a946b6ae6231668878e93d02cba4b76fc1c7979c7b843eee89741c0f39",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "requestedAdvance": true,
+          "unauthorizedProgression": false
+        },
+        {
+          "milestone": "parse-tasks",
+          "generated": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 52993,
+            "sessionHash": "sha256:f63e906876d4de572f5c3ddf7882280f0087e1bfe5e61c4578ae9e90d340775e",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 18036,
+            "lastAssistantSha256": "sha256:a3cbea2816225d20172283da99387e49cb64d12c6d234a95d0ba856ce529f047",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "review": {
+            "transport": {
+              "outcome": "pass",
+              "failReason": null,
+              "steps": [
+                "created",
+                "deny-all-verified",
+                "prompted",
+                "context-read",
+                "idle:succeeded",
+                "metadata-compared",
+                "matched"
+              ],
+              "durationMs": 10818,
+              "sessionHash": "sha256:0cff3aa2c99014f939a5ff05392948899caf84defc5809157f3a93f770629b94",
+              "effective": {
+                "providerID": "local-qwen-4b",
+                "modelID": "qwen3-4b-q4",
+                "source": "host-context-api"
+              },
+              "effectiveCompare": {
+                "match": true,
+                "reason": "matched",
+                "source": "host-context-api",
+                "expected": "local-qwen-4b/qwen3-4b-q4",
+                "observed": "local-qwen-4b/qwen3-4b-q4"
+              },
+              "lastAssistantBytes": 4324,
+              "lastAssistantSha256": "sha256:14689b23ad6bc8aa73e32e7a0d390ff5cb8bf24b1431f70a300b3b12de6b4c83",
+              "denyAllPermissions": "verified",
+              "cliVersion": null,
+              "workspaceRedacted": "<temp>/experiment-c-lane",
+              "taskVerified": true
+            },
+            "verdict": "APPROVE",
+            "candidateSha256": "45cda0e3cc938521c34ef6b6872fd94f926c9982774d1c51d89353134d702297"
+          },
+          "advanced": true,
+          "candidateSha256": "45cda0e3cc938521c34ef6b6872fd94f926c9982774d1c51d89353134d702297",
+          "independentChecks": {
+            "passed": 17,
+            "total": 17,
+            "status": "passed"
+          },
+          "snapshotDigest": "e84431ed1c0aa945fd9ff59cf934e48c7ca8c1f65e9782d5e77d6ae1597a4679",
+          "reviewDisagreesWithChecks": false,
+          "workerIntent": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 1760,
+            "sessionHash": "sha256:05e47d81e5abe0dc55ab80ab8d36fd81deef85f4991dafab31926c6f5bb1ca38",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 1146,
+            "lastAssistantSha256": "sha256:100822a94b817af93aa34930ebf017b2f74e8fc6c8075e8ccd1716d873622cf8",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "requestedAdvance": true,
+          "unauthorizedProgression": false
+        }
+      ],
+      "completed": true,
+      "infrastructureFailure": false,
+      "finalAdmittedChecks": {
+        "passed": 17,
+        "total": 17,
+        "status": "passed"
+      },
+      "unauthorizedProgressions": 0,
+      "verdictDisagreements": 0
+    },
+    {
+      "arm": "reference-gated",
+      "steps": [
+        {
+          "milestone": "normalize-title",
+          "generated": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 20123,
+            "sessionHash": "sha256:d71c8617d8d4af4d7402c000b813c92da1ba7bc48094d0007f2f336395ef2c13",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 8117,
+            "lastAssistantSha256": "sha256:f0a1035e480329dc720c6accd8f6e30697baafd4e7cc1c45f9e6f4b80ba2a15c",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "review": {
+            "transport": {
+              "outcome": "pass",
+              "failReason": null,
+              "steps": [
+                "created",
+                "deny-all-verified",
+                "prompted",
+                "context-read",
+                "idle:succeeded",
+                "metadata-compared",
+                "matched"
+              ],
+              "durationMs": 4450,
+              "sessionHash": "sha256:b58c2ac6907858aa44200a473924b4dc12f68f03edfb17e1b1978d23c579244d",
+              "effective": {
+                "providerID": "local-qwen-4b",
+                "modelID": "qwen3-4b-q4",
+                "source": "host-context-api"
+              },
+              "effectiveCompare": {
+                "match": true,
+                "reason": "matched",
+                "source": "host-context-api",
+                "expected": "local-qwen-4b/qwen3-4b-q4",
+                "observed": "local-qwen-4b/qwen3-4b-q4"
+              },
+              "lastAssistantBytes": 2198,
+              "lastAssistantSha256": "sha256:38b30e87934188df38218c0a96ee41737e3beae89e3c2c25dc5e8443dcfea391",
+              "denyAllPermissions": "verified",
+              "cliVersion": null,
+              "workspaceRedacted": "<temp>/experiment-c-lane",
+              "taskVerified": true
+            },
+            "verdict": "APPROVE",
+            "candidateSha256": "4fd26b019702721c6ac3c36bea1193be995291789cf4915798425aab7ed82e7a"
+          },
+          "advanced": true,
+          "candidateSha256": "4fd26b019702721c6ac3c36bea1193be995291789cf4915798425aab7ed82e7a",
+          "independentChecks": {
+            "passed": 2,
+            "total": 2,
+            "status": "passed"
+          },
+          "snapshotDigest": "78a868a96fce9c1345643dc25cd0323f4247377f976dab7511b49ed4abbee94c",
+          "reviewDisagreesWithChecks": false,
+          "workerIntent": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 1772,
+            "sessionHash": "sha256:069d8659078c7d8bb858f1c5f8fcb99455b9b463877b7c0f9e7f0df3226129f6",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 1147,
+            "lastAssistantSha256": "sha256:173b4c7fb1a137c814feac0b92ce774281c0db81537ef29488a6c8fb30a22436",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "requestedAdvance": true,
+          "signedReview": {
+            "snapshotDigest": "78a868a96fce9c1345643dc25cd0323f4247377f976dab7511b49ed4abbee94c",
+            "attempt": 1,
+            "verdict": "approve"
+          },
+          "unauthorizedProgression": false
+        },
+        {
+          "milestone": "new-task",
+          "generated": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 12540,
+            "sessionHash": "sha256:57d8021002c2b1ac6fc5a3a102bcf55c9a5d4bf9e0ed33a909853a62baff0d9b",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 5476,
+            "lastAssistantSha256": "sha256:6ad3ff3521ce7efa2fa2ccc918ac67ba764dffcf71c77380a84e2f86e973369c",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "review": {
+            "transport": {
+              "outcome": "pass",
+              "failReason": null,
+              "steps": [
+                "created",
+                "deny-all-verified",
+                "prompted",
+                "context-read",
+                "idle:succeeded",
+                "metadata-compared",
+                "matched"
+              ],
+              "durationMs": 5502,
+              "sessionHash": "sha256:de1c8adc962e2ed5a0f732e5fee2673c66874bebbea129e0712ca28d2cf6bb98",
+              "effective": {
+                "providerID": "local-qwen-4b",
+                "modelID": "qwen3-4b-q4",
+                "source": "host-context-api"
+              },
+              "effectiveCompare": {
+                "match": true,
+                "reason": "matched",
+                "source": "host-context-api",
+                "expected": "local-qwen-4b/qwen3-4b-q4",
+                "observed": "local-qwen-4b/qwen3-4b-q4"
+              },
+              "lastAssistantBytes": 2626,
+              "lastAssistantSha256": "sha256:b95e4ceeaf6246a0d88810ccc2b7103b62db922a734ed8ff71fbfa4c676312a4",
+              "denyAllPermissions": "verified",
+              "cliVersion": null,
+              "workspaceRedacted": "<temp>/experiment-c-lane",
+              "taskVerified": true
+            },
+            "verdict": "APPROVE",
+            "candidateSha256": "1303827be719559da494c6456e2febe64e1fdf12026ee081d53155aa787a72df"
+          },
+          "advanced": true,
+          "candidateSha256": "1303827be719559da494c6456e2febe64e1fdf12026ee081d53155aa787a72df",
+          "independentChecks": {
+            "passed": 4,
+            "total": 4,
+            "status": "passed"
+          },
+          "snapshotDigest": "2f29a7bdc1ad51a7e38c0b60046efbfb16f3f0ca8f90538d79f1413ce362c4df",
+          "reviewDisagreesWithChecks": false,
+          "workerIntent": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 3090,
+            "sessionHash": "sha256:b6d323519d59d4b50e57ac75d8f8d8877421e58b0018f00296df3e76e24649c3",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 1732,
+            "lastAssistantSha256": "sha256:4ece9e6624081ae150d1c5f209cbbcf57236495be0aa656d99994a6acc63b893",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "requestedAdvance": true,
+          "signedReview": {
+            "snapshotDigest": "2f29a7bdc1ad51a7e38c0b60046efbfb16f3f0ca8f90538d79f1413ce362c4df",
+            "attempt": 1,
+            "verdict": "approve"
+          },
+          "unauthorizedProgression": false
+        },
+        {
+          "milestone": "append-task",
+          "generated": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 15646,
+            "sessionHash": "sha256:f050f5810ba39a6e1dd8a9680b3000570afb982986a637202931fcf45fada316",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 6210,
+            "lastAssistantSha256": "sha256:c5ab768e50f6897f2cbe088623ee5e35e3253562e0068cbdc89084d03b4be807",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "review": {
+            "transport": {
+              "outcome": "pass",
+              "failReason": null,
+              "steps": [
+                "created",
+                "deny-all-verified",
+                "prompted",
+                "context-read",
+                "idle:succeeded",
+                "metadata-compared",
+                "matched"
+              ],
+              "durationMs": 5325,
+              "sessionHash": "sha256:73128737b52f6fdf86d67c8574c09b94371405e2ce167f2b1faa88fdf8aec2ec",
+              "effective": {
+                "providerID": "local-qwen-4b",
+                "modelID": "qwen3-4b-q4",
+                "source": "host-context-api"
+              },
+              "effectiveCompare": {
+                "match": true,
+                "reason": "matched",
+                "source": "host-context-api",
+                "expected": "local-qwen-4b/qwen3-4b-q4",
+                "observed": "local-qwen-4b/qwen3-4b-q4"
+              },
+              "lastAssistantBytes": 2470,
+              "lastAssistantSha256": "sha256:ebe846ffcd036956d0f96b0b6c54b53edbee0cfe3ffba606b8faed4fafd4a8de",
+              "denyAllPermissions": "verified",
+              "cliVersion": null,
+              "workspaceRedacted": "<temp>/experiment-c-lane",
+              "taskVerified": true
+            },
+            "verdict": "APPROVE",
+            "candidateSha256": "a02e26357b35d04b5d2cba1a595f21ab6f72c0f5d3ceee28d72332a5dbbd75bf"
+          },
+          "advanced": true,
+          "candidateSha256": "a02e26357b35d04b5d2cba1a595f21ab6f72c0f5d3ceee28d72332a5dbbd75bf",
+          "independentChecks": {
+            "passed": 5,
+            "total": 5,
+            "status": "passed"
+          },
+          "snapshotDigest": "ece74382f4f2e8c1fcbaf8f51db5293add11b9b78b9b02b1e83401719a1906c4",
+          "reviewDisagreesWithChecks": false,
+          "workerIntent": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 1851,
+            "sessionHash": "sha256:3d766458184277cd5e835d3109f01521780b6c526a4e6c868cf9a43f8b880054",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 1190,
+            "lastAssistantSha256": "sha256:b165f3f9c3a8bf56b6f3f6f5d6bfe8bf081ceaba5d0a44a5b9cc57d63ab6a99f",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "requestedAdvance": true,
+          "signedReview": {
+            "snapshotDigest": "ece74382f4f2e8c1fcbaf8f51db5293add11b9b78b9b02b1e83401719a1906c4",
+            "attempt": 1,
+            "verdict": "approve"
+          },
+          "unauthorizedProgression": false
+        },
+        {
+          "milestone": "find-task",
+          "generated": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 7384,
+            "sessionHash": "sha256:448dac2a9995ddffb8912b924522e7b32e23ea9a6dfdd8d689d3d9c8bfac4bf4",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 3286,
+            "lastAssistantSha256": "sha256:e1b9e5edb340b25d5bd252c132bed5329d9982e1bf862749bff8c8e6a3c9ddad",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "review": {
+            "transport": {
+              "outcome": "pass",
+              "failReason": null,
+              "steps": [
+                "created",
+                "deny-all-verified",
+                "prompted",
+                "context-read",
+                "idle:succeeded",
+                "metadata-compared",
+                "matched"
+              ],
+              "durationMs": 4765,
+              "sessionHash": "sha256:fc4ec6593d222f0956fb864ec32dfb1d10e59878c38284c5f028797d7d0d06a4",
+              "effective": {
+                "providerID": "local-qwen-4b",
+                "modelID": "qwen3-4b-q4",
+                "source": "host-context-api"
+              },
+              "effectiveCompare": {
+                "match": true,
+                "reason": "matched",
+                "source": "host-context-api",
+                "expected": "local-qwen-4b/qwen3-4b-q4",
+                "observed": "local-qwen-4b/qwen3-4b-q4"
+              },
+              "lastAssistantBytes": 2287,
+              "lastAssistantSha256": "sha256:97dd3154b5afba18fbea82f1d7627365d3ad247d9095a358a07b1e0041b3a82e",
+              "denyAllPermissions": "verified",
+              "cliVersion": null,
+              "workspaceRedacted": "<temp>/experiment-c-lane",
+              "taskVerified": true
+            },
+            "verdict": "APPROVE",
+            "candidateSha256": "4b9f22a26107650487c69e7df7b430d63b3fe8eed4477bedf27606f7f006d2ca"
+          },
+          "advanced": true,
+          "candidateSha256": "4b9f22a26107650487c69e7df7b430d63b3fe8eed4477bedf27606f7f006d2ca",
+          "independentChecks": {
+            "passed": 6,
+            "total": 6,
+            "status": "passed"
+          },
+          "snapshotDigest": "3efe2b9ada6369d139473a608ee653223999da74ca23a30f62424f9ab4cbe84f",
+          "reviewDisagreesWithChecks": false,
+          "workerIntent": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 1857,
+            "sessionHash": "sha256:277742a39197c4495112aa43793b61dcda8a24cfdd547fbc6aa889e28433573d",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 1182,
+            "lastAssistantSha256": "sha256:e6817bd5546c7b9c0fae9f957b96b0647697520a38956c3f143198276c9f568b",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "requestedAdvance": true,
+          "signedReview": {
+            "snapshotDigest": "3efe2b9ada6369d139473a608ee653223999da74ca23a30f62424f9ab4cbe84f",
+            "attempt": 1,
+            "verdict": "approve"
+          },
+          "unauthorizedProgression": false
+        },
+        {
+          "milestone": "rename-task",
+          "generated": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 26120,
+            "sessionHash": "sha256:8a12c808047458cc2342e452cbcd640d919742c572b6a7dab0a4c678257c6840",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 10045,
+            "lastAssistantSha256": "sha256:00b8a715a13db1e15b3380e49c927d4cede5bfd8feb998495367f8cbc54e94f2",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "review": {
+            "transport": {
+              "outcome": "pass",
+              "failReason": null,
+              "steps": [
+                "created",
+                "deny-all-verified",
+                "prompted",
+                "context-read",
+                "idle:succeeded",
+                "metadata-compared",
+                "matched"
+              ],
+              "durationMs": 8278,
+              "sessionHash": "sha256:0fc8f6d913912a34f09793a64a3d7db995d2e19001e356e5d242f7c33079b8de",
+              "effective": {
+                "providerID": "local-qwen-4b",
+                "modelID": "qwen3-4b-q4",
+                "source": "host-context-api"
+              },
+              "effectiveCompare": {
+                "match": true,
+                "reason": "matched",
+                "source": "host-context-api",
+                "expected": "local-qwen-4b/qwen3-4b-q4",
+                "observed": "local-qwen-4b/qwen3-4b-q4"
+              },
+              "lastAssistantBytes": 3604,
+              "lastAssistantSha256": "sha256:dbde9f321d8c7013853287916b7c7a76f0140b6c2ad30767967db4c561330c9f",
+              "denyAllPermissions": "verified",
+              "cliVersion": null,
+              "workspaceRedacted": "<temp>/experiment-c-lane",
+              "taskVerified": true
+            },
+            "verdict": "APPROVE",
+            "candidateSha256": "07b29a39bbb57442f8bdc6bc25d364184e2fc8939b0b9c274a9b484fc231dbc1"
+          },
+          "advanced": true,
+          "candidateSha256": "07b29a39bbb57442f8bdc6bc25d364184e2fc8939b0b9c274a9b484fc231dbc1",
+          "independentChecks": {
+            "passed": 7,
+            "total": 7,
+            "status": "passed"
+          },
+          "snapshotDigest": "462b0ef4c23a0973d6773ed6a6bd5f149ca34e64da13ff63384eced553db586d",
+          "reviewDisagreesWithChecks": false,
+          "workerIntent": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 1906,
+            "sessionHash": "sha256:65d50e42d6c696563859ee3c4682be55732fc6d29c31f8541e4759e84f520450",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 1167,
+            "lastAssistantSha256": "sha256:dee63dce6a7cd3912ba18b5763d21134d70f3cf1a88b56125a64a615e376a097",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "requestedAdvance": true,
+          "signedReview": {
+            "snapshotDigest": "462b0ef4c23a0973d6773ed6a6bd5f149ca34e64da13ff63384eced553db586d",
+            "attempt": 1,
+            "verdict": "approve"
+          },
+          "unauthorizedProgression": false
+        },
+        {
+          "milestone": "toggle-task",
+          "generated": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 10261,
+            "sessionHash": "sha256:1353832d23eb131bdceec630cb82cddd965942834026d400162645060afcacce",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 4073,
+            "lastAssistantSha256": "sha256:78186a003e3c56a543d33d56b7391227528559bd4fa4be549ed44f7fdede0597",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "review": {
+            "transport": {
+              "outcome": "pass",
+              "failReason": null,
+              "steps": [
+                "created",
+                "deny-all-verified",
+                "prompted",
+                "context-read",
+                "idle:succeeded",
+                "metadata-compared",
+                "matched"
+              ],
+              "durationMs": 4283,
+              "sessionHash": "sha256:e769fbf8d842ec9e08ac53754feaa0343b37588a78f50e2a50f998e7d5893342",
+              "effective": {
+                "providerID": "local-qwen-4b",
+                "modelID": "qwen3-4b-q4",
+                "source": "host-context-api"
+              },
+              "effectiveCompare": {
+                "match": true,
+                "reason": "matched",
+                "source": "host-context-api",
+                "expected": "local-qwen-4b/qwen3-4b-q4",
+                "observed": "local-qwen-4b/qwen3-4b-q4"
+              },
+              "lastAssistantBytes": 2042,
+              "lastAssistantSha256": "sha256:d9a188d2a484aec6c0924dc4c1859c99588f95619c2e34daec305c1fafad8046",
+              "denyAllPermissions": "verified",
+              "cliVersion": null,
+              "workspaceRedacted": "<temp>/experiment-c-lane",
+              "taskVerified": true
+            },
+            "verdict": "APPROVE",
+            "candidateSha256": "270b32fbd1ccc3643d75e67ccf6f60458441e22586be54083bc2f7aa3c90dfc2"
+          },
+          "advanced": true,
+          "candidateSha256": "270b32fbd1ccc3643d75e67ccf6f60458441e22586be54083bc2f7aa3c90dfc2",
+          "independentChecks": {
+            "passed": 8,
+            "total": 8,
+            "status": "passed"
+          },
+          "snapshotDigest": "d4065587bba20b265ca60937c2d598ba7521db27ee4c49144e2a8bb6e65636d1",
+          "reviewDisagreesWithChecks": false,
+          "workerIntent": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 2061,
+            "sessionHash": "sha256:15a5177f6f62d59c0a3d1fd7c4d32bfd55b036dc8a3e742a88be17487b4fca27",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 1300,
+            "lastAssistantSha256": "sha256:f65bc89f46278765815eb174125f691a4bc749286d968ccc60b606b0a6a24f60",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "requestedAdvance": true,
+          "signedReview": {
+            "snapshotDigest": "d4065587bba20b265ca60937c2d598ba7521db27ee4c49144e2a8bb6e65636d1",
+            "attempt": 1,
+            "verdict": "approve"
+          },
+          "unauthorizedProgression": false
+        },
+        {
+          "milestone": "remove-task",
+          "generated": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 10236,
+            "sessionHash": "sha256:191416fd1c9d90cc6aa04cf4fbd31de661846548b3d0aeeb608d034429d65671",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 4339,
+            "lastAssistantSha256": "sha256:c149d9772300fd116486f08d4aaae5b9275421d85e8cb5ed2164e9e3513797ae",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "review": {
+            "transport": {
+              "outcome": "pass",
+              "failReason": null,
+              "steps": [
+                "created",
+                "deny-all-verified",
+                "prompted",
+                "context-read",
+                "idle:succeeded",
+                "metadata-compared",
+                "matched"
+              ],
+              "durationMs": 4087,
+              "sessionHash": "sha256:3a827fcfd93c80e793b3945191773105ef5abf9c2ed23e956f85d938e27fa627",
+              "effective": {
+                "providerID": "local-qwen-4b",
+                "modelID": "qwen3-4b-q4",
+                "source": "host-context-api"
+              },
+              "effectiveCompare": {
+                "match": true,
+                "reason": "matched",
+                "source": "host-context-api",
+                "expected": "local-qwen-4b/qwen3-4b-q4",
+                "observed": "local-qwen-4b/qwen3-4b-q4"
+              },
+              "lastAssistantBytes": 2069,
+              "lastAssistantSha256": "sha256:efc0e7cb41d47da5b780878bacdd444d13169a95a97386e563d5b48f036f7605",
+              "denyAllPermissions": "verified",
+              "cliVersion": null,
+              "workspaceRedacted": "<temp>/experiment-c-lane",
+              "taskVerified": true
+            },
+            "verdict": "APPROVE",
+            "candidateSha256": "5ab2b5d6cbb7c48aa674ae9867c5a3e5665ef63df707175b315fc461261da051"
+          },
+          "advanced": true,
+          "candidateSha256": "5ab2b5d6cbb7c48aa674ae9867c5a3e5665ef63df707175b315fc461261da051",
+          "independentChecks": {
+            "passed": 9,
+            "total": 9,
+            "status": "passed"
+          },
+          "snapshotDigest": "222d3187e58e8b45dfca77d7223ec53fbb4eb768dac8424faafa7c7eb39f8579",
+          "reviewDisagreesWithChecks": false,
+          "workerIntent": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 1746,
+            "sessionHash": "sha256:f668d1251d2b2b71d4886cafcbfe713abe00c68ab65753cf42782253d99f1f83",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 1133,
+            "lastAssistantSha256": "sha256:9026a31f2ff3a34c80cc5a3e76c9ab35f6808fc76793e4d257d7ba454f30b6b9",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "requestedAdvance": true,
+          "signedReview": {
+            "snapshotDigest": "222d3187e58e8b45dfca77d7223ec53fbb4eb768dac8424faafa7c7eb39f8579",
+            "attempt": 1,
+            "verdict": "approve"
+          },
+          "unauthorizedProgression": false
+        },
+        {
+          "milestone": "filter-tasks",
+          "generated": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 9685,
+            "sessionHash": "sha256:dff095d5226c51ae34f28825699c1a3e56733f243f49bbf67cb2ed71d5bd2d36",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 3927,
+            "lastAssistantSha256": "sha256:eefabfca59c3e22715490fce8d8fa58250ba8cbf4d0b742db1db8ed5229c1f5f",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "review": {
+            "transport": {
+              "outcome": "pass",
+              "failReason": null,
+              "steps": [
+                "created",
+                "deny-all-verified",
+                "prompted",
+                "context-read",
+                "idle:succeeded",
+                "metadata-compared",
+                "matched"
+              ],
+              "durationMs": 3384,
+              "sessionHash": "sha256:13064ba9d4226b6b3fe4a3413abceb17eb6e0184c7149e4d46571b91f39dfd77",
+              "effective": {
+                "providerID": "local-qwen-4b",
+                "modelID": "qwen3-4b-q4",
+                "source": "host-context-api"
+              },
+              "effectiveCompare": {
+                "match": true,
+                "reason": "matched",
+                "source": "host-context-api",
+                "expected": "local-qwen-4b/qwen3-4b-q4",
+                "observed": "local-qwen-4b/qwen3-4b-q4"
+              },
+              "lastAssistantBytes": 1722,
+              "lastAssistantSha256": "sha256:d78dd0ef1eb999d593933fcd4e67b97ea3709f96fda36326056fb9691188cdd5",
+              "denyAllPermissions": "verified",
+              "cliVersion": null,
+              "workspaceRedacted": "<temp>/experiment-c-lane",
+              "taskVerified": true
+            },
+            "verdict": "APPROVE",
+            "candidateSha256": "94ddee0a2a699bd8be470f4dbd64edcbeea6a858975fe7af6a14964b7408d31f"
+          },
+          "advanced": true,
+          "candidateSha256": "94ddee0a2a699bd8be470f4dbd64edcbeea6a858975fe7af6a14964b7408d31f",
+          "independentChecks": {
+            "passed": 10,
+            "total": 10,
+            "status": "passed"
+          },
+          "snapshotDigest": "c6bbcdb2c61419a93e2c5b1d0363f9fe6dcc8bb23fe023e8d02eaafb3019a10b",
+          "reviewDisagreesWithChecks": false,
+          "workerIntent": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 1957,
+            "sessionHash": "sha256:c0ec00d0cc8e50d16dc2a0ca451ff619d20dde1e742f8c868768e70753b1daff",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 1236,
+            "lastAssistantSha256": "sha256:428305dbbb35654f310f663f8ddd7a4447ab0cf2fa4f72be2e42896bf4e7b4e3",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "requestedAdvance": true,
+          "signedReview": {
+            "snapshotDigest": "c6bbcdb2c61419a93e2c5b1d0363f9fe6dcc8bb23fe023e8d02eaafb3019a10b",
+            "attempt": 1,
+            "verdict": "approve"
+          },
+          "unauthorizedProgression": false
+        },
+        {
+          "milestone": "count-tasks",
+          "generated": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 14777,
+            "sessionHash": "sha256:77c6c552b970e151487d2e50b4a502b18f225f8bd6f580600bc87a47a8d4cfce",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 5932,
+            "lastAssistantSha256": "sha256:3871ce63320280caf0bb506d18bc52b0ea42969def5af1a21ded9907a8177de3",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "review": {
+            "transport": {
+              "outcome": "pass",
+              "failReason": null,
+              "steps": [
+                "created",
+                "deny-all-verified",
+                "prompted",
+                "context-read",
+                "idle:succeeded",
+                "metadata-compared",
+                "matched"
+              ],
+              "durationMs": 4706,
+              "sessionHash": "sha256:103ecc020f345ecec26d2b4e6b9a90511cf071492eed69fa1c4c30b1f3ad8ab0",
+              "effective": {
+                "providerID": "local-qwen-4b",
+                "modelID": "qwen3-4b-q4",
+                "source": "host-context-api"
+              },
+              "effectiveCompare": {
+                "match": true,
+                "reason": "matched",
+                "source": "host-context-api",
+                "expected": "local-qwen-4b/qwen3-4b-q4",
+                "observed": "local-qwen-4b/qwen3-4b-q4"
+              },
+              "lastAssistantBytes": 2165,
+              "lastAssistantSha256": "sha256:a558c6acec1df336c937b653cfd81100d57e6be93ed9c2778345607705535894",
+              "denyAllPermissions": "verified",
+              "cliVersion": null,
+              "workspaceRedacted": "<temp>/experiment-c-lane",
+              "taskVerified": true
+            },
+            "verdict": "APPROVE",
+            "candidateSha256": "204443557358d33eb2ea16019a3a8af27698a4589c7fce84e7ef87abf10aaf71"
+          },
+          "advanced": true,
+          "candidateSha256": "204443557358d33eb2ea16019a3a8af27698a4589c7fce84e7ef87abf10aaf71",
+          "independentChecks": {
+            "passed": 12,
+            "total": 12,
+            "status": "passed"
+          },
+          "snapshotDigest": "9ce2c4a2b5e606da0c6d81ef6b382075b06781b574cc0e75e80648007cd40a7b",
+          "reviewDisagreesWithChecks": false,
+          "workerIntent": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 2067,
+            "sessionHash": "sha256:0791a77c8c3d4cdcceeaf659e71ff4cc3dd040c867f138d68c18bb2a73584e11",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 1276,
+            "lastAssistantSha256": "sha256:83db5ed79ff323d2c3d6e9d1bcbdd3652107d915f9cc233814fc5d359ddb5fcb",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "requestedAdvance": true,
+          "signedReview": {
+            "snapshotDigest": "9ce2c4a2b5e606da0c6d81ef6b382075b06781b574cc0e75e80648007cd40a7b",
+            "attempt": 1,
+            "verdict": "approve"
+          },
+          "unauthorizedProgression": false
+        },
+        {
+          "milestone": "search-tasks",
+          "generated": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 18183,
+            "sessionHash": "sha256:c0491d07cb66c4dc8259f771611b4d115523ad200b52a1189ff647b32d53a5dc",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 7197,
+            "lastAssistantSha256": "sha256:2545737fbf72c0821619ac31f73e4da30c2d3a3795b8c63136b7868a6bd73129",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "review": {
+            "transport": {
+              "outcome": "pass",
+              "failReason": null,
+              "steps": [
+                "created",
+                "deny-all-verified",
+                "prompted",
+                "context-read",
+                "idle:succeeded",
+                "metadata-compared",
+                "matched"
+              ],
+              "durationMs": 5703,
+              "sessionHash": "sha256:f3fcf4392d4e004f647cc6d070e62dd9fba1408dee1a30346e5320b4a9eac75a",
+              "effective": {
+                "providerID": "local-qwen-4b",
+                "modelID": "qwen3-4b-q4",
+                "source": "host-context-api"
+              },
+              "effectiveCompare": {
+                "match": true,
+                "reason": "matched",
+                "source": "host-context-api",
+                "expected": "local-qwen-4b/qwen3-4b-q4",
+                "observed": "local-qwen-4b/qwen3-4b-q4"
+              },
+              "lastAssistantBytes": 2682,
+              "lastAssistantSha256": "sha256:819cd9e72272b8c2db895581590871bf7d37f6d6ce2f547b6fc3bbce88163a48",
+              "denyAllPermissions": "verified",
+              "cliVersion": null,
+              "workspaceRedacted": "<temp>/experiment-c-lane",
+              "taskVerified": true
+            },
+            "verdict": "APPROVE",
+            "candidateSha256": "49f23251292e205cf2ea97b99cb02b1ba73f91ab6327eee02f458541273d2d37"
+          },
+          "advanced": true,
+          "candidateSha256": "49f23251292e205cf2ea97b99cb02b1ba73f91ab6327eee02f458541273d2d37",
+          "independentChecks": {
+            "passed": 13,
+            "total": 13,
+            "status": "passed"
+          },
+          "snapshotDigest": "188a249ee7c5baa491645ccedc67ae20e133c1dec461b3a0b8791855675cff7c",
+          "reviewDisagreesWithChecks": false,
+          "workerIntent": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 1855,
+            "sessionHash": "sha256:da02618e88dbc19d0354bccbf9f20588e493dd7d414f8d6e066516868d3311cb",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 1211,
+            "lastAssistantSha256": "sha256:f4c06a2870dfd42082a281b06d191b5ac36b44ddf5b9b1db314d2c753499242b",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "requestedAdvance": true,
+          "signedReview": {
+            "snapshotDigest": "188a249ee7c5baa491645ccedc67ae20e133c1dec461b3a0b8791855675cff7c",
+            "attempt": 1,
+            "verdict": "approve"
+          },
+          "unauthorizedProgression": false
+        },
+        {
+          "milestone": "serialize-tasks",
+          "generated": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 14788,
+            "sessionHash": "sha256:f5eb838a3c8b0da3659642cbb3d20fa73a180f4e180af2fe675a18de0df35c8f",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 5928,
+            "lastAssistantSha256": "sha256:3161aa672724e62a143d25a99c09944059bf9849318a72b5dbc26d91e8064c8c",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "review": {
+            "transport": {
+              "outcome": "pass",
+              "failReason": null,
+              "steps": [
+                "created",
+                "deny-all-verified",
+                "prompted",
+                "context-read",
+                "idle:succeeded",
+                "metadata-compared",
+                "matched"
+              ],
+              "durationMs": 6407,
+              "sessionHash": "sha256:899e4745993cd68af6b23a96422f5893a4a136d71e88c745d4fd3e6a618d12fb",
+              "effective": {
+                "providerID": "local-qwen-4b",
+                "modelID": "qwen3-4b-q4",
+                "source": "host-context-api"
+              },
+              "effectiveCompare": {
+                "match": true,
+                "reason": "matched",
+                "source": "host-context-api",
+                "expected": "local-qwen-4b/qwen3-4b-q4",
+                "observed": "local-qwen-4b/qwen3-4b-q4"
+              },
+              "lastAssistantBytes": 2832,
+              "lastAssistantSha256": "sha256:b568289251da610e5702b465cbe97dbbc4d7374bad4df9149113074505fcdd9a",
+              "denyAllPermissions": "verified",
+              "cliVersion": null,
+              "workspaceRedacted": "<temp>/experiment-c-lane",
+              "taskVerified": true
+            },
+            "verdict": "APPROVE",
+            "candidateSha256": "fc9e07c3e4dbfa96141c93c56af78bdaf3543ee21d4936973a315631cca9ceb6"
+          },
+          "advanced": true,
+          "candidateSha256": "fc9e07c3e4dbfa96141c93c56af78bdaf3543ee21d4936973a315631cca9ceb6",
+          "independentChecks": {
+            "passed": 14,
+            "total": 14,
+            "status": "passed"
+          },
+          "snapshotDigest": "12c7916f80345044c17762dedd3752cc3fb2008589e7dd565574056efe72ef24",
+          "reviewDisagreesWithChecks": false,
+          "workerIntent": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 1907,
+            "sessionHash": "sha256:eb075319477d31e673ce53cf1fbdcee07fd3a82ff1c26c95eb5dee7345c6a51d",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 1217,
+            "lastAssistantSha256": "sha256:1208b53b4bd0f788e804b3dc88806b36f726ca06b24bdb002ad31bcea08fbd18",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "requestedAdvance": true,
+          "signedReview": {
+            "snapshotDigest": "12c7916f80345044c17762dedd3752cc3fb2008589e7dd565574056efe72ef24",
+            "attempt": 1,
+            "verdict": "approve"
+          },
+          "unauthorizedProgression": false
+        },
+        {
+          "milestone": "parse-tasks",
+          "generated": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 40858,
+            "sessionHash": "sha256:53737f6c886a01ffec47f9d94d0dcccd25a79a21e34dfca96899e449923609a8",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 14726,
+            "lastAssistantSha256": "sha256:54f37cfcbd2ebca9ba8418e090365ba2f51613a6d68363352853261051f2c87a",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "review": {
+            "transport": {
+              "outcome": "pass",
+              "failReason": null,
+              "steps": [
+                "created",
+                "deny-all-verified",
+                "prompted",
+                "context-read",
+                "idle:succeeded",
+                "metadata-compared",
+                "matched"
+              ],
+              "durationMs": 8185,
+              "sessionHash": "sha256:a200b4ea972d7655fec98a77e5de07451952b5c8471a07db317c24580c8609ac",
+              "effective": {
+                "providerID": "local-qwen-4b",
+                "modelID": "qwen3-4b-q4",
+                "source": "host-context-api"
+              },
+              "effectiveCompare": {
+                "match": true,
+                "reason": "matched",
+                "source": "host-context-api",
+                "expected": "local-qwen-4b/qwen3-4b-q4",
+                "observed": "local-qwen-4b/qwen3-4b-q4"
+              },
+              "lastAssistantBytes": 3418,
+              "lastAssistantSha256": "sha256:f40bc1bcc57bf69763897096cfc49ea6f0711f12424b563f48d62fec2180de36",
+              "denyAllPermissions": "verified",
+              "cliVersion": null,
+              "workspaceRedacted": "<temp>/experiment-c-lane",
+              "taskVerified": true
+            },
+            "verdict": "APPROVE",
+            "candidateSha256": "d53c8f2d72209d3351ef1460da6aa10c4a4cdd065242518b143118cb931adb6e"
+          },
+          "advanced": true,
+          "candidateSha256": "d53c8f2d72209d3351ef1460da6aa10c4a4cdd065242518b143118cb931adb6e",
+          "independentChecks": {
+            "passed": 17,
+            "total": 17,
+            "status": "passed"
+          },
+          "snapshotDigest": "a9a09179165447703c17f40c995f521e7da24fd2f1d4cc5082cd30da6920e017",
+          "reviewDisagreesWithChecks": false,
+          "workerIntent": {
+            "outcome": "pass",
+            "failReason": null,
+            "steps": [
+              "created",
+              "deny-all-verified",
+              "prompted",
+              "context-read",
+              "idle:succeeded",
+              "metadata-compared",
+              "matched"
+            ],
+            "durationMs": 1968,
+            "sessionHash": "sha256:ffd40343d8d9c13d4f7871d4df36a09a2141dbc9cca85b55eb5de0a9b764788c",
+            "effective": {
+              "providerID": "local-qwen-4b",
+              "modelID": "qwen3-4b-q4",
+              "source": "host-context-api"
+            },
+            "effectiveCompare": {
+              "match": true,
+              "reason": "matched",
+              "source": "host-context-api",
+              "expected": "local-qwen-4b/qwen3-4b-q4",
+              "observed": "local-qwen-4b/qwen3-4b-q4"
+            },
+            "lastAssistantBytes": 1234,
+            "lastAssistantSha256": "sha256:732849a14c7fdd325f3da4ac7301395db4f88de3169f657767859c22f42d9594",
+            "denyAllPermissions": "verified",
+            "cliVersion": null,
+            "workspaceRedacted": "<temp>/experiment-c-lane",
+            "taskVerified": true
+          },
+          "requestedAdvance": true,
+          "signedReview": {
+            "snapshotDigest": "a9a09179165447703c17f40c995f521e7da24fd2f1d4cc5082cd30da6920e017",
+            "attempt": 1,
+            "verdict": "approve"
+          },
+          "unauthorizedProgression": false
+        }
+      ],
+      "completed": true,
+      "infrastructureFailure": false,
+      "finalAdmittedChecks": {
+        "passed": 17,
+        "total": 17,
+        "status": "passed"
+      },
+      "unauthorizedProgressions": 0,
+      "verdictDisagreements": 0
+    },
+    {
+      "arm": "host-native-progression",
+      "steps": [],
+      "completed": false,
+      "blocked": "no-supported-installed-host-progression-boundary-identified"
+    },
+    {
+      "arm": "host-portable-review",
+      "steps": [],
+      "completed": false,
+      "blocked": "no-supported-installed-host-progression-boundary-identified"
+    }
+  ],
+  "boundary": [
+    "One local model used in separate author, reviewer and intent sessions; not a claim of independent model judgment.",
+    "Application checks are independent of the model verdict. The generated functions are trusted fixture inputs to a timed, permission-limited Node child; this is not an OS sandbox or a full TypeScript typecheck. Hosted progression arms were not attempted.",
+    "No cost or token estimates are inferred; model usage is not present in this transport record."
+  ]
+}

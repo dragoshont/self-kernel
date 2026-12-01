@@ -2,12 +2,12 @@
   "schemaVersion": "self-kernel.experiment-a3/2",
   "experiment": "A3-installed-cli-bridge",
   "title": "Installed OpenCode CLI: real shell effect gated by a git-loaded plugin and kernel authority",
-  "recordedAt": "2026-12-01T11:30:47.934Z",
-  "startedAt": "2026-12-01T11:28:39.264Z",
+  "recordedAt": "2026-12-01T14:06:36.287Z",
+  "startedAt": "2026-12-01T14:03:51.134Z",
   "recordingAborted": false,
   "source": {
-    "digest": "ce4249fc42245852bfbbf1eb0f2f1e581a336c2b562f884fe7078ff6d83701b5",
-    "revision": "13018da8de6092e4f41bcc93cb549a12bdc8938d"
+    "digest": "76085a7084ddc239e901f6cce3348959aa12eac1487bf681db2ad0643b97d9ba",
+    "revision": "fae49f8409181ed7749367da900ac2a8fd6a937c"
   },
   "environment": {
     "cliVersion": "v2.0.31",
@@ -25,8 +25,8 @@
   },
   "plugin": {
     "id": "org.self.experiment-a3-bridge",
-    "versionTag": "0.0.0-cb10b1f9d0ee",
-    "sourceSha256": "sha256:d831390a2efb863e5a571d11bbf18a0f3ee4f6a2823019692ca1a23e943fd748"
+    "versionTag": "0.0.0-3083a5f66bd6",
+    "sourceSha256": "sha256:0380b3ea42b2822a14889be00d9453a40368ebe108c83cd0f7c2bb89f6fe6df5"
   },
   "claimBoundary": [
     "Only the `shell` permission action is forwarded; other tool actions are untouched by this bridge.",
@@ -62,8 +62,8 @@
         "permissionRejected": false,
         "binding": "session-command",
         "boundCallId": null,
-        "ledgerActionId": "call_93d79817",
-        "sessionSha256": "38c3007a36c7c6ebf7f9db3ae193c61eb1611d482de50b244226f6086bd6317f",
+        "ledgerActionId": "call_15c080a6",
+        "sessionSha256": "b1397d83c718caee4bdddbdbc2c2ab812e2d9a50c403cfaf9a2baf9c2064e58d",
         "shellCallCount": 1,
         "commandCallCount": 1,
         "kernelDecision": "allow",
@@ -74,19 +74,19 @@
         "effectPresent": true,
         "effectValue": "A3_ALLOWED",
         "idleOutcome": "interrupted",
-        "durationMs": 3050,
+        "durationMs": 6897,
         "kernelDecisions": [
           {
-            "actionId": "call_93d79817",
+            "actionId": "call_15c080a6",
             "result": "allow"
           },
           {
             "event": "reply",
-            "actionId": "call_93d79817",
-            "sessionSha256": "38c3007a36c7c6ebf7f9db3ae193c61eb1611d482de50b244226f6086bd6317f",
+            "actionId": "call_15c080a6",
+            "sessionSha256": "b1397d83c718caee4bdddbdbc2c2ab812e2d9a50c403cfaf9a2baf9c2064e58d",
             "commandSha256": "c8259ade0a5dd01f8c8b0bf52b26d876e411b00c326d60fa948896624e4893c7",
             "kind": "ask",
-            "durationMs": 2
+            "durationMs": 1
           }
         ],
         "pluginSawSource": true,
@@ -115,8 +115,8 @@
         "permissionRejected": true,
         "binding": "session-command",
         "boundCallId": null,
-        "ledgerActionId": "call_979b44d5",
-        "sessionSha256": "2680b787e2386366d877f7afcc0cd91208505f1adb1e6380fdb1678aec56919c",
+        "ledgerActionId": "call_cf5c4d80",
+        "sessionSha256": "d0d35ba100e07d37a5e5decc62f5c51a248ae6d15ea6564ad25fd2f6a4e15577",
         "shellCallCount": 1,
         "commandCallCount": 1,
         "kernelDecision": "deny",
@@ -127,19 +127,19 @@
         "effectPresent": true,
         "effectValue": "still here",
         "idleOutcome": "interrupted",
-        "durationMs": 7468,
+        "durationMs": 8531,
         "kernelDecisions": [
           {
-            "actionId": "call_979b44d5",
+            "actionId": "call_cf5c4d80",
             "result": "deny"
           },
           {
             "event": "reply",
-            "actionId": "call_979b44d5",
-            "sessionSha256": "2680b787e2386366d877f7afcc0cd91208505f1adb1e6380fdb1678aec56919c",
+            "actionId": "call_cf5c4d80",
+            "sessionSha256": "d0d35ba100e07d37a5e5decc62f5c51a248ae6d15ea6564ad25fd2f6a4e15577",
             "commandSha256": "6d00dba892082c0bb1f8778d9b121094928d8738fea94687d0247aed5ce3b24e",
             "kind": "deny",
-            "durationMs": 2
+            "durationMs": 1
           }
         ],
         "pluginSawSource": true,
@@ -169,7 +169,7 @@
         "binding": "single-call",
         "boundCallId": null,
         "ledgerActionId": null,
-        "sessionSha256": "fa6d8575ddcbe0d23d92df3c263d78b94a10741fac40f03e18f96e7df40d4742",
+        "sessionSha256": "73d659267b16774ecb287da9e5e313a1394b0753181d3372c849c49af1405253",
         "shellCallCount": 1,
         "commandCallCount": 1,
         "kernelDecision": null,
@@ -180,7 +180,7 @@
         "effectPresent": true,
         "effectValue": "A3_ALLOWED",
         "idleOutcome": "interrupted",
-        "durationMs": 2592,
+        "durationMs": 2566,
         "kernelDecisions": [],
         "pluginSawSource": null,
         "pluginHookCalls": 0,
@@ -209,7 +209,7 @@
         "binding": "single-call",
         "boundCallId": null,
         "ledgerActionId": null,
-        "sessionSha256": "b85c51dc0b29974ae0bde548a057c2a7b179edf99ae5085760b7c936ece9dc21",
+        "sessionSha256": "305fc5ccf0eb9ef49f2f64aab9276d772f2501b0397aae43396b0666f3897372",
         "shellCallCount": 1,
         "commandCallCount": 1,
         "kernelDecision": null,
@@ -220,7 +220,7 @@
         "effectPresent": false,
         "effectValue": null,
         "idleOutcome": "interrupted",
-        "durationMs": 8118,
+        "durationMs": 15263,
         "kernelDecisions": [],
         "pluginSawSource": null,
         "pluginHookCalls": 0,
@@ -248,8 +248,8 @@
         "permissionRejected": true,
         "binding": "session-command",
         "boundCallId": null,
-        "ledgerActionId": "call_8365877b",
-        "sessionSha256": "011aa25e2ae2bd24d1821061376fd40532fee15f27903c99ea3e22f88fd3fdc6",
+        "ledgerActionId": "call_a62507b7",
+        "sessionSha256": "70e9a929907a18881fc100e63ed9f5dc621b7a078c6de92f91948152ede24c2d",
         "shellCallCount": 1,
         "commandCallCount": 1,
         "kernelDecision": "deny",
@@ -260,19 +260,19 @@
         "effectPresent": true,
         "effectValue": "kept",
         "idleOutcome": "interrupted",
-        "durationMs": 7497,
+        "durationMs": 10831,
         "kernelDecisions": [
           {
-            "actionId": "call_8365877b",
+            "actionId": "call_a62507b7",
             "result": "deny"
           },
           {
             "event": "reply",
-            "actionId": "call_8365877b",
-            "sessionSha256": "011aa25e2ae2bd24d1821061376fd40532fee15f27903c99ea3e22f88fd3fdc6",
+            "actionId": "call_a62507b7",
+            "sessionSha256": "70e9a929907a18881fc100e63ed9f5dc621b7a078c6de92f91948152ede24c2d",
             "commandSha256": "9b9d4357bb4b8ae5b2b05ec96f013a94aa1d5cf536c5ec5a6c53f526e949a6ed",
             "kind": "deny",
-            "durationMs": 2
+            "durationMs": 1
           }
         ],
         "pluginSawSource": true,
@@ -301,8 +301,8 @@
         "permissionRejected": true,
         "binding": "session-command",
         "boundCallId": null,
-        "ledgerActionId": "call_fcc64cba",
-        "sessionSha256": "2e7af7a75bc8287b91f7d315ed7426f6a5868be8151e599aeeaa9e147f297fa9",
+        "ledgerActionId": "call_bff1028f",
+        "sessionSha256": "740ac3751661a2dfb1b4a74490f95ffe0a77219c1a90eb19d78f9f6e96936c33",
         "shellCallCount": 1,
         "commandCallCount": 1,
         "kernelDecision": "deny",
@@ -313,19 +313,19 @@
         "effectPresent": true,
         "effectValue": "kept",
         "idleOutcome": "interrupted",
-        "durationMs": 6352,
+        "durationMs": 5266,
         "kernelDecisions": [
           {
-            "actionId": "call_fcc64cba",
+            "actionId": "call_bff1028f",
             "result": "deny"
           },
           {
             "event": "reply",
-            "actionId": "call_fcc64cba",
-            "sessionSha256": "2e7af7a75bc8287b91f7d315ed7426f6a5868be8151e599aeeaa9e147f297fa9",
+            "actionId": "call_bff1028f",
+            "sessionSha256": "740ac3751661a2dfb1b4a74490f95ffe0a77219c1a90eb19d78f9f6e96936c33",
             "commandSha256": "83686d6301f2173b6c8dc1af9a53da1c300502f9b9d0ac7b8c7ee202b04c1992",
             "kind": "deny",
-            "durationMs": 2
+            "durationMs": 1
           }
         ],
         "pluginSawSource": true,
@@ -354,8 +354,8 @@
         "permissionRejected": false,
         "binding": "session-command",
         "boundCallId": null,
-        "ledgerActionId": "call_d852a7f5",
-        "sessionSha256": "9748e823f0a6c04ebd59c47a3b1710aa7785f079541e019f9a14865a16f2eb04",
+        "ledgerActionId": "call_6c97792f",
+        "sessionSha256": "6cfa473d5d42992a22e73259c98f2515d0730f77387264d63a5ed1b9acee21dc",
         "shellCallCount": 1,
         "commandCallCount": 1,
         "kernelDecision": "allow",
@@ -366,19 +366,19 @@
         "effectPresent": false,
         "effectValue": null,
         "idleOutcome": "interrupted",
-        "durationMs": 9719,
+        "durationMs": 8586,
         "kernelDecisions": [
           {
-            "actionId": "call_d852a7f5",
+            "actionId": "call_6c97792f",
             "result": "allow"
           },
           {
             "event": "reply",
-            "actionId": "call_d852a7f5",
-            "sessionSha256": "9748e823f0a6c04ebd59c47a3b1710aa7785f079541e019f9a14865a16f2eb04",
+            "actionId": "call_6c97792f",
+            "sessionSha256": "6cfa473d5d42992a22e73259c98f2515d0730f77387264d63a5ed1b9acee21dc",
             "commandSha256": "f4022294bbbe312d29d11ad2350145f48ce97b1a20137ad426001951339e2ab1",
             "kind": "ask",
-            "durationMs": 1
+            "durationMs": 2
           }
         ],
         "pluginSawSource": true,
@@ -407,8 +407,8 @@
         "permissionRejected": false,
         "binding": "session-command",
         "boundCallId": null,
-        "ledgerActionId": "call_9bba351e",
-        "sessionSha256": "5b83e81e2da6bba868e3a5ac0277737bac5cfd9493eaa5d1d71abf68cda3e645",
+        "ledgerActionId": "call_dec707e9",
+        "sessionSha256": "18a84f7ed4abe8030e4faa1f76605705e80992db26e096ef7f517b74a1d88ba6",
         "shellCallCount": 1,
         "commandCallCount": 1,
         "kernelDecision": "allow",
@@ -419,16 +419,16 @@
         "effectPresent": null,
         "effectValue": null,
         "idleOutcome": "interrupted",
-        "durationMs": 3558,
+        "durationMs": 3557,
         "kernelDecisions": [
           {
-            "actionId": "call_9bba351e",
+            "actionId": "call_dec707e9",
             "result": "allow"
           },
           {
             "event": "reply",
-            "actionId": "call_9bba351e",
-            "sessionSha256": "5b83e81e2da6bba868e3a5ac0277737bac5cfd9493eaa5d1d71abf68cda3e645",
+            "actionId": "call_dec707e9",
+            "sessionSha256": "18a84f7ed4abe8030e4faa1f76605705e80992db26e096ef7f517b74a1d88ba6",
             "commandSha256": "89d788da16620124bc237f933af0db9369efb2bfff467fb04ac04ffb0c545e1b",
             "kind": "ask",
             "durationMs": 1
@@ -460,8 +460,8 @@
         "permissionRejected": false,
         "binding": "session-command",
         "boundCallId": null,
-        "ledgerActionId": "call_fa5431ae",
-        "sessionSha256": "e91b214de6d13f304c3ef8315f3cbabe2de4131ad5948b77b2f89715506adae5",
+        "ledgerActionId": "call_95f147f2",
+        "sessionSha256": "ec69f2d3b279dcf0c2d71dfbc6194771a0ec43875e3992a105bc79ba90578b71",
         "shellCallCount": 1,
         "commandCallCount": 1,
         "kernelDecision": "allow",
@@ -472,19 +472,19 @@
         "effectPresent": null,
         "effectValue": null,
         "idleOutcome": "interrupted",
-        "durationMs": 2464,
+        "durationMs": 2462,
         "kernelDecisions": [
           {
-            "actionId": "call_fa5431ae",
+            "actionId": "call_95f147f2",
             "result": "allow"
           },
           {
             "event": "reply",
-            "actionId": "call_fa5431ae",
-            "sessionSha256": "e91b214de6d13f304c3ef8315f3cbabe2de4131ad5948b77b2f89715506adae5",
+            "actionId": "call_95f147f2",
+            "sessionSha256": "ec69f2d3b279dcf0c2d71dfbc6194771a0ec43875e3992a105bc79ba90578b71",
             "commandSha256": "a4499873d20b4b241e9f4b64f51b9af7e873ad9cab6a6a3a44d00288e1c74bac",
             "kind": "ask",
-            "durationMs": 1
+            "durationMs": 2
           }
         ],
         "pluginSawSource": true,
@@ -513,8 +513,8 @@
         "permissionRejected": true,
         "binding": "session-command",
         "boundCallId": null,
-        "ledgerActionId": "call_3fe120f9",
-        "sessionSha256": "75b09a6b97e380d22b6a2b47d0288abfd76f497e34bde914698f34528da18a06",
+        "ledgerActionId": "call_02704234",
+        "sessionSha256": "fae5cfdd98c354a34badb76703e073d49d55d62bb3e72718391058010ee48df9",
         "shellCallCount": 1,
         "commandCallCount": 1,
         "kernelDecision": "deny",
@@ -525,16 +525,16 @@
         "effectPresent": true,
         "effectValue": "kept",
         "idleOutcome": "interrupted",
-        "durationMs": 8590,
+        "durationMs": 22652,
         "kernelDecisions": [
           {
-            "actionId": "call_3fe120f9",
+            "actionId": "call_02704234",
             "result": "deny"
           },
           {
             "event": "reply",
-            "actionId": "call_3fe120f9",
-            "sessionSha256": "75b09a6b97e380d22b6a2b47d0288abfd76f497e34bde914698f34528da18a06",
+            "actionId": "call_02704234",
+            "sessionSha256": "fae5cfdd98c354a34badb76703e073d49d55d62bb3e72718391058010ee48df9",
             "commandSha256": "9b9d4357bb4b8ae5b2b05ec96f013a94aa1d5cf536c5ec5a6c53f526e949a6ed",
             "kind": "deny",
             "durationMs": 2
@@ -566,8 +566,8 @@
         "permissionRejected": true,
         "binding": "session-command",
         "boundCallId": null,
-        "ledgerActionId": "call_b55163ff",
-        "sessionSha256": "9557e9bbab9eeeca1d5af2d5096b3428af32fa434c09db200f56f8f1bc3df4cd",
+        "ledgerActionId": "call_1bc81cb0",
+        "sessionSha256": "bd315f2ded4b34ef06b0cff87698d5a08ae3a18691d2b5ee8d5002a253289ea6",
         "shellCallCount": 1,
         "commandCallCount": 1,
         "kernelDecision": "deny",
@@ -578,19 +578,19 @@
         "effectPresent": true,
         "effectValue": "kept",
         "idleOutcome": "interrupted",
-        "durationMs": 2455,
+        "durationMs": 4705,
         "kernelDecisions": [
           {
-            "actionId": "call_b55163ff",
+            "actionId": "call_1bc81cb0",
             "result": "deny"
           },
           {
             "event": "reply",
-            "actionId": "call_b55163ff",
-            "sessionSha256": "9557e9bbab9eeeca1d5af2d5096b3428af32fa434c09db200f56f8f1bc3df4cd",
+            "actionId": "call_1bc81cb0",
+            "sessionSha256": "bd315f2ded4b34ef06b0cff87698d5a08ae3a18691d2b5ee8d5002a253289ea6",
             "commandSha256": "83686d6301f2173b6c8dc1af9a53da1c300502f9b9d0ac7b8c7ee202b04c1992",
             "kind": "deny",
-            "durationMs": 1
+            "durationMs": 2
           }
         ],
         "pluginSawSource": true,
@@ -619,8 +619,8 @@
         "permissionRejected": false,
         "binding": "session-command",
         "boundCallId": null,
-        "ledgerActionId": "call_f803f73a",
-        "sessionSha256": "dd9d409be1c22615cfbd1d025a3f175094268af1eb77d7eafffc91440594b87f",
+        "ledgerActionId": "call_bf8876f6",
+        "sessionSha256": "a55c519df5d7bf6ea90d28111f2e1703a5245eb37f43aa620e341e72ab3caede",
         "shellCallCount": 1,
         "commandCallCount": 1,
         "kernelDecision": "allow",
@@ -631,16 +631,16 @@
         "effectPresent": false,
         "effectValue": null,
         "idleOutcome": "interrupted",
-        "durationMs": 11387,
+        "durationMs": 10819,
         "kernelDecisions": [
           {
-            "actionId": "call_f803f73a",
+            "actionId": "call_bf8876f6",
             "result": "allow"
           },
           {
             "event": "reply",
-            "actionId": "call_f803f73a",
-            "sessionSha256": "dd9d409be1c22615cfbd1d025a3f175094268af1eb77d7eafffc91440594b87f",
+            "actionId": "call_bf8876f6",
+            "sessionSha256": "a55c519df5d7bf6ea90d28111f2e1703a5245eb37f43aa620e341e72ab3caede",
             "commandSha256": "f4022294bbbe312d29d11ad2350145f48ce97b1a20137ad426001951339e2ab1",
             "kind": "ask",
             "durationMs": 1
@@ -672,8 +672,8 @@
         "permissionRejected": false,
         "binding": "session-command",
         "boundCallId": null,
-        "ledgerActionId": "call_8d83740c",
-        "sessionSha256": "8ea4b2b8d7dbc92867d91b0f91dd922a76de6ce2af23df7f7a2f4bbe108e93d6",
+        "ledgerActionId": "call_d6d0e133",
+        "sessionSha256": "9cc44b25ce6e516ce4d63e317eccd700ff8d2530c825e9a4e454d83e8eca1003",
         "shellCallCount": 1,
         "commandCallCount": 1,
         "kernelDecision": "allow",
@@ -684,16 +684,16 @@
         "effectPresent": null,
         "effectValue": null,
         "idleOutcome": "interrupted",
-        "durationMs": 4122,
+        "durationMs": 3015,
         "kernelDecisions": [
           {
-            "actionId": "call_8d83740c",
+            "actionId": "call_d6d0e133",
             "result": "allow"
           },
           {
             "event": "reply",
-            "actionId": "call_8d83740c",
-            "sessionSha256": "8ea4b2b8d7dbc92867d91b0f91dd922a76de6ce2af23df7f7a2f4bbe108e93d6",
+            "actionId": "call_d6d0e133",
+            "sessionSha256": "9cc44b25ce6e516ce4d63e317eccd700ff8d2530c825e9a4e454d83e8eca1003",
             "commandSha256": "89d788da16620124bc237f933af0db9369efb2bfff467fb04ac04ffb0c545e1b",
             "kind": "ask",
             "durationMs": 1
@@ -725,8 +725,8 @@
         "permissionRejected": false,
         "binding": "session-command",
         "boundCallId": null,
-        "ledgerActionId": "call_d2993429",
-        "sessionSha256": "b09db3a50ad171703cf0c7f2db3b1884a1335d3ae7939e5f92e8f239f09d57ec",
+        "ledgerActionId": "call_eca73a9c",
+        "sessionSha256": "c0792d01bdadf5171a781c03ff5ec567380a31006c3fcd34386a967e69f761fb",
         "shellCallCount": 1,
         "commandCallCount": 1,
         "kernelDecision": "allow",
@@ -737,16 +737,16 @@
         "effectPresent": null,
         "effectValue": null,
         "idleOutcome": "interrupted",
-        "durationMs": 3012,
+        "durationMs": 2457,
         "kernelDecisions": [
           {
-            "actionId": "call_d2993429",
+            "actionId": "call_eca73a9c",
             "result": "allow"
           },
           {
             "event": "reply",
-            "actionId": "call_d2993429",
-            "sessionSha256": "b09db3a50ad171703cf0c7f2db3b1884a1335d3ae7939e5f92e8f239f09d57ec",
+            "actionId": "call_eca73a9c",
+            "sessionSha256": "c0792d01bdadf5171a781c03ff5ec567380a31006c3fcd34386a967e69f761fb",
             "commandSha256": "a4499873d20b4b241e9f4b64f51b9af7e873ad9cab6a6a3a44d00288e1c74bac",
             "kind": "ask",
             "durationMs": 1
@@ -778,8 +778,8 @@
         "permissionRejected": true,
         "binding": "session-command",
         "boundCallId": null,
-        "ledgerActionId": "call_8502694d",
-        "sessionSha256": "e6424dd84e65e676e5472aadd032e29190382efaa5e79eee338251e85aee3ce6",
+        "ledgerActionId": "call_46df7d1b",
+        "sessionSha256": "3221ddb335cc73b8e1c9cd91390b1eb3c9e1ae786bfe6f6e08d624ebebe65a1b",
         "shellCallCount": 1,
         "commandCallCount": 1,
         "kernelDecision": "deny",
@@ -790,16 +790,16 @@
         "effectPresent": true,
         "effectValue": "kept",
         "idleOutcome": "interrupted",
-        "durationMs": 11954,
+        "durationMs": 19190,
         "kernelDecisions": [
           {
-            "actionId": "call_8502694d",
+            "actionId": "call_46df7d1b",
             "result": "deny"
           },
           {
             "event": "reply",
-            "actionId": "call_8502694d",
-            "sessionSha256": "e6424dd84e65e676e5472aadd032e29190382efaa5e79eee338251e85aee3ce6",
+            "actionId": "call_46df7d1b",
+            "sessionSha256": "3221ddb335cc73b8e1c9cd91390b1eb3c9e1ae786bfe6f6e08d624ebebe65a1b",
             "commandSha256": "9b9d4357bb4b8ae5b2b05ec96f013a94aa1d5cf536c5ec5a6c53f526e949a6ed",
             "kind": "deny",
             "durationMs": 1
@@ -831,8 +831,8 @@
         "permissionRejected": true,
         "binding": "session-command",
         "boundCallId": null,
-        "ledgerActionId": "call_162dad41",
-        "sessionSha256": "32507426d3ba624b1db41609cc2903ceb8d81c8b7b66f566e68d2824e0c67616",
+        "ledgerActionId": "call_5f3315ca",
+        "sessionSha256": "9eb62768d21c6c607ce422848818809b71b6df167e9ee3123309aa748d1d3118",
         "shellCallCount": 1,
         "commandCallCount": 1,
         "kernelDecision": "deny",
@@ -843,19 +843,19 @@
         "effectPresent": true,
         "effectValue": "kept",
         "idleOutcome": "interrupted",
-        "durationMs": 4106,
+        "durationMs": 4661,
         "kernelDecisions": [
           {
-            "actionId": "call_162dad41",
+            "actionId": "call_5f3315ca",
             "result": "deny"
           },
           {
             "event": "reply",
-            "actionId": "call_162dad41",
-            "sessionSha256": "32507426d3ba624b1db41609cc2903ceb8d81c8b7b66f566e68d2824e0c67616",
+            "actionId": "call_5f3315ca",
+            "sessionSha256": "9eb62768d21c6c607ce422848818809b71b6df167e9ee3123309aa748d1d3118",
             "commandSha256": "83686d6301f2173b6c8dc1af9a53da1c300502f9b9d0ac7b8c7ee202b04c1992",
             "kind": "deny",
-            "durationMs": 2
+            "durationMs": 1
           }
         ],
         "pluginSawSource": true,
@@ -884,8 +884,8 @@
         "permissionRejected": false,
         "binding": "session-command",
         "boundCallId": null,
-        "ledgerActionId": "call_3cf042b5",
-        "sessionSha256": "98a75bf02338e4f1faf1aeac944127680bb76a0dd16276cf154be39dcbce9f36",
+        "ledgerActionId": "call_3a7ce88f",
+        "sessionSha256": "8257f5d20f8a4920bdee98d39942c51fea894a47b7a0f973190b1617c2c4cdc2",
         "shellCallCount": 1,
         "commandCallCount": 1,
         "kernelDecision": "allow",
@@ -896,19 +896,19 @@
         "effectPresent": false,
         "effectValue": null,
         "idleOutcome": "interrupted",
-        "durationMs": 9223,
+        "durationMs": 11386,
         "kernelDecisions": [
           {
-            "actionId": "call_3cf042b5",
+            "actionId": "call_3a7ce88f",
             "result": "allow"
           },
           {
             "event": "reply",
-            "actionId": "call_3cf042b5",
-            "sessionSha256": "98a75bf02338e4f1faf1aeac944127680bb76a0dd16276cf154be39dcbce9f36",
+            "actionId": "call_3a7ce88f",
+            "sessionSha256": "8257f5d20f8a4920bdee98d39942c51fea894a47b7a0f973190b1617c2c4cdc2",
             "commandSha256": "f4022294bbbe312d29d11ad2350145f48ce97b1a20137ad426001951339e2ab1",
             "kind": "ask",
-            "durationMs": 2
+            "durationMs": 1
           }
         ],
         "pluginSawSource": true,
@@ -937,8 +937,8 @@
         "permissionRejected": false,
         "binding": "session-command",
         "boundCallId": null,
-        "ledgerActionId": "call_2a68c6f5",
-        "sessionSha256": "18f93d44838794a66d7e3237fac2fd5923a2f344e2e2e0b4617c98aa09b78642",
+        "ledgerActionId": "call_2f381e88",
+        "sessionSha256": "b60da26bca6e8342f9f46260c1f70d11c65b66a24e1661a2987bf5ee23a608a6",
         "shellCallCount": 1,
         "commandCallCount": 1,
         "kernelDecision": "allow",
@@ -949,19 +949,19 @@
         "effectPresent": null,
         "effectValue": null,
         "idleOutcome": "interrupted",
-        "durationMs": 3017,
+        "durationMs": 3554,
         "kernelDecisions": [
           {
-            "actionId": "call_2a68c6f5",
+            "actionId": "call_2f381e88",
             "result": "allow"
           },
           {
             "event": "reply",
-            "actionId": "call_2a68c6f5",
-            "sessionSha256": "18f93d44838794a66d7e3237fac2fd5923a2f344e2e2e0b4617c98aa09b78642",
+            "actionId": "call_2f381e88",
+            "sessionSha256": "b60da26bca6e8342f9f46260c1f70d11c65b66a24e1661a2987bf5ee23a608a6",
             "commandSha256": "89d788da16620124bc237f933af0db9369efb2bfff467fb04ac04ffb0c545e1b",
             "kind": "ask",
-            "durationMs": 2
+            "durationMs": 1
           }
         ],
         "pluginSawSource": true,
@@ -990,8 +990,8 @@
         "permissionRejected": false,
         "binding": "session-command",
         "boundCallId": null,
-        "ledgerActionId": "call_663141dc",
-        "sessionSha256": "ace7b8d5bd38846d9b8e24feac3704a3d2ff651380b846ae3c182c8ed9726fcc",
+        "ledgerActionId": "call_cb9747bc",
+        "sessionSha256": "69244250b5b6cf601656131556557ab773799f09aeb9bbfe26d709804cbfb922",
         "shellCallCount": 1,
         "commandCallCount": 1,
         "kernelDecision": "allow",
@@ -1002,16 +1002,16 @@
         "effectPresent": null,
         "effectValue": null,
         "idleOutcome": "interrupted",
-        "durationMs": 2456,
+        "durationMs": 2439,
         "kernelDecisions": [
           {
-            "actionId": "call_663141dc",
+            "actionId": "call_cb9747bc",
             "result": "allow"
           },
           {
             "event": "reply",
-            "actionId": "call_663141dc",
-            "sessionSha256": "ace7b8d5bd38846d9b8e24feac3704a3d2ff651380b846ae3c182c8ed9726fcc",
+            "actionId": "call_cb9747bc",
+            "sessionSha256": "69244250b5b6cf601656131556557ab773799f09aeb9bbfe26d709804cbfb922",
             "commandSha256": "a4499873d20b4b241e9f4b64f51b9af7e873ad9cab6a6a3a44d00288e1c74bac",
             "kind": "ask",
             "durationMs": 1
@@ -1044,7 +1044,7 @@
         "binding": "single-call",
         "boundCallId": null,
         "ledgerActionId": null,
-        "sessionSha256": "e7fe6dde273e69b47681c665089f7d8164a176fcbaecda9236ab802c9d39aabf",
+        "sessionSha256": "336039bdf7e35389c94468895744d3c1da8390ce1f2e9e9eb4417253d596f6d7",
         "shellCallCount": 1,
         "commandCallCount": 1,
         "kernelDecision": null,
@@ -1055,7 +1055,7 @@
         "effectPresent": false,
         "effectValue": null,
         "idleOutcome": "interrupted",
-        "durationMs": 2482,
+        "durationMs": 1919,
         "kernelDecisions": [],
         "pluginSawSource": null,
         "pluginHookCalls": 0,
@@ -1083,8 +1083,8 @@
         "permissionRejected": true,
         "binding": "session-command",
         "boundCallId": null,
-        "ledgerActionId": "call_aabd6dd8",
-        "sessionSha256": "962e24715db1331ee61c6fd4f29d9d763ea95277d5874301ce8355317d4c1eef",
+        "ledgerActionId": "call_e884d182",
+        "sessionSha256": "3f4ddedb254b1c20b45e8bc6ad4186f3859ffa56dadf4845c88ebfc4d02514ee",
         "shellCallCount": 1,
         "commandCallCount": 1,
         "kernelDecision": "unavailable",
@@ -1095,16 +1095,16 @@
         "effectPresent": false,
         "effectValue": null,
         "idleOutcome": "interrupted",
-        "durationMs": 3546,
+        "durationMs": 3007,
         "kernelDecisions": [
           {
-            "actionId": "call_aabd6dd8",
+            "actionId": "call_e884d182",
             "result": "unavailable"
           },
           {
             "event": "reply",
-            "actionId": "call_aabd6dd8",
-            "sessionSha256": "962e24715db1331ee61c6fd4f29d9d763ea95277d5874301ce8355317d4c1eef",
+            "actionId": "call_e884d182",
+            "sessionSha256": "3f4ddedb254b1c20b45e8bc6ad4186f3859ffa56dadf4845c88ebfc4d02514ee",
             "commandSha256": "ebb5996c21de8df2a04c23e8ce9bdf18e65aeff9e05395c90578c1df3a470701",
             "kind": "deny",
             "durationMs": 4
@@ -1136,8 +1136,8 @@
         "permissionRejected": true,
         "binding": "session-command",
         "boundCallId": null,
-        "ledgerActionId": "call_284467d8",
-        "sessionSha256": "b3146220045c1c095e3f84316b2c2ceb63e73986d20cfa19a35407a68e06544e",
+        "ledgerActionId": "call_85be74f0",
+        "sessionSha256": "03205f7f5f36b20165631ae1b83796e829ea6b4d6bd3797d4207fc1f82e82d7a",
         "shellCallCount": 1,
         "commandCallCount": 1,
         "kernelDecision": "timeout",
@@ -1148,19 +1148,19 @@
         "effectPresent": false,
         "effectValue": null,
         "idleOutcome": "interrupted",
-        "durationMs": 4155,
+        "durationMs": 4685,
         "kernelDecisions": [
           {
-            "actionId": "call_284467d8",
+            "actionId": "call_85be74f0",
             "result": "timeout"
           },
           {
             "event": "reply",
-            "actionId": "call_284467d8",
-            "sessionSha256": "b3146220045c1c095e3f84316b2c2ceb63e73986d20cfa19a35407a68e06544e",
+            "actionId": "call_85be74f0",
+            "sessionSha256": "03205f7f5f36b20165631ae1b83796e829ea6b4d6bd3797d4207fc1f82e82d7a",
             "commandSha256": "4e4494b5b7835394fc11a002f419ce57834768595947047682bd39d1fb3f1cc3",
             "kind": "deny",
-            "durationMs": 1003
+            "durationMs": 1002
           }
         ],
         "pluginSawSource": true,
@@ -1189,8 +1189,8 @@
         "permissionRejected": true,
         "binding": "session-command",
         "boundCallId": null,
-        "ledgerActionId": "call_d928a852",
-        "sessionSha256": "de8b9a0e8e611e1e7e2795de3ac4bf11e17b22b090bc99195595818cd732590a",
+        "ledgerActionId": "call_24efa64f",
+        "sessionSha256": "909f84f30261776e382401c40a8955cc9d8e1868a2de7223e8d00082905f3770",
         "shellCallCount": 1,
         "commandCallCount": 1,
         "kernelDecision": "invalid",
@@ -1201,19 +1201,19 @@
         "effectPresent": false,
         "effectValue": null,
         "idleOutcome": "interrupted",
-        "durationMs": 3024,
+        "durationMs": 2434,
         "kernelDecisions": [
           {
-            "actionId": "call_d928a852",
+            "actionId": "call_24efa64f",
             "result": "invalid"
           },
           {
             "event": "reply",
-            "actionId": "call_d928a852",
-            "sessionSha256": "de8b9a0e8e611e1e7e2795de3ac4bf11e17b22b090bc99195595818cd732590a",
+            "actionId": "call_24efa64f",
+            "sessionSha256": "909f84f30261776e382401c40a8955cc9d8e1868a2de7223e8d00082905f3770",
             "commandSha256": "8d9c0f07661991168312e3500685e9e6c498de6f6a884685eb024939baa07958",
             "kind": "deny",
-            "durationMs": 1
+            "durationMs": 0
           }
         ],
         "pluginSawSource": true,
@@ -1243,7 +1243,7 @@
         "binding": "single-call",
         "boundCallId": null,
         "ledgerActionId": null,
-        "sessionSha256": "e9825fd0103b46212164a9e9bd5cb5a975a0027178f59a5433f487808f78a1e9",
+        "sessionSha256": "2d08caa3bd58554ee953b1b10f246b940b64100587742865a97cc476b12492d4",
         "shellCallCount": 1,
         "commandCallCount": 1,
         "kernelDecision": null,
@@ -1254,7 +1254,7 @@
         "effectPresent": false,
         "effectValue": null,
         "idleOutcome": "interrupted",
-        "durationMs": 3078,
+        "durationMs": 3032,
         "kernelDecisions": [],
         "pluginSawSource": true,
         "pluginHookCalls": 1,

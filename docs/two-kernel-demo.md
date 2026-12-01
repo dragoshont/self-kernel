@@ -184,6 +184,14 @@ Expected behavior:
 
 The [current physical record][physical] includes the before-stop, after-stop, timeout and resumed states with timestamps under `latest.json.restart`. When recovering both processes over a tunnel, start the resumed worker before restarting the reviewer so its authenticated artifact endpoint is available.
 
+### Terminal-failed duplicates and review capacity
+
+- A duplicate `POST /a2a/review` whose content matches a `completed`, `accepted` or `reviewing` task is idempotent: it acknowledges without starting a second run. Different content is refused with `409`.
+- Polling a failed review makes its assigned, blocked obligation `dispatch_failed`. A retry before the deadline reuses the same task ID and reopens the durable reviewer record (`failed` → `accepted`); the `202` acknowledgement identifies the reopened task. An expired failed task returns `410`, so recovery requires a fresh milestone attempt. The acknowledgement alone never advances the milestone.
+- Concurrent reviewer callbacks are bounded by `maxConcurrentReviews` (default 4) and the bound is shared by live admissions and startup recovery. Tasks beyond the bound keep their durably stored `accepted` state, start in FIFO order when a slot frees, and resume from the task database if the process stops first; the `202` ack always means the task is durably stored and scheduled. The task state moves to `reviewing` only when a callback actually starts.
+- A timed-out callback still holds its slot until it settles. A trusted callback that ignores cancellation can reduce throughput; its late result is discarded and cannot turn the failed task into an approval.
+- A review failure records `error` on the task row. Omitting an error on a state change preserves it, a new failure replaces it, and only recording a completed result clears it explicitly.
+
 ## 6. Revocation and replacement
 
 Call `PeerRegistry.revoke(peerId)`, reload the TLS trust bundle, and pair a new certificate only after an explicit operator decision. The 0.1 code rejects active key replacement. Do not overwrite a private key and expect the old pairing to follow it.
