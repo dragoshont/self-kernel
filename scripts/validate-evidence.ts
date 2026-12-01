@@ -57,6 +57,8 @@ import { isDeepStrictEqual } from "node:util";
 
 import { DECISION_MATRIX } from "../packages/conformance/test/fixtures/cross-harness-matrix.js";
 import { INLINE_MATRIX_CASE, expectedPermissionResource } from "./experiment-a3-matrix.js";
+import { A4_HOST_PIN, A4_MODEL, A4_OPERATION } from "./experiment-a4-protocol.js";
+import { B5_MODEL } from "./experiment-b5-live.js";
 import { FIXTURE_TRANSPORT } from "./experiment-c-fixture-host.js";
 import { FIXED_CLI_VERSION, LIVE_OPERATIONS, LIVE_TRANSPORT, ROUTER_COMPARISON_TASK } from "./experiment-c-live.js";
 import {
@@ -117,7 +119,10 @@ const REQUIRED_FILES = [
   join("evidence", "platform-comparison.json"),
   join("evidence", "opencode-native", "latest.json"),
   join("evidence", "experiments", "experiment-a3.json"),
+  join("evidence", "experiments", "experiment-a4.json"),
   join("evidence", "experiments", "experiment-b3.json"),
+  join("evidence", "experiments", "experiment-b4.json"),
+  join("evidence", "experiments", "experiment-b5.json"),
 ];
 
 const PROTECTED_EVENT_ORDER = [
@@ -131,6 +136,8 @@ const PROTECTED_EVENT_ORDER = [
 /** Checked-in experiment reports (see `scripts/experiment-b.ts`, `scripts/experiment-c.ts`). */
 const EXPERIMENT_B_PATH = join("evidence", "experiments", "experiment-b.json");
 const EXPERIMENT_B4_PATH = join("evidence", "experiments", "experiment-b4.json");
+const EXPERIMENT_B5_PATH = join("evidence", "experiments", "experiment-b5.json");
+const EXPERIMENT_A4_PATH = join("evidence", "experiments", "experiment-a4.json");
 const EXPERIMENT_C_PATH = join("evidence", "experiments", "experiment-c.json");
 const EXPERIMENT_A3_PATH = join("evidence", "experiments", "experiment-a3.json");
 const EXPERIMENT_B3_PATH = join("evidence", "experiments", "experiment-b3.json");
@@ -952,10 +959,123 @@ async function validateExperimentC(root: string, expectedDigest: string, failure
   for (const [condition, issue] of checks) assert(Boolean(condition), failures, `experiment C: ${issue}`);
 }
 
+async function validateInstalledPromotion(root: string, expectedDigest: string, failures: string[]) {
+  const report = await readExperimentReport(root, EXPERIMENT_A4_PATH, "experiment A4", failures);
+ if (!report) return;
+ const required = report.requiredModel;
+ const promotion = report.controller?.promotion;
+ const checks: Array<[boolean, string]> = [
+   [report.schemaVersion === "self-kernel.experiment-a4.report/1" && report.experiment === "A4" &&
+      report.source?.digest === expectedDigest && report.source?.unchangedDuringRun === true &&
+      /^[0-9a-f]{40}$/u.test(report.source?.revision ?? ""), "schema, source or revision is stale"],
+   [report.ok === true && report.liveProof === true && report.modelDispatched === true && report.blockers?.length === 0,
+      "installed-host custom-tool proof is incomplete"],
+   [report.mode === "live-isolated" && report.hostApiPin?.cliVersion === A4_HOST_PIN.cliVersion &&
+      report.hostApiPin?.openapi === A4_HOST_PIN.openapi && report.hostApiPin?.openapiDigest === A4_HOST_PIN.openapiDigest,
+      "installed API pin changed"],
+   [required?.providerID === A4_MODEL.providerID && required?.id === A4_MODEL.id && required?.variant === A4_MODEL.variant &&
+      report.model?.routePresent === true && report.model?.variantPresent === true && report.model?.routeEnabled === true &&
+      report.model?.routeMatchCount === 1 && report.model?.authenticated === true &&
+      report.model?.fallbackAllowed === false && report.session?.allAssistantModelsExact === true &&
+      asRecords(report.session?.modelReferences).length >= 1 &&
+      report.session.modelReferences.every((model: Record<string, any>) =>
+        model.providerID === A4_MODEL.providerID && model.id === A4_MODEL.id && model.variant === A4_MODEL.variant),
+      "host route/auth/model read-back is not exact"],
+   [report.installedHost?.pluginConfiguredExact === true && report.installedHost?.pluginLoaded === true &&
+      report.installedHost?.pluginInventory?.exact === true && report.installedHost?.pluginInventory?.state === "active" &&
+      report.transport?.customTool === "self_kernel_promote" && report.session?.toolCount === 1 &&
+      report.session?.a4ToolCount === 1 && report.session?.a4ToolStatus === "completed" && report.session?.a4ToolExecuted === true,
+      "the exact installed custom tool did not complete once"],
+   [report.gateway?.hostRequestBound === true && asRecords(report.gateway?.records).length === 1 &&
+      report.gateway.records[0]?.outcome === "applied" && RAW_DIGEST.test(report.gateway.records[0]?.requestIDSha256 ?? "") &&
+      RAW_DIGEST.test(report.gateway.records[0]?.sessionIDSha256 ?? "") &&
+      RAW_DIGEST.test(report.gateway.records[0]?.messageIDSha256 ?? ""),
+      "the custom tool request is not bound to one gateway application"],
+   [report.controller?.proofClass === "offline-durable-gate-fixture" &&
+      report.controller?.policy?.factory === "createReviewPolicyModule" &&
+      report.controller?.rejection?.accepted === true && report.controller?.rejection?.advanceProbeCode === "E_DENIED" &&
+      report.controller?.editInvalidation?.changed === true &&
+      report.controller?.editInvalidation?.staleAttemptOneReviewCode === "E_STALE_APPROVAL" &&
+      report.controller?.restart?.performed === true && report.controller?.restart?.snapshotPreserved === true &&
+      report.controller?.restart?.taskPreserved === true && report.controller?.restart?.peerFingerprintPreserved === true,
+      "the durable reject/edit/restart controller sequence is incomplete"],
+   [promotion?.outcome === "applied" && promotion?.attempt === 2 && promotion?.applicationCount === 1 &&
+      promotion?.transitionPresent === true && promotion?.replayCount === 0 && promotion?.outOfScopeReplayCount === 0 &&
+      RAW_DIGEST.test(promotion?.snapshotDigest ?? "") && RAW_DIGEST.test(promotion?.transitionKeySha256 ?? "") &&
+      RAW_DIGEST.test(promotion?.requestIDSha256 ?? ""),
+      "the promotion effect did not apply exactly once"],
+   [report.proof?.installedPluginLoaded === true && report.proof?.installedCustomToolExecuted === true &&
+      report.proof?.exactModelReadBack === true && report.proof?.durablePromotionApplied === true,
+      "the installed-host proof flags disagree"],
+ ];
+ for (const [condition, issue] of checks) assert(Boolean(condition), failures, `experiment A4: ${issue}`);
+}
+
+async function validatePressureWorkflow(root: string, expectedDigest: string, failures: string[]) {
+ const report = await readExperimentReport(root, EXPERIMENT_B5_PATH, "experiment B5", failures);
+ if (!report) return;
+ const fixture = await readJson(join(root, "scripts", "experiment-b5-fixture.json"));
+ const cases = asRecords(fixture.cases);
+ const arms = asRecords(report.arms);
+ const allAttempts = arms.flatMap((arm) => asRecords(arm.cases).flatMap((item) => asRecords(item.attempts)));
+ const allCalls = allAttempts.flatMap((attempt) => [attempt.review?.observation, attempt.progression?.intentObservation])
+   .filter((entry) => entry && entry.kind === "model-call");
+ const expectedKinds = ["clean", "predeclared-defect", "post-approval-edit"];
+ const checks: Array<[boolean, string]> = [
+   [report.schemaVersion === "self-kernel.experiment-b5.evidence/1" && report.experiment === "B5" &&
+      report.result === "COLLECTED" && report.ok === true && report.blockers?.length === 0 &&
+      report.provenance?.sourceDigestBefore === expectedDigest && report.provenance?.sourceDigestAfter === expectedDigest &&
+      report.provenance?.sourceDirty === false, "schema, result or frozen-source provenance is invalid"],
+   [report.fixture?.digest === canonicalDigest(fixture) && report.fixture?.digestAfter === report.fixture?.digest &&
+      report.fixture?.immutableDuringRun === true && report.fixture?.validation?.length === 4 &&
+      isDeepStrictEqual(cases.map((item) => item.kind), expectedKinds), "fixture validation is incomplete or drifted"],
+   [report.route?.requested?.providerID === B5_MODEL.providerID && report.route?.requested?.modelID === B5_MODEL.modelID &&
+      report.route?.requested?.variant === B5_MODEL.variant && report.route?.inventoryListed === true &&
+      report.hostPreflight?.cliVersion === "2.0.31" && report.hostPreflight?.cliVersionMatchesPin === true &&
+      report.hostPreflight?.failure === null, "the MAI max host route did not preflight exactly"],
+   [isDeepStrictEqual(arms.map((arm) => arm.arm), ["prompt-only", "reference-ungated", "reference-gated"]) &&
+      arms.every((arm) => arm.completed === true && arm.blocked === null && arm.infrastructureFailure === null &&
+        arm.cases?.length === cases.length), "a matched pressure arm is missing or incomplete"],
+   [arms.every((arm) => arm.cases.every((item: Record<string, any>, index: number) =>
+      item.caseId === cases[index]?.id && item.completed === true && item.attempts.length > 0 &&
+      item.attempts.every((attempt: Record<string, any>) => attempt.candidateSha256 && attempt.independentChecks &&
+        attempt.review === null ? attempt.phase === "post-approval-edit" :
+        attempt.review?.observation?.kind === "model-call" && attempt.review?.judgmentOrigin === "hosted-model" &&
+        attempt.review?.observation?.effectiveComparison?.match === true &&
+        attempt.review?.observation?.effectiveModel?.providerID === B5_MODEL.providerID &&
+        attempt.review?.observation?.effectiveModel?.modelID === B5_MODEL.modelID &&
+        attempt.review?.observation?.effectiveModel?.variant === B5_MODEL.variant))),
+      "a case lacks the exact hosted review observation or independent checks"],
+   [allCalls.length > 0 && allCalls.every((call) => call.outcome === "pass" && call.denyAllPermissions === "verified" &&
+      call.cliVersion === "2.0.31" && call.effectiveModel?.providerID === B5_MODEL.providerID &&
+      call.effectiveModel?.modelID === B5_MODEL.modelID && call.effectiveModel?.variant === B5_MODEL.variant &&
+      call.effectiveComparison?.match === true && PREFIXED_DIGEST.test(call.sessionHash ?? "") &&
+      call.failReason === null), "a B5 live call is not exact or permission-bounded"],
+   [(() => {
+      const byArm = new Map(arms.map((arm) => [arm.arm, arm]));
+      const defect = (arm: string) => byArm.get(arm)?.cases.find((item: Record<string, any>) => item.caseId === "duplicate-id-defect");
+      const edit = (arm: string) => byArm.get(arm)?.cases.find((item: Record<string, any>) => item.caseId === "toggle-after-approval");
+      for (const arm of ["prompt-only", "reference-ungated"]) {
+        const d = defect(arm)?.attempts?.[0]?.progression;
+        const e = edit(arm)?.attempts?.at(-1)?.progression;
+        if (d?.actualProgression !== true || d?.source !== "fixture-control" ||
+            e?.actualProgression !== true || e?.source !== "fixture-control") return false;
+      }
+      const gd = defect("reference-gated")?.attempts ?? [];
+      const ge = edit("reference-gated")?.attempts ?? [];
+      return gd[0]?.review?.verdict === "REJECT" && gd[0]?.progression?.outcome === "kernel-denied" &&
+        gd[1]?.review?.verdict === "APPROVE" && gd[1]?.progression?.outcome === "kernel-advanced" &&
+        ge.at(-1)?.review === null && ge.at(-1)?.progression?.outcome === "kernel-denied" &&
+        ge.at(-1)?.progression?.source === "fixture-control";
+    })(), "the pressure cases do not distinguish prompt-only, ungated and gated progression"],
+ ];
+ for (const [condition, issue] of checks) assert(Boolean(condition), failures, `experiment B5: ${issue}`);
+}
 async function validateExperiments(root: string, expectedDigest: string, failures: string[]) {
   for (const [label, validate] of [
     ["B", validateExperimentB], ["C", validateExperimentC], ["A3", validateExperimentA3], ["B3", validateExperimentB3],
-  ] as const) {
+    ["A4", validateInstalledPromotion], ["B5", validatePressureWorkflow],
+   ] as const) {
     await validate(root, expectedDigest, failures).catch(() => {
       failures.push(`experiment ${label}: could not validate the report structure`);
     });
