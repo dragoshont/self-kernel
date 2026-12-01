@@ -15,6 +15,7 @@ import {
   loadB5Fixture,
   parseB5Args,
   removeB5Workspace,
+  runB5EditControl,
   validateB5Fixture,
 } from "../../../scripts/experiment-b5.js";
 import {
@@ -35,7 +36,7 @@ const fixtureDigest = "sha256:95c36950f24e7607a545a56e8e35261329e15001a787c41da8
 
 describe("experiment B5 hosted-route contract", () => {
   it("pins MAI Code 2 max and trusts only a matching host context variant", () => {
-    expect(B5_EVIDENCE_SCHEMA).toBe("self-kernel.experiment-b5.evidence/1");
+    expect(B5_EVIDENCE_SCHEMA).toBe("self-kernel.experiment-b5.evidence/2");
     expect(B5_MODEL).toEqual({ providerID: "github-copilot", modelID: "mai-code-2", variant: "max" });
     expect(B5_ROUTE_ID).toBe("github-copilot/mai-code-2#max");
     expect(B5_CLI_USAGE).toBe("npx tsx scripts/experiment-b5.ts --confirm-hosted --out FILE");
@@ -139,6 +140,18 @@ describe("experiment B5 frozen fixture", () => {
 
 /** Offline procedural control: the approval below is not a model judgment. */
 describe("experiment B5 post-approval-edit control", () => {
+  it("isolates fixture approval from all hosted review arms", async () => {
+    const workspace = await mkdtemp(join(tmpdir(), "b5-edit-matrix-"));
+    try {
+      const report = await runB5EditControl(await loadB5Fixture(), workspace);
+      expect(report.arms.map(({ edited }) => edited?.progression.outcome)).toEqual([
+        "prompt-only-admission-recorded", "kernel-advanced", "kernel-denied",
+      ]);
+      expect(report).toMatchObject({ passed: true, modelDispatched: false });
+    } finally {
+      await removeB5Workspace(workspace);
+    }
+  });
   it("expires the approved snapshot when a changed candidate becomes a new proposal", async () => {
     const fixture = await loadB5Fixture(join(root, "scripts/experiment-b5-fixture.json"));
     const entry = fixture.cases.find(({ kind }) => kind === "post-approval-edit")!;

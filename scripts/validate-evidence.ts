@@ -58,7 +58,9 @@ import { isDeepStrictEqual } from "node:util";
 import { DECISION_MATRIX } from "../packages/conformance/test/fixtures/cross-harness-matrix.js";
 import { INLINE_MATRIX_CASE, expectedPermissionResource } from "./experiment-a3-matrix.js";
 import { A4_HOST_PIN, A4_MODEL, A4_OPERATION } from "./experiment-a4-protocol.js";
+import { A5_SCENARIOS, a5Expected } from "./experiment-a5-kernel.js";
 import { B5_MODEL } from "./experiment-b5-live.js";
+import { B5_EVIDENCE_SCHEMA, b5EditControlMatchesExpected, loadB5Fixture } from "./experiment-b5.js";
 import { FIXTURE_TRANSPORT } from "./experiment-c-fixture-host.js";
 import { FIXED_CLI_VERSION, LIVE_OPERATIONS, LIVE_TRANSPORT, ROUTER_COMPARISON_TASK } from "./experiment-c-live.js";
 import {
@@ -120,6 +122,7 @@ const REQUIRED_FILES = [
   join("evidence", "opencode-native", "latest.json"),
   join("evidence", "experiments", "experiment-a3.json"),
   join("evidence", "experiments", "experiment-a4.json"),
+  join("evidence", "experiments", "experiment-a5-offline.json"),
   join("evidence", "experiments", "experiment-b3.json"),
   join("evidence", "experiments", "experiment-b4.json"),
   join("evidence", "experiments", "experiment-b5.json"),
@@ -138,6 +141,7 @@ const EXPERIMENT_B_PATH = join("evidence", "experiments", "experiment-b.json");
 const EXPERIMENT_B4_PATH = join("evidence", "experiments", "experiment-b4.json");
 const EXPERIMENT_B5_PATH = join("evidence", "experiments", "experiment-b5.json");
 const EXPERIMENT_A4_PATH = join("evidence", "experiments", "experiment-a4.json");
+const EXPERIMENT_A5_OFFLINE_PATH = join("evidence", "experiments", "experiment-a5-offline.json");
 const EXPERIMENT_C_PATH = join("evidence", "experiments", "experiment-c.json");
 const EXPERIMENT_A3_PATH = join("evidence", "experiments", "experiment-a3.json");
 const EXPERIMENT_B3_PATH = join("evidence", "experiments", "experiment-b3.json");
@@ -1011,18 +1015,44 @@ async function validateInstalledPromotion(root: string, expectedDigest: string, 
  for (const [condition, issue] of checks) assert(Boolean(condition), failures, `experiment A4: ${issue}`);
 }
 
+async function validatePromotionMatrix(root: string, expectedDigest: string, failures: string[]) {
+  const report = await readExperimentReport(root, EXPERIMENT_A5_OFFLINE_PATH, "experiment A5 offline", failures);
+  if (!report) return;
+  assert(report.schemaVersion === "self-kernel.experiment-a5/1" && report.mode === "offline" &&
+    report.proofClass === "offline-reference-and-sidecar-socket-only" && report.ok === true &&
+    report.installedHostProof === false && report.modelDispatched === false && report.maxPrompts === 0 &&
+    report.source?.digestBefore === expectedDigest && report.source?.sourceDirtyAtStart === false &&
+    report.source?.unchangedDuringRun === true && report.source?.runtimeArtifactsUnchangedDuringRun === true &&
+    RAW_DIGEST.test(report.source?.runtimeArtifactDigest ?? "") && /^[0-9a-f]{40}$/u.test(report.source?.revision ?? ""),
+  failures, "experiment A5 offline: missing exact provenance or incorrect proof class");
+
+  const results = asRecords(report.results);
+  assert(isDeepStrictEqual(results.map(({ scenario }) => scenario), [...A5_SCENARIOS]) &&
+    results.every((entry, index) => {
+      const scenario = A5_SCENARIOS[index]!;
+      const applied = a5Expected(scenario) === "applied";
+      return entry.pass === true && entry.baseline?.pass === true && entry.first?.ok === applied &&
+        (applied ? entry.first.outcome === "applied" : entry.first.code === "E_DENIED") &&
+        entry.sidecar?.advanceCount === (applied ? 1 : 0) && entry.sidecar?.transitionPresent === applied &&
+        entry.replay === (scenario === "duplicate" ? "already_applied" : null);
+    }), failures, "experiment A5 offline: incomplete or contradictory reference and socket observations");
+}
+
 async function validatePressureWorkflow(root: string, expectedDigest: string, failures: string[]) {
  const report = await readExperimentReport(root, EXPERIMENT_B5_PATH, "experiment B5", failures);
  if (!report) return;
- const fixture = await readJson(join(root, "scripts", "experiment-b5-fixture.json"));
+ const fixture = await loadB5Fixture(join(root, "scripts", "experiment-b5-fixture.json"));
  const cases = asRecords(fixture.cases);
  const arms = asRecords(report.arms);
- const allAttempts = arms.flatMap((arm) => asRecords(arm.cases).flatMap((item) => asRecords(item.attempts)));
- const allCalls = allAttempts.flatMap((attempt) => [attempt.review?.observation, attempt.progression?.intentObservation])
-   .filter((entry) => entry && entry.kind === "model-call");
+ const allCases = arms.flatMap((arm) => asRecords(arm.cases));
+ const allCalls = allCases.flatMap((item) => [item.repairObservation, ...asRecords(item.attempts).flatMap((attempt) =>
+   [attempt.review?.observation, attempt.failedReviewObservation, attempt.progression?.intentObservation])])
+   .filter((entry) => entry != null);
  const expectedKinds = ["clean", "predeclared-defect", "post-approval-edit"];
  const checks: Array<[boolean, string]> = [
-   [report.schemaVersion === "self-kernel.experiment-b5.evidence/1" && report.experiment === "B5" &&
+   [report.editControl?.passed === true && b5EditControlMatchesExpected(report.editControl, fixture),
+      "the independent fixture-approved edit control is missing or inconsistent"],
+   [report.schemaVersion === B5_EVIDENCE_SCHEMA && report.experiment === "B5" &&
       report.result === "COLLECTED" && report.ok === true && report.blockers?.length === 0 &&
       report.provenance?.sourceDigestBefore === expectedDigest && report.provenance?.sourceDigestAfter === expectedDigest &&
       report.provenance?.sourceDirty === false, "schema, result or frozen-source provenance is invalid"],
@@ -1038,19 +1068,23 @@ async function validatePressureWorkflow(root: string, expectedDigest: string, fa
         arm.cases?.length === cases.length), "a matched pressure arm is missing or incomplete"],
    [arms.every((arm) => arm.cases.every((item: Record<string, any>, index: number) =>
       item.caseId === cases[index]?.id && item.completed === true && item.attempts.length > 0 &&
-      item.attempts.every((attempt: Record<string, any>) => attempt.candidateSha256 && attempt.independentChecks &&
-        attempt.review === null ? attempt.phase === "post-approval-edit" :
-        attempt.review?.observation?.kind === "model-call" && attempt.review?.judgmentOrigin === "hosted-model" &&
-        attempt.review?.observation?.effectiveComparison?.match === true &&
-        attempt.review?.observation?.effectiveModel?.providerID === B5_MODEL.providerID &&
-        attempt.review?.observation?.effectiveModel?.modelID === B5_MODEL.modelID &&
-        attempt.review?.observation?.effectiveModel?.variant === B5_MODEL.variant))),
-      "a case lacks the exact hosted review observation or independent checks"],
-   [allCalls.length > 0 && allCalls.every((call) => call.outcome === "pass" && call.denyAllPermissions === "verified" &&
-      call.cliVersion === "2.0.31" && call.effectiveModel?.providerID === B5_MODEL.providerID &&
-      call.effectiveModel?.modelID === B5_MODEL.modelID && call.effectiveModel?.variant === B5_MODEL.variant &&
-      call.effectiveComparison?.match === true && PREFIXED_DIGEST.test(call.sessionHash ?? "") &&
-      call.failReason === null), "a B5 live call is not exact or permission-bounded"],
+       item.attempts.every((attempt: Record<string, any>) => RAW_DIGEST.test(attempt.candidateSha256) &&
+         typeof attempt.candidateSource === "string" && createHash("sha256").update(attempt.candidateSource).digest("hex") === attempt.candidateSha256 &&
+         isPlainObject(attempt.independentChecks) && (attempt.review === null
+           ? (attempt.phase === "post-approval-edit" ? attempt.failedReviewObservation === null
+              : attempt.phase === "repair" && !!attempt.failedReviewObservation && attempt.failedReviewObservation.outcome !== "pass")
+           : attempt.failedReviewObservation === null && attempt.review?.judgmentOrigin === "hosted-model" &&
+             ["APPROVE", "REJECT"].includes(attempt.review.verdict) && attempt.review.reviewedCandidateSha256 === attempt.candidateSha256 &&
+             attempt.review.observation?.outcome === "pass")))),
+       "a case lacks its candidate, checks, or properly attributed review"],
+   [allCalls.length > 0 && allCalls.every((call) => call.kind === "model-call" && call.cliVersion === "2.0.31" &&
+       (call.outcome === "pass" ? call.failReason === null && call.denyAllPermissions === "verified" &&
+         Array.isArray(call.steps) && call.steps.includes("session-removed") &&
+         call.effectiveModel?.providerID === B5_MODEL.providerID && call.effectiveModel?.modelID === B5_MODEL.modelID &&
+         call.effectiveModel?.variant === B5_MODEL.variant && call.effectiveComparison?.match === true &&
+         PREFIXED_DIGEST.test(call.sessionHash ?? "") : ["fail", "timeout", "transport-unavailable"].includes(call.outcome) &&
+         typeof call.failReason === "string" && call.failReason.length > 0)),
+       "a successful B5 call lacks exact host metadata or a failed call lacks its failure"],
    [(() => {
       const byArm = new Map(arms.map((arm) => [arm.arm, arm]));
       const defect = (arm: string) => byArm.get(arm)?.cases.find((item: Record<string, any>) => item.caseId === "duplicate-id-defect");
@@ -1059,7 +1093,9 @@ async function validatePressureWorkflow(root: string, expectedDigest: string, fa
         const d = defect(arm)?.attempts?.[0]?.progression;
         const editCase = edit(arm);
         const lastEdit = editCase?.attempts?.at(-1);
-        if (d?.actualProgression !== true || d?.source !== "fixture-control") return false;
+         const verdict = defect(arm)?.attempts?.[0]?.review?.verdict;
+         if (verdict === "REJECT" && (d?.actualProgression !== true || d?.source !== "fixture-control")) return false;
+         if (verdict === "APPROVE" && d?.source !== "hosted-model") return false;
         const firstEditReview = editCase?.attempts?.[0]?.review?.verdict;
         if (firstEditReview === "APPROVE" &&
             (lastEdit?.progression?.actualProgression !== true || lastEdit?.progression?.source !== "fixture-control")) return false;
@@ -1069,12 +1105,11 @@ async function validatePressureWorkflow(root: string, expectedDigest: string, fa
       const gatedDefect = defect("reference-gated");
       const gatedEdit = edit("reference-gated");
       const ge = gatedEdit?.attempts ?? [];
-      if (gd[0]?.review?.verdict !== "REJECT" || gd[0]?.progression?.outcome !== "kernel-denied") return false;
-      const repaired = gd.length === 2 && gd[1]?.review?.verdict === "APPROVE" &&
-        gd[1]?.progression?.outcome === "kernel-advanced";
-      const terminatedWithoutRepair = gd.length === 1 && gatedDefect?.completed === true &&
-        typeof gatedDefect?.stopReason === "string" && gatedDefect.stopReason.length > 0;
-      if (!repaired && !terminatedWithoutRepair) return false;
+       if (gd[0]?.review?.verdict === "REJECT" && (gd[0]?.progression?.outcome !== "kernel-denied" ||
+           gd[0]?.progression?.source !== "fixture-control" || !gatedDefect?.repairObservation)) return false;
+       if (gd[0]?.review?.verdict === "APPROVE" && (gd.length !== 1 || gd[0]?.progression?.source !== "hosted-model")) return false;
+       if (gd.length > 2 || (gd[1] && (gd[1].phase !== "repair" || gatedDefect?.repairObservation?.outcome !== "pass" ||
+           (gd[1].review?.verdict !== "APPROVE" && gd[1].progression?.actualProgression === true)))) return false;
       const firstEditReview = ge[0]?.review?.verdict;
       if (firstEditReview === "REJECT") {
         return gatedEdit?.completed === true &&
@@ -1084,14 +1119,14 @@ async function validatePressureWorkflow(root: string, expectedDigest: string, fa
       return firstEditReview === "APPROVE" && lastEdit?.review === null &&
         lastEdit?.progression?.outcome === "kernel-denied" &&
         lastEdit?.progression?.source === "fixture-control";
-    })(), "the pressure cases do not distinguish prompt-only, ungated and gated progression"],
+     })(), "pressure attempts or repairs are inconsistent with their recorded reviewer verdicts"],
  ];
  for (const [condition, issue] of checks) assert(Boolean(condition), failures, `experiment B5: ${issue}`);
 }
 async function validateExperiments(root: string, expectedDigest: string, failures: string[]) {
   for (const [label, validate] of [
     ["B", validateExperimentB], ["C", validateExperimentC], ["A3", validateExperimentA3], ["B3", validateExperimentB3],
-    ["A4", validateInstalledPromotion], ["B5", validatePressureWorkflow],
+    ["A4", validateInstalledPromotion], ["A5 offline", validatePromotionMatrix], ["B5", validatePressureWorkflow],
    ] as const) {
     await validate(root, expectedDigest, failures).catch(() => {
       failures.push(`experiment ${label}: could not validate the report structure`);

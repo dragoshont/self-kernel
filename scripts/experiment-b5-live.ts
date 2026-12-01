@@ -181,6 +181,20 @@ export function readB5Context(value: unknown): {
 
 /** One isolated, no-retry call to the fixed MAI Code 2 max route. */
 export async function runB5LiveCall<T>(options: B5LiveOptions<T>): Promise<B5LiveCall<T>> {
+  const call = await collectB5LiveCall(options);
+  if (!call.observation.steps.includes("session-remove-unconfirmed")) return call;
+  return {
+    answer: null,
+    observation: {
+      ...call.observation,
+      outcome: "fail",
+      failReason: call.observation.failReason ?? "host-session-cleanup-unconfirmed",
+      taskVerified: false,
+    },
+  };
+}
+
+async function collectB5LiveCall<T>(options: B5LiveOptions<T>): Promise<B5LiveCall<T>> {
   const started = Date.now();
   const steps: string[] = [];
   const baseObservation = (extra: Partial<B5LiveObservation> = {}): B5LiveObservation => ({
@@ -217,6 +231,7 @@ export async function runB5LiveCall<T>(options: B5LiveOptions<T>): Promise<B5Liv
   }
 
   const workspace = await mkdtemp(join(tmpdir(), "self-kernel-b5-live-"));
+  let createdSessionID: string | null = null;
   try {
     const create = await cli([
       "api", "session.create", "--data", JSON.stringify(b5SessionCreateBody(workspace)),
@@ -225,6 +240,7 @@ export async function runB5LiveCall<T>(options: B5LiveOptions<T>): Promise<B5Liv
     if (create.code !== 0) return failed(normalizeHostFailure("session.create", create));
     const sessionID = readSessionID(parseJsonLoose(create.stdout));
     if (!sessionID) return failed("session.create-id-unreadable");
+    createdSessionID = sessionID;
     const sessionHash = hashSession(options.nonce, sessionID);
     steps.push("created");
 
@@ -287,6 +303,10 @@ export async function runB5LiveCall<T>(options: B5LiveOptions<T>): Promise<B5Liv
     }
     return timedOut("deadline-exceeded-without-idle", dispatched);
   } finally {
+    if (createdSessionID) {
+      const removed = await cli(["api", "session.remove", "--param", `sessionID=${createdSessionID}`], 5_000);
+      steps.push(!removed.timedOut && removed.code === 0 ? "session-removed" : "session-remove-unconfirmed");
+    }
     await rm(workspace, { recursive: true, force: true });
   }
 

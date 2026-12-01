@@ -183,13 +183,16 @@ describe("protected milestone transition", () => {
       snapshotDigest: proposal.snapshotDigest,
       attempt: proposal.attempt,
     });
-    const malformed = {
-      ...signed,
-      payload: { ...signed.payload, attempt: 0 },
-    };
-    await expect(kernel.submitReview(malformed)).rejects.toMatchObject({
-      code: "E_INVALID_RESULT",
-    });
+    for (const change of [
+      { attempt: 0 },
+      { findings: [{ code: "fixture", severity: ["blocking"], message: "Malformed severity" }] },
+      { findings: new Array(1) },
+      { evidence: new Array(1) },
+    ]) {
+      const malformed = { ...signed, payload: Object.assign({}, signed.payload, change) };
+      await expect(kernel.submitReview(malformed)).rejects.toMatchObject({ code: "E_INVALID_RESULT" });
+    }
+    await expect(kernel.submitReview(signed)).resolves.toMatchObject({ state: "approved" });
     await kernel.close();
   });
 

@@ -645,6 +645,7 @@ function parseReply(line, requestID) {
 
 function askGateway(request, signal) {
   return new Promise((resolve, reject) => {
+    if (signal?.aborted) { reject(new Error("A4_TOOL_ABORTED")); return; }
     const socket = connect(SOCKET);
     let bytes = 0;
     let text = "";
@@ -660,6 +661,7 @@ function askGateway(request, signal) {
     const abort = () => finish(new Error("A4_TOOL_ABORTED"));
     const timer = setTimeout(() => finish(new Error("A4_GATEWAY_TIMEOUT")), 3000);
     signal?.addEventListener("abort", abort, { once: true });
+    if (signal?.aborted) { abort(); return; }
     socket.setEncoding("utf8");
     socket.on("connect", () => socket.write(JSON.stringify(request) + "\\n"));
     socket.on("data", (chunk) => {

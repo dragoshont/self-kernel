@@ -22,6 +22,20 @@ The contract does **not** standardize model-provider streaming, an entire agent 
 
 Where prose and a test disagree, the version-0.1 implementation is the evidence of current behavior, and the corresponding conformance claim must be narrowed or the implementation changed. A private kernel/store object is never part of this contract.
 
+### Implementing one extension point in another host
+
+Start with an operation your host already owns. For example, “publish the bytes of this reviewed artifact” is testable; “the assistant must behave responsibly” has no identifiable effect to measure. A host need not implement the entire reference kernel to describe one supported operation. It must say which guarantees apply to that operation. Use this checklist when proposing a new adapter:
+
+| Question for the implementer | Evidence to supply |
+|---|---|
+| What does the extension decide, and who performs the effect? | Name the interface, the native hook or custom tool, the process running the policy, and the code that actually commits the effect. Distinguish an independently implemented host from a client of the reference kernel. |
+| What exact object is authorized? | Identify the run, operation, immutable snapshot and attempt. State whether the operation consumes the frozen bytes or reads a mutable workspace. Approval of the former does not authorize later contents of the latter. |
+| Can the host refuse before the effect? | Exercise a permitted action, a denied action and a missing mandatory policy. Count executor calls or inspect the artifact itself. Identify alternative paths that can produce the same effect outside this hook. |
+| What if the operation is retried or interrupted? | Retry a duplicate, change the snapshot, interrupt before commit, and restart with an obligation pending. Report observed committed effects separately from replies, timeouts and cancellations. |
+| What does a consumer need to install or change? | Give the host/API version, adapter and unmodified extension revisions, grants, install steps, and unsupported behavior. A supported observation interface does not imply support for authorization. |
+
+For a narrow tool veto, the key comparison is the same input and observable effect with the extension present and absent. For durable review, add the snapshot, replay and restart cases. For an observer, test that disabling it or making it fail cannot change the decision. This checklist describes how to substantiate a claim; it is not a new wire protocol or a certification of any host.
+
 ## 2. Version and compatibility
 
 | ID | Current value |

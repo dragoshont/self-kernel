@@ -28,11 +28,11 @@
  */
 import { execFile, spawn, type ChildProcess } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { openSync } from "node:fs";
+import { closeSync, openSync } from "node:fs";
 import { chmod, mkdir, mkdtemp, readFile, readdir, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { createServer } from "node:net";
 import {
@@ -78,9 +78,9 @@ const scriptDir = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(scriptDir, "..");
 const binDefault = process.env["EXPERIMENT_A4_OPENCODE_BIN"] ?? "opencode";
 
-type Mode = "offline" | "host-preflight" | "location-preflight" | "live-isolated" | "live-location";
+export type Mode = "offline" | "host-preflight" | "location-preflight" | "live-isolated" | "live-location";
 
-interface CliArgs {
+export interface CliArgs {
   mode: Mode;
   outPath: string;
   keep: boolean;
@@ -89,6 +89,10 @@ interface CliArgs {
   liveTimeoutMs: number;
   isolatedXdgRoot: string | null;
   server: string | null;
+  /** Reuse an existing A4 data root only; config, home, cache and state stay disposable. */
+  isolatedExternalDataOnly?: boolean;
+  /** Absolute local plugin file, instead of creating a temporary git package. */
+  pluginPlacement?: "local" | "git";
 }
 
 function parseArgs(argv: readonly string[]): CliArgs {
@@ -182,7 +186,7 @@ function parseArgs(argv: readonly string[]): CliArgs {
   return args;
 }
 
-interface IsolatedHost {
+export interface IsolatedHost {
   kind: "isolated" | "location";
   proc: ChildProcess | null;
   url: string;
@@ -195,7 +199,7 @@ interface IsolatedHost {
   setupBlockers: Array<{ code: string; message: string }>;
 }
 
-interface HostPreflight {
+export interface HostPreflight {
   cliVersion: string;
   schema: OpenApiPinResult;
   plugin: {
@@ -331,7 +335,7 @@ async function runCli(
   }
 }
 
-async function api(host: IsolatedHost, operation: string, data?: unknown, params?: Record<string, string>): Promise<unknown> {
+export async function api(host: IsolatedHost, operation: string, data?: unknown, params?: Record<string, string>): Promise<unknown> {
   const args = ["api", operation, "--server", host.url];
   for (const [key, value] of Object.entries(params ?? {})) args.push("--param", `${key}=${value}`);
   if (data !== undefined) args.push("--data", JSON.stringify(data));
@@ -344,23 +348,22 @@ async function apiOpenApi(host: IsolatedHost): Promise<unknown> {
   ], { cwd: host.workspace, env: host.env }));
 }
 
-async function stopHost(host: IsolatedHost | null): Promise<void> {
+export async function stopHost(host: IsolatedHost | null): Promise<void> {
   const proc = host?.proc;
-  if (!proc || proc.exitCode !== null) return;
-  proc.kill("SIGTERM");
-  await new Promise<void>((resolveStop) => {
-    const timer = setTimeout(() => {
-      proc.kill("SIGKILL");
-      resolveStop();
-    }, 5_000);
-    proc.once("exit", () => {
-      clearTimeout(timer);
-      resolveStop();
-    });
+  if (!proc || proc.exitCode !== null || proc.signalCode !== null) return;
+  await new Promise<void>((resolveStop, reject) => {
+    let killTimer: ReturnType<typeof setTimeout>;
+    let failTimer: ReturnType<typeof setTimeout>;
+    const exited = () => { clearTimeout(killTimer); clearTimeout(failTimer); resolveStop(); };
+    proc.once("exit", exited);
+    killTimer = setTimeout(() => { proc.kill("SIGKILL"); }, 5_000);
+    failTimer = setTimeout(() => { proc.off("exit", exited); reject(new Error("A4 host did not exit")); }, 10_000);
+    if (proc.exitCode !== null || proc.signalCode !== null) { exited(); return; }
+    proc.kill("SIGTERM");
   });
 }
 
-async function buildPlugin(root: string, socketPath: string): Promise<{
+async function buildPlugin(root: string, socketPath: string, placement: "local" | "git" = "git"): Promise<{
   spec: string;
   directory: string;
   sourceDigest: string;
@@ -377,6 +380,10 @@ async function buildPlugin(root: string, socketPath: string): Promise<{
   }, null, 2)}\n`);
   const source = a4PluginSource(socketPath);
   await writeFile(join(pluginDir, "index.js"), source, { mode: 0o600 });
+  if (placement === "local") {
+    const entry = await realpath(join(pluginDir, "index.js"));
+    return { spec: entry, directory: entry, sourceDigest: sha256Hex(source) };
+  }
   await execFileAsync("git", ["init", "-q"], { cwd: pluginDir });
   await execFileAsync("git", ["add", "-A"], { cwd: pluginDir });
   await execFileAsync("git", [
@@ -417,7 +424,7 @@ class A4HostSetupError extends Error {
   }
 }
 
-async function startHost(args: CliArgs, root: string, socketPath: string): Promise<{
+export async function startHost(args: CliArgs, root: string, socketPath: string): Promise<{
   host: IsolatedHost;
   plugin: { spec: string; directory: string; sourceDigest: string };
 }> {
@@ -431,7 +438,7 @@ async function startHost(args: CliArgs, root: string, socketPath: string): Promi
   }
   if (args.mode === "live-location" || args.mode === "location-preflight") {
     const workspace = await realpath(root);
-    const plugin = await buildPlugin(workspace, socketPath);
+    const plugin = await buildPlugin(workspace, socketPath, args.pluginPlacement);
     const location = join(workspace, "workspace");
     await mkdir(location, { recursive: true, mode: 0o700 });
     const config = join(workspace, "opencode.jsonc");
@@ -474,11 +481,24 @@ async function startHost(args: CliArgs, root: string, socketPath: string): Promi
   }
   const password = `a4-${randomBytes(18).toString("hex")}`;
   const xdgRoot = args.isolatedXdgRoot ?? root;
-  if (args.isolatedXdgRoot) await claimExternalXdgRoot(xdgRoot);
-  const env = isolatedEnvironment(xdgRoot, password);
+  if (args.isolatedExternalDataOnly) {
+    if (!args.isolatedXdgRoot || await readFile(join(xdgRoot, ".self-kernel-a4-owned"), "utf8") !== "self-kernel.experiment-a4.isolated-xdg/1\n") {
+      throw new A4HostSetupError("A4_EXISTING_XDG_ROOT_REQUIRED", "existing marked A4 XDG root required");
+    }
+  } else if (args.isolatedXdgRoot) await claimExternalXdgRoot(xdgRoot);
+  const env = isolatedEnvironment(args.isolatedExternalDataOnly ? root : xdgRoot, password);
+  if (args.isolatedExternalDataOnly) {
+    const canonicalRoot = await realpath(xdgRoot);
+    const dataRoot = await realpath(join(canonicalRoot, "xdg", "data"));
+    const relativeData = relative(canonicalRoot, dataRoot);
+    if (!relativeData || relativeData.startsWith("..") || resolve(dataRoot) === resolve(canonicalRoot)) {
+      throw new A4HostSetupError("A4_XDG_DATA_OUTSIDE_ROOT", "A4 XDG data directory is outside its root");
+    }
+    env["XDG_DATA_HOME"] = dataRoot;
+  }
   await mkdir(join(env["XDG_CONFIG_HOME"]!, "opencode"), { recursive: true, mode: 0o700 });
   await mkdir(env["HOME"]!, { recursive: true, mode: 0o700 });
-  const plugin = await buildPlugin(root, socketPath);
+  const plugin = await buildPlugin(root, socketPath, args.pluginPlacement);
   await writeFile(
     join(env["XDG_CONFIG_HOME"]!, "opencode", "opencode.jsonc"),
     hostConfig(plugin.spec),
@@ -489,12 +509,12 @@ async function startHost(args: CliArgs, root: string, socketPath: string): Promi
   const port = await freePort();
   const logPath = join(root, "serve.log");
   const out = openSync(logPath, "w", 0o600);
-  const proc = spawn(args.bin, ["serve", "--hostname", "127.0.0.1", "--port", String(port)], {
-    cwd: workspace,
-    env,
-    stdio: ["ignore", out, out],
-    detached: false,
-  });
+  let proc: ChildProcess;
+  try {
+    proc = spawn(args.bin, ["serve", "--hostname", "127.0.0.1", "--port", String(port)], {
+      cwd: workspace, env, stdio: ["ignore", out, out], detached: false,
+    });
+  } finally { closeSync(out); }
   const host: IsolatedHost = {
     kind: "isolated",
     proc,
@@ -507,13 +527,35 @@ async function startHost(args: CliArgs, root: string, socketPath: string): Promi
     bin: args.bin,
     setupBlockers: [],
   };
-  await waitFor(async () => {
-    if (proc.exitCode !== null) throw new Error(`isolated OpenCode exited (${proc.exitCode})`);
-    const info = parseLoose(await runCli(host.bin, [
-      "api", "server.info", "--server", `http://127.0.0.1:${port}`,
-    ], { cwd: host.workspace, env: host.env, timeoutMs: 3_000 }));
-    return info ? true : null;
-  }, 20_000);
+  try {
+    await waitFor(async () => {
+      if (proc.exitCode !== null) throw new Error(`isolated OpenCode exited (${proc.exitCode})`);
+      const info = parseLoose(await runCli(host.bin, [
+        "api", "server.info", "--server", `http://127.0.0.1:${port}`,
+      ], { cwd: host.workspace, env: host.env, timeoutMs: 3_000 }));
+      return info ? true : null;
+    }, 20_000);
+  } catch (error) {
+    await stopHost(host);
+    throw error;
+  }
+  if (args.isolatedExternalDataOnly) {
+    try {
+      const sources = await api(host, "config.get", undefined, { "location[directory]": workspace });
+      const canonicalSources = await Promise.all(dataArray(sources).map(async (source) => {
+        if (!source || typeof source !== "object") return source;
+        const document = source as Record<string, unknown>;
+        if (typeof document["path"] !== "string") return source;
+        const path = await realpath(document["path"] as string).catch(() => document["path"]);
+        return { ...document, path };
+      }));
+      const verification = inspectA4LocationConfig(canonicalSources,
+        await realpath(join(env["XDG_CONFIG_HOME"]!, "opencode", "opencode.jsonc")), plugin.spec);
+      host.setupBlockers.push(...verification.blockers);
+    } catch {
+      host.setupBlockers.push({ code: "A4_ISOLATED_CONFIG_READBACK_FAILED", message: "isolated host config source could not be verified" });
+    }
+  }
   return { host, plugin };
 }
 
@@ -530,24 +572,26 @@ function sessionCreateBody(workspace: string): Record<string, unknown> {
   };
 }
 
-function integrationAuthenticated(value: unknown): boolean {
-  for (const candidate of dataArray(value)) {
-    if (!candidate || typeof candidate !== "object") continue;
-    const integration = candidate as Record<string, unknown>;
-    if (integration["id"] !== A4_MODEL.providerID || !Array.isArray(integration["connections"])) continue;
-    const connections = integration["connections"] as unknown[];
-    if (connections.length === 0) return false;
-    return connections.every((connection) => {
+export function integrationAuthenticated(value: unknown): boolean {
+  const matches = dataArray(value).filter((candidate) => candidate && typeof candidate === "object" &&
+    (candidate as Record<string, unknown>)["id"] === A4_MODEL.providerID) as Array<Record<string, unknown>>;
+  if (matches.length !== 1 || !Array.isArray(matches[0]?.["connections"])) return false;
+  const connections = matches[0]["connections"] as unknown[];
+  if (connections.length === 0) return false;
+  return connections.every((connection) => {
       if (!connection || typeof connection !== "object") return false;
-      const status = (connection as Record<string, unknown>)["status"];
-      return !(status && typeof status === "object" &&
-        (status as Record<string, unknown>)["status"] === "needs_auth");
-    });
-  }
-  return false;
+      const item = connection as Record<string, unknown>;
+      // The pinned 2.0.31 Connection.Info union is credential or env; its
+      // optional status is present only for needs_auth. Do not interpret an
+      // unknown shape or an unknown/present status as authenticated.
+      const recognized = item["type"] === "env" ? typeof item["name"] === "string" && item["name"].length > 0 :
+        item["type"] === "credential" && typeof item["id"] === "string" && item["id"].length > 0 &&
+        typeof item["label"] === "string" && ["key", "oauth", "external"].includes(String(item["method"]));
+      return recognized && item["status"] === undefined;
+  });
 }
 
-async function hostPreflight(host: IsolatedHost): Promise<HostPreflight> {
+export async function hostPreflight(host: IsolatedHost): Promise<HostPreflight> {
   const versionOutput = await runCli(host.bin, ["--version"], { cwd: host.workspace, env: host.env });
   const cliVersion = versionOutput.trim().replace(/^opencode\s+/iu, "").replace(/^v/u, "");
   const openapi = await waitFor(async () => await apiOpenApi(host), 10_000);
@@ -696,7 +740,7 @@ function strictJsonInputMatches(value: Record<string, unknown> | null): boolean 
   return value !== null && Object.keys(value).length === 1 && value["operation"] === A4_OPERATION;
 }
 
-async function settleLiveContext(
+export async function settleLiveContext(
   host: IsolatedHost,
   sessionID: string,
   timeoutMs: number,
@@ -1152,7 +1196,9 @@ async function main(): Promise<void> {
   }
 }
 
-main().catch((error) => {
-  process.stderr.write(`experiment-a4 failed: ${String((error as Error)?.stack ?? error)}\n`);
-  process.exitCode = 1;
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  main().catch((error) => {
+    process.stderr.write(`experiment-a4 failed: ${String((error as Error)?.stack ?? error)}\n`);
+    process.exitCode = 1;
+  });
+}

@@ -173,10 +173,8 @@ export function isReviewResultPayload(value: unknown): value is ReviewResultPayl
     !/^spiffe:\/\/[^/]+\/kernel\/.+/.test(reviewer.spiffeId as string) ||
     reviewer.role !== "reviewer" ||
     (value.verdict !== "approve" && value.verdict !== "reject") ||
-    !Array.isArray(value.findings) ||
-    !value.findings.every(isReviewFinding) ||
-    !Array.isArray(value.evidence) ||
-    !value.evidence.every(isReviewEvidenceRef) ||
+    !isDenseReviewArray(value.findings, isReviewFinding) ||
+    !isDenseReviewArray(value.evidence, isReviewEvidenceRef) ||
     !isoDate(value.issuedAt) ||
     !isoDate(value.expiresAt) ||
     Date.parse(value.expiresAt as string) <= Date.parse(value.issuedAt as string)
@@ -204,13 +202,22 @@ function isReviewFinding(value: unknown): boolean {
   return (
     isRecord(value) &&
     nonEmptyString(value.code) &&
-    ["info", "warning", "blocking"].includes(String(value.severity)) &&
+    (value.severity === "info" || value.severity === "warning" || value.severity === "blocking") &&
     nonEmptyString(value.message)
   );
 }
 
 function isReviewEvidenceRef(value: unknown): boolean {
   return isRecord(value) && nonEmptyString(value.label) && digestString(value.digest);
+}
+
+function isDenseReviewArray(value: unknown, validate: (entry: unknown) => boolean): boolean {
+  if (!Array.isArray(value)) return false;
+  // Array#every skips holes, but the persisted JSON representation does not.
+  for (let index = 0; index < value.length; index += 1) {
+    if (!Object.hasOwn(value, index) || !validate(value[index])) return false;
+  }
+  return true;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

@@ -1,5 +1,5 @@
 import { createConnection } from "node:net";
-import { chmod, mkdtemp, readdir, rm } from "node:fs/promises";
+import { chmod, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -314,6 +314,9 @@ describe("experiment A4 durable controller", () => {
         agent: A4_AGENT_ID,
         workspace: controller.workspaceDir,
       });
+      expect(() => controller.bindHostSession({
+        sessionID: "session_other", agent: A4_AGENT_ID, workspace: controller.workspaceDir,
+      })).toThrow("binding cannot be changed");
       gateway = await startA4Gateway(controller, join(root, "a.sock"));
 
       const malformed = parsePromotionReply(await rawRequest(gateway.socketPath, "{\n"));
@@ -334,6 +337,12 @@ describe("experiment A4 durable controller", () => {
       });
       const replay = parsePromotionReply(await request(gateway.socketPath, valid));
       expect(replay).toMatchObject({ ok: true, result: { outcome: "already_applied" } });
+      const reusedCallInAnotherMessage = parsePromotionReply(await request(gateway.socketPath, {
+        ...valid, messageID: "message_other",
+      }));
+      expect(reusedCallInAnotherMessage).toMatchObject({
+        ok: false, code: "A4_PROMOTION_SCOPE_ALREADY_APPLIED",
+      });
       const secondCall = parsePromotionReply(await request(gateway.socketPath, promotionRequest({
         requestID: "call_a4_2",
         messageID: "message_a4_2",
@@ -350,7 +359,7 @@ describe("experiment A4 durable controller", () => {
         transitionPresent: true,
         applicationCount: 1,
         replayCount: 1,
-        outOfScopeReplayCount: 1,
+        outOfScopeReplayCount: 2,
         requestIDSha256: sha256Hex(valid.requestID),
       });
       expect(controller.gatewayRecords()).toEqual([
@@ -358,9 +367,48 @@ describe("experiment A4 durable controller", () => {
         expect.objectContaining({ outcome: "applied" }),
         expect.objectContaining({ outcome: "already_applied" }),
         expect.objectContaining({ outcome: "denied", code: "A4_PROMOTION_SCOPE_ALREADY_APPLIED" }),
+        expect.objectContaining({ outcome: "denied", code: "A4_PROMOTION_SCOPE_ALREADY_APPLIED" }),
       ]);
     } finally {
       await gateway?.close();
+      await controller.close();
+    }
+  });
+
+  it("serializes concurrent calls so only one identity receives the promotion", async () => {
+    const root = await mkdtemp(join(tmpdir(), "experiment-a4-race-"));
+    cleanup.push(root);
+    const controller = new A4PromotionController(root);
+    try {
+      await controller.prepare();
+      controller.bindHostSession({ sessionID: "session_a4_1", agent: A4_AGENT_ID, workspace: controller.workspaceDir });
+      const [first, second] = await Promise.all([
+        controller.handlePromotion(promotionRequest()),
+        controller.handlePromotion(promotionRequest({ requestID: "call_other", messageID: "message_other" })),
+      ]);
+      expect(first).toMatchObject({ ok: true, result: { outcome: "applied" } });
+      expect(second).toMatchObject({ ok: false, code: "A4_PROMOTION_SCOPE_ALREADY_APPLIED" });
+      expect(controller.summary().promotion.applicationCount).toBe(1);
+    } finally {
+      await controller.close();
+    }
+  });
+
+  it("documents that an unreported workspace edit is not checked by the A4 snapshot promotion", async () => {
+    const root = await mkdtemp(join(tmpdir(), "experiment-a4-unreported-edit-"));
+    cleanup.push(root);
+    const controller = new A4PromotionController(root);
+    try {
+      const prepared = await controller.prepare();
+      await writeFile(join(controller.workspaceDir, "candidate", "promotion.json"), "unreported edit\n");
+      controller.bindHostSession({ sessionID: "session_a4_1", agent: A4_AGENT_ID, workspace: controller.workspaceDir });
+      const reply = await controller.handlePromotion(promotionRequest());
+      // The authorized effect references the previously frozen snapshot. A4 is
+      // not a watcher and does not attest the current mutable workspace.
+      expect(reply).toMatchObject({ ok: true, result: {
+        outcome: "applied", snapshotDigest: prepared.approval.snapshotDigest,
+      } });
+    } finally {
       await controller.close();
     }
   });

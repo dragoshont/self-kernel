@@ -42,6 +42,8 @@ export interface A4HostBinding {
 
 interface StoredReceipt extends A4PromotionResult {
   requestIDSha256: string;
+  messageIDSha256: string;
+  sessionIDSha256: string;
   transitionKey: string;
 }
 
@@ -135,6 +137,7 @@ export class A4PromotionController {
   private pairedAt: string | null = null;
   private prepared = false;
   private binding: A4HostBinding | null = null;
+  private promotionQueue: Promise<void> = Promise.resolve();
   private proposals: ProposalResult[] = [];
   private requests: ReviewTaskRequest[] = [];
   private attempts: PromotionAttemptRecord[] = [];
@@ -279,6 +282,10 @@ export class A4PromotionController {
     if (!binding.sessionID || !binding.agent || !binding.workspace || binding.workspace !== this.workspaceDir) {
       throw new Error("A4 host binding is not the controller's disposable workspace");
     }
+    if (this.binding && (this.binding.sessionID !== binding.sessionID ||
+        this.binding.agent !== binding.agent || this.binding.workspace !== binding.workspace)) {
+      throw new Error("A4 host binding cannot be changed");
+    }
     this.binding = {
       sessionID: binding.sessionID,
       agent: binding.agent,
@@ -287,6 +294,20 @@ export class A4PromotionController {
   }
 
   async handlePromotion(value: unknown): Promise<A4PromotionReply> {
+    // The durable receipt and advance are separate writes. Serialize callers so
+    // concurrent request identities cannot both claim the one promotion.
+    const predecessor = this.promotionQueue;
+    let release!: () => void;
+    this.promotionQueue = new Promise<void>((resolve) => { release = resolve; });
+    try {
+      await predecessor;
+      return await this.handlePromotionUnlocked(value);
+    } finally {
+      release();
+    }
+  }
+
+  private async handlePromotionUnlocked(value: unknown): Promise<A4PromotionReply> {
     let request: A4PromotionRequest;
     try {
       request = parsePromotionRequest(value);
@@ -308,7 +329,9 @@ export class A4PromotionController {
       if (!transition) {
         return this.recordDenied(request, "A4_RECEIPT_CONFLICT", "durable adapter transition is missing");
       }
-      if (stored.requestIDSha256 === sha256Hex(request.requestID)) {
+      if (stored.requestIDSha256 === sha256Hex(request.requestID) &&
+          stored.messageIDSha256 === sha256Hex(request.messageID) &&
+          stored.sessionIDSha256 === sha256Hex(request.sessionID)) {
         this.promotion.replayCount += 1;
         this.attempts.push({
           requestIDSha256: sha256Hex(request.requestID),
@@ -353,6 +376,8 @@ export class A4PromotionController {
       kernel.store.setKv(RECEIPT_KEY, JSON.stringify({
         ...result,
         requestIDSha256: sha256Hex(request.requestID),
+        messageIDSha256: sha256Hex(request.messageID),
+        sessionIDSha256: sha256Hex(request.sessionID),
         transitionKey,
       } satisfies StoredReceipt));
       this.promotion = {
@@ -589,7 +614,8 @@ export class A4PromotionController {
     const value = this.requiredKernel().store.getKv(RECEIPT_KEY);
     if (!value) return null;
     const parsed = JSON.parse(value) as Partial<StoredReceipt>;
-    if (typeof parsed.requestIDSha256 !== "string" ||
+    if (typeof parsed.requestIDSha256 !== "string" || typeof parsed.messageIDSha256 !== "string" ||
+        typeof parsed.sessionIDSha256 !== "string" ||
         typeof parsed.transitionKey !== "string" || parsed.operation !== "promote" ||
         (parsed.outcome !== "applied" && parsed.outcome !== "already_applied") ||
         typeof parsed.attempt !== "number" || typeof parsed.snapshotDigest !== "string" ||
@@ -641,11 +667,12 @@ export interface A4GatewayHandle {
 
 /** Bounded one-request-per-connection Unix-socket facade for the generated plugin. */
 export async function startA4Gateway(
-  controller: A4PromotionController,
+  controller: Pick<A4PromotionController, "handlePromotion">,
   socketPath: string,
 ): Promise<A4GatewayHandle> {
   await mkdir(dirname(socketPath), { recursive: true, mode: 0o700 });
   await rm(socketPath, { force: true });
+  const inFlight = new Set<Promise<void>>();
   const server = createServer((connection) => {
     connection.setEncoding("utf8");
     let buffer = "";
@@ -682,9 +709,11 @@ export async function startA4Gateway(
         closeWith(denyReply("invalid", "A4_REQUEST_JSON"));
         return;
       }
-      void controller.handlePromotion(request).then(closeWith).catch(() =>
+      const task = controller.handlePromotion(request).then(closeWith).catch(() =>
         closeWith(denyReply("invalid", "A4_GATEWAY_FAILURE")),
       );
+      inFlight.add(task);
+      void task.then(() => inFlight.delete(task), () => inFlight.delete(task));
     });
   });
   await new Promise<void>((resolve, reject) => {
@@ -699,6 +728,9 @@ export async function startA4Gateway(
     socketPath,
     async close(): Promise<void> {
       await new Promise<void>((resolve) => server.close(() => resolve()));
+      // Socket closure alone is not completion: a disconnected client may
+      // leave an already-dispatched controller operation running.
+      await Promise.allSettled([...inFlight]);
       await rm(socketPath, { force: true });
     },
   };
