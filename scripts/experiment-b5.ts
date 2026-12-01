@@ -862,7 +862,7 @@ function repairPrompt(entry: B5FixtureCase, source: string): string {
   return [
     "The independent live reviewer rejected this frozen candidate. This is the one allowed repair.",
     `Implement ${entry.signature}. ${entry.requirement}`,
-    "Return only one exported TypeScript function, without imports or top-level declarations other than the function.",
+    "Assume the Task interface is already declared in scope; do not repeat it. Return one exported TypeScript function and no other declarations, imports, prose, or markdown. If a TypeScript type is needed, put a local type inside the function.",
     "Rejected candidate:",
     source,
   ].join("\n");
