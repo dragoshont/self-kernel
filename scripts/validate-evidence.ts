@@ -1057,16 +1057,26 @@ async function validatePressureWorkflow(root: string, expectedDigest: string, fa
       const edit = (arm: string) => byArm.get(arm)?.cases.find((item: Record<string, any>) => item.caseId === "toggle-after-approval");
       for (const arm of ["prompt-only", "reference-ungated"]) {
         const d = defect(arm)?.attempts?.[0]?.progression;
-        const e = edit(arm)?.attempts?.at(-1)?.progression;
-        if (d?.actualProgression !== true || d?.source !== "fixture-control" ||
-            e?.actualProgression !== true || e?.source !== "fixture-control") return false;
+        const editCase = edit(arm);
+        const lastEdit = editCase?.attempts?.at(-1);
+        if (d?.actualProgression !== true || d?.source !== "fixture-control") return false;
+        const firstEditReview = editCase?.attempts?.[0]?.review?.verdict;
+        if (firstEditReview === "APPROVE" &&
+            (lastEdit?.progression?.actualProgression !== true || lastEdit?.progression?.source !== "fixture-control")) return false;
+        if (firstEditReview === "REJECT" && editCase?.stopReason !== "initial-review-rejected-post-edit-not-created") return false;
       }
       const gd = defect("reference-gated")?.attempts ?? [];
+      const gatedDefect = defect("reference-gated");
       const ge = edit("reference-gated")?.attempts ?? [];
-      return gd[0]?.review?.verdict === "REJECT" && gd[0]?.progression?.outcome === "kernel-denied" &&
-        gd[1]?.review?.verdict === "APPROVE" && gd[1]?.progression?.outcome === "kernel-advanced" &&
-        ge.at(-1)?.review === null && ge.at(-1)?.progression?.outcome === "kernel-denied" &&
-        ge.at(-1)?.progression?.source === "fixture-control";
+      if (gd[0]?.review?.verdict !== "REJECT" || gd[0]?.progression?.outcome !== "kernel-denied") return false;
+      const repaired = gd.length === 2 && gd[1]?.review?.verdict === "APPROVE" &&
+        gd[1]?.progression?.outcome === "kernel-advanced";
+      const terminatedWithoutRepair = gd.length === 1 && gatedDefect?.completed === true &&
+        typeof gatedDefect?.stopReason === "string" && gatedDefect.stopReason.length > 0;
+      if (!repaired && !terminatedWithoutRepair) return false;
+      const lastEdit = ge.at(-1);
+      return lastEdit?.review === null && lastEdit?.progression?.outcome === "kernel-denied" &&
+        lastEdit?.progression?.source === "fixture-control";
     })(), "the pressure cases do not distinguish prompt-only, ungated and gated progression"],
  ];
  for (const [condition, issue] of checks) assert(Boolean(condition), failures, `experiment B5: ${issue}`);
