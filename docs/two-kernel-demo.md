@@ -25,7 +25,7 @@ npm run demo -- --state-dir .demo-run
 
 The Darwin record ran on macOS arm64/Node 26.10.0; the native-Linux record ran on Linux x86-64/Node 22.23.1. Both passed typecheck and the non-platform-specific scenarios, advanced a signed review once and recorded zero effects for the Pi veto. `evidence/platform-comparison.json` proves the runtime digests and protected event traces match.
 
-The current [Experiment B3 record](../evidence/experiments/experiment-b3.json) repeats the two-machine topology at the current source digest with an external effect. A macOS reviewer and a native Linux worker exchange reviews over SSH-forwarded loopback mTLS; a worker-side executor reconciles committed `advanced` transitions into an idempotency-keyed sink on the reviewer machine (`scripts/b3-outbox.ts`, `scripts/b3-sink.ts`). The runner (`scripts/experiment-b3.ts`) covers 20 normal pairs, 5 after-advance `SIGKILL` pairs and 5 pending-kill resumes (`--normal 20 --after-advance 5 --pending 5`), plus a reject control and 3 setup-kill negatives (`--setup-kill 3`). Every advance pair produced one applied effect; executor retries after the forced post-sink crash were recorded as duplicate deliveries and not applied again. The effect is outside the kernel's SQLite transaction. In a setup-kill negative the worker is killed inside the reviewer's processing delay, so the reviewer's artifact fetch fails; the record keeps the reviewer's own durable signed reject with its blocking `artifact_unavailable` finding, verified against the reviewer certificate, while the worker stays durable `awaiting_review` with zero advances and zero applied effects.
+The current [Experiment B3 record](../evidence/experiments/experiment-b3.json) pairs a macOS reviewer with a native Linux worker. Review and artifact traffic used mTLS; effect delivery to the fixture sink used HTTP. Both used SSH-forwarded loopback. The runner covers 20 normal pairs, 5 after-advance crashes and 5 pending-kill resumes, plus one reject control and 3 setup-kill negatives. Each advance pair produced one distinct sink effect, with executor retries recorded as duplicates. The executor derives the effect outside the kernel's SQLite transaction. Each setup-kill summary records the blocking `artifact_unavailable` finding and the recorder's verification of the reviewer signature. The worker stayed `awaiting_review` with zero advances and zero sink deliveries.
 
 The [historical physical restart run][physical] used a Mac worker and native Linux reviewer at source digest `d70f4dae…01a8`:
 
@@ -35,7 +35,7 @@ The [historical physical restart run][physical] used a Mac worker and native Lin
 - missing evidence, duplicate, forged, self-approval, stale and unpaired-client negatives produced the expected results;
 - app endpoints used SSH-forwarded loopback, while a direct LAN TCP probe timed out.
 
-[physical]: https://github.com/dragoshont/self-kernel-research/tree/main/evidence/physical-mac-linux/2026-11-29-run2
+[physical]: https://github.com/dragoshont/self-kernel-research/tree/82c3cf5/evidence/physical-mac-linux/2026-11-29-run2
 
 Not demonstrated:
 

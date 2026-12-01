@@ -41,8 +41,8 @@ jobs:
           SELF_EXECUTION_PROFILE: ci
         run: npm test
 
-      - name: Validate checked-in evidence against source
-        run: npm run evidence:check
+      - name: Validate checked-in evidence and staged publication snapshot
+        run: npm run evidence:check -- --scan-staged
 
       - name: Two-kernel loopback demo
         run: npm run demo -- --state-dir "${RUNNER_TEMP}/self-kernel-demo"

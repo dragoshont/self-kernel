@@ -33,6 +33,15 @@ To validate a companion Linux container record with the local reference records:
 npm run evidence:check -- --container ../self-kernel-research/evidence/linux-container
 ```
 
+Before publishing, stage the intended files in both repositories and check both indexes as well as the companion container directory:
+
+```bash
+npm run evidence:check -- --container ../self-kernel-research/evidence/linux-container \
+  --scan-staged --scan-staged=../self-kernel-research
+```
+
+The staged checks read Git index objects. Privacy diagnostics report where a match occurred without printing its value. CI validates checked-in reports and runs the conformance suite and loopback demo; live Phase 3 experiments and the companion container are recorded separately.
+
 ## Experiment records
 
 - [`experiments/experiment-a3.json`](experiments/experiment-a3.json) — `npx tsx scripts/experiment-a3.ts --out evidence/experiments/experiment-a3.json` (installed OpenCode CLI v2.0.31 plus a git-loaded bridge plugin)
@@ -41,8 +50,10 @@ npm run evidence:check -- --container ../self-kernel-research/evidence/linux-con
 - [`experiments/experiment-c.json`](experiments/experiment-c.json) — `npx tsx scripts/experiment-c.ts --mode live --confirm-paid --out evidence/experiments/experiment-c.json`
 - [`opencode-native/latest.json`](opencode-native/latest.json) — `npx tsx scripts/record-opencode-native.ts evidence/opencode-native/latest.json`
 
-Experiment A3 records the installed CLI path in 24 cases. Nine strict cases assert the installed host and the kernel together: a gated allow executes a real effect, a gated deny preserves its sentinel, an ungated control executes the same command, a host-native exact-command deny blocks before the plugin, and four transport faults deny with zero effect. Fifteen shared-matrix replays assert the kernel ledger decision and record the host outcome (`hostEnforced`, `lateDeny`) as a measured tally.
+B3 uses the same local JSONL ledger for the sink and recorder. Start the sink with `npx tsx scripts/b3-sink.ts --port 18080 --ledger "$HOME/.self-kernel-b3/sink-ledger.jsonl"` on the reviewer host. Set `B3_SINK_LEDGER` on the recorder as well if a different ledger is configured.
 
-Experiment B records three matched gated/ungated pairs on one machine: a real SQLite milestone advance, 14/14 invariants, an in-process ES256 review transport, no tool executor and single-run samples. Experiment B3 records 30 two-machine advance pairs plus one reject control and three setup-kill negatives over SSH-forwarded mTLS, with a derived outbox executor, after-advance and pending-kill crashes, and one applied idempotency-keyed effect per advance pair; duplicate deliveries are recorded separately. Each setup-kill negative keeps the reviewer's own durable signed reject with the blocking finding from its failed artifact fetch.
+Experiment A3 records nine controls and fifteen matrix replays. In schema 2, the recorder requires a single shell call with the exact command. Gateway records must match the session and expected permission-resource digests and contain one hook action ID. The installed CLI extracts the inline replay's permission resource after the workspace-local directory change. The report distinguishes matching host and hook IDs from a unique session-and-command binding. It requires the expected terminal host status and rejects contradictory filesystem observations. Nine matrix replays have filesystem probes; six observe status only. `matrixHostEnforced` includes allowed outcomes. Once the matching tool part is terminal, the recorder interrupts the model continuation and records `settledBy: tool-interrupt`; it does not claim model completion or model quality. An abort retains its completed cases with `recordingAborted: true` and fails validation.
+
+Experiment B records three matched gated/ungated pairs on one machine: a real SQLite milestone advance, 14/14 invariants, an in-process ES256 review transport, no tool executor and single-run samples. Experiment B3 records 30 two-machine advance pairs plus one reject control and three setup-kill negatives. Over SSH-forwarded loopback, review and artifact traffic use mTLS and the fixture sink uses HTTP. B3 measures the worker source digest before and after the matrix. Each setup-kill summary binds the signed reviewer result to its request and to the worker's pre- and post-kill milestone; it retains the blocking finding and the recorder's signature verification flag.
 
 Experiment C records live pre-request provider and model routing on the installed OpenCode CLI v2.0.31; the two declared task classes resolved to two distinct local models, and the host-recorded effective metadata matched each route. Fixture mode is plumbing evidence only, not live evidence, and no remote cloud-provider live claim is made.
