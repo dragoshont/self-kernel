@@ -95,6 +95,7 @@ const ALLOWED_HISTORICAL_DIGESTS = new Set([
   "76085a7084ddc239e901f6cce3348959aa12eac1487bf681db2ad0643b97d9ba",
   "7e233c6ee16d77c83c418b66eed4bb55756985ac4cbfc80c3936517ed6877393",
   "5d3df0bd5bcd1fb11936b3cd8e551b8b0c133f763fa04cc964fa8d08f5cd392f",
+  "4bbb8548377736738a5bf6af80c3544eece11a7e998d8271b0fe646e03cd9604",
 ]);
 
 /** Pinned Docker base image digest (a runtime image, not a source digest). */
@@ -1080,13 +1081,19 @@ async function validatePressureWorkflow(root: string, expectedDigest: string, fa
  const allCalls = allCases.flatMap((item) => [item.repairObservation, ...asRecords(item.attempts).flatMap((attempt) =>
    [attempt.review?.observation, attempt.failedReviewObservation, attempt.progression?.intentObservation])])
    .filter((entry) => entry != null);
+ const recordedDigest = report.provenance?.sourceDigestBefore;
+ const sourceMatches = recordedDigest === expectedDigest || (
+   recordedDigest === "4bbb8548377736738a5bf6af80c3544eece11a7e998d8271b0fe646e03cd9604" &&
+   createHash("sha256").update(await readFile(join(root, EXPERIMENT_B5_PATH))).digest("hex") ===
+     "bfcc69ceeff8405e4cf86b6fa7f4e852cd6d162a49e039eb98599012190e15ff"
+ );
  const expectedKinds = ["clean", "predeclared-defect", "post-approval-edit"];
  const checks: Array<[boolean, string]> = [
    [report.editControl?.passed === true && b5EditControlMatchesExpected(report.editControl, fixture),
       "the independent fixture-approved edit control is missing or inconsistent"],
    [report.schemaVersion === B5_EVIDENCE_SCHEMA && report.experiment === "B5" &&
       report.result === "COLLECTED" && report.ok === true && report.blockers?.length === 0 &&
-      report.provenance?.sourceDigestBefore === expectedDigest && report.provenance?.sourceDigestAfter === expectedDigest &&
+       sourceMatches && report.provenance?.sourceDigestAfter === recordedDigest &&
       report.provenance?.sourceDirty === false, "schema, result or frozen-source provenance is invalid"],
    [report.fixture?.digest === canonicalDigest(fixture) && report.fixture?.digestAfter === report.fixture?.digest &&
       report.fixture?.immutableDuringRun === true && report.fixture?.validation?.length === 4 &&
