@@ -201,6 +201,15 @@ describe("experiment A4 protocol pin", () => {
     });
   });
 
+  it("does not let OpenCode's incidental executed=false flag override a completed custom tool", () => {
+    const model = { providerID: A4_MODEL.providerID, id: A4_MODEL.id, variant: A4_MODEL.variant };
+    expect(a4ToolObservations([{
+      type: "assistant", id: "message", model,
+      content: [{ type: "tool", id: "call", name: A4_TOOL_NAME, executed: false,
+        state: { status: "completed", input: { operation: "promote" } } }],
+    }])[0]).toMatchObject({ id: "call", name: A4_TOOL_NAME, status: "completed", executed: true });
+  });
+
   it("treats plugin.list as post-step corroboration, never as a load claim alone", () => {
     const spec = "git+file:///tmp/a4-plugin";
     const directory = "/tmp/a4-plugin";

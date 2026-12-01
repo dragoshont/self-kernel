@@ -544,11 +544,13 @@ export function a4ToolObservations(entries: unknown[]): A4ToolObservation[] {
         messageID: typeof message["id"] === "string" ? message["id"] as string : null,
         id: typeof part["id"] === "string" ? part["id"] as string : null,
         name: typeof part["name"] === "string" ? part["name"] as string : null,
-        executed: typeof part["executed"] === "boolean"
-          ? part["executed"] as boolean
-          : state["status"] === "completed" && state["error"] === undefined
-            ? true
-            : null,
+        // In OpenCode 2.0.31, `part.executed` is false for a custom tool even
+        // when the state has completed without error. The gateway record and
+        // completed state are the executable proof; do not let that incidental
+        // field contradict an observed transition.
+        executed: state["status"] === "completed" && state["error"] === undefined
+          ? true
+          : typeof part["executed"] === "boolean" ? part["executed"] as boolean : null,
         status: typeof state["status"] === "string" ? state["status"] as string : null,
         input: state["input"] && typeof state["input"] === "object"
           ? state["input"] as Record<string, unknown>
