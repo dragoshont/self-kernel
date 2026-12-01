@@ -335,11 +335,11 @@ async function runCli(
   }
 }
 
-export async function api(host: IsolatedHost, operation: string, data?: unknown, params?: Record<string, string>): Promise<unknown> {
+export async function api(host: IsolatedHost, operation: string, data?: unknown, params?: Record<string, string>, timeoutMs?: number): Promise<unknown> {
   const args = ["api", operation, "--server", host.url];
   for (const [key, value] of Object.entries(params ?? {})) args.push("--param", `${key}=${value}`);
   if (data !== undefined) args.push("--data", JSON.stringify(data));
-  return parseLoose(await runCli(host.bin, args, { cwd: host.workspace, env: host.env }));
+  return parseLoose(await runCli(host.bin, args, { cwd: host.workspace, env: host.env, timeoutMs }));
 }
 
 async function apiOpenApi(host: IsolatedHost): Promise<unknown> {

@@ -53,11 +53,17 @@ service's authentication; it does not copy or directly modify credentials. In
 isolated mode the existing A4 `xdg/data` is used in place, while config, home,
 cache and state are separate disposable directories. OpenCode itself manages
 its data directory; the runner does not audit or prevent host-side credential
-refresh. A5 uses an absolute local plugin file and does not initialize or commit
-a git package. Config-source preflight rejects inherited plugins. It removes
+refresh. A5 now uses the same `git+file` package placement as the successful A4
+record. A4's launcher stages and commits the generated plugin **inside its
+disposable temporary plugin repository**, not the project repository.
+Config-source preflight rejects inherited plugins. It removes
 its disposable session and workspace after the run; cleanup failures are
-reported and the private workspace is retained. Do not treat preflight as proof
-that the plugin ran.
+reported and the private workspace is retained. The host can activate plugins
+asynchronously: preflight waits boundedly for exactly one active inventory entry
+from the expected package. A missing, ambiguous or failed entry blocks the
+prompt, as does a failed final pre-prompt recheck. Plugin setup registers the
+tool and checks `ctx.tool.list`, but active inventory is not proof of a tool
+execution or protected effect.
 
 ## Evidence and limits
 
@@ -82,6 +88,12 @@ reserved with exclusive creation before host setup. Before a live dispatch the
 runner also creates and fsyncs `<output>.checkpoint`; if interrupted before the
 final report, that file means dispatch may or may not have occurred and is not
 host proof. Do not replace or discard an incomplete report.
+
+A source export without `.git` may run offline or no-prompt preflight; its
+report marks revision and dirty status unavailable. Live mode still rejects
+unknown Git provenance. `npx tsx scripts/experiment-a5-plugin-probe.ts --git
+--minimal` exercises the installed host with a fresh, unauthenticated XDG tree
+and no prompt; it does not use or contend for the operator's auth directory.
 
 The reviewers are scripted fixture identities with real ES256 signatures; they
 are not live review judgments. `interrupted` simulates failed dispatch, not a

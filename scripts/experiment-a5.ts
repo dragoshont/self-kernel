@@ -141,10 +141,47 @@ async function offlineCase(root: string, scenario: A5Scenario) {
 
 function safePreflight(preflight: Awaited<ReturnType<typeof hostPreflight>>) {
   return { cliVersion: preflight.cliVersion, schemaDigestMatches: preflight.schema.digestMatches,
-    pluginConfiguredExact: preflight.plugin.configuredExact, pluginLoaded: false, route: preflight.route,
+    pluginConfiguredExact: preflight.plugin.configuredExact, pluginLoadVerifiedByBasePreflight: false, route: preflight.route,
     sessionCreated: !!preflight.session.id, sessionReadbackMatches: preflight.session.sessionReadbackMatches,
     locationReadbackMatches: preflight.session.locationReadbackMatches,
     permissionReadbackMatches: preflight.session.permissionReadbackMatches, blockers: preflight.blockers };
+}
+
+/** Host inventory is a prerequisite, never evidence of a tool execution. */
+export function a5PluginAdmission(value: unknown, spec: string, directory: string) {
+  const inspection = inspectA4PluginInventory(value, spec, directory);
+  return { idCount: inspection.idCount, sourceType: inspection.sourceType,
+    state: inspection.state, exact: inspection.exact && spec.startsWith("git+file://") &&
+      inspection.sourceType === "package" && inspection.sourceTarget === spec };
+}
+
+/** plugin.list starts out empty while the host asynchronously activates its
+ * configured package. Observe boundedly; a missing/ambiguous/failed entry is
+ * never treated as readiness, and no model call is made here. */
+export async function waitForA5PluginInventory(
+  read: (timeoutMs: number) => Promise<unknown>, spec: string, directory: string,
+  options: { maxChecks?: number; timeoutMs?: number; intervalMs?: number } = {},
+) {
+  const maxChecks = options.maxChecks ?? 24;
+  const deadline = Date.now() + (options.timeoutMs ?? 10_000);
+  const interval = options.intervalMs ?? 250;
+  let checks = 0;
+  let errors = 0;
+  let first: ReturnType<typeof a5PluginAdmission> | null = null;
+  let last: ReturnType<typeof a5PluginAdmission> | null = null;
+  while (checks < maxChecks && Date.now() < deadline) {
+    checks += 1;
+    try {
+      last = a5PluginAdmission(await read(Math.min(3_000, Math.max(1, deadline - Date.now()))), spec, directory);
+      first ??= last;
+      if (last.exact) break;
+    } catch { errors += 1; }
+    const remaining = deadline - Date.now();
+    if (checks < maxChecks && remaining > 0 && interval > 0) {
+      await new Promise((resolveWait) => setTimeout(resolveWait, Math.min(interval, remaining)));
+    }
+  }
+  return { exact: last?.exact === true, checks, errors, first, last };
 }
 
 async function hosted(options: Options, root: string, guard: () => Promise<string | null>, beforeDispatch: () => Promise<void>): Promise<Record<string, unknown>> {
@@ -180,18 +217,28 @@ async function hosted(options: Options, root: string, guard: () => Promise<strin
       (options.mode === "live" ? "live-location" : "location-preflight"), outPath: options.out,
       keep: false, confirmHosted: options.confirm, bin: options.bin, liveTimeoutMs: options.timeoutMs,
       isolatedXdgRoot: options.isolatedXdgRoot, server: options.server,
-      isolatedExternalDataOnly: isolated, pluginPlacement: "local" };
+      isolatedExternalDataOnly: isolated, pluginPlacement: "git" };
     const started = await startHost(args, root, socket);
     host = started.host;
     plugin = started.plugin;
     const preflight = await hostPreflight(host);
     sessionID = preflight.session.id;
     safe = safePreflight(preflight);
+    const inventory = await waitForA5PluginInventory(
+      (timeoutMs) => api(host!, "plugin.list", undefined, { "location[directory]": host!.workspace }, timeoutMs),
+      started.plugin.spec, started.plugin.directory,
+    );
     const eligible = preflight.blockers.length === 0 && preflight.plugin.configuredExact && !!sessionID &&
       preflight.schema.digestMatches && preflight.session.sessionReadbackMatches && preflight.session.locationReadbackMatches && preflight.session.permissionReadbackMatches;
-    if (options.mode === "preflight" || !eligible) return { ok: options.mode === "preflight" && eligible,
-      proofClass: eligible ? "no-prompt-host-preflight" : "blocked-before-prompt", preflight: safe,
-      plugin: { sourceSha256: started.plugin.sourceDigest, placement: "local-file", loaded: false }, modelDispatched: false, installedHostProof: false };
+    if (!eligible || !inventory?.exact || options.mode === "preflight") {
+      const ready = eligible && inventory?.exact === true;
+      return { ok: options.mode === "preflight" && ready,
+        proofClass: ready ? "no-prompt-host-inventory-preflight" : "blocked-before-prompt",
+        blocker: !eligible ? "A5_HOST_PREFLIGHT_BLOCKED" : !inventory?.exact ? "A5_PLUGIN_NOT_ACTIVE_BEFORE_PROMPT" : null,
+        preflight: safe, plugin: { sourceSha256: started.plugin.sourceDigest, placement: "git-package", inventory,
+          setupIncludesToolListAssertion: true, modelToolInventoryVerified: false,
+          toolExecutionObserved: false }, promptAttempted: false, modelDispatched: false, installedHostProof: false };
+    }
     const scenario = options.scenario!;
     baseline = await reference(root, scenario);
     if (!baseline.pass) return { ok: false, proofClass: "blocked-by-reference-fixture", baseline, preflight: safe, modelDispatched: false, installedHostProof: false };
@@ -201,6 +248,14 @@ async function hosted(options: Options, root: string, guard: () => Promise<strin
     gateway = await startA4Gateway(controller, socket);
     const times = scenario === "duplicate" ? "twice, using two distinct tool calls" : "exactly once";
     await beforeDispatch();
+    const dispatchInventory = await waitForA5PluginInventory(
+      (timeoutMs) => api(host!, "plugin.list", undefined, { "location[directory]": host!.workspace }, timeoutMs),
+      started.plugin.spec, started.plugin.directory, { maxChecks: 1, timeoutMs: 3_000 },
+    );
+    if (!dispatchInventory.exact) return { ok: false, proofClass: "blocked-before-prompt",
+      blocker: "A5_PLUGIN_LOST_BEFORE_PROMPT", promptAttempted: false, modelDispatched: false,
+      installedHostProof: false, preflight: safe, baseline, controller: controller.summary(),
+      plugin: { startupInventory: inventory, prePromptInventory: dispatchInventory } };
     const guardBlocker = await guard();
     if (guardBlocker) return { ok: false, proofClass: "source-guard-blocked-before-prompt", blocker: guardBlocker,
       promptAttempted: false, modelDispatched: false, installedHostProof: false, preflight: safe, baseline, controller: controller.summary() };
@@ -215,16 +270,17 @@ async function hosted(options: Options, root: string, guard: () => Promise<strin
       if (Array.isArray(response)) entries = response;
       else if (response && typeof response === "object" && Array.isArray((response as Record<string, unknown>)["data"])) entries = (response as { data: unknown[] }).data;
     }
-    const inventory = await api(host, "plugin.list", undefined, { "location[directory]": host.workspace })
-      .then((value) => inspectA4PluginInventory(value, started.plugin.spec, started.plugin.directory))
+    const postInventory = await api(host, "plugin.list", undefined, { "location[directory]": host.workspace })
+      .then((value) => a5PluginAdmission(value, started.plugin.spec, started.plugin.directory))
       .catch(() => null);
     const drained = await drainGateway();
     const summary = controller.summary();
-    const observed = evaluateA5Host({ scenario, sessionID: sessionID!, entries, pluginExact: inventory?.exact === true, settled: settled && drained, controller: summary });
+    const observed = evaluateA5Host({ scenario, sessionID: sessionID!, entries, pluginExact: postInventory?.exact === true, settled: settled && drained, controller: summary });
     return { ok: observed.verdict === "passed", proofClass: observed.verdict === "passed" ? "installed-host-custom-tool-and-sidecar-gate" : "installed-host-incomplete-or-contradictory",
       installedHostProof: observed.verdict === "passed", promptAttempted: true,
       modelDispatched: Number(observed.host["assistantModelCount"]) > 0 ? true : null, scenario, preflight: safe,
-      plugin: { sourceSha256: started.plugin.sourceDigest, inventoryExact: inventory?.exact === true }, baseline,
+      plugin: { sourceSha256: started.plugin.sourceDigest, startupInventory: inventory,
+        prePromptInventory: dispatchInventory, inventoryExact: postInventory?.exact === true }, baseline,
       observed, controller: summary };
     })();
   } catch (error) {
@@ -241,7 +297,7 @@ async function hosted(options: Options, root: string, guard: () => Promise<strin
     let inventoryExact = false;
     if (dispatched && failureHost && failurePlugin) {
       inventoryExact = await api(failureHost, "plugin.list", undefined, { "location[directory]": failureHost.workspace })
-        .then((value) => inspectA4PluginInventory(value, failurePlugin.spec, failurePlugin.directory).exact).catch(() => false);
+        .then((value) => a5PluginAdmission(value, failurePlugin.spec, failurePlugin.directory).exact).catch(() => false);
     }
     await drainGateway();
     let partial = null;
@@ -310,7 +366,7 @@ export async function mainA5(argv: readonly string[]): Promise<void> {
   const root = await mkdtemp(join(tmpdir(), "self-kernel-a5-"));
   let body: Record<string, unknown> = { ok: false, proofClass: "recording-incomplete", installedHostProof: false, modelDispatched: false };
   try {
-    if (revision === "unavailable" || sourceDirtyAtStart === null) {
+    if (options.mode === "live" && (revision === "unavailable" || sourceDirtyAtStart === null)) {
       body = { ok: false, proofClass: "source-provenance-unavailable", modelDispatched: false, installedHostProof: false };
     } else if (options.mode === "live" && sourceDirtyAtStart) {
       body = { ok: false, proofClass: "source-guard-blocked-before-host", blocker: "A5_SOURCE_DIRTY_AT_START", promptAttempted: false, modelDispatched: false, installedHostProof: false };

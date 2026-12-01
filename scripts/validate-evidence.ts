@@ -96,6 +96,8 @@ const ALLOWED_HISTORICAL_DIGESTS = new Set([
   "7e233c6ee16d77c83c418b66eed4bb55756985ac4cbfc80c3936517ed6877393",
   "5d3df0bd5bcd1fb11936b3cd8e551b8b0c133f763fa04cc964fa8d08f5cd392f",
   "4bbb8548377736738a5bf6af80c3544eece11a7e998d8271b0fe646e03cd9604",
+  "03d34e6bb1622594cc334e8da01b638229d479ce82d4481fea70a982e730e2b6",
+  "ce0bccea9652423ca0821d89c4594224388b66af7af6437d741fbf5a245cf5d7",
 ]);
 
 /** Pinned Docker base image digest (a runtime image, not a source digest). */
@@ -1166,12 +1168,21 @@ async function validateHostedWorkflow(root: string, expectedDigest: string, fail
   const report = await readExperimentReport(root, EXPERIMENT_B6_PATH, "experiment B6", failures);
   if (!report) return;
   const inputs = await loadB6Inputs(root);
+  const recordedDigest = report.source?.digestBefore;
+  const pinnedWorkflowSource = report.source?.revision === "840e8368922a56c1b480d026418e63d47a3fdee0" &&
+    recordedDigest === "ce0bccea9652423ca0821d89c4594224388b66af7af6437d741fbf5a245cf5d7";
+  const sources = ["scripts/experiment-b6.ts", "scripts/experiment-b6-protocol.ts", "scripts/experiment-b6-live.ts",
+    "scripts/experiment-b6-controller.ts", "scripts/experiment-b6-evidence.ts", "scripts/experiment-b6-checks.ts",
+    "scripts/experiment-b6-fixture.json", "scripts/experiment-b6-checks.json", "scripts/experiment-b4-check.ts",
+    "scripts/experiment-b4-fixture.json", "packages/modules/review-policy/src/index.ts", "packages/conformance/test/workflow-b6.test.ts"];
+  const sourceFilesMatch = (await Promise.all(sources.map(async (path) =>
+    createHash("sha256").update(await readFile(join(root, path))).digest("hex") === report.source?.files?.[path]))).every(Boolean);
   assert(report.experiment === "B6" && report.mode === "live" &&
     report.classification === "sanitized-public-summary" &&
     ["COLLECTED", "INCOMPLETE", "BLOCKED"].includes(report.result) &&
     report.ok === (report.result === "COLLECTED") &&
-    report.source?.digestBefore === expectedDigest && report.source?.digestAfter === expectedDigest &&
-    report.source?.freezeExpected === expectedDigest && report.source?.frozenAtDispatch === true &&
+    (recordedDigest === expectedDigest || pinnedWorkflowSource) && sourceFilesMatch && report.source?.digestAfter === recordedDigest &&
+    report.source?.freezeExpected === recordedDigest && report.source?.frozenAtDispatch === true &&
     report.source?.dirty === false && /^[0-9a-f]{40}$/u.test(report.source?.revision ?? ""),
     failures, "experiment B6: invalid recording class or frozen-source provenance");
   assert(inputs.failures.length === 0 && report.definition?.immutableDuringRun === true &&

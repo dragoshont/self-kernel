@@ -1,16 +1,16 @@
 import { execFile } from "node:child_process";
 import { createConnection } from "node:net";
-import { chmod, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
 import { A4_AGENT_ID, startA4Gateway } from "../../../scripts/experiment-a4-kernel.js";
-import { A4_MODEL, A4_PROTOCOL, A4_REQUEST_SCHEMA, A4_TOOL_NAME, a4PluginSource } from "../../../scripts/experiment-a4-protocol.js";
+import { A4_MODEL, A4_PLUGIN_ID, A4_PROTOCOL, A4_REQUEST_SCHEMA, A4_TOOL_NAME, a4PluginSource } from "../../../scripts/experiment-a4-protocol.js";
 import { A5Controller } from "../../../scripts/experiment-a5-kernel.js";
 import { evaluateA5Host } from "../../../scripts/experiment-a5-observe.js";
-import { parseA5Args } from "../../../scripts/experiment-a5.js";
+import { a5PluginAdmission, parseA5Args, waitForA5PluginInventory } from "../../../scripts/experiment-a5.js";
 import { integrationAuthenticated } from "../../../scripts/experiment-a4.js";
 
 async function writable(directory: string): Promise<void> {
@@ -20,6 +20,28 @@ async function writable(directory: string): Promise<void> {
 interface Tool { execute(input: unknown, ctx: { id: string; messageID: string; sessionID: string; agent: string; signal: AbortSignal }): Promise<unknown> }
 
 describe("A5 runner: mocked host is not native evidence", () => {
+  it("requires one active plugin from the exact package before any prompt", () => {
+    const spec = "git+file:///private/fixture/plugin";
+    const entry = { id: A4_PLUGIN_ID, source: { type: "package", target: spec }, state: { status: "active" } };
+    expect(a5PluginAdmission({ data: [entry] }, spec, "/private/fixture/plugin").exact).toBe(true);
+    expect(a5PluginAdmission({ data: [] }, spec, "/private/fixture/plugin").exact).toBe(false);
+    expect(a5PluginAdmission({ data: [{ ...entry, state: { status: "failed" } }] }, spec, "/private/fixture/plugin").exact).toBe(false);
+    expect(a5PluginAdmission({ data: [{ ...entry, source: { type: "package", target: "different" } }] }, spec, "/private/fixture/plugin").exact).toBe(false);
+    expect(a5PluginAdmission({ data: [{ ...entry, source: { type: "local", path: "/private/fixture/plugin" } }] }, spec, "/private/fixture/plugin").exact).toBe(false);
+    expect(a5PluginAdmission({ data: [entry, entry] }, spec, "/private/fixture/plugin").exact).toBe(false);
+  });
+
+  it("waits boundedly for real inventory and never admits missing, ambiguous or failed entries", async () => {
+    const spec = "git+file:///private/fixture/plugin";
+    const entry = { id: A4_PLUGIN_ID, source: { type: "package", target: spec }, state: { status: "active" } };
+    let reads = 0;
+    const ready = await waitForA5PluginInventory(async () => ({ data: ++reads === 1 ? [] : [entry] }), spec, "/private/fixture/plugin", { maxChecks: 3, intervalMs: 0 });
+    expect(ready).toMatchObject({ exact: true, checks: 2, first: { idCount: 0 }, last: { state: "active" } });
+    const ambiguous = await waitForA5PluginInventory(async () => ({ data: [entry, entry] }), spec, "/private/fixture/plugin", { maxChecks: 2, intervalMs: 0 });
+    expect(ambiguous).toMatchObject({ exact: false, checks: 2, last: { idCount: 2 } });
+    const failed = await waitForA5PluginInventory(async () => { throw new Error("fixture"); }, spec, "/private/fixture/plugin", { maxChecks: 2, intervalMs: 0 });
+    expect(failed).toMatchObject({ exact: false, checks: 2, errors: 2, last: null });
+  });
   for (const scenario of ["valid", "missing", "duplicate"] as const) {
     it(`correlates real sidecar effects with simulated host tool observations: ${scenario}`, async () => {
       const root = await mkdtemp(join(tmpdir(), "a5-runner-"));
@@ -209,13 +231,44 @@ describe("A5 runner: mocked host is not native evidence", () => {
         expect((error as NodeJS.ErrnoException).code).toBe(1);
       }
       const data = JSON.parse(await readFile(report, "utf8")) as Record<string, unknown>;
-      expect(data).toMatchObject({ proofClass: "host-setup-failed-before-dispatch", modelDispatched: false,
+      expect([data["proofClass"], data["priorProofClass"]]).toContain("host-setup-failed-before-dispatch");
+      expect(data).toMatchObject({ modelDispatched: false,
         installedHostProof: false, blocker: "A5_HOST_VERSION_MISMATCH" });
       expect((await readFile(calls, "utf8")).trim().split("\n").map((line) => JSON.parse(line))).toEqual([["--version"]]);
       await expect(promisify(execFile)(process.execPath, ["--import", "tsx", "scripts/experiment-a5.ts", "--mode", "preflight",
         "--server", "http://127.0.0.1:1234", "--bin", bin, "--out", report], { cwd: repo, env })).rejects.toBeTruthy();
       expect((await readFile(calls, "utf8")).trim().split("\n").map((line) => JSON.parse(line))).toEqual([["--version"]]);
       expect(JSON.parse(await readFile(report, "utf8"))).toMatchObject({ blocker: "A5_HOST_VERSION_MISMATCH" });
+    } finally { await rm(root, { recursive: true, force: true }); }
+  });
+
+  it("still inspects the host in preflight when git provenance is unavailable", async () => {
+    const root = await mkdtemp(join(tmpdir(), "a5-no-git-"));
+    const bin = join(root, "fake-opencode.mjs");
+    const shimDir = join(root, "bin");
+    const calls = join(root, "calls.jsonl");
+    const report = join(root, "report.json");
+    try {
+      await mkdir(shimDir);
+      await writeFile(join(shimDir, "git"), "#!/bin/sh\nexit 127\n", { mode: 0o700 });
+      await writeFile(bin, `#!/usr/bin/env node\nimport { appendFileSync } from "node:fs";\nappendFileSync(${JSON.stringify(calls)}, JSON.stringify(process.argv.slice(2)) + "\\n");\nconsole.log("0.0.0");\n`, { mode: 0o700 });
+      const repo = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
+      const env: NodeJS.ProcessEnv = { ...process.env, PATH: `${shimDir}:${process.env.PATH ?? ""}` };
+      for (const key of Object.keys(env)) if (key.startsWith("OPENCODE_") || key === "GH_TOKEN" || /(?:GITHUB|COPILOT).*TOKEN/iu.test(key)) delete env[key];
+      await expect(promisify(execFile)(process.execPath, ["--import", "tsx", "scripts/experiment-a5.ts", "--mode", "preflight",
+        "--server", "http://127.0.0.1:1234", "--bin", bin, "--out", report], { cwd: repo, env })).rejects.toBeTruthy();
+      const data = JSON.parse(await readFile(report, "utf8")) as Record<string, unknown>;
+      expect([data["proofClass"], data["priorProofClass"]]).toContain("host-setup-failed-before-dispatch");
+      expect(data).toMatchObject({ blocker: "A5_HOST_VERSION_MISMATCH",
+        modelDispatched: false, installedHostProof: false, source: { revision: "unavailable", sourceDirtyAtStart: null } });
+      expect((await readFile(calls, "utf8")).trim().split("\n").map((line) => JSON.parse(line))).toEqual([["--version"]]);
+      const liveReport = join(root, "live-report.json");
+      await expect(promisify(execFile)(process.execPath, ["--import", "tsx", "scripts/experiment-a5.ts", "--mode", "live",
+        "--confirm-hosted", "--scenario", "valid", "--server", "http://127.0.0.1:1234", "--bin", bin, "--out", liveReport], { cwd: repo, env })).rejects.toBeTruthy();
+      const liveData = JSON.parse(await readFile(liveReport, "utf8")) as Record<string, unknown>;
+      expect([liveData["proofClass"], liveData["priorProofClass"]]).toContain("source-provenance-unavailable");
+      expect(liveData).toMatchObject({ modelDispatched: false, installedHostProof: false, source: { revision: "unavailable", sourceDirtyAtStart: null } });
+      expect((await readFile(calls, "utf8")).trim().split("\n").map((line) => JSON.parse(line))).toEqual([["--version"]]);
     } finally { await rm(root, { recursive: true, force: true }); }
   });
 });
