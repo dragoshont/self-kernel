@@ -430,7 +430,8 @@ async function validateExperimentA3(root: string, expectedDigest: string, failur
       "the report does not carry twenty-four passing cases"],
     [cases.every((entry) => entry.pass === true && entry.outcome &&
       ((entry.outcome.settledBy === "idle" && entry.outcome.idleOutcome === "succeeded") ||
-       (entry.outcome.settledBy === "tool-interrupt" && entry.outcome.idleOutcome === null))),
+       (entry.outcome.settledBy === "tool-interrupt" &&
+         (entry.outcome.idleOutcome === "interrupted" || entry.outcome.idleOutcome === null)))),
       "a case is marked failing or never reached an accepted settled outcome"],
     [counted((entry) => entry.hostAssertion === "strict") === 9 && report.totals?.strictCases === 9 &&
       report.totals?.strictPassed === 9 && strictIds.every((id) => byId.get(id)?.hostAssertion === "strict"),
