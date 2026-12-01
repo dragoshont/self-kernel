@@ -1,7 +1,7 @@
 {
-  "recordedAt": "2026-12-01T13:58:46.836Z",
+  "recordedAt": "2026-12-01T19:35:03.329Z",
   "source": {
-    "digest": "76085a7084ddc239e901f6cce3348959aa12eac1487bf681db2ad0643b97d9ba",
+    "digest": "92b3e8738f6f74600b6c9efc74698ca5aaab45ec089071d8d95f7c70af0b90f4",
     "algorithm": "sha256 canonical paths+raw bytes",
     "includes": [
       "package.json",
@@ -33,16 +33,16 @@
   },
   "tests": {
     "exitCode": 0,
-    "suites": 46,
-    "total": 152,
-    "passed": 150,
+    "suites": 71,
+    "total": 283,
+    "passed": 281,
     "failed": 0,
     "skipped": 2,
     "success": true
   },
   "demo": {
     "exitCode": 0,
-    "runDirName": "local-demo-uRCgDV",
+    "runDirName": "local-demo-CSCxk0",
     "runtimeStateRetained": false,
     "evidence": {
       "scenario": "two-kernel authenticated review (single worker process)",
@@ -61,12 +61,12 @@
         "roles": [
           "worker"
         ],
-        "fingerprint": "93233c4a233d255264130e6b88ee0795d3994e0d7ded3a983b69c130152ab725",
-        "endpoint": "https://127.0.0.1:53637"
+        "fingerprint": "ac2493ce984e710ec196eb210ce0743db04318cc08d1a33e28aaebd70f922fc6",
+        "endpoint": "https://127.0.0.1:64501"
       },
       "reviewer": {
         "kernelId": "reviewer-1",
-        "endpoint": "https://127.0.0.1:53636",
+        "endpoint": "https://127.0.0.1:64500",
         "identity": {
           "kernelId": "reviewer-1",
           "spiffeId": "spiffe://self.local/kernel/reviewer-1",
@@ -74,7 +74,7 @@
           "roles": [
             "reviewer"
           ],
-          "fingerprint": "9d333acffc74786b105ef8f985f5b62d5babcbd9cc98570b06f49639182ea89d"
+          "fingerprint": "2e5b4686910807012d10df9f85e46994270bace57a44d04fbb87c9b8e2eab929"
         }
       },
       "proposal": {
@@ -83,13 +83,13 @@
         "snapshotDigest": "ef594c332092a50e7ab1be4b8134485221e61834b1e2e773e23baf1b7a075310",
         "blocked": true,
         "resumed": false,
-        "taskId": "task_ec37d040-2f7c-4f7a-95dc-913f7a5ef639"
+        "taskId": "task_0fa357da-8836-48c9-aa6f-425bd012ea39"
       },
       "review": {
-        "reviewId": "rev_98fe7611-e7e0-42a2-944d-2f221a2523af",
-        "taskId": "task_ec37d040-2f7c-4f7a-95dc-913f7a5ef639",
+        "reviewId": "rev_5f1b26b5-df39-473f-9cca-0775c0e9e5f4",
+        "taskId": "task_0fa357da-8836-48c9-aa6f-425bd012ea39",
         "verdict": "approve",
-        "runId": "run_1796133526641",
+        "runId": "run_1796153703124",
         "milestoneId": "demo",
         "snapshotDigest": "ef594c332092a50e7ab1be4b8134485221e61834b1e2e773e23baf1b7a075310",
         "attempt": 1,
@@ -100,7 +100,7 @@
         },
         "signature": {
           "alg": "ES256",
-          "kid": "9d333acffc74786b105ef8f985f5b62d5babcbd9cc98570b06f49639182ea89d"
+          "kid": "2e5b4686910807012d10df9f85e46994270bace57a44d04fbb87c9b8e2eab929"
         }
       },
       "submission": {
@@ -113,7 +113,7 @@
       "advance": {
         "advanced": true,
         "state": "advanced",
-        "effectId": "advance:run_1796133526641:demo:ef594c332092a50e7ab1be4b8134485221e61834b1e2e773e23baf1b7a075310:1",
+        "effectId": "advance:run_1796153703124:demo:ef594c332092a50e7ab1be4b8134485221e61834b1e2e773e23baf1b7a075310:1",
         "alreadyApplied": false
       },
       "veto": {
@@ -137,8 +137,8 @@
         "tool.denied"
       ],
       "measurements": {
-        "workerStartupMs": 51.36641599999999,
-        "reviewElapsedMs": 96.239375,
+        "workerStartupMs": 47.844749999999976,
+        "reviewElapsedMs": 100.99820799999998,
         "policyDecisions": [
           {
             "extensionId": "org.self.milestone-review",
@@ -149,9 +149,9 @@
             "elapsedMs": 0
           }
         ],
-        "processPeakRssKiB": 100448,
-        "processCpuUserMs": 296.088,
-        "processCpuSystemMs": 50.421
+        "processPeakRssKiB": 101728,
+        "processCpuUserMs": 326.706,
+        "processCpuSystemMs": 59.345
       },
       "observations": {
         "emitted": 12,
@@ -163,7 +163,7 @@
         "id": "org.self.milestone-review",
         "classification": "authorization"
       },
-      "runDirName": "local-demo-uRCgDV"
+      "runDirName": "local-demo-CSCxk0"
     }
   }
 }

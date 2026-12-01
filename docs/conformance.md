@@ -2,13 +2,13 @@
 
 Source: research document section 9. The row IDs below are local identifiers, not an external standard. Every row ends in executable evidence or an explicit narrow/`NOT EXECUTED` result.
 
-**Current reference run:** 2026-12-01, source digest `76085a7084ddc239e901f6cce3348959aa12eac1487bf681db2ad0643b97d9ba`.
+**Current reference run:** 2026-12-01, implementation `b2b07c6`, source digest `92b3e8738f6f74600b6c9efc74698ca5aaab45ec089071d8d95f7c70af0b90f4`.
 
 | Record | Environment | Result | Evidence |
 |---|---|---:|---|
-| Darwin | macOS kernel 27.2.0, arm64, Node 26.10.0 | typecheck 0; 46 suites; 150 passed; 2 Linux-only checks skipped | `evidence/latest.json`, `evidence/vitest.json`, `evidence/local-demo.stdout.json` |
-| Native Linux | Linux 6.8.0-149-generic, x86-64, Node 22.23.1 | typecheck 0; 46 suites; 152 passed; 0 failed | `evidence/native-linux/latest.json`, `evidence/native-linux/vitest.json`, `evidence/native-linux/local-demo.stdout.json` |
-| Linux container | Docker 29.5.2 (Colima), arm64, Node 26.10.0 Alpine | typecheck 0; 46 suites; 152 passed; loopback demo passed | [container evidence][container] |
+| Darwin | macOS kernel 27.2.0, arm64, Node 26.10.0 | typecheck 0; 71 suites; 281 passed; 2 Linux-only checks skipped | `evidence/latest.json`, `evidence/vitest.json`, `evidence/local-demo.stdout.json` |
+| Native Linux | Linux 6.8.0-149-generic, x86-64, Node 22.23.1 | typecheck 0; 71 suites; 283 passed; 0 failed | `evidence/native-linux/latest.json`, `evidence/native-linux/vitest.json`, `evidence/native-linux/local-demo.stdout.json` |
+| Linux container | Docker 29.5.2 (Colima), arm64, Node 26.10.0 Alpine | typecheck 0; 71 suites; 283 passed; loopback demo passed | [container evidence][container] |
 
 | Cross-record comparison | Same runtime source digest; ephemeral identity/port/time differences ignored | matching protected demo event traces and zero veto effect | `evidence/platform-comparison.json` |
 
@@ -29,7 +29,7 @@ The platform pair proves the exact source revision and recorded harnesses. It do
 **[Historical physical restart record][physical]:** native Mac worker and Linux reviewer at source digest `d70f4dae…01a8`, connected by SSH-forwarded loopback. The separate direct-LAN listener probe timed out. The [earlier physical record](https://github.com/dragoshont/self-kernel-research/tree/82c3cf5/evidence/physical-mac-linux/2026-11-29-run1) has runtime digest `e04fda57…`.
 
 [physical]: https://github.com/dragoshont/self-kernel-research/tree/82c3cf5/evidence/physical-mac-linux/2026-11-29-run2
-[container]: https://github.com/dragoshont/self-kernel-research/tree/2efcce614333112a6adbb4a030fec4c3074fc370/evidence/linux-container
+[container]: https://github.com/dragoshont/self-kernel-research/tree/48915097adc2616c53fa51a624d8f5b803254e5f/evidence/linux-container
 
 ## Status vocabulary
 

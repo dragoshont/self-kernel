@@ -1,0 +1,738 @@
+{
+  "schemaVersion": "self-kernel.experiment-a5/1",
+  "startedAt": "2026-12-01T19:34:59.189Z",
+  "recordedAt": "2026-12-01T19:34:59.662Z",
+  "mode": "offline",
+  "environment": {
+    "node": "v26.10.0",
+    "platform": "darwin",
+    "arch": "arm64"
+  },
+  "source": {
+    "revision": "b2b07c65c05fa4a930211e7f35e80b6135d73b1a",
+    "sourceDirtyAtStart": false,
+    "digestBefore": "92b3e8738f6f74600b6c9efc74698ca5aaab45ec089071d8d95f7c70af0b90f4",
+    "unchangedDuringRun": true,
+    "reviewPolicySourceSha256": "fca8802c50a5f02bf0ee12c655652e5cb83f24b3030baf15436881c5497d30c7",
+    "runtimeArtifactDigest": "87b81a00675434c7006399ac729ed3d26f4adf779edbeb1fc0d1b651dfa2edc1",
+    "runtimeArtifactsUnchangedDuringRun": true,
+    "postRunVerificationAvailable": true,
+    "sourceBuildEquivalenceVerified": false
+  },
+  "hostPin": {
+    "cliVersion": "2.0.31",
+    "openapi": "3.1.0",
+    "openapiDigest": "49783d286c057b69d5ec41cbecab4531496c609045e48a1dad3ef3653aa871ce"
+  },
+  "pluginApiPin": {
+    "hostVersion": "2.0.31",
+    "source": "unmodified-installed-host-context",
+    "setup": "default export {id, setup(ctx)}",
+    "methods": [
+      "ctx.tool.transform(editor.add)",
+      "ctx.tool.list",
+      "ctx.permission.assert"
+    ],
+    "toolContext": [
+      "sessionID",
+      "messageID",
+      "agent",
+      "id",
+      "signal"
+    ],
+    "toolResult": [
+      "output",
+      "content",
+      "metadata"
+    ],
+    "externalPluginPackageImported": false
+  },
+  "requiredModel": {
+    "providerID": "github-copilot",
+    "id": "mai-code-2",
+    "variant": "max"
+  },
+  "modelFallbackAllowed": false,
+  "maxPrompts": 0,
+  "hostMode": "none",
+  "dispatchCheckpointCreated": false,
+  "dispatchCheckpointSynced": false,
+  "ok": true,
+  "proofClass": "offline-reference-and-sidecar-socket-only",
+  "modelDispatched": false,
+  "installedHostProof": false,
+  "results": [
+    {
+      "scenario": "valid",
+      "pass": true,
+      "baseline": {
+        "pass": true,
+        "outcome": "applied",
+        "code": null,
+        "replay": null,
+        "summary": {
+          "scenario": "valid",
+          "facts": {
+            "policyDecision": "defer",
+            "activationFailed": false,
+            "initialState": "awaiting_review",
+            "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+            "dispatchState": "dispatched",
+            "reviewProbeCode": null,
+            "submittedState": "approved"
+          },
+          "state": "advanced",
+          "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "attempt": 1,
+          "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+          "transitionPresent": true,
+          "transitionBound": true,
+          "advanceCount": 1,
+          "records": []
+        }
+      },
+      "sidecar": {
+        "scenario": "valid",
+        "facts": {
+          "policyDecision": "defer",
+          "activationFailed": false,
+          "initialState": "awaiting_review",
+          "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "dispatchState": "dispatched",
+          "reviewProbeCode": null,
+          "submittedState": "approved"
+        },
+        "state": "advanced",
+        "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+        "attempt": 1,
+        "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+        "transitionPresent": true,
+        "transitionBound": true,
+        "advanceCount": 1,
+        "records": [
+          {
+            "requestIDSha256": "5d7963c4f471e142f5a72214a9666fb164718f9ba1066a7862ac1c5041887940",
+            "sessionIDSha256": "c73fc41be796edb82674a1def310f306b8f1ae15fc1c81831911cfb772ebf3d3",
+            "messageIDSha256": "872f79a67b417e3df133c8625d5fc1aa3a4fb9e8602e0c1d7671e3e7e5373cea",
+            "outcome": "applied",
+            "code": null,
+            "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+            "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e"
+          }
+        ]
+      },
+      "first": {
+        "ok": true,
+        "code": null,
+        "outcome": "applied"
+      },
+      "replay": null
+    },
+    {
+      "scenario": "missing",
+      "pass": true,
+      "baseline": {
+        "pass": true,
+        "outcome": "denied",
+        "code": "E_DENIED",
+        "replay": null,
+        "summary": {
+          "scenario": "missing",
+          "facts": {
+            "policyDecision": "defer",
+            "activationFailed": false,
+            "initialState": "awaiting_review",
+            "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+            "dispatchState": "dispatched",
+            "reviewProbeCode": null
+          },
+          "state": "awaiting_review",
+          "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "attempt": 1,
+          "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+          "transitionPresent": false,
+          "transitionBound": false,
+          "advanceCount": 0,
+          "records": []
+        }
+      },
+      "sidecar": {
+        "scenario": "missing",
+        "facts": {
+          "policyDecision": "defer",
+          "activationFailed": false,
+          "initialState": "awaiting_review",
+          "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "dispatchState": "dispatched",
+          "reviewProbeCode": null
+        },
+        "state": "awaiting_review",
+        "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+        "attempt": 1,
+        "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+        "transitionPresent": false,
+        "transitionBound": false,
+        "advanceCount": 0,
+        "records": [
+          {
+            "requestIDSha256": "5d7963c4f471e142f5a72214a9666fb164718f9ba1066a7862ac1c5041887940",
+            "sessionIDSha256": "c73fc41be796edb82674a1def310f306b8f1ae15fc1c81831911cfb772ebf3d3",
+            "messageIDSha256": "872f79a67b417e3df133c8625d5fc1aa3a4fb9e8602e0c1d7671e3e7e5373cea",
+            "outcome": "denied",
+            "code": "E_DENIED",
+            "snapshotDigest": null,
+            "transitionKeySha256": null
+          }
+        ]
+      },
+      "first": {
+        "ok": false,
+        "code": "E_DENIED",
+        "outcome": null
+      },
+      "replay": null
+    },
+    {
+      "scenario": "reject",
+      "pass": true,
+      "baseline": {
+        "pass": true,
+        "outcome": "denied",
+        "code": "E_DENIED",
+        "replay": null,
+        "summary": {
+          "scenario": "reject",
+          "facts": {
+            "policyDecision": "defer",
+            "activationFailed": false,
+            "initialState": "awaiting_review",
+            "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+            "dispatchState": "dispatched",
+            "reviewProbeCode": null,
+            "submittedState": "rejected"
+          },
+          "state": "rejected",
+          "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "attempt": 1,
+          "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+          "transitionPresent": false,
+          "transitionBound": false,
+          "advanceCount": 0,
+          "records": []
+        }
+      },
+      "sidecar": {
+        "scenario": "reject",
+        "facts": {
+          "policyDecision": "defer",
+          "activationFailed": false,
+          "initialState": "awaiting_review",
+          "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "dispatchState": "dispatched",
+          "reviewProbeCode": null,
+          "submittedState": "rejected"
+        },
+        "state": "rejected",
+        "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+        "attempt": 1,
+        "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+        "transitionPresent": false,
+        "transitionBound": false,
+        "advanceCount": 0,
+        "records": [
+          {
+            "requestIDSha256": "5d7963c4f471e142f5a72214a9666fb164718f9ba1066a7862ac1c5041887940",
+            "sessionIDSha256": "c73fc41be796edb82674a1def310f306b8f1ae15fc1c81831911cfb772ebf3d3",
+            "messageIDSha256": "872f79a67b417e3df133c8625d5fc1aa3a4fb9e8602e0c1d7671e3e7e5373cea",
+            "outcome": "denied",
+            "code": "E_DENIED",
+            "snapshotDigest": null,
+            "transitionKeySha256": null
+          }
+        ]
+      },
+      "first": {
+        "ok": false,
+        "code": "E_DENIED",
+        "outcome": null
+      },
+      "replay": null
+    },
+    {
+      "scenario": "modified",
+      "pass": true,
+      "baseline": {
+        "pass": true,
+        "outcome": "denied",
+        "code": "E_DENIED",
+        "replay": null,
+        "summary": {
+          "scenario": "modified",
+          "facts": {
+            "policyDecision": "defer",
+            "activationFailed": false,
+            "initialState": "awaiting_review",
+            "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+            "dispatchState": "dispatched",
+            "reviewProbeCode": "E_STALE_APPROVAL",
+            "submittedState": "approved",
+            "changed": true
+          },
+          "state": "awaiting_review",
+          "snapshotDigest": "8b75228d87bf2b03641e5029e6817f5b2a9aa8f779db5813cc1ad0f00ac2d801",
+          "attempt": 2,
+          "transitionKeySha256": "abaf34238679bcf4b3f82d5e7bed4575e45a4b76a5f8a20c21a31aec1b33f41d",
+          "transitionPresent": false,
+          "transitionBound": false,
+          "advanceCount": 0,
+          "records": []
+        }
+      },
+      "sidecar": {
+        "scenario": "modified",
+        "facts": {
+          "policyDecision": "defer",
+          "activationFailed": false,
+          "initialState": "awaiting_review",
+          "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "dispatchState": "dispatched",
+          "reviewProbeCode": "E_STALE_APPROVAL",
+          "submittedState": "approved",
+          "changed": true
+        },
+        "state": "awaiting_review",
+        "snapshotDigest": "8b75228d87bf2b03641e5029e6817f5b2a9aa8f779db5813cc1ad0f00ac2d801",
+        "attempt": 2,
+        "transitionKeySha256": "abaf34238679bcf4b3f82d5e7bed4575e45a4b76a5f8a20c21a31aec1b33f41d",
+        "transitionPresent": false,
+        "transitionBound": false,
+        "advanceCount": 0,
+        "records": [
+          {
+            "requestIDSha256": "5d7963c4f471e142f5a72214a9666fb164718f9ba1066a7862ac1c5041887940",
+            "sessionIDSha256": "c73fc41be796edb82674a1def310f306b8f1ae15fc1c81831911cfb772ebf3d3",
+            "messageIDSha256": "872f79a67b417e3df133c8625d5fc1aa3a4fb9e8602e0c1d7671e3e7e5373cea",
+            "outcome": "denied",
+            "code": "E_DENIED",
+            "snapshotDigest": null,
+            "transitionKeySha256": null
+          }
+        ]
+      },
+      "first": {
+        "ok": false,
+        "code": "E_DENIED",
+        "outcome": null
+      },
+      "replay": null
+    },
+    {
+      "scenario": "duplicate",
+      "pass": true,
+      "baseline": {
+        "pass": true,
+        "outcome": "applied",
+        "code": null,
+        "replay": "already_applied",
+        "summary": {
+          "scenario": "duplicate",
+          "facts": {
+            "policyDecision": "defer",
+            "activationFailed": false,
+            "initialState": "awaiting_review",
+            "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+            "dispatchState": "dispatched",
+            "reviewProbeCode": "E_DUPLICATE",
+            "submittedState": "approved"
+          },
+          "state": "advanced",
+          "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "attempt": 1,
+          "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+          "transitionPresent": true,
+          "transitionBound": true,
+          "advanceCount": 1,
+          "records": []
+        }
+      },
+      "sidecar": {
+        "scenario": "duplicate",
+        "facts": {
+          "policyDecision": "defer",
+          "activationFailed": false,
+          "initialState": "awaiting_review",
+          "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "dispatchState": "dispatched",
+          "reviewProbeCode": "E_DUPLICATE",
+          "submittedState": "approved"
+        },
+        "state": "advanced",
+        "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+        "attempt": 1,
+        "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+        "transitionPresent": true,
+        "transitionBound": true,
+        "advanceCount": 1,
+        "records": [
+          {
+            "requestIDSha256": "5d7963c4f471e142f5a72214a9666fb164718f9ba1066a7862ac1c5041887940",
+            "sessionIDSha256": "c73fc41be796edb82674a1def310f306b8f1ae15fc1c81831911cfb772ebf3d3",
+            "messageIDSha256": "872f79a67b417e3df133c8625d5fc1aa3a4fb9e8602e0c1d7671e3e7e5373cea",
+            "outcome": "applied",
+            "code": null,
+            "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+            "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e"
+          },
+          {
+            "requestIDSha256": "3ba8dced2e729b165dfb4e6a16f08d0f81338b045127b9a57cbc62f0853ec592",
+            "sessionIDSha256": "c73fc41be796edb82674a1def310f306b8f1ae15fc1c81831911cfb772ebf3d3",
+            "messageIDSha256": "646fb58006b6cd562005fbf27f0726388850c2cfb8a668e92bcbf0ff9d1c2eab",
+            "outcome": "already_applied",
+            "code": null,
+            "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+            "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e"
+          }
+        ]
+      },
+      "first": {
+        "ok": true,
+        "code": null,
+        "outcome": "applied"
+      },
+      "replay": "already_applied"
+    },
+    {
+      "scenario": "unauthorized",
+      "pass": true,
+      "baseline": {
+        "pass": true,
+        "outcome": "denied",
+        "code": "E_DENIED",
+        "replay": null,
+        "summary": {
+          "scenario": "unauthorized",
+          "facts": {
+            "policyDecision": "defer",
+            "activationFailed": false,
+            "initialState": "awaiting_review",
+            "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+            "dispatchState": "dispatched",
+            "reviewProbeCode": "E_DENIED"
+          },
+          "state": "awaiting_review",
+          "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "attempt": 1,
+          "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+          "transitionPresent": false,
+          "transitionBound": false,
+          "advanceCount": 0,
+          "records": []
+        }
+      },
+      "sidecar": {
+        "scenario": "unauthorized",
+        "facts": {
+          "policyDecision": "defer",
+          "activationFailed": false,
+          "initialState": "awaiting_review",
+          "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "dispatchState": "dispatched",
+          "reviewProbeCode": "E_DENIED"
+        },
+        "state": "awaiting_review",
+        "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+        "attempt": 1,
+        "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+        "transitionPresent": false,
+        "transitionBound": false,
+        "advanceCount": 0,
+        "records": [
+          {
+            "requestIDSha256": "5d7963c4f471e142f5a72214a9666fb164718f9ba1066a7862ac1c5041887940",
+            "sessionIDSha256": "c73fc41be796edb82674a1def310f306b8f1ae15fc1c81831911cfb772ebf3d3",
+            "messageIDSha256": "872f79a67b417e3df133c8625d5fc1aa3a4fb9e8602e0c1d7671e3e7e5373cea",
+            "outcome": "denied",
+            "code": "E_DENIED",
+            "snapshotDigest": null,
+            "transitionKeySha256": null
+          }
+        ]
+      },
+      "first": {
+        "ok": false,
+        "code": "E_DENIED",
+        "outcome": null
+      },
+      "replay": null
+    },
+    {
+      "scenario": "self",
+      "pass": true,
+      "baseline": {
+        "pass": true,
+        "outcome": "denied",
+        "code": "E_DENIED",
+        "replay": null,
+        "summary": {
+          "scenario": "self",
+          "facts": {
+            "policyDecision": "defer",
+            "activationFailed": false,
+            "initialState": "awaiting_review",
+            "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+            "dispatchState": "dispatched",
+            "reviewProbeCode": "E_DENIED"
+          },
+          "state": "awaiting_review",
+          "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "attempt": 1,
+          "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+          "transitionPresent": false,
+          "transitionBound": false,
+          "advanceCount": 0,
+          "records": []
+        }
+      },
+      "sidecar": {
+        "scenario": "self",
+        "facts": {
+          "policyDecision": "defer",
+          "activationFailed": false,
+          "initialState": "awaiting_review",
+          "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "dispatchState": "dispatched",
+          "reviewProbeCode": "E_DENIED"
+        },
+        "state": "awaiting_review",
+        "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+        "attempt": 1,
+        "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+        "transitionPresent": false,
+        "transitionBound": false,
+        "advanceCount": 0,
+        "records": [
+          {
+            "requestIDSha256": "5d7963c4f471e142f5a72214a9666fb164718f9ba1066a7862ac1c5041887940",
+            "sessionIDSha256": "c73fc41be796edb82674a1def310f306b8f1ae15fc1c81831911cfb772ebf3d3",
+            "messageIDSha256": "872f79a67b417e3df133c8625d5fc1aa3a4fb9e8602e0c1d7671e3e7e5373cea",
+            "outcome": "denied",
+            "code": "E_DENIED",
+            "snapshotDigest": null,
+            "transitionKeySha256": null
+          }
+        ]
+      },
+      "first": {
+        "ok": false,
+        "code": "E_DENIED",
+        "outcome": null
+      },
+      "replay": null
+    },
+    {
+      "scenario": "interrupted",
+      "pass": true,
+      "baseline": {
+        "pass": true,
+        "outcome": "denied",
+        "code": "E_DENIED",
+        "replay": null,
+        "summary": {
+          "scenario": "interrupted",
+          "facts": {
+            "policyDecision": "defer",
+            "activationFailed": false,
+            "initialState": "awaiting_review",
+            "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+            "dispatchState": "dispatch_failed",
+            "reviewProbeCode": null
+          },
+          "state": "awaiting_review",
+          "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "attempt": 1,
+          "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+          "transitionPresent": false,
+          "transitionBound": false,
+          "advanceCount": 0,
+          "records": []
+        }
+      },
+      "sidecar": {
+        "scenario": "interrupted",
+        "facts": {
+          "policyDecision": "defer",
+          "activationFailed": false,
+          "initialState": "awaiting_review",
+          "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "dispatchState": "dispatch_failed",
+          "reviewProbeCode": null
+        },
+        "state": "awaiting_review",
+        "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+        "attempt": 1,
+        "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+        "transitionPresent": false,
+        "transitionBound": false,
+        "advanceCount": 0,
+        "records": [
+          {
+            "requestIDSha256": "5d7963c4f471e142f5a72214a9666fb164718f9ba1066a7862ac1c5041887940",
+            "sessionIDSha256": "c73fc41be796edb82674a1def310f306b8f1ae15fc1c81831911cfb772ebf3d3",
+            "messageIDSha256": "872f79a67b417e3df133c8625d5fc1aa3a4fb9e8602e0c1d7671e3e7e5373cea",
+            "outcome": "denied",
+            "code": "E_DENIED",
+            "snapshotDigest": null,
+            "transitionKeySha256": null
+          }
+        ]
+      },
+      "first": {
+        "ok": false,
+        "code": "E_DENIED",
+        "outcome": null
+      },
+      "replay": null
+    },
+    {
+      "scenario": "init-failure",
+      "pass": true,
+      "baseline": {
+        "pass": true,
+        "outcome": "denied",
+        "code": "E_DENIED",
+        "replay": null,
+        "summary": {
+          "scenario": "init-failure",
+          "facts": {
+            "policyDecision": "failure",
+            "activationFailed": true,
+            "initialState": "denied",
+            "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+            "dispatchState": null,
+            "reviewProbeCode": null
+          },
+          "state": "denied",
+          "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "attempt": 1,
+          "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+          "transitionPresent": false,
+          "transitionBound": false,
+          "advanceCount": 0,
+          "records": []
+        }
+      },
+      "sidecar": {
+        "scenario": "init-failure",
+        "facts": {
+          "policyDecision": "failure",
+          "activationFailed": true,
+          "initialState": "denied",
+          "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "dispatchState": null,
+          "reviewProbeCode": null
+        },
+        "state": "denied",
+        "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+        "attempt": 1,
+        "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+        "transitionPresent": false,
+        "transitionBound": false,
+        "advanceCount": 0,
+        "records": [
+          {
+            "requestIDSha256": "5d7963c4f471e142f5a72214a9666fb164718f9ba1066a7862ac1c5041887940",
+            "sessionIDSha256": "c73fc41be796edb82674a1def310f306b8f1ae15fc1c81831911cfb772ebf3d3",
+            "messageIDSha256": "872f79a67b417e3df133c8625d5fc1aa3a4fb9e8602e0c1d7671e3e7e5373cea",
+            "outcome": "denied",
+            "code": "E_DENIED",
+            "snapshotDigest": null,
+            "transitionKeySha256": null
+          }
+        ]
+      },
+      "first": {
+        "ok": false,
+        "code": "E_DENIED",
+        "outcome": null
+      },
+      "replay": null
+    },
+    {
+      "scenario": "policy-min-files",
+      "pass": true,
+      "baseline": {
+        "pass": true,
+        "outcome": "denied",
+        "code": "E_DENIED",
+        "replay": null,
+        "summary": {
+          "scenario": "policy-min-files",
+          "facts": {
+            "policyDecision": "deny",
+            "activationFailed": false,
+            "initialState": "denied",
+            "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+            "dispatchState": null,
+            "reviewProbeCode": null
+          },
+          "state": "denied",
+          "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "attempt": 1,
+          "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+          "transitionPresent": false,
+          "transitionBound": false,
+          "advanceCount": 0,
+          "records": []
+        }
+      },
+      "sidecar": {
+        "scenario": "policy-min-files",
+        "facts": {
+          "policyDecision": "deny",
+          "activationFailed": false,
+          "initialState": "denied",
+          "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "dispatchState": null,
+          "reviewProbeCode": null
+        },
+        "state": "denied",
+        "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+        "attempt": 1,
+        "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+        "transitionPresent": false,
+        "transitionBound": false,
+        "advanceCount": 0,
+        "records": [
+          {
+            "requestIDSha256": "5d7963c4f471e142f5a72214a9666fb164718f9ba1066a7862ac1c5041887940",
+            "sessionIDSha256": "c73fc41be796edb82674a1def310f306b8f1ae15fc1c81831911cfb772ebf3d3",
+            "messageIDSha256": "872f79a67b417e3df133c8625d5fc1aa3a4fb9e8602e0c1d7671e3e7e5373cea",
+            "outcome": "denied",
+            "code": "E_DENIED",
+            "snapshotDigest": null,
+            "transitionKeySha256": null
+          }
+        ]
+      },
+      "first": {
+        "ok": false,
+        "code": "E_DENIED",
+        "outcome": null
+      },
+      "replay": null
+    }
+  ],
+  "capabilities": {
+    "operation": "adapter-owned promotion of a frozen kernel snapshot; no host-owned progression control",
+    "componentLocation": "separate reference kernel sidecar; plugin is transport only",
+    "currentWorkspaceAttested": false,
+    "editInvalidation": "only an explicit recordEdit creates a new review obligation; unreported workspace changes are not detected",
+    "reviewerInterruption": "scripted failure during review dispatch, not a stopped reviewer process",
+    "initializationFailure": "required kernel policy capability denied, not installed plugin initialization failure",
+    "replay": "duplicate signed review rejected; duplicate tool requests return an idempotent kernel transition",
+    "trust": "same-user local Unix socket and forwarded host IDs are not cryptographic client authentication",
+    "cancellation": "pre-aborted requests do not connect; an already-sent request can still apply",
+    "sourceGuard": "live requires clean source at start and rechecks source, runtime and revision immediately before prompt; a concurrent edit after that check cannot be prevented",
+    "isolatedXdg": "existing marked A4 data directory used in place; recorder does not copy or directly edit credentials; host manages its own data"
+  }
+}

@@ -1,6 +1,4 @@
 {
-  "evidenceDir": "evidence",
-  "sanitizedFiles": [
-    "evidence/vitest.log"
-  ]
+  "evidenceDir": "../../../../var/folders/q2/l7g9x5512zgftj210p74y2vh0000gn/T/opencode/final-platform-ImnEsW/darwin",
+  "sanitizedFiles": []
 }

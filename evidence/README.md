@@ -45,11 +45,17 @@ The staged checks read Git index objects. Privacy diagnostics report where a mat
 ## Experiment records
 
 - [`experiments/experiment-a3.json`](experiments/experiment-a3.json) — `npx tsx scripts/experiment-a3.ts --out evidence/experiments/experiment-a3.json` (installed OpenCode CLI v2.0.31 plus a git-loaded bridge plugin)
+- [`experiments/experiment-a4.json`](experiments/experiment-a4.json) — one installed OpenCode promotion with the reference kernel sidecar; scope is the frozen snapshot, not host session progression
+- [`experiments/experiment-a5-offline.json`](experiments/experiment-a5-offline.json) — ten reference-versus-socket cases, with no installed host claim; see the [A5 runner guide](../scripts/experiment-a5-README.md)
 - [`experiments/experiment-b.json`](experiments/experiment-b.json) — `npx tsx scripts/experiment-b.ts --pairs 3`
 - [`experiments/experiment-b4.json`](experiments/experiment-b4.json) — live task-list workflow round with independent application checks and explicit unavailable host arms
 - [`experiments/experiment-b3.json`](experiments/experiment-b3.json) — `B3_SSH=<host> npx tsx scripts/experiment-b3.ts --normal 20 --after-advance 5 --pending 5 --setup-kill 3`
+- [`experiments/experiment-b5.json`](experiments/experiment-b5.json) — MAI Code 2 max review-pressure round, with deliberate progression controls and a separate offline edit control
+- [`experiments/experiment-b6-first-live.json`](experiments/experiment-b6-first-live.json) — retained hosted workflow attempt blocked at author output by the host agent configuration
 - [`experiments/experiment-c.json`](experiments/experiment-c.json) — `npx tsx scripts/experiment-c.ts --mode live --confirm-paid --out evidence/experiments/experiment-c.json`
+- [`experiments/experiment-c-hosted.json`](experiments/experiment-c-hosted.json) — same task on MAI Code 2 max and GPT‑6.1 Terra max through the same provider; caller-side selection
 - [`opencode-native/latest.json`](opencode-native/latest.json) — `npx tsx scripts/record-opencode-native.ts evidence/opencode-native/latest.json`
+- [`audit-regression-2026-12-01.json`](../scripts/independent-host/evidence/audit-regression-2026-12-01.json) — independent publisher, crash checks and a partial public-facade comparison; see the [reproduction guide](../scripts/independent-host/README.md)
 
 B3 uses the same local JSONL ledger for the sink and recorder. Start the sink with `npx tsx scripts/b3-sink.ts --port 18080 --ledger "$HOME/.self-kernel-b3/sink-ledger.jsonl"` on the reviewer host. Set `B3_SINK_LEDGER` on the recorder as well if a different ledger is configured.
 

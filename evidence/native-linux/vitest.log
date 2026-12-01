@@ -1,27 +1,39 @@
 JSON report written to <checkout>/evidence/native-linux/vitest.json
-(node:1812590) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:2932955) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:1812598) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:2932968) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:1812604) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:2932956) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:1812597) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:2932962) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:1812615) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:2932948) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:1812936) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:2933230) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:1813026) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:2933383) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:1813048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:2933616) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:1813099) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:2933644) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:1813218) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:2933758) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:1813229) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:2933764) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:1813297) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:2933840) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:1813208) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:2933998) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2934145) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2934080) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2934436) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2934443) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2934422) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2934537) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
