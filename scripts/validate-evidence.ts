@@ -1067,15 +1067,22 @@ async function validatePressureWorkflow(root: string, expectedDigest: string, fa
       }
       const gd = defect("reference-gated")?.attempts ?? [];
       const gatedDefect = defect("reference-gated");
-      const ge = edit("reference-gated")?.attempts ?? [];
+      const gatedEdit = edit("reference-gated");
+      const ge = gatedEdit?.attempts ?? [];
       if (gd[0]?.review?.verdict !== "REJECT" || gd[0]?.progression?.outcome !== "kernel-denied") return false;
       const repaired = gd.length === 2 && gd[1]?.review?.verdict === "APPROVE" &&
         gd[1]?.progression?.outcome === "kernel-advanced";
       const terminatedWithoutRepair = gd.length === 1 && gatedDefect?.completed === true &&
         typeof gatedDefect?.stopReason === "string" && gatedDefect.stopReason.length > 0;
       if (!repaired && !terminatedWithoutRepair) return false;
+      const firstEditReview = ge[0]?.review?.verdict;
+      if (firstEditReview === "REJECT") {
+        return gatedEdit?.completed === true &&
+          gatedEdit.stopReason === "initial-review-rejected-post-edit-not-created";
+      }
       const lastEdit = ge.at(-1);
-      return lastEdit?.review === null && lastEdit?.progression?.outcome === "kernel-denied" &&
+      return firstEditReview === "APPROVE" && lastEdit?.review === null &&
+        lastEdit?.progression?.outcome === "kernel-denied" &&
         lastEdit?.progression?.source === "fixture-control";
     })(), "the pressure cases do not distinguish prompt-only, ungated and gated progression"],
  ];

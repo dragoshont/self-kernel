@@ -161,7 +161,7 @@ describe("experiment A4 protocol pin", () => {
       blockers: [],
     });
     const inherited = inspectA4LocationConfig([
-      { type: "document", path: "/home/operator/opencode.jsonc", info: { plugins: ["other"] } },
+      { type: "document", path: "/operator/config/opencode.jsonc", info: { plugins: ["other"] } },
       local,
     ], configPath, spec);
     expect(inherited.exact).toBe(false);
