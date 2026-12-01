@@ -720,7 +720,7 @@ async function runArm(arm: B6Arm, context: ArmContext, existingController?: B6Wo
   try {
     if (arm !== "prompt-only" && !controller) {
       controller = new B6WorkflowController({
-        root: context.evidence.controllerRoot(arm),
+        root: await context.evidence.controllerRoot(arm),
         arm,
         milestoneIds: context.fixture.milestones.map(({ id }) => id),
       });
@@ -1773,7 +1773,7 @@ async function runLiveComparison(
   process.once("SIGTERM", onSignal);
   try {
     cross = new B6WorkflowController({
-      root: evidence.controllerRoot("opencode-portable-review"),
+      root: await evidence.controllerRoot("opencode-portable-review"),
       arm: "opencode-portable-review",
       milestoneIds: fixture.milestones.map(({ id }) => id),
       onApplied: async (receipt) => {

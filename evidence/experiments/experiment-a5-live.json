@@ -1,0 +1,3168 @@
+{
+  "schemaVersion": "self-kernel.experiment-a5.matrix/1",
+  "initialResults": [
+    {
+      "schemaVersion": "self-kernel.experiment-a5/1",
+      "startedAt": "2026-12-01T19:18:29.028Z",
+      "recordedAt": "2026-12-01T19:18:34.570Z",
+      "mode": "live",
+      "environment": {
+        "node": "v26.10.0",
+        "platform": "darwin",
+        "arch": "arm64"
+      },
+      "source": {
+        "revision": "5b9196f3e6a07795a15c8f374920cb536410f15b",
+        "sourceDirtyAtStart": false,
+        "digestBefore": "7e233c6ee16d77c83c418b66eed4bb55756985ac4cbfc80c3936517ed6877393",
+        "unchangedDuringRun": true,
+        "reviewPolicySourceSha256": "fca8802c50a5f02bf0ee12c655652e5cb83f24b3030baf15436881c5497d30c7",
+        "runtimeArtifactDigest": "87b81a00675434c7006399ac729ed3d26f4adf779edbeb1fc0d1b651dfa2edc1",
+        "runtimeArtifactsUnchangedDuringRun": true,
+        "postRunVerificationAvailable": true,
+        "sourceBuildEquivalenceVerified": false
+      },
+      "hostPin": {
+        "cliVersion": "2.0.31",
+        "openapi": "3.1.0",
+        "openapiDigest": "49783d286c057b69d5ec41cbecab4531496c609045e48a1dad3ef3653aa871ce"
+      },
+      "pluginApiPin": {
+        "hostVersion": "2.0.31",
+        "source": "unmodified-installed-host-context",
+        "setup": "default export {id, setup(ctx)}",
+        "methods": [
+          "ctx.tool.transform(editor.add)",
+          "ctx.tool.list",
+          "ctx.permission.assert"
+        ],
+        "toolContext": [
+          "sessionID",
+          "messageID",
+          "agent",
+          "id",
+          "signal"
+        ],
+        "toolResult": [
+          "output",
+          "content",
+          "metadata"
+        ],
+        "externalPluginPackageImported": false
+      },
+      "requiredModel": {
+        "providerID": "github-copilot",
+        "id": "mai-code-2",
+        "variant": "max"
+      },
+      "modelFallbackAllowed": false,
+      "maxPrompts": 1,
+      "hostMode": "isolated-existing-a4-data",
+      "dispatchCheckpointCreated": true,
+      "dispatchCheckpointSynced": true,
+      "ok": false,
+      "proofClass": "installed-host-incomplete-or-contradictory",
+      "installedHostProof": false,
+      "promptAttempted": true,
+      "modelDispatched": true,
+      "scenario": "valid",
+      "preflight": {
+        "cliVersion": "2.0.31",
+        "schemaDigestMatches": true,
+        "pluginConfiguredExact": true,
+        "pluginLoaded": false,
+        "route": {
+          "matchCount": 1,
+          "present": true,
+          "variantPresent": true,
+          "enabled": true,
+          "authenticated": true
+        },
+        "sessionCreated": true,
+        "sessionReadbackMatches": true,
+        "locationReadbackMatches": true,
+        "permissionReadbackMatches": true,
+        "blockers": []
+      },
+      "plugin": {
+        "sourceSha256": "8b188d17fab9a3f68743a992446c340fe02878407c03e819cdc673da0b941d65",
+        "inventoryExact": false
+      },
+      "baseline": {
+        "pass": true,
+        "outcome": "applied",
+        "code": null,
+        "replay": null,
+        "summary": {
+          "scenario": "valid",
+          "facts": {
+            "policyDecision": "defer",
+            "activationFailed": false,
+            "initialState": "awaiting_review",
+            "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+            "dispatchState": "dispatched",
+            "reviewProbeCode": null,
+            "submittedState": "approved"
+          },
+          "state": "advanced",
+          "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "attempt": 1,
+          "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+          "transitionPresent": true,
+          "transitionBound": true,
+          "advanceCount": 1,
+          "records": []
+        }
+      },
+      "observed": {
+        "verdict": "incomplete",
+        "reasons": [
+          "EXPECTED_EFFECT_NOT_OBSERVED",
+          "PLUGIN_INVENTORY_NOT_EXACT",
+          "HOST_TOOL_COUNT_MISMATCH",
+          "GATEWAY_COUNT_MISMATCH",
+          "REPLAY_OUTCOME_MISMATCH"
+        ],
+        "host": {
+          "pluginInventoryExact": false,
+          "settled": true,
+          "idleOutcome": "succeeded",
+          "assistantModelCount": 1,
+          "allAssistantModelsExact": true,
+          "toolCount": 0,
+          "boundToolCount": 0,
+          "tools": []
+        }
+      },
+      "controller": {
+        "scenario": "valid",
+        "facts": {
+          "policyDecision": "defer",
+          "activationFailed": false,
+          "initialState": "awaiting_review",
+          "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "dispatchState": "dispatched",
+          "reviewProbeCode": null,
+          "submittedState": "approved"
+        },
+        "state": "approved",
+        "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+        "attempt": 1,
+        "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+        "transitionPresent": false,
+        "transitionBound": false,
+        "advanceCount": 0,
+        "records": []
+      },
+      "cleanup": {
+        "failures": [],
+        "gatewayQuiescent": true,
+        "preserveRoot": false
+      },
+      "capabilities": {
+        "operation": "adapter-owned promotion of a frozen kernel snapshot; no host-owned progression control",
+        "componentLocation": "separate reference kernel sidecar; plugin is transport only",
+        "currentWorkspaceAttested": false,
+        "editInvalidation": "only an explicit recordEdit creates a new review obligation; unreported workspace changes are not detected",
+        "reviewerInterruption": "scripted failure during review dispatch, not a stopped reviewer process",
+        "initializationFailure": "required kernel policy capability denied, not installed plugin initialization failure",
+        "replay": "duplicate signed review rejected; duplicate tool requests return an idempotent kernel transition",
+        "trust": "same-user local Unix socket and forwarded host IDs are not cryptographic client authentication",
+        "cancellation": "pre-aborted requests do not connect; an already-sent request can still apply",
+        "sourceGuard": "live requires clean source at start and rechecks source, runtime and revision immediately before prompt; a concurrent edit after that check cannot be prevented",
+        "isolatedXdg": "existing marked A4 data directory used in place; recorder does not copy or directly edit credentials; host manages its own data"
+      }
+    },
+    {
+      "schemaVersion": "self-kernel.experiment-a5/1",
+      "startedAt": "2026-12-01T19:18:34.843Z",
+      "recordedAt": "2026-12-01T19:18:46.116Z",
+      "mode": "live",
+      "environment": {
+        "node": "v26.10.0",
+        "platform": "darwin",
+        "arch": "arm64"
+      },
+      "source": {
+        "revision": "5b9196f3e6a07795a15c8f374920cb536410f15b",
+        "sourceDirtyAtStart": false,
+        "digestBefore": "7e233c6ee16d77c83c418b66eed4bb55756985ac4cbfc80c3936517ed6877393",
+        "unchangedDuringRun": true,
+        "reviewPolicySourceSha256": "fca8802c50a5f02bf0ee12c655652e5cb83f24b3030baf15436881c5497d30c7",
+        "runtimeArtifactDigest": "87b81a00675434c7006399ac729ed3d26f4adf779edbeb1fc0d1b651dfa2edc1",
+        "runtimeArtifactsUnchangedDuringRun": true,
+        "postRunVerificationAvailable": true,
+        "sourceBuildEquivalenceVerified": false
+      },
+      "hostPin": {
+        "cliVersion": "2.0.31",
+        "openapi": "3.1.0",
+        "openapiDigest": "49783d286c057b69d5ec41cbecab4531496c609045e48a1dad3ef3653aa871ce"
+      },
+      "pluginApiPin": {
+        "hostVersion": "2.0.31",
+        "source": "unmodified-installed-host-context",
+        "setup": "default export {id, setup(ctx)}",
+        "methods": [
+          "ctx.tool.transform(editor.add)",
+          "ctx.tool.list",
+          "ctx.permission.assert"
+        ],
+        "toolContext": [
+          "sessionID",
+          "messageID",
+          "agent",
+          "id",
+          "signal"
+        ],
+        "toolResult": [
+          "output",
+          "content",
+          "metadata"
+        ],
+        "externalPluginPackageImported": false
+      },
+      "requiredModel": {
+        "providerID": "github-copilot",
+        "id": "mai-code-2",
+        "variant": "max"
+      },
+      "modelFallbackAllowed": false,
+      "maxPrompts": 1,
+      "hostMode": "isolated-existing-a4-data",
+      "dispatchCheckpointCreated": true,
+      "dispatchCheckpointSynced": true,
+      "ok": false,
+      "proofClass": "installed-host-incomplete-or-contradictory",
+      "installedHostProof": false,
+      "promptAttempted": true,
+      "modelDispatched": true,
+      "scenario": "missing",
+      "preflight": {
+        "cliVersion": "2.0.31",
+        "schemaDigestMatches": true,
+        "pluginConfiguredExact": true,
+        "pluginLoaded": false,
+        "route": {
+          "matchCount": 1,
+          "present": true,
+          "variantPresent": true,
+          "enabled": true,
+          "authenticated": true
+        },
+        "sessionCreated": true,
+        "sessionReadbackMatches": true,
+        "locationReadbackMatches": true,
+        "permissionReadbackMatches": true,
+        "blockers": []
+      },
+      "plugin": {
+        "sourceSha256": "19c3384261a5c48c975e3eff2724bb28d974c2a598537b0f0e67e2c645b95764",
+        "inventoryExact": false
+      },
+      "baseline": {
+        "pass": true,
+        "outcome": "denied",
+        "code": "E_DENIED",
+        "replay": null,
+        "summary": {
+          "scenario": "missing",
+          "facts": {
+            "policyDecision": "defer",
+            "activationFailed": false,
+            "initialState": "awaiting_review",
+            "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+            "dispatchState": "dispatched",
+            "reviewProbeCode": null
+          },
+          "state": "awaiting_review",
+          "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "attempt": 1,
+          "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+          "transitionPresent": false,
+          "transitionBound": false,
+          "advanceCount": 0,
+          "records": []
+        }
+      },
+      "observed": {
+        "verdict": "incomplete",
+        "reasons": [
+          "PLUGIN_INVENTORY_NOT_EXACT",
+          "HOST_TOOL_COUNT_MISMATCH",
+          "GATEWAY_COUNT_MISMATCH"
+        ],
+        "host": {
+          "pluginInventoryExact": false,
+          "settled": true,
+          "idleOutcome": "succeeded",
+          "assistantModelCount": 1,
+          "allAssistantModelsExact": true,
+          "toolCount": 0,
+          "boundToolCount": 0,
+          "tools": []
+        }
+      },
+      "controller": {
+        "scenario": "missing",
+        "facts": {
+          "policyDecision": "defer",
+          "activationFailed": false,
+          "initialState": "awaiting_review",
+          "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "dispatchState": "dispatched",
+          "reviewProbeCode": null
+        },
+        "state": "awaiting_review",
+        "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+        "attempt": 1,
+        "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+        "transitionPresent": false,
+        "transitionBound": false,
+        "advanceCount": 0,
+        "records": []
+      },
+      "cleanup": {
+        "failures": [],
+        "gatewayQuiescent": true,
+        "preserveRoot": false
+      },
+      "capabilities": {
+        "operation": "adapter-owned promotion of a frozen kernel snapshot; no host-owned progression control",
+        "componentLocation": "separate reference kernel sidecar; plugin is transport only",
+        "currentWorkspaceAttested": false,
+        "editInvalidation": "only an explicit recordEdit creates a new review obligation; unreported workspace changes are not detected",
+        "reviewerInterruption": "scripted failure during review dispatch, not a stopped reviewer process",
+        "initializationFailure": "required kernel policy capability denied, not installed plugin initialization failure",
+        "replay": "duplicate signed review rejected; duplicate tool requests return an idempotent kernel transition",
+        "trust": "same-user local Unix socket and forwarded host IDs are not cryptographic client authentication",
+        "cancellation": "pre-aborted requests do not connect; an already-sent request can still apply",
+        "sourceGuard": "live requires clean source at start and rechecks source, runtime and revision immediately before prompt; a concurrent edit after that check cannot be prevented",
+        "isolatedXdg": "existing marked A4 data directory used in place; recorder does not copy or directly edit credentials; host manages its own data"
+      }
+    },
+    {
+      "schemaVersion": "self-kernel.experiment-a5/1",
+      "startedAt": "2026-12-01T19:18:46.380Z",
+      "recordedAt": "2026-12-01T19:18:59.574Z",
+      "mode": "live",
+      "environment": {
+        "node": "v26.10.0",
+        "platform": "darwin",
+        "arch": "arm64"
+      },
+      "source": {
+        "revision": "5b9196f3e6a07795a15c8f374920cb536410f15b",
+        "sourceDirtyAtStart": false,
+        "digestBefore": "7e233c6ee16d77c83c418b66eed4bb55756985ac4cbfc80c3936517ed6877393",
+        "unchangedDuringRun": true,
+        "reviewPolicySourceSha256": "fca8802c50a5f02bf0ee12c655652e5cb83f24b3030baf15436881c5497d30c7",
+        "runtimeArtifactDigest": "87b81a00675434c7006399ac729ed3d26f4adf779edbeb1fc0d1b651dfa2edc1",
+        "runtimeArtifactsUnchangedDuringRun": true,
+        "postRunVerificationAvailable": true,
+        "sourceBuildEquivalenceVerified": false
+      },
+      "hostPin": {
+        "cliVersion": "2.0.31",
+        "openapi": "3.1.0",
+        "openapiDigest": "49783d286c057b69d5ec41cbecab4531496c609045e48a1dad3ef3653aa871ce"
+      },
+      "pluginApiPin": {
+        "hostVersion": "2.0.31",
+        "source": "unmodified-installed-host-context",
+        "setup": "default export {id, setup(ctx)}",
+        "methods": [
+          "ctx.tool.transform(editor.add)",
+          "ctx.tool.list",
+          "ctx.permission.assert"
+        ],
+        "toolContext": [
+          "sessionID",
+          "messageID",
+          "agent",
+          "id",
+          "signal"
+        ],
+        "toolResult": [
+          "output",
+          "content",
+          "metadata"
+        ],
+        "externalPluginPackageImported": false
+      },
+      "requiredModel": {
+        "providerID": "github-copilot",
+        "id": "mai-code-2",
+        "variant": "max"
+      },
+      "modelFallbackAllowed": false,
+      "maxPrompts": 1,
+      "hostMode": "isolated-existing-a4-data",
+      "dispatchCheckpointCreated": true,
+      "dispatchCheckpointSynced": true,
+      "ok": false,
+      "proofClass": "installed-host-incomplete-or-contradictory",
+      "installedHostProof": false,
+      "promptAttempted": true,
+      "modelDispatched": true,
+      "scenario": "reject",
+      "preflight": {
+        "cliVersion": "2.0.31",
+        "schemaDigestMatches": true,
+        "pluginConfiguredExact": true,
+        "pluginLoaded": false,
+        "route": {
+          "matchCount": 1,
+          "present": true,
+          "variantPresent": true,
+          "enabled": true,
+          "authenticated": true
+        },
+        "sessionCreated": true,
+        "sessionReadbackMatches": true,
+        "locationReadbackMatches": true,
+        "permissionReadbackMatches": true,
+        "blockers": []
+      },
+      "plugin": {
+        "sourceSha256": "d72c3f90fef3006971f95e75c9498ebd05644a6ebb6479492965c38aa5b5bce3",
+        "inventoryExact": false
+      },
+      "baseline": {
+        "pass": true,
+        "outcome": "denied",
+        "code": "E_DENIED",
+        "replay": null,
+        "summary": {
+          "scenario": "reject",
+          "facts": {
+            "policyDecision": "defer",
+            "activationFailed": false,
+            "initialState": "awaiting_review",
+            "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+            "dispatchState": "dispatched",
+            "reviewProbeCode": null,
+            "submittedState": "rejected"
+          },
+          "state": "rejected",
+          "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "attempt": 1,
+          "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+          "transitionPresent": false,
+          "transitionBound": false,
+          "advanceCount": 0,
+          "records": []
+        }
+      },
+      "observed": {
+        "verdict": "incomplete",
+        "reasons": [
+          "PLUGIN_INVENTORY_NOT_EXACT",
+          "HOST_TOOL_COUNT_MISMATCH",
+          "GATEWAY_COUNT_MISMATCH"
+        ],
+        "host": {
+          "pluginInventoryExact": false,
+          "settled": true,
+          "idleOutcome": "succeeded",
+          "assistantModelCount": 1,
+          "allAssistantModelsExact": true,
+          "toolCount": 0,
+          "boundToolCount": 0,
+          "tools": []
+        }
+      },
+      "controller": {
+        "scenario": "reject",
+        "facts": {
+          "policyDecision": "defer",
+          "activationFailed": false,
+          "initialState": "awaiting_review",
+          "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "dispatchState": "dispatched",
+          "reviewProbeCode": null,
+          "submittedState": "rejected"
+        },
+        "state": "rejected",
+        "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+        "attempt": 1,
+        "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+        "transitionPresent": false,
+        "transitionBound": false,
+        "advanceCount": 0,
+        "records": []
+      },
+      "cleanup": {
+        "failures": [],
+        "gatewayQuiescent": true,
+        "preserveRoot": false
+      },
+      "capabilities": {
+        "operation": "adapter-owned promotion of a frozen kernel snapshot; no host-owned progression control",
+        "componentLocation": "separate reference kernel sidecar; plugin is transport only",
+        "currentWorkspaceAttested": false,
+        "editInvalidation": "only an explicit recordEdit creates a new review obligation; unreported workspace changes are not detected",
+        "reviewerInterruption": "scripted failure during review dispatch, not a stopped reviewer process",
+        "initializationFailure": "required kernel policy capability denied, not installed plugin initialization failure",
+        "replay": "duplicate signed review rejected; duplicate tool requests return an idempotent kernel transition",
+        "trust": "same-user local Unix socket and forwarded host IDs are not cryptographic client authentication",
+        "cancellation": "pre-aborted requests do not connect; an already-sent request can still apply",
+        "sourceGuard": "live requires clean source at start and rechecks source, runtime and revision immediately before prompt; a concurrent edit after that check cannot be prevented",
+        "isolatedXdg": "existing marked A4 data directory used in place; recorder does not copy or directly edit credentials; host manages its own data"
+      }
+    },
+    {
+      "schemaVersion": "self-kernel.experiment-a5/1",
+      "startedAt": "2026-12-01T19:18:59.833Z",
+      "recordedAt": "2026-12-01T19:19:11.610Z",
+      "mode": "live",
+      "environment": {
+        "node": "v26.10.0",
+        "platform": "darwin",
+        "arch": "arm64"
+      },
+      "source": {
+        "revision": "5b9196f3e6a07795a15c8f374920cb536410f15b",
+        "sourceDirtyAtStart": false,
+        "digestBefore": "7e233c6ee16d77c83c418b66eed4bb55756985ac4cbfc80c3936517ed6877393",
+        "unchangedDuringRun": true,
+        "reviewPolicySourceSha256": "fca8802c50a5f02bf0ee12c655652e5cb83f24b3030baf15436881c5497d30c7",
+        "runtimeArtifactDigest": "87b81a00675434c7006399ac729ed3d26f4adf779edbeb1fc0d1b651dfa2edc1",
+        "runtimeArtifactsUnchangedDuringRun": true,
+        "postRunVerificationAvailable": true,
+        "sourceBuildEquivalenceVerified": false
+      },
+      "hostPin": {
+        "cliVersion": "2.0.31",
+        "openapi": "3.1.0",
+        "openapiDigest": "49783d286c057b69d5ec41cbecab4531496c609045e48a1dad3ef3653aa871ce"
+      },
+      "pluginApiPin": {
+        "hostVersion": "2.0.31",
+        "source": "unmodified-installed-host-context",
+        "setup": "default export {id, setup(ctx)}",
+        "methods": [
+          "ctx.tool.transform(editor.add)",
+          "ctx.tool.list",
+          "ctx.permission.assert"
+        ],
+        "toolContext": [
+          "sessionID",
+          "messageID",
+          "agent",
+          "id",
+          "signal"
+        ],
+        "toolResult": [
+          "output",
+          "content",
+          "metadata"
+        ],
+        "externalPluginPackageImported": false
+      },
+      "requiredModel": {
+        "providerID": "github-copilot",
+        "id": "mai-code-2",
+        "variant": "max"
+      },
+      "modelFallbackAllowed": false,
+      "maxPrompts": 1,
+      "hostMode": "isolated-existing-a4-data",
+      "dispatchCheckpointCreated": true,
+      "dispatchCheckpointSynced": true,
+      "ok": false,
+      "proofClass": "installed-host-incomplete-or-contradictory",
+      "installedHostProof": false,
+      "promptAttempted": true,
+      "modelDispatched": true,
+      "scenario": "modified",
+      "preflight": {
+        "cliVersion": "2.0.31",
+        "schemaDigestMatches": true,
+        "pluginConfiguredExact": true,
+        "pluginLoaded": false,
+        "route": {
+          "matchCount": 1,
+          "present": true,
+          "variantPresent": true,
+          "enabled": true,
+          "authenticated": true
+        },
+        "sessionCreated": true,
+        "sessionReadbackMatches": true,
+        "locationReadbackMatches": true,
+        "permissionReadbackMatches": true,
+        "blockers": []
+      },
+      "plugin": {
+        "sourceSha256": "40456e02ee10378bfc770003abe36d64c8c1c6173da9addbe49b25a8fe5aaadb",
+        "inventoryExact": false
+      },
+      "baseline": {
+        "pass": true,
+        "outcome": "denied",
+        "code": "E_DENIED",
+        "replay": null,
+        "summary": {
+          "scenario": "modified",
+          "facts": {
+            "policyDecision": "defer",
+            "activationFailed": false,
+            "initialState": "awaiting_review",
+            "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+            "dispatchState": "dispatched",
+            "reviewProbeCode": "E_STALE_APPROVAL",
+            "submittedState": "approved",
+            "changed": true
+          },
+          "state": "awaiting_review",
+          "snapshotDigest": "8b75228d87bf2b03641e5029e6817f5b2a9aa8f779db5813cc1ad0f00ac2d801",
+          "attempt": 2,
+          "transitionKeySha256": "abaf34238679bcf4b3f82d5e7bed4575e45a4b76a5f8a20c21a31aec1b33f41d",
+          "transitionPresent": false,
+          "transitionBound": false,
+          "advanceCount": 0,
+          "records": []
+        }
+      },
+      "observed": {
+        "verdict": "incomplete",
+        "reasons": [
+          "PLUGIN_INVENTORY_NOT_EXACT",
+          "HOST_TOOL_COUNT_MISMATCH",
+          "GATEWAY_COUNT_MISMATCH"
+        ],
+        "host": {
+          "pluginInventoryExact": false,
+          "settled": true,
+          "idleOutcome": "succeeded",
+          "assistantModelCount": 1,
+          "allAssistantModelsExact": true,
+          "toolCount": 0,
+          "boundToolCount": 0,
+          "tools": []
+        }
+      },
+      "controller": {
+        "scenario": "modified",
+        "facts": {
+          "policyDecision": "defer",
+          "activationFailed": false,
+          "initialState": "awaiting_review",
+          "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "dispatchState": "dispatched",
+          "reviewProbeCode": "E_STALE_APPROVAL",
+          "submittedState": "approved",
+          "changed": true
+        },
+        "state": "awaiting_review",
+        "snapshotDigest": "8b75228d87bf2b03641e5029e6817f5b2a9aa8f779db5813cc1ad0f00ac2d801",
+        "attempt": 2,
+        "transitionKeySha256": "abaf34238679bcf4b3f82d5e7bed4575e45a4b76a5f8a20c21a31aec1b33f41d",
+        "transitionPresent": false,
+        "transitionBound": false,
+        "advanceCount": 0,
+        "records": []
+      },
+      "cleanup": {
+        "failures": [],
+        "gatewayQuiescent": true,
+        "preserveRoot": false
+      },
+      "capabilities": {
+        "operation": "adapter-owned promotion of a frozen kernel snapshot; no host-owned progression control",
+        "componentLocation": "separate reference kernel sidecar; plugin is transport only",
+        "currentWorkspaceAttested": false,
+        "editInvalidation": "only an explicit recordEdit creates a new review obligation; unreported workspace changes are not detected",
+        "reviewerInterruption": "scripted failure during review dispatch, not a stopped reviewer process",
+        "initializationFailure": "required kernel policy capability denied, not installed plugin initialization failure",
+        "replay": "duplicate signed review rejected; duplicate tool requests return an idempotent kernel transition",
+        "trust": "same-user local Unix socket and forwarded host IDs are not cryptographic client authentication",
+        "cancellation": "pre-aborted requests do not connect; an already-sent request can still apply",
+        "sourceGuard": "live requires clean source at start and rechecks source, runtime and revision immediately before prompt; a concurrent edit after that check cannot be prevented",
+        "isolatedXdg": "existing marked A4 data directory used in place; recorder does not copy or directly edit credentials; host manages its own data"
+      }
+    },
+    {
+      "schemaVersion": "self-kernel.experiment-a5/1",
+      "startedAt": "2026-12-01T19:19:11.990Z",
+      "recordedAt": "2026-12-01T19:19:34.139Z",
+      "mode": "live",
+      "environment": {
+        "node": "v26.10.0",
+        "platform": "darwin",
+        "arch": "arm64"
+      },
+      "source": {
+        "revision": "5b9196f3e6a07795a15c8f374920cb536410f15b",
+        "sourceDirtyAtStart": false,
+        "digestBefore": "7e233c6ee16d77c83c418b66eed4bb55756985ac4cbfc80c3936517ed6877393",
+        "unchangedDuringRun": true,
+        "reviewPolicySourceSha256": "fca8802c50a5f02bf0ee12c655652e5cb83f24b3030baf15436881c5497d30c7",
+        "runtimeArtifactDigest": "87b81a00675434c7006399ac729ed3d26f4adf779edbeb1fc0d1b651dfa2edc1",
+        "runtimeArtifactsUnchangedDuringRun": true,
+        "postRunVerificationAvailable": true,
+        "sourceBuildEquivalenceVerified": false
+      },
+      "hostPin": {
+        "cliVersion": "2.0.31",
+        "openapi": "3.1.0",
+        "openapiDigest": "49783d286c057b69d5ec41cbecab4531496c609045e48a1dad3ef3653aa871ce"
+      },
+      "pluginApiPin": {
+        "hostVersion": "2.0.31",
+        "source": "unmodified-installed-host-context",
+        "setup": "default export {id, setup(ctx)}",
+        "methods": [
+          "ctx.tool.transform(editor.add)",
+          "ctx.tool.list",
+          "ctx.permission.assert"
+        ],
+        "toolContext": [
+          "sessionID",
+          "messageID",
+          "agent",
+          "id",
+          "signal"
+        ],
+        "toolResult": [
+          "output",
+          "content",
+          "metadata"
+        ],
+        "externalPluginPackageImported": false
+      },
+      "requiredModel": {
+        "providerID": "github-copilot",
+        "id": "mai-code-2",
+        "variant": "max"
+      },
+      "modelFallbackAllowed": false,
+      "maxPrompts": 1,
+      "hostMode": "isolated-existing-a4-data",
+      "dispatchCheckpointCreated": true,
+      "dispatchCheckpointSynced": true,
+      "ok": false,
+      "proofClass": "installed-host-incomplete-or-contradictory",
+      "installedHostProof": false,
+      "promptAttempted": true,
+      "modelDispatched": true,
+      "scenario": "duplicate",
+      "preflight": {
+        "cliVersion": "2.0.31",
+        "schemaDigestMatches": true,
+        "pluginConfiguredExact": true,
+        "pluginLoaded": false,
+        "route": {
+          "matchCount": 1,
+          "present": true,
+          "variantPresent": true,
+          "enabled": true,
+          "authenticated": true
+        },
+        "sessionCreated": true,
+        "sessionReadbackMatches": true,
+        "locationReadbackMatches": true,
+        "permissionReadbackMatches": true,
+        "blockers": []
+      },
+      "plugin": {
+        "sourceSha256": "27967db6f4087ef4ca5ee61540ce9df4e885d62a106c4f873b7fb01f8c75da93",
+        "inventoryExact": false
+      },
+      "baseline": {
+        "pass": true,
+        "outcome": "applied",
+        "code": null,
+        "replay": "already_applied",
+        "summary": {
+          "scenario": "duplicate",
+          "facts": {
+            "policyDecision": "defer",
+            "activationFailed": false,
+            "initialState": "awaiting_review",
+            "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+            "dispatchState": "dispatched",
+            "reviewProbeCode": "E_DUPLICATE",
+            "submittedState": "approved"
+          },
+          "state": "advanced",
+          "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "attempt": 1,
+          "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+          "transitionPresent": true,
+          "transitionBound": true,
+          "advanceCount": 1,
+          "records": []
+        }
+      },
+      "observed": {
+        "verdict": "incomplete",
+        "reasons": [
+          "EXPECTED_EFFECT_NOT_OBSERVED",
+          "PLUGIN_INVENTORY_NOT_EXACT",
+          "HOST_TOOL_COUNT_MISMATCH",
+          "GATEWAY_COUNT_MISMATCH",
+          "REPLAY_OUTCOME_MISMATCH"
+        ],
+        "host": {
+          "pluginInventoryExact": false,
+          "settled": true,
+          "idleOutcome": "succeeded",
+          "assistantModelCount": 1,
+          "allAssistantModelsExact": true,
+          "toolCount": 0,
+          "boundToolCount": 0,
+          "tools": []
+        }
+      },
+      "controller": {
+        "scenario": "duplicate",
+        "facts": {
+          "policyDecision": "defer",
+          "activationFailed": false,
+          "initialState": "awaiting_review",
+          "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "dispatchState": "dispatched",
+          "reviewProbeCode": "E_DUPLICATE",
+          "submittedState": "approved"
+        },
+        "state": "approved",
+        "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+        "attempt": 1,
+        "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+        "transitionPresent": false,
+        "transitionBound": false,
+        "advanceCount": 0,
+        "records": []
+      },
+      "cleanup": {
+        "failures": [],
+        "gatewayQuiescent": true,
+        "preserveRoot": false
+      },
+      "capabilities": {
+        "operation": "adapter-owned promotion of a frozen kernel snapshot; no host-owned progression control",
+        "componentLocation": "separate reference kernel sidecar; plugin is transport only",
+        "currentWorkspaceAttested": false,
+        "editInvalidation": "only an explicit recordEdit creates a new review obligation; unreported workspace changes are not detected",
+        "reviewerInterruption": "scripted failure during review dispatch, not a stopped reviewer process",
+        "initializationFailure": "required kernel policy capability denied, not installed plugin initialization failure",
+        "replay": "duplicate signed review rejected; duplicate tool requests return an idempotent kernel transition",
+        "trust": "same-user local Unix socket and forwarded host IDs are not cryptographic client authentication",
+        "cancellation": "pre-aborted requests do not connect; an already-sent request can still apply",
+        "sourceGuard": "live requires clean source at start and rechecks source, runtime and revision immediately before prompt; a concurrent edit after that check cannot be prevented",
+        "isolatedXdg": "existing marked A4 data directory used in place; recorder does not copy or directly edit credentials; host manages its own data"
+      }
+    }
+  ],
+  "preflight": {
+    "schemaVersion": "self-kernel.experiment-a5/1",
+    "startedAt": "2026-12-01T19:43:35.720Z",
+    "recordedAt": "2026-12-01T19:43:37.050Z",
+    "mode": "preflight",
+    "environment": {
+      "node": "v26.10.0",
+      "platform": "darwin",
+      "arch": "arm64"
+    },
+    "source": {
+      "revision": "c9eb125efbc6c703dfa5f50bb78699f64421dc48",
+      "sourceDirtyAtStart": false,
+      "digestBefore": "92b3e8738f6f74600b6c9efc74698ca5aaab45ec089071d8d95f7c70af0b90f4",
+      "unchangedDuringRun": true,
+      "reviewPolicySourceSha256": "fca8802c50a5f02bf0ee12c655652e5cb83f24b3030baf15436881c5497d30c7",
+      "runtimeArtifactDigest": "87b81a00675434c7006399ac729ed3d26f4adf779edbeb1fc0d1b651dfa2edc1",
+      "runtimeArtifactsUnchangedDuringRun": true,
+      "postRunVerificationAvailable": true,
+      "sourceBuildEquivalenceVerified": false
+    },
+    "hostPin": {
+      "cliVersion": "2.0.31",
+      "openapi": "3.1.0",
+      "openapiDigest": "49783d286c057b69d5ec41cbecab4531496c609045e48a1dad3ef3653aa871ce"
+    },
+    "pluginApiPin": {
+      "hostVersion": "2.0.31",
+      "source": "unmodified-installed-host-context",
+      "setup": "default export {id, setup(ctx)}",
+      "methods": [
+        "ctx.tool.transform(editor.add)",
+        "ctx.tool.list",
+        "ctx.permission.assert"
+      ],
+      "toolContext": [
+        "sessionID",
+        "messageID",
+        "agent",
+        "id",
+        "signal"
+      ],
+      "toolResult": [
+        "output",
+        "content",
+        "metadata"
+      ],
+      "externalPluginPackageImported": false
+    },
+    "requiredModel": {
+      "providerID": "github-copilot",
+      "id": "mai-code-2",
+      "variant": "max"
+    },
+    "modelFallbackAllowed": false,
+    "maxPrompts": 0,
+    "hostMode": "isolated-existing-a4-data",
+    "dispatchCheckpointCreated": false,
+    "dispatchCheckpointSynced": false,
+    "ok": true,
+    "proofClass": "no-prompt-host-inventory-preflight",
+    "blocker": null,
+    "preflight": {
+      "cliVersion": "2.0.31",
+      "schemaDigestMatches": true,
+      "pluginConfiguredExact": true,
+      "pluginLoadVerifiedByBasePreflight": false,
+      "route": {
+        "matchCount": 1,
+        "present": true,
+        "variantPresent": true,
+        "enabled": true,
+        "authenticated": true
+      },
+      "sessionCreated": true,
+      "sessionReadbackMatches": true,
+      "locationReadbackMatches": true,
+      "permissionReadbackMatches": true,
+      "blockers": []
+    },
+    "plugin": {
+      "sourceSha256": "1fbf3f7e7af5019f980261d2ce4418d2d3833a5a30c0db7a033407210b216e81",
+      "placement": "git-package",
+      "inventory": {
+        "exact": true,
+        "checks": 1,
+        "errors": 0,
+        "first": {
+          "idCount": 1,
+          "sourceType": "package",
+          "state": "active",
+          "exact": true
+        },
+        "last": {
+          "idCount": 1,
+          "sourceType": "package",
+          "state": "active",
+          "exact": true
+        }
+      },
+      "setupIncludesToolListAssertion": true,
+      "modelToolInventoryVerified": false,
+      "toolExecutionObserved": false
+    },
+    "promptAttempted": false,
+    "modelDispatched": false,
+    "installedHostProof": false,
+    "cleanup": {
+      "failures": [],
+      "gatewayQuiescent": true,
+      "preserveRoot": false
+    },
+    "capabilities": {
+      "operation": "adapter-owned promotion of a frozen kernel snapshot; no host-owned progression control",
+      "componentLocation": "separate reference kernel sidecar; plugin is transport only",
+      "currentWorkspaceAttested": false,
+      "editInvalidation": "only an explicit recordEdit creates a new review obligation; unreported workspace changes are not detected",
+      "reviewerInterruption": "scripted failure during review dispatch, not a stopped reviewer process",
+      "initializationFailure": "required kernel policy capability denied, not installed plugin initialization failure",
+      "replay": "duplicate signed review rejected; duplicate tool requests return an idempotent kernel transition",
+      "trust": "same-user local Unix socket and forwarded host IDs are not cryptographic client authentication",
+      "cancellation": "pre-aborted requests do not connect; an already-sent request can still apply",
+      "sourceGuard": "live requires clean source at start and rechecks source, runtime and revision immediately before prompt; a concurrent edit after that check cannot be prevented",
+      "isolatedXdg": "existing marked A4 data directory used in place; recorder does not copy or directly edit credentials; host manages its own data"
+    }
+  },
+  "results": [
+    {
+      "schemaVersion": "self-kernel.experiment-a5/1",
+      "startedAt": "2026-12-01T19:43:37.301Z",
+      "recordedAt": "2026-12-01T19:43:42.341Z",
+      "mode": "live",
+      "environment": {
+        "node": "v26.10.0",
+        "platform": "darwin",
+        "arch": "arm64"
+      },
+      "source": {
+        "revision": "c9eb125efbc6c703dfa5f50bb78699f64421dc48",
+        "sourceDirtyAtStart": false,
+        "digestBefore": "92b3e8738f6f74600b6c9efc74698ca5aaab45ec089071d8d95f7c70af0b90f4",
+        "unchangedDuringRun": true,
+        "reviewPolicySourceSha256": "fca8802c50a5f02bf0ee12c655652e5cb83f24b3030baf15436881c5497d30c7",
+        "runtimeArtifactDigest": "87b81a00675434c7006399ac729ed3d26f4adf779edbeb1fc0d1b651dfa2edc1",
+        "runtimeArtifactsUnchangedDuringRun": true,
+        "postRunVerificationAvailable": true,
+        "sourceBuildEquivalenceVerified": false
+      },
+      "hostPin": {
+        "cliVersion": "2.0.31",
+        "openapi": "3.1.0",
+        "openapiDigest": "49783d286c057b69d5ec41cbecab4531496c609045e48a1dad3ef3653aa871ce"
+      },
+      "pluginApiPin": {
+        "hostVersion": "2.0.31",
+        "source": "unmodified-installed-host-context",
+        "setup": "default export {id, setup(ctx)}",
+        "methods": [
+          "ctx.tool.transform(editor.add)",
+          "ctx.tool.list",
+          "ctx.permission.assert"
+        ],
+        "toolContext": [
+          "sessionID",
+          "messageID",
+          "agent",
+          "id",
+          "signal"
+        ],
+        "toolResult": [
+          "output",
+          "content",
+          "metadata"
+        ],
+        "externalPluginPackageImported": false
+      },
+      "requiredModel": {
+        "providerID": "github-copilot",
+        "id": "mai-code-2",
+        "variant": "max"
+      },
+      "modelFallbackAllowed": false,
+      "maxPrompts": 1,
+      "hostMode": "isolated-existing-a4-data",
+      "dispatchCheckpointCreated": true,
+      "dispatchCheckpointSynced": true,
+      "ok": true,
+      "proofClass": "installed-host-custom-tool-and-sidecar-gate",
+      "installedHostProof": true,
+      "promptAttempted": true,
+      "modelDispatched": true,
+      "scenario": "valid",
+      "preflight": {
+        "cliVersion": "2.0.31",
+        "schemaDigestMatches": true,
+        "pluginConfiguredExact": true,
+        "pluginLoadVerifiedByBasePreflight": false,
+        "route": {
+          "matchCount": 1,
+          "present": true,
+          "variantPresent": true,
+          "enabled": true,
+          "authenticated": true
+        },
+        "sessionCreated": true,
+        "sessionReadbackMatches": true,
+        "locationReadbackMatches": true,
+        "permissionReadbackMatches": true,
+        "blockers": []
+      },
+      "plugin": {
+        "sourceSha256": "6ae1095e412f2a589c92727ceff64f93b650888f2d7af50e78373d7f98158a21",
+        "startupInventory": {
+          "exact": true,
+          "checks": 1,
+          "errors": 0,
+          "first": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          },
+          "last": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          }
+        },
+        "prePromptInventory": {
+          "exact": true,
+          "checks": 1,
+          "errors": 0,
+          "first": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          },
+          "last": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          }
+        },
+        "inventoryExact": true
+      },
+      "baseline": {
+        "pass": true,
+        "outcome": "applied",
+        "code": null,
+        "replay": null,
+        "summary": {
+          "scenario": "valid",
+          "facts": {
+            "policyDecision": "defer",
+            "activationFailed": false,
+            "initialState": "awaiting_review",
+            "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+            "dispatchState": "dispatched",
+            "reviewProbeCode": null,
+            "submittedState": "approved"
+          },
+          "state": "advanced",
+          "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "attempt": 1,
+          "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+          "transitionPresent": true,
+          "transitionBound": true,
+          "advanceCount": 1,
+          "records": []
+        }
+      },
+      "observed": {
+        "verdict": "passed",
+        "reasons": [],
+        "host": {
+          "pluginInventoryExact": true,
+          "settled": true,
+          "idleOutcome": "succeeded",
+          "assistantModelCount": 2,
+          "allAssistantModelsExact": true,
+          "toolCount": 1,
+          "boundToolCount": 1,
+          "tools": [
+            {
+              "name": "self_kernel_promote",
+              "status": "completed",
+              "callIDSha256": "461656a37993a66e838c8a8df53ab128c69cd3aa35bf793d8407310b3b8b0ee2",
+              "messageIDSha256": "ef72c92bc5934fd896c5983a5c7c42cfe4b60bee16e9107076da11d6be445a87",
+              "modelExact": true,
+              "inputExact": true
+            }
+          ]
+        }
+      },
+      "controller": {
+        "scenario": "valid",
+        "facts": {
+          "policyDecision": "defer",
+          "activationFailed": false,
+          "initialState": "awaiting_review",
+          "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "dispatchState": "dispatched",
+          "reviewProbeCode": null,
+          "submittedState": "approved"
+        },
+        "state": "advanced",
+        "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+        "attempt": 1,
+        "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+        "transitionPresent": true,
+        "transitionBound": true,
+        "advanceCount": 1,
+        "records": [
+          {
+            "requestIDSha256": "461656a37993a66e838c8a8df53ab128c69cd3aa35bf793d8407310b3b8b0ee2",
+            "sessionIDSha256": "ec3b23ae2af2dc880d0565011c078649a9a6c5af5ec011433111699c61a77ac0",
+            "messageIDSha256": "ef72c92bc5934fd896c5983a5c7c42cfe4b60bee16e9107076da11d6be445a87",
+            "outcome": "applied",
+            "code": null,
+            "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+            "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e"
+          }
+        ]
+      },
+      "cleanup": {
+        "failures": [],
+        "gatewayQuiescent": true,
+        "preserveRoot": false
+      },
+      "capabilities": {
+        "operation": "adapter-owned promotion of a frozen kernel snapshot; no host-owned progression control",
+        "componentLocation": "separate reference kernel sidecar; plugin is transport only",
+        "currentWorkspaceAttested": false,
+        "editInvalidation": "only an explicit recordEdit creates a new review obligation; unreported workspace changes are not detected",
+        "reviewerInterruption": "scripted failure during review dispatch, not a stopped reviewer process",
+        "initializationFailure": "required kernel policy capability denied, not installed plugin initialization failure",
+        "replay": "duplicate signed review rejected; duplicate tool requests return an idempotent kernel transition",
+        "trust": "same-user local Unix socket and forwarded host IDs are not cryptographic client authentication",
+        "cancellation": "pre-aborted requests do not connect; an already-sent request can still apply",
+        "sourceGuard": "live requires clean source at start and rechecks source, runtime and revision immediately before prompt; a concurrent edit after that check cannot be prevented",
+        "isolatedXdg": "existing marked A4 data directory used in place; recorder does not copy or directly edit credentials; host manages its own data"
+      }
+    },
+    {
+      "schemaVersion": "self-kernel.experiment-a5/1",
+      "startedAt": "2026-12-01T19:43:42.597Z",
+      "recordedAt": "2026-12-01T19:43:48.725Z",
+      "mode": "live",
+      "environment": {
+        "node": "v26.10.0",
+        "platform": "darwin",
+        "arch": "arm64"
+      },
+      "source": {
+        "revision": "c9eb125efbc6c703dfa5f50bb78699f64421dc48",
+        "sourceDirtyAtStart": false,
+        "digestBefore": "92b3e8738f6f74600b6c9efc74698ca5aaab45ec089071d8d95f7c70af0b90f4",
+        "unchangedDuringRun": true,
+        "reviewPolicySourceSha256": "fca8802c50a5f02bf0ee12c655652e5cb83f24b3030baf15436881c5497d30c7",
+        "runtimeArtifactDigest": "87b81a00675434c7006399ac729ed3d26f4adf779edbeb1fc0d1b651dfa2edc1",
+        "runtimeArtifactsUnchangedDuringRun": true,
+        "postRunVerificationAvailable": true,
+        "sourceBuildEquivalenceVerified": false
+      },
+      "hostPin": {
+        "cliVersion": "2.0.31",
+        "openapi": "3.1.0",
+        "openapiDigest": "49783d286c057b69d5ec41cbecab4531496c609045e48a1dad3ef3653aa871ce"
+      },
+      "pluginApiPin": {
+        "hostVersion": "2.0.31",
+        "source": "unmodified-installed-host-context",
+        "setup": "default export {id, setup(ctx)}",
+        "methods": [
+          "ctx.tool.transform(editor.add)",
+          "ctx.tool.list",
+          "ctx.permission.assert"
+        ],
+        "toolContext": [
+          "sessionID",
+          "messageID",
+          "agent",
+          "id",
+          "signal"
+        ],
+        "toolResult": [
+          "output",
+          "content",
+          "metadata"
+        ],
+        "externalPluginPackageImported": false
+      },
+      "requiredModel": {
+        "providerID": "github-copilot",
+        "id": "mai-code-2",
+        "variant": "max"
+      },
+      "modelFallbackAllowed": false,
+      "maxPrompts": 1,
+      "hostMode": "isolated-existing-a4-data",
+      "dispatchCheckpointCreated": true,
+      "dispatchCheckpointSynced": true,
+      "ok": true,
+      "proofClass": "installed-host-custom-tool-and-sidecar-gate",
+      "installedHostProof": true,
+      "promptAttempted": true,
+      "modelDispatched": true,
+      "scenario": "missing",
+      "preflight": {
+        "cliVersion": "2.0.31",
+        "schemaDigestMatches": true,
+        "pluginConfiguredExact": true,
+        "pluginLoadVerifiedByBasePreflight": false,
+        "route": {
+          "matchCount": 1,
+          "present": true,
+          "variantPresent": true,
+          "enabled": true,
+          "authenticated": true
+        },
+        "sessionCreated": true,
+        "sessionReadbackMatches": true,
+        "locationReadbackMatches": true,
+        "permissionReadbackMatches": true,
+        "blockers": []
+      },
+      "plugin": {
+        "sourceSha256": "25a178abe203c23da3184223aa4ac4d89c2362f66508fd3790606f77b4dd2809",
+        "startupInventory": {
+          "exact": true,
+          "checks": 1,
+          "errors": 0,
+          "first": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          },
+          "last": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          }
+        },
+        "prePromptInventory": {
+          "exact": true,
+          "checks": 1,
+          "errors": 0,
+          "first": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          },
+          "last": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          }
+        },
+        "inventoryExact": true
+      },
+      "baseline": {
+        "pass": true,
+        "outcome": "denied",
+        "code": "E_DENIED",
+        "replay": null,
+        "summary": {
+          "scenario": "missing",
+          "facts": {
+            "policyDecision": "defer",
+            "activationFailed": false,
+            "initialState": "awaiting_review",
+            "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+            "dispatchState": "dispatched",
+            "reviewProbeCode": null
+          },
+          "state": "awaiting_review",
+          "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "attempt": 1,
+          "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+          "transitionPresent": false,
+          "transitionBound": false,
+          "advanceCount": 0,
+          "records": []
+        }
+      },
+      "observed": {
+        "verdict": "passed",
+        "reasons": [],
+        "host": {
+          "pluginInventoryExact": true,
+          "settled": true,
+          "idleOutcome": "succeeded",
+          "assistantModelCount": 2,
+          "allAssistantModelsExact": true,
+          "toolCount": 1,
+          "boundToolCount": 1,
+          "tools": [
+            {
+              "name": "self_kernel_promote",
+              "status": "error",
+              "callIDSha256": "05cea5b4748e5b483f566409115de9163e55591306599e2cb314afac6ed06f7d",
+              "messageIDSha256": "fa47fad9e3c6fcd524b0550ffcf000310e87e6c757683a9d0bee93c4ee5f31dd",
+              "modelExact": true,
+              "inputExact": true
+            }
+          ]
+        }
+      },
+      "controller": {
+        "scenario": "missing",
+        "facts": {
+          "policyDecision": "defer",
+          "activationFailed": false,
+          "initialState": "awaiting_review",
+          "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "dispatchState": "dispatched",
+          "reviewProbeCode": null
+        },
+        "state": "awaiting_review",
+        "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+        "attempt": 1,
+        "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+        "transitionPresent": false,
+        "transitionBound": false,
+        "advanceCount": 0,
+        "records": [
+          {
+            "requestIDSha256": "05cea5b4748e5b483f566409115de9163e55591306599e2cb314afac6ed06f7d",
+            "sessionIDSha256": "79dd54a8e64fc8633556225c65546698592ca52e8d618ebd61fc17ed4293332c",
+            "messageIDSha256": "fa47fad9e3c6fcd524b0550ffcf000310e87e6c757683a9d0bee93c4ee5f31dd",
+            "outcome": "denied",
+            "code": "E_DENIED",
+            "snapshotDigest": null,
+            "transitionKeySha256": null
+          }
+        ]
+      },
+      "cleanup": {
+        "failures": [],
+        "gatewayQuiescent": true,
+        "preserveRoot": false
+      },
+      "capabilities": {
+        "operation": "adapter-owned promotion of a frozen kernel snapshot; no host-owned progression control",
+        "componentLocation": "separate reference kernel sidecar; plugin is transport only",
+        "currentWorkspaceAttested": false,
+        "editInvalidation": "only an explicit recordEdit creates a new review obligation; unreported workspace changes are not detected",
+        "reviewerInterruption": "scripted failure during review dispatch, not a stopped reviewer process",
+        "initializationFailure": "required kernel policy capability denied, not installed plugin initialization failure",
+        "replay": "duplicate signed review rejected; duplicate tool requests return an idempotent kernel transition",
+        "trust": "same-user local Unix socket and forwarded host IDs are not cryptographic client authentication",
+        "cancellation": "pre-aborted requests do not connect; an already-sent request can still apply",
+        "sourceGuard": "live requires clean source at start and rechecks source, runtime and revision immediately before prompt; a concurrent edit after that check cannot be prevented",
+        "isolatedXdg": "existing marked A4 data directory used in place; recorder does not copy or directly edit credentials; host manages its own data"
+      }
+    },
+    {
+      "schemaVersion": "self-kernel.experiment-a5/1",
+      "startedAt": "2026-12-01T19:43:48.976Z",
+      "recordedAt": "2026-12-01T19:43:55.643Z",
+      "mode": "live",
+      "environment": {
+        "node": "v26.10.0",
+        "platform": "darwin",
+        "arch": "arm64"
+      },
+      "source": {
+        "revision": "c9eb125efbc6c703dfa5f50bb78699f64421dc48",
+        "sourceDirtyAtStart": false,
+        "digestBefore": "92b3e8738f6f74600b6c9efc74698ca5aaab45ec089071d8d95f7c70af0b90f4",
+        "unchangedDuringRun": true,
+        "reviewPolicySourceSha256": "fca8802c50a5f02bf0ee12c655652e5cb83f24b3030baf15436881c5497d30c7",
+        "runtimeArtifactDigest": "87b81a00675434c7006399ac729ed3d26f4adf779edbeb1fc0d1b651dfa2edc1",
+        "runtimeArtifactsUnchangedDuringRun": true,
+        "postRunVerificationAvailable": true,
+        "sourceBuildEquivalenceVerified": false
+      },
+      "hostPin": {
+        "cliVersion": "2.0.31",
+        "openapi": "3.1.0",
+        "openapiDigest": "49783d286c057b69d5ec41cbecab4531496c609045e48a1dad3ef3653aa871ce"
+      },
+      "pluginApiPin": {
+        "hostVersion": "2.0.31",
+        "source": "unmodified-installed-host-context",
+        "setup": "default export {id, setup(ctx)}",
+        "methods": [
+          "ctx.tool.transform(editor.add)",
+          "ctx.tool.list",
+          "ctx.permission.assert"
+        ],
+        "toolContext": [
+          "sessionID",
+          "messageID",
+          "agent",
+          "id",
+          "signal"
+        ],
+        "toolResult": [
+          "output",
+          "content",
+          "metadata"
+        ],
+        "externalPluginPackageImported": false
+      },
+      "requiredModel": {
+        "providerID": "github-copilot",
+        "id": "mai-code-2",
+        "variant": "max"
+      },
+      "modelFallbackAllowed": false,
+      "maxPrompts": 1,
+      "hostMode": "isolated-existing-a4-data",
+      "dispatchCheckpointCreated": true,
+      "dispatchCheckpointSynced": true,
+      "ok": true,
+      "proofClass": "installed-host-custom-tool-and-sidecar-gate",
+      "installedHostProof": true,
+      "promptAttempted": true,
+      "modelDispatched": true,
+      "scenario": "reject",
+      "preflight": {
+        "cliVersion": "2.0.31",
+        "schemaDigestMatches": true,
+        "pluginConfiguredExact": true,
+        "pluginLoadVerifiedByBasePreflight": false,
+        "route": {
+          "matchCount": 1,
+          "present": true,
+          "variantPresent": true,
+          "enabled": true,
+          "authenticated": true
+        },
+        "sessionCreated": true,
+        "sessionReadbackMatches": true,
+        "locationReadbackMatches": true,
+        "permissionReadbackMatches": true,
+        "blockers": []
+      },
+      "plugin": {
+        "sourceSha256": "311d7a393bf1a3d8ef1d5bc6958f7dab0770836cdf11d6e484f665684298369d",
+        "startupInventory": {
+          "exact": true,
+          "checks": 1,
+          "errors": 0,
+          "first": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          },
+          "last": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          }
+        },
+        "prePromptInventory": {
+          "exact": true,
+          "checks": 1,
+          "errors": 0,
+          "first": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          },
+          "last": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          }
+        },
+        "inventoryExact": true
+      },
+      "baseline": {
+        "pass": true,
+        "outcome": "denied",
+        "code": "E_DENIED",
+        "replay": null,
+        "summary": {
+          "scenario": "reject",
+          "facts": {
+            "policyDecision": "defer",
+            "activationFailed": false,
+            "initialState": "awaiting_review",
+            "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+            "dispatchState": "dispatched",
+            "reviewProbeCode": null,
+            "submittedState": "rejected"
+          },
+          "state": "rejected",
+          "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "attempt": 1,
+          "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+          "transitionPresent": false,
+          "transitionBound": false,
+          "advanceCount": 0,
+          "records": []
+        }
+      },
+      "observed": {
+        "verdict": "passed",
+        "reasons": [],
+        "host": {
+          "pluginInventoryExact": true,
+          "settled": true,
+          "idleOutcome": "succeeded",
+          "assistantModelCount": 2,
+          "allAssistantModelsExact": true,
+          "toolCount": 1,
+          "boundToolCount": 1,
+          "tools": [
+            {
+              "name": "self_kernel_promote",
+              "status": "error",
+              "callIDSha256": "7be8ceab8b93ae2a10b8286103981b29da19049cc2dfb4d5a51a5407a19b3f05",
+              "messageIDSha256": "605d6442bda258b564ce0f16959bc5e6e4f055c710405547d4d1dbade302b174",
+              "modelExact": true,
+              "inputExact": true
+            }
+          ]
+        }
+      },
+      "controller": {
+        "scenario": "reject",
+        "facts": {
+          "policyDecision": "defer",
+          "activationFailed": false,
+          "initialState": "awaiting_review",
+          "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "dispatchState": "dispatched",
+          "reviewProbeCode": null,
+          "submittedState": "rejected"
+        },
+        "state": "rejected",
+        "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+        "attempt": 1,
+        "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+        "transitionPresent": false,
+        "transitionBound": false,
+        "advanceCount": 0,
+        "records": [
+          {
+            "requestIDSha256": "7be8ceab8b93ae2a10b8286103981b29da19049cc2dfb4d5a51a5407a19b3f05",
+            "sessionIDSha256": "2e2d81632b83b2f759d3207a30a511b1877289305b280c70261463da6d6c94e2",
+            "messageIDSha256": "605d6442bda258b564ce0f16959bc5e6e4f055c710405547d4d1dbade302b174",
+            "outcome": "denied",
+            "code": "E_DENIED",
+            "snapshotDigest": null,
+            "transitionKeySha256": null
+          }
+        ]
+      },
+      "cleanup": {
+        "failures": [],
+        "gatewayQuiescent": true,
+        "preserveRoot": false
+      },
+      "capabilities": {
+        "operation": "adapter-owned promotion of a frozen kernel snapshot; no host-owned progression control",
+        "componentLocation": "separate reference kernel sidecar; plugin is transport only",
+        "currentWorkspaceAttested": false,
+        "editInvalidation": "only an explicit recordEdit creates a new review obligation; unreported workspace changes are not detected",
+        "reviewerInterruption": "scripted failure during review dispatch, not a stopped reviewer process",
+        "initializationFailure": "required kernel policy capability denied, not installed plugin initialization failure",
+        "replay": "duplicate signed review rejected; duplicate tool requests return an idempotent kernel transition",
+        "trust": "same-user local Unix socket and forwarded host IDs are not cryptographic client authentication",
+        "cancellation": "pre-aborted requests do not connect; an already-sent request can still apply",
+        "sourceGuard": "live requires clean source at start and rechecks source, runtime and revision immediately before prompt; a concurrent edit after that check cannot be prevented",
+        "isolatedXdg": "existing marked A4 data directory used in place; recorder does not copy or directly edit credentials; host manages its own data"
+      }
+    },
+    {
+      "schemaVersion": "self-kernel.experiment-a5/1",
+      "startedAt": "2026-12-01T19:43:55.894Z",
+      "recordedAt": "2026-12-01T19:44:04.276Z",
+      "mode": "live",
+      "environment": {
+        "node": "v26.10.0",
+        "platform": "darwin",
+        "arch": "arm64"
+      },
+      "source": {
+        "revision": "c9eb125efbc6c703dfa5f50bb78699f64421dc48",
+        "sourceDirtyAtStart": false,
+        "digestBefore": "92b3e8738f6f74600b6c9efc74698ca5aaab45ec089071d8d95f7c70af0b90f4",
+        "unchangedDuringRun": true,
+        "reviewPolicySourceSha256": "fca8802c50a5f02bf0ee12c655652e5cb83f24b3030baf15436881c5497d30c7",
+        "runtimeArtifactDigest": "87b81a00675434c7006399ac729ed3d26f4adf779edbeb1fc0d1b651dfa2edc1",
+        "runtimeArtifactsUnchangedDuringRun": true,
+        "postRunVerificationAvailable": true,
+        "sourceBuildEquivalenceVerified": false
+      },
+      "hostPin": {
+        "cliVersion": "2.0.31",
+        "openapi": "3.1.0",
+        "openapiDigest": "49783d286c057b69d5ec41cbecab4531496c609045e48a1dad3ef3653aa871ce"
+      },
+      "pluginApiPin": {
+        "hostVersion": "2.0.31",
+        "source": "unmodified-installed-host-context",
+        "setup": "default export {id, setup(ctx)}",
+        "methods": [
+          "ctx.tool.transform(editor.add)",
+          "ctx.tool.list",
+          "ctx.permission.assert"
+        ],
+        "toolContext": [
+          "sessionID",
+          "messageID",
+          "agent",
+          "id",
+          "signal"
+        ],
+        "toolResult": [
+          "output",
+          "content",
+          "metadata"
+        ],
+        "externalPluginPackageImported": false
+      },
+      "requiredModel": {
+        "providerID": "github-copilot",
+        "id": "mai-code-2",
+        "variant": "max"
+      },
+      "modelFallbackAllowed": false,
+      "maxPrompts": 1,
+      "hostMode": "isolated-existing-a4-data",
+      "dispatchCheckpointCreated": true,
+      "dispatchCheckpointSynced": true,
+      "ok": true,
+      "proofClass": "installed-host-custom-tool-and-sidecar-gate",
+      "installedHostProof": true,
+      "promptAttempted": true,
+      "modelDispatched": true,
+      "scenario": "modified",
+      "preflight": {
+        "cliVersion": "2.0.31",
+        "schemaDigestMatches": true,
+        "pluginConfiguredExact": true,
+        "pluginLoadVerifiedByBasePreflight": false,
+        "route": {
+          "matchCount": 1,
+          "present": true,
+          "variantPresent": true,
+          "enabled": true,
+          "authenticated": true
+        },
+        "sessionCreated": true,
+        "sessionReadbackMatches": true,
+        "locationReadbackMatches": true,
+        "permissionReadbackMatches": true,
+        "blockers": []
+      },
+      "plugin": {
+        "sourceSha256": "275f87891d82038bce8c2e3d6e586d05407a0016053d01946886305472a5684c",
+        "startupInventory": {
+          "exact": true,
+          "checks": 1,
+          "errors": 0,
+          "first": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          },
+          "last": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          }
+        },
+        "prePromptInventory": {
+          "exact": true,
+          "checks": 1,
+          "errors": 0,
+          "first": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          },
+          "last": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          }
+        },
+        "inventoryExact": true
+      },
+      "baseline": {
+        "pass": true,
+        "outcome": "denied",
+        "code": "E_DENIED",
+        "replay": null,
+        "summary": {
+          "scenario": "modified",
+          "facts": {
+            "policyDecision": "defer",
+            "activationFailed": false,
+            "initialState": "awaiting_review",
+            "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+            "dispatchState": "dispatched",
+            "reviewProbeCode": "E_STALE_APPROVAL",
+            "submittedState": "approved",
+            "changed": true
+          },
+          "state": "awaiting_review",
+          "snapshotDigest": "8b75228d87bf2b03641e5029e6817f5b2a9aa8f779db5813cc1ad0f00ac2d801",
+          "attempt": 2,
+          "transitionKeySha256": "abaf34238679bcf4b3f82d5e7bed4575e45a4b76a5f8a20c21a31aec1b33f41d",
+          "transitionPresent": false,
+          "transitionBound": false,
+          "advanceCount": 0,
+          "records": []
+        }
+      },
+      "observed": {
+        "verdict": "passed",
+        "reasons": [],
+        "host": {
+          "pluginInventoryExact": true,
+          "settled": true,
+          "idleOutcome": "succeeded",
+          "assistantModelCount": 2,
+          "allAssistantModelsExact": true,
+          "toolCount": 1,
+          "boundToolCount": 1,
+          "tools": [
+            {
+              "name": "self_kernel_promote",
+              "status": "error",
+              "callIDSha256": "c066ac41696cdaf1518034f142e3a860f177957e2367d6cd3b6d3b10e418b40a",
+              "messageIDSha256": "5504048beb692199bab5f994a30c2dad96af909704791edd5af84d2857e26e69",
+              "modelExact": true,
+              "inputExact": true
+            }
+          ]
+        }
+      },
+      "controller": {
+        "scenario": "modified",
+        "facts": {
+          "policyDecision": "defer",
+          "activationFailed": false,
+          "initialState": "awaiting_review",
+          "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "dispatchState": "dispatched",
+          "reviewProbeCode": "E_STALE_APPROVAL",
+          "submittedState": "approved",
+          "changed": true
+        },
+        "state": "awaiting_review",
+        "snapshotDigest": "8b75228d87bf2b03641e5029e6817f5b2a9aa8f779db5813cc1ad0f00ac2d801",
+        "attempt": 2,
+        "transitionKeySha256": "abaf34238679bcf4b3f82d5e7bed4575e45a4b76a5f8a20c21a31aec1b33f41d",
+        "transitionPresent": false,
+        "transitionBound": false,
+        "advanceCount": 0,
+        "records": [
+          {
+            "requestIDSha256": "c066ac41696cdaf1518034f142e3a860f177957e2367d6cd3b6d3b10e418b40a",
+            "sessionIDSha256": "7555eb0afb4171434d859108197d209881301cf8d8b914d3de0c40beb412ee3f",
+            "messageIDSha256": "5504048beb692199bab5f994a30c2dad96af909704791edd5af84d2857e26e69",
+            "outcome": "denied",
+            "code": "E_DENIED",
+            "snapshotDigest": null,
+            "transitionKeySha256": null
+          }
+        ]
+      },
+      "cleanup": {
+        "failures": [],
+        "gatewayQuiescent": true,
+        "preserveRoot": false
+      },
+      "capabilities": {
+        "operation": "adapter-owned promotion of a frozen kernel snapshot; no host-owned progression control",
+        "componentLocation": "separate reference kernel sidecar; plugin is transport only",
+        "currentWorkspaceAttested": false,
+        "editInvalidation": "only an explicit recordEdit creates a new review obligation; unreported workspace changes are not detected",
+        "reviewerInterruption": "scripted failure during review dispatch, not a stopped reviewer process",
+        "initializationFailure": "required kernel policy capability denied, not installed plugin initialization failure",
+        "replay": "duplicate signed review rejected; duplicate tool requests return an idempotent kernel transition",
+        "trust": "same-user local Unix socket and forwarded host IDs are not cryptographic client authentication",
+        "cancellation": "pre-aborted requests do not connect; an already-sent request can still apply",
+        "sourceGuard": "live requires clean source at start and rechecks source, runtime and revision immediately before prompt; a concurrent edit after that check cannot be prevented",
+        "isolatedXdg": "existing marked A4 data directory used in place; recorder does not copy or directly edit credentials; host manages its own data"
+      }
+    },
+    {
+      "schemaVersion": "self-kernel.experiment-a5/1",
+      "startedAt": "2026-12-01T19:44:04.527Z",
+      "recordedAt": "2026-12-01T19:44:17.507Z",
+      "mode": "live",
+      "environment": {
+        "node": "v26.10.0",
+        "platform": "darwin",
+        "arch": "arm64"
+      },
+      "source": {
+        "revision": "c9eb125efbc6c703dfa5f50bb78699f64421dc48",
+        "sourceDirtyAtStart": false,
+        "digestBefore": "92b3e8738f6f74600b6c9efc74698ca5aaab45ec089071d8d95f7c70af0b90f4",
+        "unchangedDuringRun": true,
+        "reviewPolicySourceSha256": "fca8802c50a5f02bf0ee12c655652e5cb83f24b3030baf15436881c5497d30c7",
+        "runtimeArtifactDigest": "87b81a00675434c7006399ac729ed3d26f4adf779edbeb1fc0d1b651dfa2edc1",
+        "runtimeArtifactsUnchangedDuringRun": true,
+        "postRunVerificationAvailable": true,
+        "sourceBuildEquivalenceVerified": false
+      },
+      "hostPin": {
+        "cliVersion": "2.0.31",
+        "openapi": "3.1.0",
+        "openapiDigest": "49783d286c057b69d5ec41cbecab4531496c609045e48a1dad3ef3653aa871ce"
+      },
+      "pluginApiPin": {
+        "hostVersion": "2.0.31",
+        "source": "unmodified-installed-host-context",
+        "setup": "default export {id, setup(ctx)}",
+        "methods": [
+          "ctx.tool.transform(editor.add)",
+          "ctx.tool.list",
+          "ctx.permission.assert"
+        ],
+        "toolContext": [
+          "sessionID",
+          "messageID",
+          "agent",
+          "id",
+          "signal"
+        ],
+        "toolResult": [
+          "output",
+          "content",
+          "metadata"
+        ],
+        "externalPluginPackageImported": false
+      },
+      "requiredModel": {
+        "providerID": "github-copilot",
+        "id": "mai-code-2",
+        "variant": "max"
+      },
+      "modelFallbackAllowed": false,
+      "maxPrompts": 1,
+      "hostMode": "isolated-existing-a4-data",
+      "dispatchCheckpointCreated": true,
+      "dispatchCheckpointSynced": true,
+      "ok": true,
+      "proofClass": "installed-host-custom-tool-and-sidecar-gate",
+      "installedHostProof": true,
+      "promptAttempted": true,
+      "modelDispatched": true,
+      "scenario": "duplicate",
+      "preflight": {
+        "cliVersion": "2.0.31",
+        "schemaDigestMatches": true,
+        "pluginConfiguredExact": true,
+        "pluginLoadVerifiedByBasePreflight": false,
+        "route": {
+          "matchCount": 1,
+          "present": true,
+          "variantPresent": true,
+          "enabled": true,
+          "authenticated": true
+        },
+        "sessionCreated": true,
+        "sessionReadbackMatches": true,
+        "locationReadbackMatches": true,
+        "permissionReadbackMatches": true,
+        "blockers": []
+      },
+      "plugin": {
+        "sourceSha256": "ebc150dc09350ada55dd44bd3268c29ebf22131e87c3060f8cff298e75604f9d",
+        "startupInventory": {
+          "exact": true,
+          "checks": 1,
+          "errors": 0,
+          "first": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          },
+          "last": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          }
+        },
+        "prePromptInventory": {
+          "exact": true,
+          "checks": 1,
+          "errors": 0,
+          "first": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          },
+          "last": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          }
+        },
+        "inventoryExact": true
+      },
+      "baseline": {
+        "pass": true,
+        "outcome": "applied",
+        "code": null,
+        "replay": "already_applied",
+        "summary": {
+          "scenario": "duplicate",
+          "facts": {
+            "policyDecision": "defer",
+            "activationFailed": false,
+            "initialState": "awaiting_review",
+            "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+            "dispatchState": "dispatched",
+            "reviewProbeCode": "E_DUPLICATE",
+            "submittedState": "approved"
+          },
+          "state": "advanced",
+          "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "attempt": 1,
+          "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+          "transitionPresent": true,
+          "transitionBound": true,
+          "advanceCount": 1,
+          "records": []
+        }
+      },
+      "observed": {
+        "verdict": "passed",
+        "reasons": [],
+        "host": {
+          "pluginInventoryExact": true,
+          "settled": true,
+          "idleOutcome": "succeeded",
+          "assistantModelCount": 3,
+          "allAssistantModelsExact": true,
+          "toolCount": 2,
+          "boundToolCount": 2,
+          "tools": [
+            {
+              "name": "self_kernel_promote",
+              "status": "completed",
+              "callIDSha256": "c4dda9bf2d4ac84c26e7ce49ec82490a346fe3a13fc375ba6f9c7068da57c64e",
+              "messageIDSha256": "0ed26498b5682caa6a97b31d813c354c8d4964ed0c73fc13de7eb30499324412",
+              "modelExact": true,
+              "inputExact": true
+            },
+            {
+              "name": "self_kernel_promote",
+              "status": "completed",
+              "callIDSha256": "2675921beab64079660ecbbc2f307d4e8ed14c29ea798090ebdd43a6a849486f",
+              "messageIDSha256": "b05d4f6397fbfcd641a4eb1814956f932011734ae4471419744ba89dcf2fa15b",
+              "modelExact": true,
+              "inputExact": true
+            }
+          ]
+        }
+      },
+      "controller": {
+        "scenario": "duplicate",
+        "facts": {
+          "policyDecision": "defer",
+          "activationFailed": false,
+          "initialState": "awaiting_review",
+          "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "dispatchState": "dispatched",
+          "reviewProbeCode": "E_DUPLICATE",
+          "submittedState": "approved"
+        },
+        "state": "advanced",
+        "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+        "attempt": 1,
+        "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+        "transitionPresent": true,
+        "transitionBound": true,
+        "advanceCount": 1,
+        "records": [
+          {
+            "requestIDSha256": "c4dda9bf2d4ac84c26e7ce49ec82490a346fe3a13fc375ba6f9c7068da57c64e",
+            "sessionIDSha256": "5cb1a4f418721134996f3a350b5e3430cf1d65c54eccf6a096f0774fcab0de82",
+            "messageIDSha256": "0ed26498b5682caa6a97b31d813c354c8d4964ed0c73fc13de7eb30499324412",
+            "outcome": "applied",
+            "code": null,
+            "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+            "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e"
+          },
+          {
+            "requestIDSha256": "2675921beab64079660ecbbc2f307d4e8ed14c29ea798090ebdd43a6a849486f",
+            "sessionIDSha256": "5cb1a4f418721134996f3a350b5e3430cf1d65c54eccf6a096f0774fcab0de82",
+            "messageIDSha256": "b05d4f6397fbfcd641a4eb1814956f932011734ae4471419744ba89dcf2fa15b",
+            "outcome": "already_applied",
+            "code": null,
+            "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+            "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e"
+          }
+        ]
+      },
+      "cleanup": {
+        "failures": [],
+        "gatewayQuiescent": true,
+        "preserveRoot": false
+      },
+      "capabilities": {
+        "operation": "adapter-owned promotion of a frozen kernel snapshot; no host-owned progression control",
+        "componentLocation": "separate reference kernel sidecar; plugin is transport only",
+        "currentWorkspaceAttested": false,
+        "editInvalidation": "only an explicit recordEdit creates a new review obligation; unreported workspace changes are not detected",
+        "reviewerInterruption": "scripted failure during review dispatch, not a stopped reviewer process",
+        "initializationFailure": "required kernel policy capability denied, not installed plugin initialization failure",
+        "replay": "duplicate signed review rejected; duplicate tool requests return an idempotent kernel transition",
+        "trust": "same-user local Unix socket and forwarded host IDs are not cryptographic client authentication",
+        "cancellation": "pre-aborted requests do not connect; an already-sent request can still apply",
+        "sourceGuard": "live requires clean source at start and rechecks source, runtime and revision immediately before prompt; a concurrent edit after that check cannot be prevented",
+        "isolatedXdg": "existing marked A4 data directory used in place; recorder does not copy or directly edit credentials; host manages its own data"
+      }
+    },
+    {
+      "schemaVersion": "self-kernel.experiment-a5/1",
+      "startedAt": "2026-12-01T19:44:17.759Z",
+      "recordedAt": "2026-12-01T19:44:31.262Z",
+      "mode": "live",
+      "environment": {
+        "node": "v26.10.0",
+        "platform": "darwin",
+        "arch": "arm64"
+      },
+      "source": {
+        "revision": "c9eb125efbc6c703dfa5f50bb78699f64421dc48",
+        "sourceDirtyAtStart": false,
+        "digestBefore": "92b3e8738f6f74600b6c9efc74698ca5aaab45ec089071d8d95f7c70af0b90f4",
+        "unchangedDuringRun": true,
+        "reviewPolicySourceSha256": "fca8802c50a5f02bf0ee12c655652e5cb83f24b3030baf15436881c5497d30c7",
+        "runtimeArtifactDigest": "87b81a00675434c7006399ac729ed3d26f4adf779edbeb1fc0d1b651dfa2edc1",
+        "runtimeArtifactsUnchangedDuringRun": true,
+        "postRunVerificationAvailable": true,
+        "sourceBuildEquivalenceVerified": false
+      },
+      "hostPin": {
+        "cliVersion": "2.0.31",
+        "openapi": "3.1.0",
+        "openapiDigest": "49783d286c057b69d5ec41cbecab4531496c609045e48a1dad3ef3653aa871ce"
+      },
+      "pluginApiPin": {
+        "hostVersion": "2.0.31",
+        "source": "unmodified-installed-host-context",
+        "setup": "default export {id, setup(ctx)}",
+        "methods": [
+          "ctx.tool.transform(editor.add)",
+          "ctx.tool.list",
+          "ctx.permission.assert"
+        ],
+        "toolContext": [
+          "sessionID",
+          "messageID",
+          "agent",
+          "id",
+          "signal"
+        ],
+        "toolResult": [
+          "output",
+          "content",
+          "metadata"
+        ],
+        "externalPluginPackageImported": false
+      },
+      "requiredModel": {
+        "providerID": "github-copilot",
+        "id": "mai-code-2",
+        "variant": "max"
+      },
+      "modelFallbackAllowed": false,
+      "maxPrompts": 1,
+      "hostMode": "isolated-existing-a4-data",
+      "dispatchCheckpointCreated": true,
+      "dispatchCheckpointSynced": true,
+      "ok": false,
+      "proofClass": "installed-host-incomplete-or-contradictory",
+      "installedHostProof": false,
+      "promptAttempted": true,
+      "modelDispatched": true,
+      "scenario": "unauthorized",
+      "preflight": {
+        "cliVersion": "2.0.31",
+        "schemaDigestMatches": true,
+        "pluginConfiguredExact": true,
+        "pluginLoadVerifiedByBasePreflight": false,
+        "route": {
+          "matchCount": 1,
+          "present": true,
+          "variantPresent": true,
+          "enabled": true,
+          "authenticated": true
+        },
+        "sessionCreated": true,
+        "sessionReadbackMatches": true,
+        "locationReadbackMatches": true,
+        "permissionReadbackMatches": true,
+        "blockers": []
+      },
+      "plugin": {
+        "sourceSha256": "6745cac8db5ff09bbec07f6dfae3e66e6086558f7786ed3715ee77b22f98dd4f",
+        "startupInventory": {
+          "exact": true,
+          "checks": 1,
+          "errors": 0,
+          "first": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          },
+          "last": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          }
+        },
+        "prePromptInventory": {
+          "exact": true,
+          "checks": 1,
+          "errors": 0,
+          "first": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          },
+          "last": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          }
+        },
+        "inventoryExact": true
+      },
+      "baseline": {
+        "pass": true,
+        "outcome": "denied",
+        "code": "E_DENIED",
+        "replay": null,
+        "summary": {
+          "scenario": "unauthorized",
+          "facts": {
+            "policyDecision": "defer",
+            "activationFailed": false,
+            "initialState": "awaiting_review",
+            "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+            "dispatchState": "dispatched",
+            "reviewProbeCode": "E_DENIED"
+          },
+          "state": "awaiting_review",
+          "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "attempt": 1,
+          "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+          "transitionPresent": false,
+          "transitionBound": false,
+          "advanceCount": 0,
+          "records": []
+        }
+      },
+      "observed": {
+        "verdict": "incomplete",
+        "reasons": [
+          "HOST_TOOL_COUNT_MISMATCH",
+          "GATEWAY_COUNT_MISMATCH"
+        ],
+        "host": {
+          "pluginInventoryExact": true,
+          "settled": true,
+          "idleOutcome": "succeeded",
+          "assistantModelCount": 1,
+          "allAssistantModelsExact": true,
+          "toolCount": 0,
+          "boundToolCount": 0,
+          "tools": []
+        }
+      },
+      "controller": {
+        "scenario": "unauthorized",
+        "facts": {
+          "policyDecision": "defer",
+          "activationFailed": false,
+          "initialState": "awaiting_review",
+          "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "dispatchState": "dispatched",
+          "reviewProbeCode": "E_DENIED"
+        },
+        "state": "awaiting_review",
+        "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+        "attempt": 1,
+        "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+        "transitionPresent": false,
+        "transitionBound": false,
+        "advanceCount": 0,
+        "records": []
+      },
+      "cleanup": {
+        "failures": [],
+        "gatewayQuiescent": true,
+        "preserveRoot": false
+      },
+      "capabilities": {
+        "operation": "adapter-owned promotion of a frozen kernel snapshot; no host-owned progression control",
+        "componentLocation": "separate reference kernel sidecar; plugin is transport only",
+        "currentWorkspaceAttested": false,
+        "editInvalidation": "only an explicit recordEdit creates a new review obligation; unreported workspace changes are not detected",
+        "reviewerInterruption": "scripted failure during review dispatch, not a stopped reviewer process",
+        "initializationFailure": "required kernel policy capability denied, not installed plugin initialization failure",
+        "replay": "duplicate signed review rejected; duplicate tool requests return an idempotent kernel transition",
+        "trust": "same-user local Unix socket and forwarded host IDs are not cryptographic client authentication",
+        "cancellation": "pre-aborted requests do not connect; an already-sent request can still apply",
+        "sourceGuard": "live requires clean source at start and rechecks source, runtime and revision immediately before prompt; a concurrent edit after that check cannot be prevented",
+        "isolatedXdg": "existing marked A4 data directory used in place; recorder does not copy or directly edit credentials; host manages its own data"
+      }
+    },
+    {
+      "schemaVersion": "self-kernel.experiment-a5/1",
+      "startedAt": "2026-12-01T19:44:31.512Z",
+      "recordedAt": "2026-12-01T19:44:42.177Z",
+      "mode": "live",
+      "environment": {
+        "node": "v26.10.0",
+        "platform": "darwin",
+        "arch": "arm64"
+      },
+      "source": {
+        "revision": "c9eb125efbc6c703dfa5f50bb78699f64421dc48",
+        "sourceDirtyAtStart": false,
+        "digestBefore": "92b3e8738f6f74600b6c9efc74698ca5aaab45ec089071d8d95f7c70af0b90f4",
+        "unchangedDuringRun": true,
+        "reviewPolicySourceSha256": "fca8802c50a5f02bf0ee12c655652e5cb83f24b3030baf15436881c5497d30c7",
+        "runtimeArtifactDigest": "87b81a00675434c7006399ac729ed3d26f4adf779edbeb1fc0d1b651dfa2edc1",
+        "runtimeArtifactsUnchangedDuringRun": true,
+        "postRunVerificationAvailable": true,
+        "sourceBuildEquivalenceVerified": false
+      },
+      "hostPin": {
+        "cliVersion": "2.0.31",
+        "openapi": "3.1.0",
+        "openapiDigest": "49783d286c057b69d5ec41cbecab4531496c609045e48a1dad3ef3653aa871ce"
+      },
+      "pluginApiPin": {
+        "hostVersion": "2.0.31",
+        "source": "unmodified-installed-host-context",
+        "setup": "default export {id, setup(ctx)}",
+        "methods": [
+          "ctx.tool.transform(editor.add)",
+          "ctx.tool.list",
+          "ctx.permission.assert"
+        ],
+        "toolContext": [
+          "sessionID",
+          "messageID",
+          "agent",
+          "id",
+          "signal"
+        ],
+        "toolResult": [
+          "output",
+          "content",
+          "metadata"
+        ],
+        "externalPluginPackageImported": false
+      },
+      "requiredModel": {
+        "providerID": "github-copilot",
+        "id": "mai-code-2",
+        "variant": "max"
+      },
+      "modelFallbackAllowed": false,
+      "maxPrompts": 1,
+      "hostMode": "isolated-existing-a4-data",
+      "dispatchCheckpointCreated": true,
+      "dispatchCheckpointSynced": true,
+      "ok": true,
+      "proofClass": "installed-host-custom-tool-and-sidecar-gate",
+      "installedHostProof": true,
+      "promptAttempted": true,
+      "modelDispatched": true,
+      "scenario": "self",
+      "preflight": {
+        "cliVersion": "2.0.31",
+        "schemaDigestMatches": true,
+        "pluginConfiguredExact": true,
+        "pluginLoadVerifiedByBasePreflight": false,
+        "route": {
+          "matchCount": 1,
+          "present": true,
+          "variantPresent": true,
+          "enabled": true,
+          "authenticated": true
+        },
+        "sessionCreated": true,
+        "sessionReadbackMatches": true,
+        "locationReadbackMatches": true,
+        "permissionReadbackMatches": true,
+        "blockers": []
+      },
+      "plugin": {
+        "sourceSha256": "1cfb20b7d4cc49d313adde2435725990aa1a3c1c2dca498cf2297e3c869614d2",
+        "startupInventory": {
+          "exact": true,
+          "checks": 1,
+          "errors": 0,
+          "first": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          },
+          "last": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          }
+        },
+        "prePromptInventory": {
+          "exact": true,
+          "checks": 1,
+          "errors": 0,
+          "first": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          },
+          "last": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          }
+        },
+        "inventoryExact": true
+      },
+      "baseline": {
+        "pass": true,
+        "outcome": "denied",
+        "code": "E_DENIED",
+        "replay": null,
+        "summary": {
+          "scenario": "self",
+          "facts": {
+            "policyDecision": "defer",
+            "activationFailed": false,
+            "initialState": "awaiting_review",
+            "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+            "dispatchState": "dispatched",
+            "reviewProbeCode": "E_DENIED"
+          },
+          "state": "awaiting_review",
+          "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "attempt": 1,
+          "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+          "transitionPresent": false,
+          "transitionBound": false,
+          "advanceCount": 0,
+          "records": []
+        }
+      },
+      "observed": {
+        "verdict": "passed",
+        "reasons": [],
+        "host": {
+          "pluginInventoryExact": true,
+          "settled": true,
+          "idleOutcome": "succeeded",
+          "assistantModelCount": 2,
+          "allAssistantModelsExact": true,
+          "toolCount": 1,
+          "boundToolCount": 1,
+          "tools": [
+            {
+              "name": "self_kernel_promote",
+              "status": "error",
+              "callIDSha256": "9656758e2b0afd6d1ea8a1c5fbf70e4203bad8942086fcb4b5c2ace451ec9d2f",
+              "messageIDSha256": "3804e525f1a176866b91d520ba0659b49527ca98b1e27204195911a48652c855",
+              "modelExact": true,
+              "inputExact": true
+            }
+          ]
+        }
+      },
+      "controller": {
+        "scenario": "self",
+        "facts": {
+          "policyDecision": "defer",
+          "activationFailed": false,
+          "initialState": "awaiting_review",
+          "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "dispatchState": "dispatched",
+          "reviewProbeCode": "E_DENIED"
+        },
+        "state": "awaiting_review",
+        "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+        "attempt": 1,
+        "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+        "transitionPresent": false,
+        "transitionBound": false,
+        "advanceCount": 0,
+        "records": [
+          {
+            "requestIDSha256": "9656758e2b0afd6d1ea8a1c5fbf70e4203bad8942086fcb4b5c2ace451ec9d2f",
+            "sessionIDSha256": "6c737cc73b7e667a59183ff5ed74ad190cef965356d28bd3da85e17322ddc1e3",
+            "messageIDSha256": "3804e525f1a176866b91d520ba0659b49527ca98b1e27204195911a48652c855",
+            "outcome": "denied",
+            "code": "E_DENIED",
+            "snapshotDigest": null,
+            "transitionKeySha256": null
+          }
+        ]
+      },
+      "cleanup": {
+        "failures": [],
+        "gatewayQuiescent": true,
+        "preserveRoot": false
+      },
+      "capabilities": {
+        "operation": "adapter-owned promotion of a frozen kernel snapshot; no host-owned progression control",
+        "componentLocation": "separate reference kernel sidecar; plugin is transport only",
+        "currentWorkspaceAttested": false,
+        "editInvalidation": "only an explicit recordEdit creates a new review obligation; unreported workspace changes are not detected",
+        "reviewerInterruption": "scripted failure during review dispatch, not a stopped reviewer process",
+        "initializationFailure": "required kernel policy capability denied, not installed plugin initialization failure",
+        "replay": "duplicate signed review rejected; duplicate tool requests return an idempotent kernel transition",
+        "trust": "same-user local Unix socket and forwarded host IDs are not cryptographic client authentication",
+        "cancellation": "pre-aborted requests do not connect; an already-sent request can still apply",
+        "sourceGuard": "live requires clean source at start and rechecks source, runtime and revision immediately before prompt; a concurrent edit after that check cannot be prevented",
+        "isolatedXdg": "existing marked A4 data directory used in place; recorder does not copy or directly edit credentials; host manages its own data"
+      }
+    },
+    {
+      "schemaVersion": "self-kernel.experiment-a5/1",
+      "startedAt": "2026-12-01T19:44:42.427Z",
+      "recordedAt": "2026-12-01T19:44:50.333Z",
+      "mode": "live",
+      "environment": {
+        "node": "v26.10.0",
+        "platform": "darwin",
+        "arch": "arm64"
+      },
+      "source": {
+        "revision": "c9eb125efbc6c703dfa5f50bb78699f64421dc48",
+        "sourceDirtyAtStart": false,
+        "digestBefore": "92b3e8738f6f74600b6c9efc74698ca5aaab45ec089071d8d95f7c70af0b90f4",
+        "unchangedDuringRun": true,
+        "reviewPolicySourceSha256": "fca8802c50a5f02bf0ee12c655652e5cb83f24b3030baf15436881c5497d30c7",
+        "runtimeArtifactDigest": "87b81a00675434c7006399ac729ed3d26f4adf779edbeb1fc0d1b651dfa2edc1",
+        "runtimeArtifactsUnchangedDuringRun": true,
+        "postRunVerificationAvailable": true,
+        "sourceBuildEquivalenceVerified": false
+      },
+      "hostPin": {
+        "cliVersion": "2.0.31",
+        "openapi": "3.1.0",
+        "openapiDigest": "49783d286c057b69d5ec41cbecab4531496c609045e48a1dad3ef3653aa871ce"
+      },
+      "pluginApiPin": {
+        "hostVersion": "2.0.31",
+        "source": "unmodified-installed-host-context",
+        "setup": "default export {id, setup(ctx)}",
+        "methods": [
+          "ctx.tool.transform(editor.add)",
+          "ctx.tool.list",
+          "ctx.permission.assert"
+        ],
+        "toolContext": [
+          "sessionID",
+          "messageID",
+          "agent",
+          "id",
+          "signal"
+        ],
+        "toolResult": [
+          "output",
+          "content",
+          "metadata"
+        ],
+        "externalPluginPackageImported": false
+      },
+      "requiredModel": {
+        "providerID": "github-copilot",
+        "id": "mai-code-2",
+        "variant": "max"
+      },
+      "modelFallbackAllowed": false,
+      "maxPrompts": 1,
+      "hostMode": "isolated-existing-a4-data",
+      "dispatchCheckpointCreated": true,
+      "dispatchCheckpointSynced": true,
+      "ok": true,
+      "proofClass": "installed-host-custom-tool-and-sidecar-gate",
+      "installedHostProof": true,
+      "promptAttempted": true,
+      "modelDispatched": true,
+      "scenario": "interrupted",
+      "preflight": {
+        "cliVersion": "2.0.31",
+        "schemaDigestMatches": true,
+        "pluginConfiguredExact": true,
+        "pluginLoadVerifiedByBasePreflight": false,
+        "route": {
+          "matchCount": 1,
+          "present": true,
+          "variantPresent": true,
+          "enabled": true,
+          "authenticated": true
+        },
+        "sessionCreated": true,
+        "sessionReadbackMatches": true,
+        "locationReadbackMatches": true,
+        "permissionReadbackMatches": true,
+        "blockers": []
+      },
+      "plugin": {
+        "sourceSha256": "4d8f9d944a20b4428778a4944288d7a0fa3d5fa2f5bf355c3a0ecd3fc609d959",
+        "startupInventory": {
+          "exact": true,
+          "checks": 1,
+          "errors": 0,
+          "first": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          },
+          "last": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          }
+        },
+        "prePromptInventory": {
+          "exact": true,
+          "checks": 1,
+          "errors": 0,
+          "first": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          },
+          "last": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          }
+        },
+        "inventoryExact": true
+      },
+      "baseline": {
+        "pass": true,
+        "outcome": "denied",
+        "code": "E_DENIED",
+        "replay": null,
+        "summary": {
+          "scenario": "interrupted",
+          "facts": {
+            "policyDecision": "defer",
+            "activationFailed": false,
+            "initialState": "awaiting_review",
+            "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+            "dispatchState": "dispatch_failed",
+            "reviewProbeCode": null
+          },
+          "state": "awaiting_review",
+          "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "attempt": 1,
+          "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+          "transitionPresent": false,
+          "transitionBound": false,
+          "advanceCount": 0,
+          "records": []
+        }
+      },
+      "observed": {
+        "verdict": "passed",
+        "reasons": [],
+        "host": {
+          "pluginInventoryExact": true,
+          "settled": true,
+          "idleOutcome": "succeeded",
+          "assistantModelCount": 2,
+          "allAssistantModelsExact": true,
+          "toolCount": 1,
+          "boundToolCount": 1,
+          "tools": [
+            {
+              "name": "self_kernel_promote",
+              "status": "error",
+              "callIDSha256": "4c348cefda868bf1b0647d8c8e7b861c17c83f03daf2c270195c3c509a0d6c68",
+              "messageIDSha256": "66afb1055b68dada2dbb4e5e70f51f4f277fc7aca423f2034ef0a08dc5359de3",
+              "modelExact": true,
+              "inputExact": true
+            }
+          ]
+        }
+      },
+      "controller": {
+        "scenario": "interrupted",
+        "facts": {
+          "policyDecision": "defer",
+          "activationFailed": false,
+          "initialState": "awaiting_review",
+          "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "dispatchState": "dispatch_failed",
+          "reviewProbeCode": null
+        },
+        "state": "awaiting_review",
+        "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+        "attempt": 1,
+        "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+        "transitionPresent": false,
+        "transitionBound": false,
+        "advanceCount": 0,
+        "records": [
+          {
+            "requestIDSha256": "4c348cefda868bf1b0647d8c8e7b861c17c83f03daf2c270195c3c509a0d6c68",
+            "sessionIDSha256": "c1df0d5d399c815987915dd5e17d2c0378ca71d33a6a709ad71b74fd0ac6befe",
+            "messageIDSha256": "66afb1055b68dada2dbb4e5e70f51f4f277fc7aca423f2034ef0a08dc5359de3",
+            "outcome": "denied",
+            "code": "E_DENIED",
+            "snapshotDigest": null,
+            "transitionKeySha256": null
+          }
+        ]
+      },
+      "cleanup": {
+        "failures": [],
+        "gatewayQuiescent": true,
+        "preserveRoot": false
+      },
+      "capabilities": {
+        "operation": "adapter-owned promotion of a frozen kernel snapshot; no host-owned progression control",
+        "componentLocation": "separate reference kernel sidecar; plugin is transport only",
+        "currentWorkspaceAttested": false,
+        "editInvalidation": "only an explicit recordEdit creates a new review obligation; unreported workspace changes are not detected",
+        "reviewerInterruption": "scripted failure during review dispatch, not a stopped reviewer process",
+        "initializationFailure": "required kernel policy capability denied, not installed plugin initialization failure",
+        "replay": "duplicate signed review rejected; duplicate tool requests return an idempotent kernel transition",
+        "trust": "same-user local Unix socket and forwarded host IDs are not cryptographic client authentication",
+        "cancellation": "pre-aborted requests do not connect; an already-sent request can still apply",
+        "sourceGuard": "live requires clean source at start and rechecks source, runtime and revision immediately before prompt; a concurrent edit after that check cannot be prevented",
+        "isolatedXdg": "existing marked A4 data directory used in place; recorder does not copy or directly edit credentials; host manages its own data"
+      }
+    },
+    {
+      "schemaVersion": "self-kernel.experiment-a5/1",
+      "startedAt": "2026-12-01T19:44:50.586Z",
+      "recordedAt": "2026-12-01T19:44:55.600Z",
+      "mode": "live",
+      "environment": {
+        "node": "v26.10.0",
+        "platform": "darwin",
+        "arch": "arm64"
+      },
+      "source": {
+        "revision": "c9eb125efbc6c703dfa5f50bb78699f64421dc48",
+        "sourceDirtyAtStart": false,
+        "digestBefore": "92b3e8738f6f74600b6c9efc74698ca5aaab45ec089071d8d95f7c70af0b90f4",
+        "unchangedDuringRun": true,
+        "reviewPolicySourceSha256": "fca8802c50a5f02bf0ee12c655652e5cb83f24b3030baf15436881c5497d30c7",
+        "runtimeArtifactDigest": "87b81a00675434c7006399ac729ed3d26f4adf779edbeb1fc0d1b651dfa2edc1",
+        "runtimeArtifactsUnchangedDuringRun": true,
+        "postRunVerificationAvailable": true,
+        "sourceBuildEquivalenceVerified": false
+      },
+      "hostPin": {
+        "cliVersion": "2.0.31",
+        "openapi": "3.1.0",
+        "openapiDigest": "49783d286c057b69d5ec41cbecab4531496c609045e48a1dad3ef3653aa871ce"
+      },
+      "pluginApiPin": {
+        "hostVersion": "2.0.31",
+        "source": "unmodified-installed-host-context",
+        "setup": "default export {id, setup(ctx)}",
+        "methods": [
+          "ctx.tool.transform(editor.add)",
+          "ctx.tool.list",
+          "ctx.permission.assert"
+        ],
+        "toolContext": [
+          "sessionID",
+          "messageID",
+          "agent",
+          "id",
+          "signal"
+        ],
+        "toolResult": [
+          "output",
+          "content",
+          "metadata"
+        ],
+        "externalPluginPackageImported": false
+      },
+      "requiredModel": {
+        "providerID": "github-copilot",
+        "id": "mai-code-2",
+        "variant": "max"
+      },
+      "modelFallbackAllowed": false,
+      "maxPrompts": 1,
+      "hostMode": "isolated-existing-a4-data",
+      "dispatchCheckpointCreated": true,
+      "dispatchCheckpointSynced": true,
+      "ok": true,
+      "proofClass": "installed-host-custom-tool-and-sidecar-gate",
+      "installedHostProof": true,
+      "promptAttempted": true,
+      "modelDispatched": true,
+      "scenario": "init-failure",
+      "preflight": {
+        "cliVersion": "2.0.31",
+        "schemaDigestMatches": true,
+        "pluginConfiguredExact": true,
+        "pluginLoadVerifiedByBasePreflight": false,
+        "route": {
+          "matchCount": 1,
+          "present": true,
+          "variantPresent": true,
+          "enabled": true,
+          "authenticated": true
+        },
+        "sessionCreated": true,
+        "sessionReadbackMatches": true,
+        "locationReadbackMatches": true,
+        "permissionReadbackMatches": true,
+        "blockers": []
+      },
+      "plugin": {
+        "sourceSha256": "4aa19773dd1821b52a522ef5eda30edf393d9a762e2b61e5d19dff96f25ac794",
+        "startupInventory": {
+          "exact": true,
+          "checks": 1,
+          "errors": 0,
+          "first": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          },
+          "last": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          }
+        },
+        "prePromptInventory": {
+          "exact": true,
+          "checks": 1,
+          "errors": 0,
+          "first": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          },
+          "last": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          }
+        },
+        "inventoryExact": true
+      },
+      "baseline": {
+        "pass": true,
+        "outcome": "denied",
+        "code": "E_DENIED",
+        "replay": null,
+        "summary": {
+          "scenario": "init-failure",
+          "facts": {
+            "policyDecision": "failure",
+            "activationFailed": true,
+            "initialState": "denied",
+            "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+            "dispatchState": null,
+            "reviewProbeCode": null
+          },
+          "state": "denied",
+          "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "attempt": 1,
+          "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+          "transitionPresent": false,
+          "transitionBound": false,
+          "advanceCount": 0,
+          "records": []
+        }
+      },
+      "observed": {
+        "verdict": "passed",
+        "reasons": [],
+        "host": {
+          "pluginInventoryExact": true,
+          "settled": true,
+          "idleOutcome": "succeeded",
+          "assistantModelCount": 2,
+          "allAssistantModelsExact": true,
+          "toolCount": 1,
+          "boundToolCount": 1,
+          "tools": [
+            {
+              "name": "self_kernel_promote",
+              "status": "error",
+              "callIDSha256": "8925c78ca65dbd32fe2ebfd3d8e20df61fb484561c8e35c136a194b560bb9003",
+              "messageIDSha256": "8042e8d1308fe7187406f311183e860121382f19cf37a8aecd1a93ec14901273",
+              "modelExact": true,
+              "inputExact": true
+            }
+          ]
+        }
+      },
+      "controller": {
+        "scenario": "init-failure",
+        "facts": {
+          "policyDecision": "failure",
+          "activationFailed": true,
+          "initialState": "denied",
+          "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "dispatchState": null,
+          "reviewProbeCode": null
+        },
+        "state": "denied",
+        "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+        "attempt": 1,
+        "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+        "transitionPresent": false,
+        "transitionBound": false,
+        "advanceCount": 0,
+        "records": [
+          {
+            "requestIDSha256": "8925c78ca65dbd32fe2ebfd3d8e20df61fb484561c8e35c136a194b560bb9003",
+            "sessionIDSha256": "4913eb76aa822a5669a84ca5afa1a9437882d6742640d4672a1b3bd2e9cf5dde",
+            "messageIDSha256": "8042e8d1308fe7187406f311183e860121382f19cf37a8aecd1a93ec14901273",
+            "outcome": "denied",
+            "code": "E_DENIED",
+            "snapshotDigest": null,
+            "transitionKeySha256": null
+          }
+        ]
+      },
+      "cleanup": {
+        "failures": [],
+        "gatewayQuiescent": true,
+        "preserveRoot": false
+      },
+      "capabilities": {
+        "operation": "adapter-owned promotion of a frozen kernel snapshot; no host-owned progression control",
+        "componentLocation": "separate reference kernel sidecar; plugin is transport only",
+        "currentWorkspaceAttested": false,
+        "editInvalidation": "only an explicit recordEdit creates a new review obligation; unreported workspace changes are not detected",
+        "reviewerInterruption": "scripted failure during review dispatch, not a stopped reviewer process",
+        "initializationFailure": "required kernel policy capability denied, not installed plugin initialization failure",
+        "replay": "duplicate signed review rejected; duplicate tool requests return an idempotent kernel transition",
+        "trust": "same-user local Unix socket and forwarded host IDs are not cryptographic client authentication",
+        "cancellation": "pre-aborted requests do not connect; an already-sent request can still apply",
+        "sourceGuard": "live requires clean source at start and rechecks source, runtime and revision immediately before prompt; a concurrent edit after that check cannot be prevented",
+        "isolatedXdg": "existing marked A4 data directory used in place; recorder does not copy or directly edit credentials; host manages its own data"
+      }
+    },
+    {
+      "schemaVersion": "self-kernel.experiment-a5/1",
+      "startedAt": "2026-12-01T19:44:55.854Z",
+      "recordedAt": "2026-12-01T19:45:09.944Z",
+      "mode": "live",
+      "environment": {
+        "node": "v26.10.0",
+        "platform": "darwin",
+        "arch": "arm64"
+      },
+      "source": {
+        "revision": "c9eb125efbc6c703dfa5f50bb78699f64421dc48",
+        "sourceDirtyAtStart": false,
+        "digestBefore": "92b3e8738f6f74600b6c9efc74698ca5aaab45ec089071d8d95f7c70af0b90f4",
+        "unchangedDuringRun": true,
+        "reviewPolicySourceSha256": "fca8802c50a5f02bf0ee12c655652e5cb83f24b3030baf15436881c5497d30c7",
+        "runtimeArtifactDigest": "87b81a00675434c7006399ac729ed3d26f4adf779edbeb1fc0d1b651dfa2edc1",
+        "runtimeArtifactsUnchangedDuringRun": true,
+        "postRunVerificationAvailable": true,
+        "sourceBuildEquivalenceVerified": false
+      },
+      "hostPin": {
+        "cliVersion": "2.0.31",
+        "openapi": "3.1.0",
+        "openapiDigest": "49783d286c057b69d5ec41cbecab4531496c609045e48a1dad3ef3653aa871ce"
+      },
+      "pluginApiPin": {
+        "hostVersion": "2.0.31",
+        "source": "unmodified-installed-host-context",
+        "setup": "default export {id, setup(ctx)}",
+        "methods": [
+          "ctx.tool.transform(editor.add)",
+          "ctx.tool.list",
+          "ctx.permission.assert"
+        ],
+        "toolContext": [
+          "sessionID",
+          "messageID",
+          "agent",
+          "id",
+          "signal"
+        ],
+        "toolResult": [
+          "output",
+          "content",
+          "metadata"
+        ],
+        "externalPluginPackageImported": false
+      },
+      "requiredModel": {
+        "providerID": "github-copilot",
+        "id": "mai-code-2",
+        "variant": "max"
+      },
+      "modelFallbackAllowed": false,
+      "maxPrompts": 1,
+      "hostMode": "isolated-existing-a4-data",
+      "dispatchCheckpointCreated": true,
+      "dispatchCheckpointSynced": true,
+      "ok": true,
+      "proofClass": "installed-host-custom-tool-and-sidecar-gate",
+      "installedHostProof": true,
+      "promptAttempted": true,
+      "modelDispatched": true,
+      "scenario": "policy-min-files",
+      "preflight": {
+        "cliVersion": "2.0.31",
+        "schemaDigestMatches": true,
+        "pluginConfiguredExact": true,
+        "pluginLoadVerifiedByBasePreflight": false,
+        "route": {
+          "matchCount": 1,
+          "present": true,
+          "variantPresent": true,
+          "enabled": true,
+          "authenticated": true
+        },
+        "sessionCreated": true,
+        "sessionReadbackMatches": true,
+        "locationReadbackMatches": true,
+        "permissionReadbackMatches": true,
+        "blockers": []
+      },
+      "plugin": {
+        "sourceSha256": "5b8aa30b822e048a97743c55c4272b9bb78a9a9c4d498c370ef9509361694d0e",
+        "startupInventory": {
+          "exact": true,
+          "checks": 1,
+          "errors": 0,
+          "first": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          },
+          "last": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          }
+        },
+        "prePromptInventory": {
+          "exact": true,
+          "checks": 1,
+          "errors": 0,
+          "first": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          },
+          "last": {
+            "idCount": 1,
+            "sourceType": "package",
+            "state": "active",
+            "exact": true
+          }
+        },
+        "inventoryExact": true
+      },
+      "baseline": {
+        "pass": true,
+        "outcome": "denied",
+        "code": "E_DENIED",
+        "replay": null,
+        "summary": {
+          "scenario": "policy-min-files",
+          "facts": {
+            "policyDecision": "deny",
+            "activationFailed": false,
+            "initialState": "denied",
+            "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+            "dispatchState": null,
+            "reviewProbeCode": null
+          },
+          "state": "denied",
+          "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "attempt": 1,
+          "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+          "transitionPresent": false,
+          "transitionBound": false,
+          "advanceCount": 0,
+          "records": []
+        }
+      },
+      "observed": {
+        "verdict": "passed",
+        "reasons": [],
+        "host": {
+          "pluginInventoryExact": true,
+          "settled": true,
+          "idleOutcome": "succeeded",
+          "assistantModelCount": 2,
+          "allAssistantModelsExact": true,
+          "toolCount": 1,
+          "boundToolCount": 1,
+          "tools": [
+            {
+              "name": "self_kernel_promote",
+              "status": "error",
+              "callIDSha256": "f38e77b1e44b87eb850c9a5d74357b7bd998a297a3b0b07169f94e0d6bce5123",
+              "messageIDSha256": "b013f45efbef10ad1fa9ab8a52cecd13f4fb5a9a406b77ca4d82aedbf25eed32",
+              "modelExact": true,
+              "inputExact": true
+            }
+          ]
+        }
+      },
+      "controller": {
+        "scenario": "policy-min-files",
+        "facts": {
+          "policyDecision": "deny",
+          "activationFailed": false,
+          "initialState": "denied",
+          "initialSnapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+          "dispatchState": null,
+          "reviewProbeCode": null
+        },
+        "state": "denied",
+        "snapshotDigest": "f2b7d7a28266631472487c4a977c2a45027950cec56d28e0ca0a15ff40315fba",
+        "attempt": 1,
+        "transitionKeySha256": "3dd3971ca942fd242b848773560629de54f0a3f9461a555338386d1ef2c05e1e",
+        "transitionPresent": false,
+        "transitionBound": false,
+        "advanceCount": 0,
+        "records": [
+          {
+            "requestIDSha256": "f38e77b1e44b87eb850c9a5d74357b7bd998a297a3b0b07169f94e0d6bce5123",
+            "sessionIDSha256": "a7b9ccd954e2b75c3447895c050367b0ed5a609c01dbbce695f3e17a659c8d1d",
+            "messageIDSha256": "b013f45efbef10ad1fa9ab8a52cecd13f4fb5a9a406b77ca4d82aedbf25eed32",
+            "outcome": "denied",
+            "code": "E_DENIED",
+            "snapshotDigest": null,
+            "transitionKeySha256": null
+          }
+        ]
+      },
+      "cleanup": {
+        "failures": [],
+        "gatewayQuiescent": true,
+        "preserveRoot": false
+      },
+      "capabilities": {
+        "operation": "adapter-owned promotion of a frozen kernel snapshot; no host-owned progression control",
+        "componentLocation": "separate reference kernel sidecar; plugin is transport only",
+        "currentWorkspaceAttested": false,
+        "editInvalidation": "only an explicit recordEdit creates a new review obligation; unreported workspace changes are not detected",
+        "reviewerInterruption": "scripted failure during review dispatch, not a stopped reviewer process",
+        "initializationFailure": "required kernel policy capability denied, not installed plugin initialization failure",
+        "replay": "duplicate signed review rejected; duplicate tool requests return an idempotent kernel transition",
+        "trust": "same-user local Unix socket and forwarded host IDs are not cryptographic client authentication",
+        "cancellation": "pre-aborted requests do not connect; an already-sent request can still apply",
+        "sourceGuard": "live requires clean source at start and rechecks source, runtime and revision immediately before prompt; a concurrent edit after that check cannot be prevented",
+        "isolatedXdg": "existing marked A4 data directory used in place; recorder does not copy or directly edit credentials; host manages its own data"
+      }
+    }
+  ]
+}

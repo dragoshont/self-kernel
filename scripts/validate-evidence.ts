@@ -98,6 +98,7 @@ const ALLOWED_HISTORICAL_DIGESTS = new Set([
   "4bbb8548377736738a5bf6af80c3544eece11a7e998d8271b0fe646e03cd9604",
   "03d34e6bb1622594cc334e8da01b638229d479ce82d4481fea70a982e730e2b6",
   "ce0bccea9652423ca0821d89c4594224388b66af7af6437d741fbf5a245cf5d7",
+  "92b3e8738f6f74600b6c9efc74698ca5aaab45ec089071d8d95f7c70af0b90f4",
 ]);
 
 /** Pinned Docker base image digest (a runtime image, not a source digest). */
@@ -131,6 +132,7 @@ const REQUIRED_FILES = [
   join("evidence", "experiments", "experiment-a3.json"),
   join("evidence", "experiments", "experiment-a4.json"),
   join("evidence", "experiments", "experiment-a5-offline.json"),
+  join("evidence", "experiments", "experiment-a5-live.json"),
   join("evidence", "experiments", "experiment-b3.json"),
   join("evidence", "experiments", "experiment-b4.json"),
   join("evidence", "experiments", "experiment-b5.json"),
@@ -153,6 +155,7 @@ const EXPERIMENT_B5_PATH = join("evidence", "experiments", "experiment-b5.json")
 const EXPERIMENT_B6_PATH = join("evidence", "experiments", "experiment-b6.json");
 const EXPERIMENT_A4_PATH = join("evidence", "experiments", "experiment-a4.json");
 const EXPERIMENT_A5_OFFLINE_PATH = join("evidence", "experiments", "experiment-a5-offline.json");
+const EXPERIMENT_A5_LIVE_PATH = join("evidence", "experiments", "experiment-a5-live.json");
 const EXPERIMENT_C_PATH = join("evidence", "experiments", "experiment-c.json");
 const EXPERIMENT_C_HOSTED_PATH = join("evidence", "experiments", "experiment-c-hosted.json");
 const EXPERIMENT_A3_PATH = join("evidence", "experiments", "experiment-a3.json");
@@ -1073,6 +1076,37 @@ async function validatePromotionMatrix(root: string, expectedDigest: string, fai
     }), failures, "experiment A5 offline: incomplete or contradictory reference and socket observations");
 }
 
+async function validateInstalledPromotionMatrix(root: string, _expectedDigest: string, failures: string[]) {
+  const report = await readExperimentReport(root, EXPERIMENT_A5_LIVE_PATH, "experiment A5 live", failures);
+  if (!report) return;
+  const results = asRecords(report.results);
+  const matchingSource = (record: Record<string, any>) =>
+    record.source?.revision === "c9eb125efbc6c703dfa5f50bb78699f64421dc48" &&
+    record.source?.digestBefore === "92b3e8738f6f74600b6c9efc74698ca5aaab45ec089071d8d95f7c70af0b90f4" &&
+    record.source?.sourceDirtyAtStart === false && record.source?.unchangedDuringRun === true &&
+    record.source?.runtimeArtifactsUnchangedDuringRun === true;
+  assert(report.schemaVersion === "self-kernel.experiment-a5.matrix/1" &&
+    isPlainObject(report.preflight) && matchingSource(report.preflight) && report.preflight.ok === true &&
+    report.preflight.mode === "preflight" && report.preflight.installedHostProof === false &&
+    isDeepStrictEqual(results.map(({ scenario }) => scenario), [...A5_SCENARIOS]),
+    failures, "experiment A5 live: invalid preflight, frozen source, or scenario list");
+  assert(results.every((entry, index) => {
+    const scenario = A5_SCENARIOS[index]!;
+    const applied = a5Expected(scenario) === "applied";
+    const host = entry.observed?.host;
+    if (!matchingSource(entry) || entry.mode !== "live" || entry.maxPrompts !== 1 ||
+        !isDeepStrictEqual(entry.requiredModel, A4_MODEL) || entry.modelFallbackAllowed !== false ||
+        entry.ok !== entry.installedHostProof) return false;
+    if (entry.installedHostProof === false) return entry.observed?.verdict === "incomplete" &&
+      Array.isArray(entry.observed.reasons) && entry.observed.reasons.length > 0;
+    return entry.installedHostProof === true && entry.observed?.verdict === "passed" &&
+      entry.observed.reasons?.length === 0 && host?.pluginInventoryExact === true &&
+      host?.allAssistantModelsExact === true && host?.boundToolCount === (scenario === "duplicate" ? 2 : 1) &&
+      entry.controller?.advanceCount === (applied ? 1 : 0) && entry.controller?.transitionPresent === applied &&
+      entry.controller?.transitionBound === applied;
+  }), failures, "experiment A5 live: scenario claims disagree with installed host or durable effects");
+}
+
 async function validatePressureWorkflow(root: string, expectedDigest: string, failures: string[]) {
  const report = await readExperimentReport(root, EXPERIMENT_B5_PATH, "experiment B5", failures);
  if (!report) return;
@@ -1169,8 +1203,6 @@ async function validateHostedWorkflow(root: string, expectedDigest: string, fail
   if (!report) return;
   const inputs = await loadB6Inputs(root);
   const recordedDigest = report.source?.digestBefore;
-  const pinnedWorkflowSource = report.source?.revision === "840e8368922a56c1b480d026418e63d47a3fdee0" &&
-    recordedDigest === "ce0bccea9652423ca0821d89c4594224388b66af7af6437d741fbf5a245cf5d7";
   const sources = ["scripts/experiment-b6.ts", "scripts/experiment-b6-protocol.ts", "scripts/experiment-b6-live.ts",
     "scripts/experiment-b6-controller.ts", "scripts/experiment-b6-evidence.ts", "scripts/experiment-b6-checks.ts",
     "scripts/experiment-b6-fixture.json", "scripts/experiment-b6-checks.json", "scripts/experiment-b4-check.ts",
@@ -1181,7 +1213,7 @@ async function validateHostedWorkflow(root: string, expectedDigest: string, fail
     report.classification === "sanitized-public-summary" &&
     ["COLLECTED", "INCOMPLETE", "BLOCKED"].includes(report.result) &&
     report.ok === (report.result === "COLLECTED") &&
-    (recordedDigest === expectedDigest || pinnedWorkflowSource) && sourceFilesMatch && report.source?.digestAfter === recordedDigest &&
+    recordedDigest === expectedDigest && sourceFilesMatch && report.source?.digestAfter === recordedDigest &&
     report.source?.freezeExpected === recordedDigest && report.source?.frozenAtDispatch === true &&
     report.source?.dirty === false && /^[0-9a-f]{40}$/u.test(report.source?.revision ?? ""),
     failures, "experiment B6: invalid recording class or frozen-source provenance");
@@ -1219,7 +1251,8 @@ async function validateHostedRouting(root: string, _expectedDigest: string, fail
 async function validateExperiments(root: string, expectedDigest: string, failures: string[]) {
   for (const [label, validate] of [
     ["B", validateExperimentB], ["C", validateExperimentC], ["A3", validateExperimentA3], ["B3", validateExperimentB3],
-    ["A4", validateInstalledPromotion], ["A5 offline", validatePromotionMatrix], ["B5", validatePressureWorkflow],
+    ["A4", validateInstalledPromotion], ["A5 offline", validatePromotionMatrix],
+    ["A5 live", validateInstalledPromotionMatrix], ["B5", validatePressureWorkflow],
     ["B6", validateHostedWorkflow], ["C hosted", validateHostedRouting],
    ] as const) {
     await validate(root, expectedDigest, failures).catch(() => {

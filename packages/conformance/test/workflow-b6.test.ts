@@ -1,7 +1,7 @@
 import { execFile, spawn } from "node:child_process";
 import { promisify } from "node:util";
 import { createConnection } from "node:net";
-import { chmod, mkdir, mkdtemp, readFile, readdir, realpath, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readFile, readdir, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -546,13 +546,19 @@ describe("experiment B6 audit failure paths", () => {
     const privateParent = await realpath(await mkdtemp(join(tmpdir(), "experiment-b6-private-")));
     cleanup.push(privateParent);
     const directory = join(privateParent, "private");
-    const evidence = new B6PrivateEvidenceStore(directory, "b6-ledger-test");
+    await mkdir(directory);
+    const alias = join(privateParent, "alias");
+    await symlink(directory, alias, "dir");
+    const evidence = new B6PrivateEvidenceStore(alias, "b6-ledger-test");
     await evidence.initialize({
       sourceDigest: "0".repeat(64),
       definitionDigest: `sha256:${"1".repeat(64)}`,
       matchDigest: `sha256:${"2".repeat(64)}`,
       outPathDigest: "3".repeat(64),
     });
+    expect(await evidence.controllerRoot("opencode-portable-review")).toBe(
+      join(directory, "controllers", "opencode-portable-review"),
+    );
     const base = unavailableB6Observation("reviewer", "review raw prompt", "task-result-mismatch", "2.0.31");
     const invalidReview = {
       ...base,

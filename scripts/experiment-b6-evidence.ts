@@ -122,8 +122,9 @@ export class B6PrivateEvidenceStore {
     return manifest;
   }
 
-  controllerRoot(arm: B6Arm): string {
-    return join(this.root, "controllers", arm);
+  async controllerRoot(arm: B6Arm): Promise<string> {
+    // The host and Node's permission checks use canonical workspace paths.
+    return join(await realpath(join(this.root, "controllers")), arm);
   }
 
   async recordCall(
