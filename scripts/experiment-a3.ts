@@ -59,6 +59,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { DECISION_MATRIX } from "../packages/conformance/test/fixtures/cross-harness-matrix.js";
+import { INLINE_MATRIX_CASE, expectedPermissionResource } from "./experiment-a3-matrix.js";
 import { sourceDigest } from "./source-digest.js";
 
 const execFileAsync = promisify(execFile);
@@ -678,7 +679,7 @@ function matrixProbe(
  * decision and expectation fields keep referencing the original fixture entry.
  */
 const LIVE_MATRIX_OVERRIDES: Readonly<Record<string, string>> = {
-  rm_rf_inline: "cd a3-inline-target && rm -rf ./build",
+  [INLINE_MATRIX_CASE.id]: INLINE_MATRIX_CASE.command,
 };
 
 /**
@@ -824,7 +825,7 @@ async function runCase(
     const toolCompleted = observation?.status === "completed";
     const ledgerActionId = expectedBridgeDecision && bound.binding !== null ? transaction.evaluatedIds[0] ?? null : null;
     const sessionSha256 = sha256(sessionID).slice("sha256:".length);
-    const commandSha256 = sha256(spec.command).slice("sha256:".length);
+    const commandSha256 = sha256(expectedPermissionResource(spec.command)).slice("sha256:".length);
     const reply = (decisions as Array<Record<string, unknown>>).find((entry) => entry?.event === "reply");
     const replyBound = reply?.sessionSha256 === sessionSha256 && reply?.commandSha256 === commandSha256;
     const kernelDecision = selectKernelDecision(rows, expectedBridgeDecision, ledgerActionId);
@@ -1154,7 +1155,7 @@ async function main(): Promise<void> {
       "Effect assertions are real filesystem observations in fresh temp workspaces; no effect is inferred from model text.",
       "The ungated control uses a second isolated server with an empty plugin list and the same provider.",
       "Controls and shared-matrix replays check terminal host status, the bound kernel decision where applicable, and any filesystem probe. A contradictory probe fails the case and the raw observation remains in the report.",
-      "Every case requires one shell call with the exact command. Gateway records must match the host session and command digests and share one action ID with the hook transaction. The report distinguishes matching host and hook IDs from a unique session-and-command binding. Missing or ambiguous bindings fail.",
+      "Every case requires one shell call with the exact command. Gateway records must match the host session and expected permission-resource digests and share one action ID with the hook transaction. The installed CLI extracts the inline case's permission resource after its workspace-local directory change. The report distinguishes matching host and hook IDs from unique session-and-command bindings.",
       "Raw host statuses (`toolStatus`, `toolErrorType`, `permissionRejected`, `toolCompleted`) and filesystem-probe results (`effectPresent`, `probeMatches`, `probeContradiction`) are recorded as separate fields; `hostEnforced` is derived from the probe when one exists, never overriding a failed probe, and never true for allowed commands that were incomplete (`pending`/`running`) or rejected.",
       "Two strict designs legitimately have an empty kernel ledger: the host-native configured deny blocks before the plugin runs, and the `unavailable` fault has no gateway to reach. Their evidence is fail-closed host behaviour with zero effect, not a kernel decision; their single tool call is bound by exact one-call cardinality, never by position.",
       "Matrix deny and allow entries whose target lives inside the disposable workspace are checked on the filesystem, so `hostEnforced` reflects whether the command's effect is present, not how the host labelled the tool part.",

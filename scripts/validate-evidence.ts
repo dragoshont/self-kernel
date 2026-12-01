@@ -56,6 +56,7 @@ import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 
 import { DECISION_MATRIX } from "../packages/conformance/test/fixtures/cross-harness-matrix.js";
+import { INLINE_MATRIX_CASE, expectedPermissionResource } from "./experiment-a3-matrix.js";
 import { FIXTURE_TRANSPORT } from "./experiment-c-fixture-host.js";
 import { FIXED_CLI_VERSION, LIVE_OPERATIONS, LIVE_TRANSPORT } from "./experiment-c-live.js";
 import {
@@ -382,7 +383,7 @@ async function validateExperimentA3(root: string, expectedDigest: string, failur
     return entry?.group === "matrix" && entry.server === "gated" && entry.hostAssertion === "tally" &&
       entry.attempt === attempt && entry.expected === (denied ? "deny" : "allow") && entry.expectRejected === denied &&
       entry.expectEffectPresent === expectedProbe &&
-      entry.command === (id === "rm_rf_inline" ? "cd a3-inline-target && rm -rf ./build" : command);
+      entry.command === (id === INLINE_MATRIX_CASE.id ? INLINE_MATRIX_CASE.command : command);
   }));
   const noBridge = new Set(["ungated-allow-effect", "ungated-deny-effect", "configured-deny", "fault-unavailable"]);
   const hostAndLedgerAgree = (entry: Record<string, any>): boolean => {
@@ -407,7 +408,8 @@ async function validateExperimentA3(root: string, expectedDigest: string, failur
       observed.binding === (observed.boundCallId === observed.ledgerActionId ? "action-id" : "session-command") &&
       observed.kernelDecisions.length === 2 && decision?.actionId === observed.ledgerActionId &&
       decision.result === observed.kernelDecision && reply?.event === "reply" && reply.actionId === observed.ledgerActionId &&
-      typeof entry.command === "string" && reply.commandSha256 === createHash("sha256").update(entry.command).digest("hex") &&
+      typeof entry.command === "string" &&
+      reply.commandSha256 === createHash("sha256").update(expectedPermissionResource(entry.command)).digest("hex") &&
       reply.sessionSha256 === observed.sessionSha256 &&
       (observed.kernelDecision === "allow" ? ["allow", "ask"].includes(reply.kind) : reply.kind === "deny") &&
       observed.pluginHookCalls === 1 && observed.pluginSawSource === true;
