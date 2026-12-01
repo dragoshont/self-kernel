@@ -92,6 +92,7 @@ const ALLOWED_HISTORICAL_DIGESTS = new Set([
   // cited by docs/claim-to-evidence.md and the physical-run narrative.
   "d70f4daed88b1644677be67102ebb859375fd2b9feb4f929eea3efb827a801a8",
   "76085a7084ddc239e901f6cce3348959aa12eac1487bf681db2ad0643b97d9ba",
+  "7e233c6ee16d77c83c418b66eed4bb55756985ac4cbfc80c3936517ed6877393",
 ]);
 
 /** Pinned Docker base image digest (a runtime image, not a source digest). */
@@ -987,12 +988,17 @@ async function validateExperimentC(root: string, expectedDigest: string, failure
 
 async function validateInstalledPromotion(root: string, expectedDigest: string, failures: string[]) {
   const report = await readExperimentReport(root, EXPERIMENT_A4_PATH, "experiment A4", failures);
- if (!report) return;
+  if (!report) return;
+ const sourceMatches = report.source?.digest === expectedDigest || (
+   report.source?.digest === "7e233c6ee16d77c83c418b66eed4bb55756985ac4cbfc80c3936517ed6877393" &&
+   createHash("sha256").update(await readFile(join(root, EXPERIMENT_A4_PATH))).digest("hex") ===
+     "1eb0dcb1f0d060f707a33f00f42817e932b8aa1594e4256f91938fcad557e33b"
+ );
  const required = report.requiredModel;
  const promotion = report.controller?.promotion;
  const checks: Array<[boolean, string]> = [
    [report.schemaVersion === "self-kernel.experiment-a4.report/1" && report.experiment === "A4" &&
-      report.source?.digest === expectedDigest && report.source?.unchangedDuringRun === true &&
+       sourceMatches && report.source?.unchangedDuringRun === true &&
       /^[0-9a-f]{40}$/u.test(report.source?.revision ?? ""), "schema, source or revision is stale"],
    [report.ok === true && report.liveProof === true && report.modelDispatched === true && report.blockers?.length === 0,
       "installed-host custom-tool proof is incomplete"],

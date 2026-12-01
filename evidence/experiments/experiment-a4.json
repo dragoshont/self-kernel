@@ -1,0 +1,462 @@
+{
+  "schemaVersion": "self-kernel.experiment-a4.report/1",
+  "experiment": "A4",
+  "startedAt": "2026-12-01T19:18:22.468Z",
+  "recordedAt": "2026-12-01T19:18:28.755Z",
+  "source": {
+    "digest": "7e233c6ee16d77c83c418b66eed4bb55756985ac4cbfc80c3936517ed6877393",
+    "unchangedDuringRun": true,
+    "revision": "5b9196f3e6a07795a15c8f374920cb536410f15b"
+  },
+  "environment": {
+    "node": "v26.10.0",
+    "platform": "darwin",
+    "arch": "arm64"
+  },
+  "hostApiPin": {
+    "cliVersion": "2.0.31",
+    "openapi": "3.1.0",
+    "openapiDigest": "49783d286c057b69d5ec41cbecab4531496c609045e48a1dad3ef3653aa871ce"
+  },
+  "pluginApiPin": {
+    "hostVersion": "2.0.31",
+    "source": "unmodified-installed-host-context",
+    "setup": "default export {id, setup(ctx)}",
+    "methods": [
+      "ctx.tool.transform(editor.add)",
+      "ctx.tool.list",
+      "ctx.permission.assert"
+    ],
+    "toolContext": [
+      "sessionID",
+      "messageID",
+      "agent",
+      "id",
+      "signal"
+    ],
+    "toolResult": [
+      "output",
+      "content",
+      "metadata"
+    ],
+    "externalPluginPackageImported": false
+  },
+  "requiredModel": {
+    "providerID": "github-copilot",
+    "id": "mai-code-2",
+    "variant": "max"
+  },
+  "mode": "live-isolated",
+  "installedHost": {
+    "cliVersion": "2.0.31",
+    "cliVersionPin": "2.0.31",
+    "isolated": true,
+    "transportScope": "isolated server and XDG",
+    "directory": "<temp>/workspace",
+    "xdgIsolated": true,
+    "xdgRoot": "<operator-isolated-xdg>",
+    "openapi": {
+      "cliVersionPin": "2.0.31",
+      "openapi": "3.1.0",
+      "digest": "49783d286c057b69d5ec41cbecab4531496c609045e48a1dad3ef3653aa871ce",
+      "digestMatches": true,
+      "modelRefVariant": "optional-string",
+      "operations": [
+        "server.info",
+        "server.pair",
+        "server.connect",
+        "location.get",
+        "location.reload",
+        "agent.list",
+        "agent.get",
+        "plugin.list",
+        "plugin.check",
+        "plugin.update",
+        "session.list",
+        "session.create",
+        "experimental.session.stats",
+        "experimental.session.import",
+        "experimental.session.export",
+        "session.active",
+        "session.get",
+        "session.remove",
+        "session.update",
+        "session.fork",
+        "session.switchAgent",
+        "session.switchModel",
+        "session.move",
+        "session.prompt",
+        "session.command",
+        "experimental.session.skill",
+        "session.synthetic",
+        "session.shell",
+        "session.compact",
+        "experimental.session.wait",
+        "session.revert.stage",
+        "session.revert.clear",
+        "session.revert.commit",
+        "session.context",
+        "session.diff",
+        "session.inbox.list",
+        "session.inbox.cancel",
+        "session.inbox.update",
+        "experimental.session.instructions.entry.list",
+        "experimental.session.instructions.entry.put",
+        "experimental.session.instructions.entry.remove",
+        "session.generate",
+        "session.log",
+        "session.interrupt",
+        "session.background",
+        "session.message.get",
+        "session.form.list",
+        "session.form.create",
+        "session.form.get",
+        "session.form.cancel",
+        "session.form.reply",
+        "session.environment",
+        "session.view",
+        "session.message.list",
+        "model.list",
+        "model.default",
+        "experimental.generate.text",
+        "provider.list",
+        "provider.get",
+        "integration.list",
+        "integration.get",
+        "experimental.integration.wellknown.add",
+        "integration.connect.key",
+        "integration.connect.external",
+        "integration.oauth.connect",
+        "integration.oauth.status",
+        "integration.oauth.cancel",
+        "integration.oauth.complete",
+        "integration.command.connect",
+        "integration.command.status",
+        "integration.command.cancel",
+        "mcp.list",
+        "experimental.mcp.add",
+        "experimental.mcp.remove",
+        "experimental.mcp.connect",
+        "experimental.mcp.disconnect",
+        "mcp.resource.catalog",
+        "credential.list",
+        "credential.create",
+        "credential.update",
+        "credential.remove",
+        "credential.activate",
+        "project.list",
+        "project.update",
+        "form.list",
+        "permission.request.list",
+        "permission.saved.list",
+        "permission.saved.remove",
+        "session.permission.create",
+        "session.permission.list",
+        "session.permission.get",
+        "session.permission.reply",
+        "fs.read",
+        "fs.list",
+        "fs.find",
+        "experimental.fs.write",
+        "command.list",
+        "skill.list",
+        "rpc.call",
+        "event.subscribe",
+        "pty.list",
+        "pty.create",
+        "pty.get",
+        "pty.update",
+        "pty.remove",
+        "pty.connect.token",
+        "pty.connect",
+        "server.experimental.persistentPty.read",
+        "server.experimental.persistentPty.list",
+        "server.experimental.persistentPty.create",
+        "server.experimental.persistentPty.shutdown",
+        "server.experimental.persistentPty.handoff",
+        "server.experimental.persistentPty.get",
+        "server.experimental.persistentPty.update",
+        "server.experimental.persistentPty.remove",
+        "server.experimental.persistentPty.snapshot",
+        "server.experimental.persistentPty.connectToken",
+        "persistentPty.connect",
+        "shell.list",
+        "shell.create",
+        "shell.get",
+        "shell.remove",
+        "shell.output",
+        "reference.list",
+        "worktree.list",
+        "worktree.create",
+        "worktree.remove",
+        "worktree.refresh",
+        "vcs.init",
+        "vcs.get",
+        "vcs.base",
+        "vcs.status",
+        "vcs.branch.list",
+        "vcs.diff",
+        "debug.location.list",
+        "debug.location.evict",
+        "experimental.migration.v1.status",
+        "websearch.providers",
+        "websearch.query",
+        "config.get",
+        "config.shells",
+        "experimental.config.update"
+      ],
+      "directCustomToolInvocationOperations": []
+    },
+    "pluginConfiguredExact": true,
+    "pluginLoaded": true,
+    "pluginInventoryQueriedBeforeModel": false,
+    "pluginSourceSha256": "41d37957116671b3926606486c423fcff1250493cf5f8dd0dc0047172d3bafbb",
+    "pluginInventory": {
+      "idCount": 1,
+      "sourceType": "package",
+      "sourceTarget": "git+file://<temp>/plugin",
+      "sourcePath": null,
+      "state": "active",
+      "exact": true
+    }
+  },
+  "model": {
+    "required": {
+      "providerID": "github-copilot",
+      "id": "mai-code-2",
+      "variant": "max"
+    },
+    "routePresent": true,
+    "variantPresent": true,
+    "routeEnabled": true,
+    "routeMatchCount": 1,
+    "authenticated": true,
+    "fallbackAllowed": false,
+    "sessionReadbackMatches": true,
+    "locationReadbackMatches": true
+  },
+  "transport": {
+    "pluginId": "org.self.experiment-a4-promotion",
+    "pluginLoader": "installed host git+file package",
+    "customTool": "self_kernel_promote",
+    "permissionAction": "self_kernel.promote",
+    "permissionResource": "adapter-promotion:a4-v1",
+    "requestSchema": "self-kernel.experiment-a4.transport.request/1",
+    "replySchema": "self-kernel.experiment-a4.transport.reply/1",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "operation": {
+          "type": "string",
+          "const": "promote"
+        }
+      },
+      "required": [
+        "operation"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "operation": {
+          "type": "string",
+          "const": "promote"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "applied",
+            "already_applied"
+          ]
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "snapshotDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "transitionKeySha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "reviewerFingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "operation",
+        "outcome",
+        "attempt",
+        "snapshotDigest",
+        "transitionKeySha256",
+        "reviewerFingerprint"
+      ],
+      "additionalProperties": false
+    },
+    "directToolInvocationOperation": null,
+    "preflightPluginLoadClaimed": false,
+    "gateway": "private Unix-socket NDJSON; no shell or filesystem command in the plugin"
+  },
+  "controller": {
+    "proofClass": "offline-durable-gate-fixture",
+    "policy": {
+      "factory": "createReviewPolicyModule",
+      "extensionId": "org.self.milestone-review",
+      "evidence": [
+        "snapshot-digest"
+      ],
+      "sourceRevision": "reference-2026-11-29"
+    },
+    "reviewer": {
+      "kernelId": "a4-deterministic-reviewer",
+      "fingerprint": "718492b24e45973a000ff484355b4b57bf7c5b3d3bbc9f117d22d2af1bcad14b",
+      "trustDomain": "self.local",
+      "spiffeId": "spiffe://self.local/kernel/a4-deterministic-reviewer",
+      "peerPersistedAcrossRestart": true
+    },
+    "proposals": [
+      {
+        "attempt": 1,
+        "snapshotDigest": "9b6c0b5bf268c185aec1ecf9f7861954b6add6bb3ec5dd7dfc22269f481ecc12",
+        "state": "awaiting_review",
+        "taskIDSha256": "4d84b5a188b1ed308ab4dae9c1867738302fabfdff012c409ef2537fc4e793c8"
+      },
+      {
+        "attempt": 2,
+        "snapshotDigest": "3921902b5a977f9f9bf35af1b1060788794d5a0becd0f7b1f4bb2875bc72a147",
+        "state": "awaiting_review",
+        "taskIDSha256": "ab20ae2421d118e1d57c82b7f14d71b9a348fe91fd1bb07b8968cbc5b9648a92"
+      }
+    ],
+    "rejection": {
+      "accepted": true,
+      "attempt": 1,
+      "state": "rejected",
+      "advanceProbeCode": "E_DENIED"
+    },
+    "editInvalidation": {
+      "attemptOneSnapshotDigest": "9b6c0b5bf268c185aec1ecf9f7861954b6add6bb3ec5dd7dfc22269f481ecc12",
+      "attemptTwoSnapshotDigest": "3921902b5a977f9f9bf35af1b1060788794d5a0becd0f7b1f4bb2875bc72a147",
+      "changed": true,
+      "staleAttemptOneReviewCode": "E_STALE_APPROVAL",
+      "preApprovalAdvanceCode": "E_DENIED"
+    },
+    "restart": {
+      "performed": true,
+      "pendingAttempt": 2,
+      "stateBefore": "awaiting_review",
+      "stateAfter": "awaiting_review",
+      "snapshotPreserved": true,
+      "taskPreserved": true,
+      "peerFingerprintPreserved": true,
+      "peerPairedAtPreserved": true
+    },
+    "approval": {
+      "accepted": true,
+      "attempt": 2,
+      "state": "approved",
+      "snapshotDigest": "3921902b5a977f9f9bf35af1b1060788794d5a0becd0f7b1f4bb2875bc72a147",
+      "reviewerFingerprint": "718492b24e45973a000ff484355b4b57bf7c5b3d3bbc9f117d22d2af1bcad14b"
+    },
+    "promotion": {
+      "attempted": true,
+      "outcome": "applied",
+      "attempt": 2,
+      "snapshotDigest": "3921902b5a977f9f9bf35af1b1060788794d5a0becd0f7b1f4bb2875bc72a147",
+      "transitionKeySha256": "77fcdda27b86552f5f22b3f0c71cb6b2a9398113e1a539d32ca8bb1e24a7f251",
+      "requestIDSha256": "be94f8c95991bfcdeaf4d62cfcf59f642c0103028444fa79965e5d21dadb3600",
+      "transitionPresent": true,
+      "applicationCount": 1,
+      "replayCount": 0,
+      "outOfScopeReplayCount": 0
+    },
+    "model": {
+      "providerID": "github-copilot",
+      "id": "mai-code-2",
+      "variant": "max"
+    }
+  },
+  "blockers": [],
+  "proof": {
+    "installedPluginLoaded": true,
+    "installedCustomToolExecuted": true,
+    "exactModelReadBack": true,
+    "durablePromotionApplied": true
+  },
+  "ok": true,
+  "proofClass": "installed-host-custom-tool-durable-promotion",
+  "modelDispatched": true,
+  "liveProof": true,
+  "session": {
+    "modelReferences": [
+      {
+        "providerID": "github-copilot",
+        "id": "mai-code-2",
+        "variant": "max"
+      },
+      {
+        "providerID": "github-copilot",
+        "id": "mai-code-2",
+        "variant": "max"
+      }
+    ],
+    "allAssistantModelsExact": true,
+    "idle": {
+      "outcome": "succeeded"
+    },
+    "toolCount": 1,
+    "a4ToolCount": 1,
+    "a4ToolStatus": "completed",
+    "a4ToolExecuted": true
+  },
+  "gateway": {
+    "records": [
+      {
+        "requestIDSha256": "be94f8c95991bfcdeaf4d62cfcf59f642c0103028444fa79965e5d21dadb3600",
+        "sessionIDSha256": "446452c4f6a24970f8c7ececf0849c97a71d2863d52ef9591af854e100cac46f",
+        "messageIDSha256": "17b2fe2f5ec73c5170069faf5f5fc1d886e20473203cda5df165a4e140a30b68",
+        "outcome": "applied",
+        "code": null
+      }
+    ],
+    "hostRequestBound": true
+  },
+  "claimBoundary": [
+    "Only this exact github-copilot/mai-code-2 variant=max route was admitted; every host assistant-model record was re-read and had to match. No fallback is implemented.",
+    "The installed host custom tool request is bound to the plugin's session, message and call identities and to one durable kernel transition.",
+    "The reviewer decision is deterministic fixture control, not model judgment; the worker's model does not issue or sign the approval.",
+    "The protected effect is the kernel's durable approved->advanced transition. No shell command, arbitrary path, arbitrary file content or real repository file is exposed to the model."
+  ],
+  "credentials": {
+    "copied": false,
+    "sourceOrReportMayContainCredentials": false,
+    "isolatedHostSharesGlobalCredentials": false,
+    "locationModeUsesExistingBackgroundServiceAuth": false,
+    "prerequisite": "Isolated modes require interactive github-copilot auth inside the same disposable XDG root; no auth export/import is used. Location modes require an already authenticated configured background service and inspect only route/connection status. They never read, export, or write credential material into the disposable location."
+  },
+  "backgroundLocationOption": {
+    "implemented": true,
+    "secretCopy": false,
+    "configDelta": "one disposable root opencode.jsonc using V2 plugins plus exactly two A4 permission rules",
+    "preconditions": [
+      "operator supplies an already-running --server loopback URL; A4 never auto-discovers or starts the service",
+      "config.get must discover that exact disposable document",
+      "no other inherited config source may contribute a plugin",
+      "model.list must expose exactly one enabled github-copilot/mai-code-2 with variant max",
+      "integration.list must show an authenticated connection"
+    ],
+    "cleanup": "location-mode sessions are removed from the background service; the disposable config/plugin/workspace is deleted after the run"
+  },
+  "commands": {
+    "offline": "npx tsx scripts/experiment-a4.ts --mode offline --out <report.json>",
+    "installedPreflight": "npx tsx scripts/experiment-a4.ts --mode host-preflight --isolated-xdg-root <temp>/a4-host --out <report.json>",
+    "liveIsolated": "npx tsx scripts/experiment-a4.ts --mode live-isolated --isolated-xdg-root <temp>/a4-host --confirm-hosted --out <report.json>",
+    "locationPreflight": "npx tsx scripts/experiment-a4.ts --mode location-preflight --server http://127.0.0.1:<port> --out <report.json>",
+    "liveLocation": "npx tsx scripts/experiment-a4.ts --mode live-location --server http://127.0.0.1:<port> --confirm-hosted --out <report.json>",
+    "isolatedAuthPrerequisite": "env HOME=<temp>/a4-host/home XDG_CONFIG_HOME=<temp>/a4-host/xdg/config XDG_DATA_HOME=<temp>/a4-host/xdg/data XDG_CACHE_HOME=<temp>/a4-host/xdg/cache XDG_STATE_HOME=<temp>/a4-host/xdg/state opencode auth login github-copilot --standalone"
+  }
+}

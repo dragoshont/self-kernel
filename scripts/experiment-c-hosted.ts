@@ -79,8 +79,15 @@ async function main(): Promise<void> {
     removeWorkspace: (path) => rm(path, { recursive: true, force: true }),
   };
   try {
-    const revision = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
-    const sourceDirty = execFileSync("git", ["status", "--porcelain", "--", ...SOURCE_INCLUDES], { cwd: root, encoding: "utf8" }).trim().length > 0;
+    let revision: string | null = null;
+    let sourceDirty: boolean | null = null;
+    try {
+      const git = (...args: string[]) => execFileSync("git", args, {
+        cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"],
+      }).trim();
+      revision = git("rev-parse", "HEAD");
+      sourceDirty = git("status", "--porcelain", "--", ...SOURCE_INCLUDES).length > 0;
+    } catch { /* an exported source tree has a digest but no Git provenance */ }
     const digestBefore = await sourceDigest(root);
     await record({ event: "provenance", revision, sourceDirty, digestBefore,
       environment: { platform: process.platform, arch: process.arch, node: process.version,

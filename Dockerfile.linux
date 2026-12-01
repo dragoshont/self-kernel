@@ -4,6 +4,7 @@ WORKDIR /app
 COPY --chown=node:node package.json package-lock.json tsconfig.base.json tsconfig.json vitest.config.ts ./
 COPY --chown=node:node packages ./packages
 COPY --chown=node:node scripts ./scripts
+COPY --chown=node:node docs/contract.md docs/conformance.md docs/claim-to-evidence.md ./docs/
 
 RUN chown -R node:node /app
 USER node
