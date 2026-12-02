@@ -29,7 +29,7 @@ The platform pair proves the exact source revision and recorded harnesses. It do
 **[Historical physical restart record][physical]:** native Mac worker and Linux reviewer at source digest `d70f4dae…01a8`, connected by SSH-forwarded loopback. The separate direct-LAN listener probe timed out. The [earlier physical record](https://github.com/dragoshont/self-kernel-research/tree/82c3cf5/evidence/physical-mac-linux/2026-11-29-run1) has runtime digest `e04fda57…`.
 
 [physical]: https://github.com/dragoshont/self-kernel-research/tree/82c3cf5/evidence/physical-mac-linux/2026-11-29-run2
-[container]: https://github.com/dragoshont/self-kernel-research/tree/54a25c2ffef8607d48ceeffc65022e09efb7411f/evidence/linux-container
+[container]: https://github.com/dragoshont/self-kernel-research/tree/a33e9b57c0c40754786cb0433583e3764da08ddb/evidence/linux-container
 
 ## Status vocabulary
 
