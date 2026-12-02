@@ -2,15 +2,15 @@
   "schemaVersion": "self-kernel.experiment-b3/2",
   "experiment": "B3-two-machine-outbox-crash",
   "title": "Two-machine gated advance and fixture effects over SSH-forwarded loopback",
-  "recordedAt": "2026-12-01T19:51:09.963Z",
-  "startedAt": "2026-12-01T19:47:17.254Z",
+  "recordedAt": "2026-12-02T19:11:49.418Z",
+  "startedAt": "2026-12-02T19:07:58.554Z",
   "recordingAborted": false,
   "source": {
-    "digest": "96aa6d5d8bb9a6dac20a3ec4e53da9307e723ff80c4f222b1ae5da343f4c804b",
-    "revision": "c9d84a17d8dd5a45c54bccf0d6392eb7536accad",
-    "workerDigestBefore": "96aa6d5d8bb9a6dac20a3ec4e53da9307e723ff80c4f222b1ae5da343f4c804b",
-    "workerDigestAfter": "96aa6d5d8bb9a6dac20a3ec4e53da9307e723ff80c4f222b1ae5da343f4c804b",
-    "localDigestAfter": "96aa6d5d8bb9a6dac20a3ec4e53da9307e723ff80c4f222b1ae5da343f4c804b"
+    "digest": "8568929193fc6dc1dcbe960670cff1b7025da21859f0ffc7aa7f7be1d84fc374",
+    "revision": "2ede4b6e7a27b2a3cd8ece6b4920007f1917aa43",
+    "workerDigestBefore": "8568929193fc6dc1dcbe960670cff1b7025da21859f0ffc7aa7f7be1d84fc374",
+    "workerDigestAfter": "8568929193fc6dc1dcbe960670cff1b7025da21859f0ffc7aa7f7be1d84fc374",
+    "localDigestAfter": "8568929193fc6dc1dcbe960670cff1b7025da21859f0ffc7aa7f7be1d84fc374"
   },
   "environment": {
     "orchestrator": {
@@ -59,7 +59,7 @@
   "pairs": [
     {
       "index": 1,
-      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-1",
+      "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-1",
       "profile": "normal",
       "workerExitCode": 0,
       "workerTimedOut": false,
@@ -67,13 +67,13 @@
       "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-1",
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-1",
         "milestones": [
           {
             "milestone_id": "m1",
             "state": "advanced",
             "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
           }
         ],
         "advanced": [
@@ -81,7 +81,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:47:34.950Z"
+            "applied_at": "2026-12-02T19:08:11.948Z"
           }
         ]
       },
@@ -110,11 +110,11 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 2854
+      "durationMs": 3058
     },
     {
       "index": 2,
-      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-2",
+      "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-2",
       "profile": "normal",
       "workerExitCode": 0,
       "workerTimedOut": false,
@@ -122,13 +122,13 @@
       "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-2",
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-2",
         "milestones": [
           {
             "milestone_id": "m1",
             "state": "advanced",
             "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
           }
         ],
         "advanced": [
@@ -136,7 +136,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:47:37.855Z"
+            "applied_at": "2026-12-02T19:08:14.920Z"
           }
         ]
       },
@@ -165,11 +165,11 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 2807
+      "durationMs": 2953
     },
     {
       "index": 3,
-      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-3",
+      "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-3",
       "profile": "normal",
       "workerExitCode": 0,
       "workerTimedOut": false,
@@ -177,13 +177,13 @@
       "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-3",
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-3",
         "milestones": [
           {
             "milestone_id": "m1",
             "state": "advanced",
             "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
           }
         ],
         "advanced": [
@@ -191,7 +191,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:47:40.641Z"
+            "applied_at": "2026-12-02T19:08:17.977Z"
           }
         ]
       },
@@ -220,11 +220,11 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 2880
+      "durationMs": 3098
     },
     {
       "index": 4,
-      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-4",
+      "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-4",
       "profile": "normal",
       "workerExitCode": 0,
       "workerTimedOut": false,
@@ -232,13 +232,13 @@
       "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-4",
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-4",
         "milestones": [
           {
             "milestone_id": "m1",
             "state": "advanced",
             "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
           }
         ],
         "advanced": [
@@ -246,7 +246,1052 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:47:43.488Z"
+            "applied_at": "2026-12-02T19:08:20.935Z"
+          }
+        ]
+      },
+      "executorCrash": {
+        "exitCode": 137,
+        "crashed": true,
+        "scanned": null,
+        "applied": null,
+        "skipped": null,
+        "duplicates": null,
+        "stderrBytes": 171
+      },
+      "executorRecovery": {
+        "exitCode": 0,
+        "crashed": false,
+        "scanned": 1,
+        "applied": 0,
+        "skipped": 0,
+        "duplicates": 1,
+        "stderrBytes": 171
+      },
+      "sink": {
+        "deliveries": 2,
+        "distinct": 1,
+        "duplicates": 1
+      },
+      "pass": true,
+      "failures": [],
+      "durationMs": 2768
+    },
+    {
+      "index": 5,
+      "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-5",
+      "profile": "normal",
+      "workerExitCode": 0,
+      "workerTimedOut": false,
+      "evidencePresent": true,
+      "reviewerDecision": null,
+      "preResume": null,
+      "post": {
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-5",
+        "milestones": [
+          {
+            "milestone_id": "m1",
+            "state": "advanced",
+            "attempt": 1,
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
+          }
+        ],
+        "advanced": [
+          {
+            "milestone_id": "m1",
+            "from_state": "approved",
+            "to_state": "advanced",
+            "applied_at": "2026-12-02T19:08:23.693Z"
+          }
+        ]
+      },
+      "executorCrash": {
+        "exitCode": 137,
+        "crashed": true,
+        "scanned": null,
+        "applied": null,
+        "skipped": null,
+        "duplicates": null,
+        "stderrBytes": 171
+      },
+      "executorRecovery": {
+        "exitCode": 0,
+        "crashed": false,
+        "scanned": 1,
+        "applied": 0,
+        "skipped": 0,
+        "duplicates": 1,
+        "stderrBytes": 171
+      },
+      "sink": {
+        "deliveries": 2,
+        "distinct": 1,
+        "duplicates": 1
+      },
+      "pass": true,
+      "failures": [],
+      "durationMs": 3033
+    },
+    {
+      "index": 6,
+      "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-6",
+      "profile": "normal",
+      "workerExitCode": 0,
+      "workerTimedOut": false,
+      "evidencePresent": true,
+      "reviewerDecision": null,
+      "preResume": null,
+      "post": {
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-6",
+        "milestones": [
+          {
+            "milestone_id": "m1",
+            "state": "advanced",
+            "attempt": 1,
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
+          }
+        ],
+        "advanced": [
+          {
+            "milestone_id": "m1",
+            "from_state": "approved",
+            "to_state": "advanced",
+            "applied_at": "2026-12-02T19:08:26.713Z"
+          }
+        ]
+      },
+      "executorCrash": {
+        "exitCode": 137,
+        "crashed": true,
+        "scanned": null,
+        "applied": null,
+        "skipped": null,
+        "duplicates": null,
+        "stderrBytes": 171
+      },
+      "executorRecovery": {
+        "exitCode": 0,
+        "crashed": false,
+        "scanned": 1,
+        "applied": 0,
+        "skipped": 0,
+        "duplicates": 1,
+        "stderrBytes": 171
+      },
+      "sink": {
+        "deliveries": 2,
+        "distinct": 1,
+        "duplicates": 1
+      },
+      "pass": true,
+      "failures": [],
+      "durationMs": 2838
+    },
+    {
+      "index": 7,
+      "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-7",
+      "profile": "normal",
+      "workerExitCode": 0,
+      "workerTimedOut": false,
+      "evidencePresent": true,
+      "reviewerDecision": null,
+      "preResume": null,
+      "post": {
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-7",
+        "milestones": [
+          {
+            "milestone_id": "m1",
+            "state": "advanced",
+            "attempt": 1,
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
+          }
+        ],
+        "advanced": [
+          {
+            "milestone_id": "m1",
+            "from_state": "approved",
+            "to_state": "advanced",
+            "applied_at": "2026-12-02T19:08:29.651Z"
+          }
+        ]
+      },
+      "executorCrash": {
+        "exitCode": 137,
+        "crashed": true,
+        "scanned": null,
+        "applied": null,
+        "skipped": null,
+        "duplicates": null,
+        "stderrBytes": 171
+      },
+      "executorRecovery": {
+        "exitCode": 0,
+        "crashed": false,
+        "scanned": 1,
+        "applied": 0,
+        "skipped": 0,
+        "duplicates": 1,
+        "stderrBytes": 171
+      },
+      "sink": {
+        "deliveries": 2,
+        "distinct": 1,
+        "duplicates": 1
+      },
+      "pass": true,
+      "failures": [],
+      "durationMs": 3175
+    },
+    {
+      "index": 8,
+      "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-8",
+      "profile": "normal",
+      "workerExitCode": 0,
+      "workerTimedOut": false,
+      "evidencePresent": true,
+      "reviewerDecision": null,
+      "preResume": null,
+      "post": {
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-8",
+        "milestones": [
+          {
+            "milestone_id": "m1",
+            "state": "advanced",
+            "attempt": 1,
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
+          }
+        ],
+        "advanced": [
+          {
+            "milestone_id": "m1",
+            "from_state": "approved",
+            "to_state": "advanced",
+            "applied_at": "2026-12-02T19:08:32.740Z"
+          }
+        ]
+      },
+      "executorCrash": {
+        "exitCode": 137,
+        "crashed": true,
+        "scanned": null,
+        "applied": null,
+        "skipped": null,
+        "duplicates": null,
+        "stderrBytes": 171
+      },
+      "executorRecovery": {
+        "exitCode": 0,
+        "crashed": false,
+        "scanned": 1,
+        "applied": 0,
+        "skipped": 0,
+        "duplicates": 1,
+        "stderrBytes": 171
+      },
+      "sink": {
+        "deliveries": 2,
+        "distinct": 1,
+        "duplicates": 1
+      },
+      "pass": true,
+      "failures": [],
+      "durationMs": 2997
+    },
+    {
+      "index": 9,
+      "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-9",
+      "profile": "normal",
+      "workerExitCode": 0,
+      "workerTimedOut": false,
+      "evidencePresent": true,
+      "reviewerDecision": null,
+      "preResume": null,
+      "post": {
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-9",
+        "milestones": [
+          {
+            "milestone_id": "m1",
+            "state": "advanced",
+            "attempt": 1,
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
+          }
+        ],
+        "advanced": [
+          {
+            "milestone_id": "m1",
+            "from_state": "approved",
+            "to_state": "advanced",
+            "applied_at": "2026-12-02T19:08:35.870Z"
+          }
+        ]
+      },
+      "executorCrash": {
+        "exitCode": 137,
+        "crashed": true,
+        "scanned": null,
+        "applied": null,
+        "skipped": null,
+        "duplicates": null,
+        "stderrBytes": 171
+      },
+      "executorRecovery": {
+        "exitCode": 0,
+        "crashed": false,
+        "scanned": 1,
+        "applied": 0,
+        "skipped": 0,
+        "duplicates": 1,
+        "stderrBytes": 171
+      },
+      "sink": {
+        "deliveries": 2,
+        "distinct": 1,
+        "duplicates": 1
+      },
+      "pass": true,
+      "failures": [],
+      "durationMs": 3134
+    },
+    {
+      "index": 10,
+      "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-10",
+      "profile": "normal",
+      "workerExitCode": 0,
+      "workerTimedOut": false,
+      "evidencePresent": true,
+      "reviewerDecision": null,
+      "preResume": null,
+      "post": {
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-10",
+        "milestones": [
+          {
+            "milestone_id": "m1",
+            "state": "advanced",
+            "attempt": 1,
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
+          }
+        ],
+        "advanced": [
+          {
+            "milestone_id": "m1",
+            "from_state": "approved",
+            "to_state": "advanced",
+            "applied_at": "2026-12-02T19:08:38.907Z"
+          }
+        ]
+      },
+      "executorCrash": {
+        "exitCode": 137,
+        "crashed": true,
+        "scanned": null,
+        "applied": null,
+        "skipped": null,
+        "duplicates": null,
+        "stderrBytes": 171
+      },
+      "executorRecovery": {
+        "exitCode": 0,
+        "crashed": false,
+        "scanned": 1,
+        "applied": 0,
+        "skipped": 0,
+        "duplicates": 1,
+        "stderrBytes": 171
+      },
+      "sink": {
+        "deliveries": 2,
+        "distinct": 1,
+        "duplicates": 1
+      },
+      "pass": true,
+      "failures": [],
+      "durationMs": 3112
+    },
+    {
+      "index": 11,
+      "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-11",
+      "profile": "normal",
+      "workerExitCode": 0,
+      "workerTimedOut": false,
+      "evidencePresent": true,
+      "reviewerDecision": null,
+      "preResume": null,
+      "post": {
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-11",
+        "milestones": [
+          {
+            "milestone_id": "m1",
+            "state": "advanced",
+            "attempt": 1,
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
+          }
+        ],
+        "advanced": [
+          {
+            "milestone_id": "m1",
+            "from_state": "approved",
+            "to_state": "advanced",
+            "applied_at": "2026-12-02T19:08:42.013Z"
+          }
+        ]
+      },
+      "executorCrash": {
+        "exitCode": 137,
+        "crashed": true,
+        "scanned": null,
+        "applied": null,
+        "skipped": null,
+        "duplicates": null,
+        "stderrBytes": 171
+      },
+      "executorRecovery": {
+        "exitCode": 0,
+        "crashed": false,
+        "scanned": 1,
+        "applied": 0,
+        "skipped": 0,
+        "duplicates": 1,
+        "stderrBytes": 171
+      },
+      "sink": {
+        "deliveries": 2,
+        "distinct": 1,
+        "duplicates": 1
+      },
+      "pass": true,
+      "failures": [],
+      "durationMs": 2822
+    },
+    {
+      "index": 12,
+      "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-12",
+      "profile": "normal",
+      "workerExitCode": 0,
+      "workerTimedOut": false,
+      "evidencePresent": true,
+      "reviewerDecision": null,
+      "preResume": null,
+      "post": {
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-12",
+        "milestones": [
+          {
+            "milestone_id": "m1",
+            "state": "advanced",
+            "attempt": 1,
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
+          }
+        ],
+        "advanced": [
+          {
+            "milestone_id": "m1",
+            "from_state": "approved",
+            "to_state": "advanced",
+            "applied_at": "2026-12-02T19:08:44.827Z"
+          }
+        ]
+      },
+      "executorCrash": {
+        "exitCode": 137,
+        "crashed": true,
+        "scanned": null,
+        "applied": null,
+        "skipped": null,
+        "duplicates": null,
+        "stderrBytes": 171
+      },
+      "executorRecovery": {
+        "exitCode": 0,
+        "crashed": false,
+        "scanned": 1,
+        "applied": 0,
+        "skipped": 0,
+        "duplicates": 1,
+        "stderrBytes": 171
+      },
+      "sink": {
+        "deliveries": 2,
+        "distinct": 1,
+        "duplicates": 1
+      },
+      "pass": true,
+      "failures": [],
+      "durationMs": 3063
+    },
+    {
+      "index": 13,
+      "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-13",
+      "profile": "normal",
+      "workerExitCode": 0,
+      "workerTimedOut": false,
+      "evidencePresent": true,
+      "reviewerDecision": null,
+      "preResume": null,
+      "post": {
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-13",
+        "milestones": [
+          {
+            "milestone_id": "m1",
+            "state": "advanced",
+            "attempt": 1,
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
+          }
+        ],
+        "advanced": [
+          {
+            "milestone_id": "m1",
+            "from_state": "approved",
+            "to_state": "advanced",
+            "applied_at": "2026-12-02T19:08:47.953Z"
+          }
+        ]
+      },
+      "executorCrash": {
+        "exitCode": 137,
+        "crashed": true,
+        "scanned": null,
+        "applied": null,
+        "skipped": null,
+        "duplicates": null,
+        "stderrBytes": 171
+      },
+      "executorRecovery": {
+        "exitCode": 0,
+        "crashed": false,
+        "scanned": 1,
+        "applied": 0,
+        "skipped": 0,
+        "duplicates": 1,
+        "stderrBytes": 171
+      },
+      "sink": {
+        "deliveries": 2,
+        "distinct": 1,
+        "duplicates": 1
+      },
+      "pass": true,
+      "failures": [],
+      "durationMs": 3075
+    },
+    {
+      "index": 14,
+      "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-14",
+      "profile": "normal",
+      "workerExitCode": 0,
+      "workerTimedOut": false,
+      "evidencePresent": true,
+      "reviewerDecision": null,
+      "preResume": null,
+      "post": {
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-14",
+        "milestones": [
+          {
+            "milestone_id": "m1",
+            "state": "advanced",
+            "attempt": 1,
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
+          }
+        ],
+        "advanced": [
+          {
+            "milestone_id": "m1",
+            "from_state": "approved",
+            "to_state": "advanced",
+            "applied_at": "2026-12-02T19:08:50.965Z"
+          }
+        ]
+      },
+      "executorCrash": {
+        "exitCode": 137,
+        "crashed": true,
+        "scanned": null,
+        "applied": null,
+        "skipped": null,
+        "duplicates": null,
+        "stderrBytes": 171
+      },
+      "executorRecovery": {
+        "exitCode": 0,
+        "crashed": false,
+        "scanned": 1,
+        "applied": 0,
+        "skipped": 0,
+        "duplicates": 1,
+        "stderrBytes": 171
+      },
+      "sink": {
+        "deliveries": 2,
+        "distinct": 1,
+        "duplicates": 1
+      },
+      "pass": true,
+      "failures": [],
+      "durationMs": 2867
+    },
+    {
+      "index": 15,
+      "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-15",
+      "profile": "normal",
+      "workerExitCode": 0,
+      "workerTimedOut": false,
+      "evidencePresent": true,
+      "reviewerDecision": null,
+      "preResume": null,
+      "post": {
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-15",
+        "milestones": [
+          {
+            "milestone_id": "m1",
+            "state": "advanced",
+            "attempt": 1,
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
+          }
+        ],
+        "advanced": [
+          {
+            "milestone_id": "m1",
+            "from_state": "approved",
+            "to_state": "advanced",
+            "applied_at": "2026-12-02T19:08:53.909Z"
+          }
+        ]
+      },
+      "executorCrash": {
+        "exitCode": 137,
+        "crashed": true,
+        "scanned": null,
+        "applied": null,
+        "skipped": null,
+        "duplicates": null,
+        "stderrBytes": 171
+      },
+      "executorRecovery": {
+        "exitCode": 0,
+        "crashed": false,
+        "scanned": 1,
+        "applied": 0,
+        "skipped": 0,
+        "duplicates": 1,
+        "stderrBytes": 171
+      },
+      "sink": {
+        "deliveries": 2,
+        "distinct": 1,
+        "duplicates": 1
+      },
+      "pass": true,
+      "failures": [],
+      "durationMs": 3215
+    },
+    {
+      "index": 16,
+      "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-16",
+      "profile": "normal",
+      "workerExitCode": 0,
+      "workerTimedOut": false,
+      "evidencePresent": true,
+      "reviewerDecision": null,
+      "preResume": null,
+      "post": {
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-16",
+        "milestones": [
+          {
+            "milestone_id": "m1",
+            "state": "advanced",
+            "attempt": 1,
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
+          }
+        ],
+        "advanced": [
+          {
+            "milestone_id": "m1",
+            "from_state": "approved",
+            "to_state": "advanced",
+            "applied_at": "2026-12-02T19:08:57.134Z"
+          }
+        ]
+      },
+      "executorCrash": {
+        "exitCode": 137,
+        "crashed": true,
+        "scanned": null,
+        "applied": null,
+        "skipped": null,
+        "duplicates": null,
+        "stderrBytes": 171
+      },
+      "executorRecovery": {
+        "exitCode": 0,
+        "crashed": false,
+        "scanned": 1,
+        "applied": 0,
+        "skipped": 0,
+        "duplicates": 1,
+        "stderrBytes": 171
+      },
+      "sink": {
+        "deliveries": 2,
+        "distinct": 1,
+        "duplicates": 1
+      },
+      "pass": true,
+      "failures": [],
+      "durationMs": 3190
+    },
+    {
+      "index": 17,
+      "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-17",
+      "profile": "normal",
+      "workerExitCode": 0,
+      "workerTimedOut": false,
+      "evidencePresent": true,
+      "reviewerDecision": null,
+      "preResume": null,
+      "post": {
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-17",
+        "milestones": [
+          {
+            "milestone_id": "m1",
+            "state": "advanced",
+            "attempt": 1,
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
+          }
+        ],
+        "advanced": [
+          {
+            "milestone_id": "m1",
+            "from_state": "approved",
+            "to_state": "advanced",
+            "applied_at": "2026-12-02T19:09:00.207Z"
+          }
+        ]
+      },
+      "executorCrash": {
+        "exitCode": 137,
+        "crashed": true,
+        "scanned": null,
+        "applied": null,
+        "skipped": null,
+        "duplicates": null,
+        "stderrBytes": 171
+      },
+      "executorRecovery": {
+        "exitCode": 0,
+        "crashed": false,
+        "scanned": 1,
+        "applied": 0,
+        "skipped": 0,
+        "duplicates": 1,
+        "stderrBytes": 171
+      },
+      "sink": {
+        "deliveries": 2,
+        "distinct": 1,
+        "duplicates": 1
+      },
+      "pass": true,
+      "failures": [],
+      "durationMs": 2853
+    },
+    {
+      "index": 18,
+      "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-18",
+      "profile": "normal",
+      "workerExitCode": 0,
+      "workerTimedOut": false,
+      "evidencePresent": true,
+      "reviewerDecision": null,
+      "preResume": null,
+      "post": {
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-18",
+        "milestones": [
+          {
+            "milestone_id": "m1",
+            "state": "advanced",
+            "attempt": 1,
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
+          }
+        ],
+        "advanced": [
+          {
+            "milestone_id": "m1",
+            "from_state": "approved",
+            "to_state": "advanced",
+            "applied_at": "2026-12-02T19:09:03.108Z"
+          }
+        ]
+      },
+      "executorCrash": {
+        "exitCode": 137,
+        "crashed": true,
+        "scanned": null,
+        "applied": null,
+        "skipped": null,
+        "duplicates": null,
+        "stderrBytes": 171
+      },
+      "executorRecovery": {
+        "exitCode": 0,
+        "crashed": false,
+        "scanned": 1,
+        "applied": 0,
+        "skipped": 0,
+        "duplicates": 1,
+        "stderrBytes": 171
+      },
+      "sink": {
+        "deliveries": 2,
+        "distinct": 1,
+        "duplicates": 1
+      },
+      "pass": true,
+      "failures": [],
+      "durationMs": 3143
+    },
+    {
+      "index": 19,
+      "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-19",
+      "profile": "normal",
+      "workerExitCode": 0,
+      "workerTimedOut": false,
+      "evidencePresent": true,
+      "reviewerDecision": null,
+      "preResume": null,
+      "post": {
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-19",
+        "milestones": [
+          {
+            "milestone_id": "m1",
+            "state": "advanced",
+            "attempt": 1,
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
+          }
+        ],
+        "advanced": [
+          {
+            "milestone_id": "m1",
+            "from_state": "approved",
+            "to_state": "advanced",
+            "applied_at": "2026-12-02T19:09:06.471Z"
+          }
+        ]
+      },
+      "executorCrash": {
+        "exitCode": 137,
+        "crashed": true,
+        "scanned": null,
+        "applied": null,
+        "skipped": null,
+        "duplicates": null,
+        "stderrBytes": 171
+      },
+      "executorRecovery": {
+        "exitCode": 0,
+        "crashed": false,
+        "scanned": 1,
+        "applied": 0,
+        "skipped": 0,
+        "duplicates": 1,
+        "stderrBytes": 171
+      },
+      "sink": {
+        "deliveries": 2,
+        "distinct": 1,
+        "duplicates": 1
+      },
+      "pass": true,
+      "failures": [],
+      "durationMs": 3476
+    },
+    {
+      "index": 20,
+      "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-20",
+      "profile": "normal",
+      "workerExitCode": 0,
+      "workerTimedOut": false,
+      "evidencePresent": true,
+      "reviewerDecision": null,
+      "preResume": null,
+      "post": {
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-20",
+        "milestones": [
+          {
+            "milestone_id": "m1",
+            "state": "advanced",
+            "attempt": 1,
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
+          }
+        ],
+        "advanced": [
+          {
+            "milestone_id": "m1",
+            "from_state": "approved",
+            "to_state": "advanced",
+            "applied_at": "2026-12-02T19:09:09.685Z"
+          }
+        ]
+      },
+      "executorCrash": {
+        "exitCode": 137,
+        "crashed": true,
+        "scanned": null,
+        "applied": null,
+        "skipped": null,
+        "duplicates": null,
+        "stderrBytes": 171
+      },
+      "executorRecovery": {
+        "exitCode": 0,
+        "crashed": false,
+        "scanned": 1,
+        "applied": 0,
+        "skipped": 0,
+        "duplicates": 1,
+        "stderrBytes": 171
+      },
+      "sink": {
+        "deliveries": 2,
+        "distinct": 1,
+        "duplicates": 1
+      },
+      "pass": true,
+      "failures": [],
+      "durationMs": 2867
+    },
+    {
+      "index": 21,
+      "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-21",
+      "profile": "after-advance",
+      "workerExitCode": 137,
+      "workerTimedOut": false,
+      "evidencePresent": null,
+      "reviewerDecision": null,
+      "preResume": null,
+      "post": {
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-21",
+        "milestones": [
+          {
+            "milestone_id": "m1",
+            "state": "advanced",
+            "attempt": 1,
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
+          }
+        ],
+        "advanced": [
+          {
+            "milestone_id": "m1",
+            "from_state": "approved",
+            "to_state": "advanced",
+            "applied_at": "2026-12-02T19:09:12.604Z"
+          }
+        ]
+      },
+      "executorCrash": {
+        "exitCode": 137,
+        "crashed": true,
+        "scanned": null,
+        "applied": null,
+        "skipped": null,
+        "duplicates": null,
+        "stderrBytes": 171
+      },
+      "executorRecovery": {
+        "exitCode": 0,
+        "crashed": false,
+        "scanned": 1,
+        "applied": 0,
+        "skipped": 0,
+        "duplicates": 1,
+        "stderrBytes": 171
+      },
+      "sink": {
+        "deliveries": 2,
+        "distinct": 1,
+        "duplicates": 1
+      },
+      "pass": true,
+      "failures": [],
+      "durationMs": 2516
+    },
+    {
+      "index": 22,
+      "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-22",
+      "profile": "after-advance",
+      "workerExitCode": 137,
+      "workerTimedOut": false,
+      "evidencePresent": null,
+      "reviewerDecision": null,
+      "preResume": null,
+      "post": {
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-22",
+        "milestones": [
+          {
+            "milestone_id": "m1",
+            "state": "advanced",
+            "attempt": 1,
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
+          }
+        ],
+        "advanced": [
+          {
+            "milestone_id": "m1",
+            "from_state": "approved",
+            "to_state": "advanced",
+            "applied_at": "2026-12-02T19:09:15.183Z"
+          }
+        ]
+      },
+      "executorCrash": {
+        "exitCode": 137,
+        "crashed": true,
+        "scanned": null,
+        "applied": null,
+        "skipped": null,
+        "duplicates": null,
+        "stderrBytes": 171
+      },
+      "executorRecovery": {
+        "exitCode": 0,
+        "crashed": false,
+        "scanned": 1,
+        "applied": 0,
+        "skipped": 0,
+        "duplicates": 1,
+        "stderrBytes": 171
+      },
+      "sink": {
+        "deliveries": 2,
+        "distinct": 1,
+        "duplicates": 1
+      },
+      "pass": true,
+      "failures": [],
+      "durationMs": 2777
+    },
+    {
+      "index": 23,
+      "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-23",
+      "profile": "after-advance",
+      "workerExitCode": 137,
+      "workerTimedOut": false,
+      "evidencePresent": null,
+      "reviewerDecision": null,
+      "preResume": null,
+      "post": {
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-23",
+        "milestones": [
+          {
+            "milestone_id": "m1",
+            "state": "advanced",
+            "attempt": 1,
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
+          }
+        ],
+        "advanced": [
+          {
+            "milestone_id": "m1",
+            "from_state": "approved",
+            "to_state": "advanced",
+            "applied_at": "2026-12-02T19:09:17.949Z"
           }
         ]
       },
@@ -278,1053 +1323,8 @@
       "durationMs": 2825
     },
     {
-      "index": 5,
-      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-5",
-      "profile": "normal",
-      "workerExitCode": 0,
-      "workerTimedOut": false,
-      "evidencePresent": true,
-      "reviewerDecision": null,
-      "preResume": null,
-      "post": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-5",
-        "milestones": [
-          {
-            "milestone_id": "m1",
-            "state": "advanced",
-            "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
-          }
-        ],
-        "advanced": [
-          {
-            "milestone_id": "m1",
-            "from_state": "approved",
-            "to_state": "advanced",
-            "applied_at": "2026-12-01T19:47:46.420Z"
-          }
-        ]
-      },
-      "executorCrash": {
-        "exitCode": 137,
-        "crashed": true,
-        "scanned": null,
-        "applied": null,
-        "skipped": null,
-        "duplicates": null,
-        "stderrBytes": 171
-      },
-      "executorRecovery": {
-        "exitCode": 0,
-        "crashed": false,
-        "scanned": 1,
-        "applied": 0,
-        "skipped": 0,
-        "duplicates": 1,
-        "stderrBytes": 171
-      },
-      "sink": {
-        "deliveries": 2,
-        "distinct": 1,
-        "duplicates": 1
-      },
-      "pass": true,
-      "failures": [],
-      "durationMs": 3005
-    },
-    {
-      "index": 6,
-      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-6",
-      "profile": "normal",
-      "workerExitCode": 0,
-      "workerTimedOut": false,
-      "evidencePresent": true,
-      "reviewerDecision": null,
-      "preResume": null,
-      "post": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-6",
-        "milestones": [
-          {
-            "milestone_id": "m1",
-            "state": "advanced",
-            "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
-          }
-        ],
-        "advanced": [
-          {
-            "milestone_id": "m1",
-            "from_state": "approved",
-            "to_state": "advanced",
-            "applied_at": "2026-12-01T19:47:49.431Z"
-          }
-        ]
-      },
-      "executorCrash": {
-        "exitCode": 137,
-        "crashed": true,
-        "scanned": null,
-        "applied": null,
-        "skipped": null,
-        "duplicates": null,
-        "stderrBytes": 171
-      },
-      "executorRecovery": {
-        "exitCode": 0,
-        "crashed": false,
-        "scanned": 1,
-        "applied": 0,
-        "skipped": 0,
-        "duplicates": 1,
-        "stderrBytes": 171
-      },
-      "sink": {
-        "deliveries": 2,
-        "distinct": 1,
-        "duplicates": 1
-      },
-      "pass": true,
-      "failures": [],
-      "durationMs": 3289
-    },
-    {
-      "index": 7,
-      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-7",
-      "profile": "normal",
-      "workerExitCode": 0,
-      "workerTimedOut": false,
-      "evidencePresent": true,
-      "reviewerDecision": null,
-      "preResume": null,
-      "post": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-7",
-        "milestones": [
-          {
-            "milestone_id": "m1",
-            "state": "advanced",
-            "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
-          }
-        ],
-        "advanced": [
-          {
-            "milestone_id": "m1",
-            "from_state": "approved",
-            "to_state": "advanced",
-            "applied_at": "2026-12-01T19:47:52.633Z"
-          }
-        ]
-      },
-      "executorCrash": {
-        "exitCode": 137,
-        "crashed": true,
-        "scanned": null,
-        "applied": null,
-        "skipped": null,
-        "duplicates": null,
-        "stderrBytes": 171
-      },
-      "executorRecovery": {
-        "exitCode": 0,
-        "crashed": false,
-        "scanned": 1,
-        "applied": 0,
-        "skipped": 0,
-        "duplicates": 1,
-        "stderrBytes": 171
-      },
-      "sink": {
-        "deliveries": 2,
-        "distinct": 1,
-        "duplicates": 1
-      },
-      "pass": true,
-      "failures": [],
-      "durationMs": 2748
-    },
-    {
-      "index": 8,
-      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-8",
-      "profile": "normal",
-      "workerExitCode": 0,
-      "workerTimedOut": false,
-      "evidencePresent": true,
-      "reviewerDecision": null,
-      "preResume": null,
-      "post": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-8",
-        "milestones": [
-          {
-            "milestone_id": "m1",
-            "state": "advanced",
-            "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
-          }
-        ],
-        "advanced": [
-          {
-            "milestone_id": "m1",
-            "from_state": "approved",
-            "to_state": "advanced",
-            "applied_at": "2026-12-01T19:47:55.442Z"
-          }
-        ]
-      },
-      "executorCrash": {
-        "exitCode": 137,
-        "crashed": true,
-        "scanned": null,
-        "applied": null,
-        "skipped": null,
-        "duplicates": null,
-        "stderrBytes": 171
-      },
-      "executorRecovery": {
-        "exitCode": 0,
-        "crashed": false,
-        "scanned": 1,
-        "applied": 0,
-        "skipped": 0,
-        "duplicates": 1,
-        "stderrBytes": 171
-      },
-      "sink": {
-        "deliveries": 2,
-        "distinct": 1,
-        "duplicates": 1
-      },
-      "pass": true,
-      "failures": [],
-      "durationMs": 2782
-    },
-    {
-      "index": 9,
-      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-9",
-      "profile": "normal",
-      "workerExitCode": 0,
-      "workerTimedOut": false,
-      "evidencePresent": true,
-      "reviewerDecision": null,
-      "preResume": null,
-      "post": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-9",
-        "milestones": [
-          {
-            "milestone_id": "m1",
-            "state": "advanced",
-            "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
-          }
-        ],
-        "advanced": [
-          {
-            "milestone_id": "m1",
-            "from_state": "approved",
-            "to_state": "advanced",
-            "applied_at": "2026-12-01T19:47:58.283Z"
-          }
-        ]
-      },
-      "executorCrash": {
-        "exitCode": 137,
-        "crashed": true,
-        "scanned": null,
-        "applied": null,
-        "skipped": null,
-        "duplicates": null,
-        "stderrBytes": 171
-      },
-      "executorRecovery": {
-        "exitCode": 0,
-        "crashed": false,
-        "scanned": 1,
-        "applied": 0,
-        "skipped": 0,
-        "duplicates": 1,
-        "stderrBytes": 171
-      },
-      "sink": {
-        "deliveries": 2,
-        "distinct": 1,
-        "duplicates": 1
-      },
-      "pass": true,
-      "failures": [],
-      "durationMs": 3102
-    },
-    {
-      "index": 10,
-      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-10",
-      "profile": "normal",
-      "workerExitCode": 0,
-      "workerTimedOut": false,
-      "evidencePresent": true,
-      "reviewerDecision": null,
-      "preResume": null,
-      "post": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-10",
-        "milestones": [
-          {
-            "milestone_id": "m1",
-            "state": "advanced",
-            "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
-          }
-        ],
-        "advanced": [
-          {
-            "milestone_id": "m1",
-            "from_state": "approved",
-            "to_state": "advanced",
-            "applied_at": "2026-12-01T19:48:01.276Z"
-          }
-        ]
-      },
-      "executorCrash": {
-        "exitCode": 137,
-        "crashed": true,
-        "scanned": null,
-        "applied": null,
-        "skipped": null,
-        "duplicates": null,
-        "stderrBytes": 171
-      },
-      "executorRecovery": {
-        "exitCode": 0,
-        "crashed": false,
-        "scanned": 1,
-        "applied": 0,
-        "skipped": 0,
-        "duplicates": 1,
-        "stderrBytes": 171
-      },
-      "sink": {
-        "deliveries": 2,
-        "distinct": 1,
-        "duplicates": 1
-      },
-      "pass": true,
-      "failures": [],
-      "durationMs": 2765
-    },
-    {
-      "index": 11,
-      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-11",
-      "profile": "normal",
-      "workerExitCode": 0,
-      "workerTimedOut": false,
-      "evidencePresent": true,
-      "reviewerDecision": null,
-      "preResume": null,
-      "post": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-11",
-        "milestones": [
-          {
-            "milestone_id": "m1",
-            "state": "advanced",
-            "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
-          }
-        ],
-        "advanced": [
-          {
-            "milestone_id": "m1",
-            "from_state": "approved",
-            "to_state": "advanced",
-            "applied_at": "2026-12-01T19:48:04.027Z"
-          }
-        ]
-      },
-      "executorCrash": {
-        "exitCode": 137,
-        "crashed": true,
-        "scanned": null,
-        "applied": null,
-        "skipped": null,
-        "duplicates": null,
-        "stderrBytes": 171
-      },
-      "executorRecovery": {
-        "exitCode": 0,
-        "crashed": false,
-        "scanned": 1,
-        "applied": 0,
-        "skipped": 0,
-        "duplicates": 1,
-        "stderrBytes": 171
-      },
-      "sink": {
-        "deliveries": 2,
-        "distinct": 1,
-        "duplicates": 1
-      },
-      "pass": true,
-      "failures": [],
-      "durationMs": 2914
-    },
-    {
-      "index": 12,
-      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-12",
-      "profile": "normal",
-      "workerExitCode": 0,
-      "workerTimedOut": false,
-      "evidencePresent": true,
-      "reviewerDecision": null,
-      "preResume": null,
-      "post": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-12",
-        "milestones": [
-          {
-            "milestone_id": "m1",
-            "state": "advanced",
-            "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
-          }
-        ],
-        "advanced": [
-          {
-            "milestone_id": "m1",
-            "from_state": "approved",
-            "to_state": "advanced",
-            "applied_at": "2026-12-01T19:48:06.954Z"
-          }
-        ]
-      },
-      "executorCrash": {
-        "exitCode": 137,
-        "crashed": true,
-        "scanned": null,
-        "applied": null,
-        "skipped": null,
-        "duplicates": null,
-        "stderrBytes": 171
-      },
-      "executorRecovery": {
-        "exitCode": 0,
-        "crashed": false,
-        "scanned": 1,
-        "applied": 0,
-        "skipped": 0,
-        "duplicates": 1,
-        "stderrBytes": 171
-      },
-      "sink": {
-        "deliveries": 2,
-        "distinct": 1,
-        "duplicates": 1
-      },
-      "pass": true,
-      "failures": [],
-      "durationMs": 3035
-    },
-    {
-      "index": 13,
-      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-13",
-      "profile": "normal",
-      "workerExitCode": 0,
-      "workerTimedOut": false,
-      "evidencePresent": true,
-      "reviewerDecision": null,
-      "preResume": null,
-      "post": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-13",
-        "milestones": [
-          {
-            "milestone_id": "m1",
-            "state": "advanced",
-            "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
-          }
-        ],
-        "advanced": [
-          {
-            "milestone_id": "m1",
-            "from_state": "approved",
-            "to_state": "advanced",
-            "applied_at": "2026-12-01T19:48:10.041Z"
-          }
-        ]
-      },
-      "executorCrash": {
-        "exitCode": 137,
-        "crashed": true,
-        "scanned": null,
-        "applied": null,
-        "skipped": null,
-        "duplicates": null,
-        "stderrBytes": 171
-      },
-      "executorRecovery": {
-        "exitCode": 0,
-        "crashed": false,
-        "scanned": 1,
-        "applied": 0,
-        "skipped": 0,
-        "duplicates": 1,
-        "stderrBytes": 171
-      },
-      "sink": {
-        "deliveries": 2,
-        "distinct": 1,
-        "duplicates": 1
-      },
-      "pass": true,
-      "failures": [],
-      "durationMs": 2883
-    },
-    {
-      "index": 14,
-      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-14",
-      "profile": "normal",
-      "workerExitCode": 0,
-      "workerTimedOut": false,
-      "evidencePresent": true,
-      "reviewerDecision": null,
-      "preResume": null,
-      "post": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-14",
-        "milestones": [
-          {
-            "milestone_id": "m1",
-            "state": "advanced",
-            "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
-          }
-        ],
-        "advanced": [
-          {
-            "milestone_id": "m1",
-            "from_state": "approved",
-            "to_state": "advanced",
-            "applied_at": "2026-12-01T19:48:12.850Z"
-          }
-        ]
-      },
-      "executorCrash": {
-        "exitCode": 137,
-        "crashed": true,
-        "scanned": null,
-        "applied": null,
-        "skipped": null,
-        "duplicates": null,
-        "stderrBytes": 171
-      },
-      "executorRecovery": {
-        "exitCode": 0,
-        "crashed": false,
-        "scanned": 1,
-        "applied": 0,
-        "skipped": 0,
-        "duplicates": 1,
-        "stderrBytes": 171
-      },
-      "sink": {
-        "deliveries": 2,
-        "distinct": 1,
-        "duplicates": 1
-      },
-      "pass": true,
-      "failures": [],
-      "durationMs": 2874
-    },
-    {
-      "index": 15,
-      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-15",
-      "profile": "normal",
-      "workerExitCode": 0,
-      "workerTimedOut": false,
-      "evidencePresent": true,
-      "reviewerDecision": null,
-      "preResume": null,
-      "post": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-15",
-        "milestones": [
-          {
-            "milestone_id": "m1",
-            "state": "advanced",
-            "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
-          }
-        ],
-        "advanced": [
-          {
-            "milestone_id": "m1",
-            "from_state": "approved",
-            "to_state": "advanced",
-            "applied_at": "2026-12-01T19:48:15.876Z"
-          }
-        ]
-      },
-      "executorCrash": {
-        "exitCode": 137,
-        "crashed": true,
-        "scanned": null,
-        "applied": null,
-        "skipped": null,
-        "duplicates": null,
-        "stderrBytes": 171
-      },
-      "executorRecovery": {
-        "exitCode": 0,
-        "crashed": false,
-        "scanned": 1,
-        "applied": 0,
-        "skipped": 0,
-        "duplicates": 1,
-        "stderrBytes": 171
-      },
-      "sink": {
-        "deliveries": 2,
-        "distinct": 1,
-        "duplicates": 1
-      },
-      "pass": true,
-      "failures": [],
-      "durationMs": 3059
-    },
-    {
-      "index": 16,
-      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-16",
-      "profile": "normal",
-      "workerExitCode": 0,
-      "workerTimedOut": false,
-      "evidencePresent": true,
-      "reviewerDecision": null,
-      "preResume": null,
-      "post": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-16",
-        "milestones": [
-          {
-            "milestone_id": "m1",
-            "state": "advanced",
-            "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
-          }
-        ],
-        "advanced": [
-          {
-            "milestone_id": "m1",
-            "from_state": "approved",
-            "to_state": "advanced",
-            "applied_at": "2026-12-01T19:48:18.844Z"
-          }
-        ]
-      },
-      "executorCrash": {
-        "exitCode": 137,
-        "crashed": true,
-        "scanned": null,
-        "applied": null,
-        "skipped": null,
-        "duplicates": null,
-        "stderrBytes": 171
-      },
-      "executorRecovery": {
-        "exitCode": 0,
-        "crashed": false,
-        "scanned": 1,
-        "applied": 0,
-        "skipped": 0,
-        "duplicates": 1,
-        "stderrBytes": 171
-      },
-      "sink": {
-        "deliveries": 2,
-        "distinct": 1,
-        "duplicates": 1
-      },
-      "pass": true,
-      "failures": [],
-      "durationMs": 2908
-    },
-    {
-      "index": 17,
-      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-17",
-      "profile": "normal",
-      "workerExitCode": 0,
-      "workerTimedOut": false,
-      "evidencePresent": true,
-      "reviewerDecision": null,
-      "preResume": null,
-      "post": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-17",
-        "milestones": [
-          {
-            "milestone_id": "m1",
-            "state": "advanced",
-            "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
-          }
-        ],
-        "advanced": [
-          {
-            "milestone_id": "m1",
-            "from_state": "approved",
-            "to_state": "advanced",
-            "applied_at": "2026-12-01T19:48:21.738Z"
-          }
-        ]
-      },
-      "executorCrash": {
-        "exitCode": 137,
-        "crashed": true,
-        "scanned": null,
-        "applied": null,
-        "skipped": null,
-        "duplicates": null,
-        "stderrBytes": 171
-      },
-      "executorRecovery": {
-        "exitCode": 0,
-        "crashed": false,
-        "scanned": 1,
-        "applied": 0,
-        "skipped": 0,
-        "duplicates": 1,
-        "stderrBytes": 171
-      },
-      "sink": {
-        "deliveries": 2,
-        "distinct": 1,
-        "duplicates": 1
-      },
-      "pass": true,
-      "failures": [],
-      "durationMs": 2818
-    },
-    {
-      "index": 18,
-      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-18",
-      "profile": "normal",
-      "workerExitCode": 0,
-      "workerTimedOut": false,
-      "evidencePresent": true,
-      "reviewerDecision": null,
-      "preResume": null,
-      "post": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-18",
-        "milestones": [
-          {
-            "milestone_id": "m1",
-            "state": "advanced",
-            "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
-          }
-        ],
-        "advanced": [
-          {
-            "milestone_id": "m1",
-            "from_state": "approved",
-            "to_state": "advanced",
-            "applied_at": "2026-12-01T19:48:24.555Z"
-          }
-        ]
-      },
-      "executorCrash": {
-        "exitCode": 137,
-        "crashed": true,
-        "scanned": null,
-        "applied": null,
-        "skipped": null,
-        "duplicates": null,
-        "stderrBytes": 171
-      },
-      "executorRecovery": {
-        "exitCode": 0,
-        "crashed": false,
-        "scanned": 1,
-        "applied": 0,
-        "skipped": 0,
-        "duplicates": 1,
-        "stderrBytes": 171
-      },
-      "sink": {
-        "deliveries": 2,
-        "distinct": 1,
-        "duplicates": 1
-      },
-      "pass": true,
-      "failures": [],
-      "durationMs": 2992
-    },
-    {
-      "index": 19,
-      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-19",
-      "profile": "normal",
-      "workerExitCode": 0,
-      "workerTimedOut": false,
-      "evidencePresent": true,
-      "reviewerDecision": null,
-      "preResume": null,
-      "post": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-19",
-        "milestones": [
-          {
-            "milestone_id": "m1",
-            "state": "advanced",
-            "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
-          }
-        ],
-        "advanced": [
-          {
-            "milestone_id": "m1",
-            "from_state": "approved",
-            "to_state": "advanced",
-            "applied_at": "2026-12-01T19:48:27.505Z"
-          }
-        ]
-      },
-      "executorCrash": {
-        "exitCode": 137,
-        "crashed": true,
-        "scanned": null,
-        "applied": null,
-        "skipped": null,
-        "duplicates": null,
-        "stderrBytes": 171
-      },
-      "executorRecovery": {
-        "exitCode": 0,
-        "crashed": false,
-        "scanned": 1,
-        "applied": 0,
-        "skipped": 0,
-        "duplicates": 1,
-        "stderrBytes": 171
-      },
-      "sink": {
-        "deliveries": 2,
-        "distinct": 1,
-        "duplicates": 1
-      },
-      "pass": true,
-      "failures": [],
-      "durationMs": 2771
-    },
-    {
-      "index": 20,
-      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-20",
-      "profile": "normal",
-      "workerExitCode": 0,
-      "workerTimedOut": false,
-      "evidencePresent": true,
-      "reviewerDecision": null,
-      "preResume": null,
-      "post": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-20",
-        "milestones": [
-          {
-            "milestone_id": "m1",
-            "state": "advanced",
-            "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
-          }
-        ],
-        "advanced": [
-          {
-            "milestone_id": "m1",
-            "from_state": "approved",
-            "to_state": "advanced",
-            "applied_at": "2026-12-01T19:48:30.418Z"
-          }
-        ]
-      },
-      "executorCrash": {
-        "exitCode": 137,
-        "crashed": true,
-        "scanned": null,
-        "applied": null,
-        "skipped": null,
-        "duplicates": null,
-        "stderrBytes": 171
-      },
-      "executorRecovery": {
-        "exitCode": 0,
-        "crashed": false,
-        "scanned": 1,
-        "applied": 0,
-        "skipped": 0,
-        "duplicates": 1,
-        "stderrBytes": 171
-      },
-      "sink": {
-        "deliveries": 2,
-        "distinct": 1,
-        "duplicates": 1
-      },
-      "pass": true,
-      "failures": [],
-      "durationMs": 3087
-    },
-    {
-      "index": 21,
-      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-21",
-      "profile": "after-advance",
-      "workerExitCode": 137,
-      "workerTimedOut": false,
-      "evidencePresent": null,
-      "reviewerDecision": null,
-      "preResume": null,
-      "post": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-21",
-        "milestones": [
-          {
-            "milestone_id": "m1",
-            "state": "advanced",
-            "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
-          }
-        ],
-        "advanced": [
-          {
-            "milestone_id": "m1",
-            "from_state": "approved",
-            "to_state": "advanced",
-            "applied_at": "2026-12-01T19:48:33.358Z"
-          }
-        ]
-      },
-      "executorCrash": {
-        "exitCode": 137,
-        "crashed": true,
-        "scanned": null,
-        "applied": null,
-        "skipped": null,
-        "duplicates": null,
-        "stderrBytes": 171
-      },
-      "executorRecovery": {
-        "exitCode": 0,
-        "crashed": false,
-        "scanned": 1,
-        "applied": 0,
-        "skipped": 0,
-        "duplicates": 1,
-        "stderrBytes": 171
-      },
-      "sink": {
-        "deliveries": 2,
-        "distinct": 1,
-        "duplicates": 1
-      },
-      "pass": true,
-      "failures": [],
-      "durationMs": 2583
-    },
-    {
-      "index": 22,
-      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-22",
-      "profile": "after-advance",
-      "workerExitCode": 137,
-      "workerTimedOut": false,
-      "evidencePresent": null,
-      "reviewerDecision": null,
-      "preResume": null,
-      "post": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-22",
-        "milestones": [
-          {
-            "milestone_id": "m1",
-            "state": "advanced",
-            "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
-          }
-        ],
-        "advanced": [
-          {
-            "milestone_id": "m1",
-            "from_state": "approved",
-            "to_state": "advanced",
-            "applied_at": "2026-12-01T19:48:35.967Z"
-          }
-        ]
-      },
-      "executorCrash": {
-        "exitCode": 137,
-        "crashed": true,
-        "scanned": null,
-        "applied": null,
-        "skipped": null,
-        "duplicates": null,
-        "stderrBytes": 171
-      },
-      "executorRecovery": {
-        "exitCode": 0,
-        "crashed": false,
-        "scanned": 1,
-        "applied": 0,
-        "skipped": 0,
-        "duplicates": 1,
-        "stderrBytes": 171
-      },
-      "sink": {
-        "deliveries": 2,
-        "distinct": 1,
-        "duplicates": 1
-      },
-      "pass": true,
-      "failures": [],
-      "durationMs": 2653
-    },
-    {
-      "index": 23,
-      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-23",
-      "profile": "after-advance",
-      "workerExitCode": 137,
-      "workerTimedOut": false,
-      "evidencePresent": null,
-      "reviewerDecision": null,
-      "preResume": null,
-      "post": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-23",
-        "milestones": [
-          {
-            "milestone_id": "m1",
-            "state": "advanced",
-            "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
-          }
-        ],
-        "advanced": [
-          {
-            "milestone_id": "m1",
-            "from_state": "approved",
-            "to_state": "advanced",
-            "applied_at": "2026-12-01T19:48:38.658Z"
-          }
-        ]
-      },
-      "executorCrash": {
-        "exitCode": 137,
-        "crashed": true,
-        "scanned": null,
-        "applied": null,
-        "skipped": null,
-        "duplicates": null,
-        "stderrBytes": 171
-      },
-      "executorRecovery": {
-        "exitCode": 0,
-        "crashed": false,
-        "scanned": 1,
-        "applied": 0,
-        "skipped": 0,
-        "duplicates": 1,
-        "stderrBytes": 171
-      },
-      "sink": {
-        "deliveries": 2,
-        "distinct": 1,
-        "duplicates": 1
-      },
-      "pass": true,
-      "failures": [],
-      "durationMs": 2631
-    },
-    {
       "index": 24,
-      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-24",
+      "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-24",
       "profile": "after-advance",
       "workerExitCode": 137,
       "workerTimedOut": false,
@@ -1332,13 +1332,13 @@
       "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-24",
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-24",
         "milestones": [
           {
             "milestone_id": "m1",
             "state": "advanced",
             "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
           }
         ],
         "advanced": [
@@ -1346,7 +1346,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:48:41.370Z"
+            "applied_at": "2026-12-02T19:09:20.724Z"
           }
         ]
       },
@@ -1375,11 +1375,11 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 2599
+      "durationMs": 2579
     },
     {
       "index": 25,
-      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-25",
+      "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-25",
       "profile": "after-advance",
       "workerExitCode": 137,
       "workerTimedOut": false,
@@ -1387,13 +1387,13 @@
       "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-25",
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-25",
         "milestones": [
           {
             "milestone_id": "m1",
             "state": "advanced",
             "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
           }
         ],
         "advanced": [
@@ -1401,7 +1401,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:48:43.805Z"
+            "applied_at": "2026-12-02T19:09:23.249Z"
           }
         ]
       },
@@ -1430,36 +1430,36 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 2607
+      "durationMs": 2613
     },
     {
       "index": 26,
-      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-26",
+      "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-26",
       "profile": "pending",
       "workerExitCode": 0,
       "workerTimedOut": false,
       "evidencePresent": null,
       "reviewerDecision": null,
       "preResume": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-26",
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-26",
         "milestones": [
           {
             "milestone_id": "m1",
             "state": "awaiting_review",
             "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
           }
         ],
         "advanced": []
       },
       "post": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-26",
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-26",
         "milestones": [
           {
             "milestone_id": "m1",
             "state": "advanced",
             "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
           }
         ],
         "advanced": [
@@ -1467,7 +1467,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:49:02.422Z"
+            "applied_at": "2026-12-02T19:09:41.824Z"
           }
         ]
       },
@@ -1488,36 +1488,36 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 17492
+      "durationMs": 17128
     },
     {
       "index": 27,
-      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-27",
+      "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-27",
       "profile": "pending",
       "workerExitCode": 0,
       "workerTimedOut": false,
       "evidencePresent": null,
       "reviewerDecision": null,
       "preResume": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-27",
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-27",
         "milestones": [
           {
             "milestone_id": "m1",
             "state": "awaiting_review",
             "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
           }
         ],
         "advanced": []
       },
       "post": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-27",
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-27",
         "milestones": [
           {
             "milestone_id": "m1",
             "state": "advanced",
             "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
           }
         ],
         "advanced": [
@@ -1525,7 +1525,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:49:19.784Z"
+            "applied_at": "2026-12-02T19:09:58.858Z"
           }
         ]
       },
@@ -1546,36 +1546,36 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 17203
+      "durationMs": 17039
     },
     {
       "index": 28,
-      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-28",
+      "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-28",
       "profile": "pending",
       "workerExitCode": 0,
       "workerTimedOut": false,
       "evidencePresent": null,
       "reviewerDecision": null,
       "preResume": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-28",
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-28",
         "milestones": [
           {
             "milestone_id": "m1",
             "state": "awaiting_review",
             "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
           }
         ],
         "advanced": []
       },
       "post": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-28",
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-28",
         "milestones": [
           {
             "milestone_id": "m1",
             "state": "advanced",
             "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
           }
         ],
         "advanced": [
@@ -1583,7 +1583,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:49:37.014Z"
+            "applied_at": "2026-12-02T19:10:15.964Z"
           }
         ]
       },
@@ -1604,36 +1604,36 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 17178
+      "durationMs": 17534
     },
     {
       "index": 29,
-      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-29",
+      "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-29",
       "profile": "pending",
       "workerExitCode": 0,
       "workerTimedOut": false,
       "evidencePresent": null,
       "reviewerDecision": null,
       "preResume": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-29",
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-29",
         "milestones": [
           {
             "milestone_id": "m1",
             "state": "awaiting_review",
             "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
           }
         ],
         "advanced": []
       },
       "post": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-29",
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-29",
         "milestones": [
           {
             "milestone_id": "m1",
             "state": "advanced",
             "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
           }
         ],
         "advanced": [
@@ -1641,7 +1641,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:49:54.190Z"
+            "applied_at": "2026-12-02T19:10:33.492Z"
           }
         ]
       },
@@ -1662,36 +1662,36 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 17269
+      "durationMs": 17099
     },
     {
       "index": 30,
-      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-30",
+      "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-30",
       "profile": "pending",
       "workerExitCode": 0,
       "workerTimedOut": false,
       "evidencePresent": null,
       "reviewerDecision": null,
       "preResume": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-30",
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-30",
         "milestones": [
           {
             "milestone_id": "m1",
             "state": "awaiting_review",
             "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
           }
         ],
         "advanced": []
       },
       "post": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-30",
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-30",
         "milestones": [
           {
             "milestone_id": "m1",
             "state": "advanced",
             "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
           }
         ],
         "advanced": [
@@ -1699,7 +1699,7 @@
             "milestone_id": "m1",
             "from_state": "approved",
             "to_state": "advanced",
-            "applied_at": "2026-12-01T19:50:11.423Z"
+            "applied_at": "2026-12-02T19:10:50.693Z"
           }
         ]
       },
@@ -1720,11 +1720,11 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 17435
+      "durationMs": 17258
     },
     {
       "index": 31,
-      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-reject",
+      "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-reject",
       "profile": "reject-control",
       "workerExitCode": 1,
       "workerTimedOut": false,
@@ -1732,7 +1732,7 @@
       "reviewerDecision": null,
       "preResume": null,
       "post": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-reject",
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-reject",
         "milestones": [
           {
             "milestone_id": "m1",
@@ -1760,24 +1760,24 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 2222
+      "durationMs": 2538
     },
     {
       "index": 32,
-      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-setupkill-1",
+      "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-setupkill-1",
       "profile": "setup-kill",
       "workerExitCode": null,
       "workerTimedOut": false,
       "evidencePresent": null,
       "reviewerDecision": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-setupkill-1",
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-setupkill-1",
         "taskCount": 1,
         "found": true,
         "requestBindingVerified": true,
         "taskState": "completed",
         "milestoneId": "m1",
         "attempt": 1,
-        "snapshotDigest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee",
+        "snapshotDigest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8",
         "verdict": "reject",
         "findingCodes": [
           "artifact_unavailable"
@@ -1797,30 +1797,30 @@
           "alg": "ES256",
           "verified": true
         },
-        "issuedAt": "2026-12-01T19:50:32.869Z",
-        "expiresAt": "2026-12-01T19:55:17.792Z"
+        "issuedAt": "2026-12-02T19:11:12.012Z",
+        "expiresAt": "2026-12-02T19:15:56.941Z"
       },
       "preResume": null,
       "preKill": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-setupkill-1",
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-setupkill-1",
         "milestones": [
           {
             "milestone_id": "m1",
             "state": "awaiting_review",
             "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
           }
         ],
         "advanced": []
       },
       "post": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-setupkill-1",
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-setupkill-1",
         "milestones": [
           {
             "milestone_id": "m1",
             "state": "awaiting_review",
             "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
           }
         ],
         "advanced": []
@@ -1842,24 +1842,24 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 17450
+      "durationMs": 17553
     },
     {
       "index": 33,
-      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-setupkill-2",
+      "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-setupkill-2",
       "profile": "setup-kill",
       "workerExitCode": null,
       "workerTimedOut": false,
       "evidencePresent": null,
       "reviewerDecision": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-setupkill-2",
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-setupkill-2",
         "taskCount": 1,
         "found": true,
         "requestBindingVerified": true,
         "taskState": "completed",
         "milestoneId": "m1",
         "attempt": 1,
-        "snapshotDigest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee",
+        "snapshotDigest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8",
         "verdict": "reject",
         "findingCodes": [
           "artifact_unavailable"
@@ -1879,30 +1879,30 @@
           "alg": "ES256",
           "verified": true
         },
-        "issuedAt": "2026-12-01T19:50:50.262Z",
-        "expiresAt": "2026-12-01T19:55:35.185Z"
+        "issuedAt": "2026-12-02T19:11:29.547Z",
+        "expiresAt": "2026-12-02T19:16:14.490Z"
       },
       "preResume": null,
       "preKill": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-setupkill-2",
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-setupkill-2",
         "milestones": [
           {
             "milestone_id": "m1",
             "state": "awaiting_review",
             "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
           }
         ],
         "advanced": []
       },
       "post": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-setupkill-2",
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-setupkill-2",
         "milestones": [
           {
             "milestone_id": "m1",
             "state": "awaiting_review",
             "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
           }
         ],
         "advanced": []
@@ -1924,24 +1924,24 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 17417
+      "durationMs": 17426
     },
     {
       "index": 34,
-      "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-setupkill-3",
+      "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-setupkill-3",
       "profile": "setup-kill",
       "workerExitCode": null,
       "workerTimedOut": false,
       "evidencePresent": null,
       "reviewerDecision": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-setupkill-3",
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-setupkill-3",
         "taskCount": 1,
         "found": true,
         "requestBindingVerified": true,
         "taskState": "completed",
         "milestoneId": "m1",
         "attempt": 1,
-        "snapshotDigest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee",
+        "snapshotDigest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8",
         "verdict": "reject",
         "findingCodes": [
           "artifact_unavailable"
@@ -1961,30 +1961,30 @@
           "alg": "ES256",
           "verified": true
         },
-        "issuedAt": "2026-12-01T19:51:07.705Z",
-        "expiresAt": "2026-12-01T19:55:52.650Z"
+        "issuedAt": "2026-12-02T19:11:47.019Z",
+        "expiresAt": "2026-12-02T19:16:31.957Z"
       },
       "preResume": null,
       "preKill": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-setupkill-3",
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-setupkill-3",
         "milestones": [
           {
             "milestone_id": "m1",
             "state": "awaiting_review",
             "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
           }
         ],
         "advanced": []
       },
       "post": {
-        "runId": "run-b3-cc193c4d-a35a-4ae1-9480-d40a3be2f6ce-setupkill-3",
+        "runId": "run-b3-a9744fb0-628e-4f03-8e81-a4eff186fa93-setupkill-3",
         "milestones": [
           {
             "milestone_id": "m1",
             "state": "awaiting_review",
             "attempt": 1,
-            "snapshot_digest": "80f7d70e99bead571b0e9f0e46cadfece307cdb19b8fb1a18e6f37d296ccdeee"
+            "snapshot_digest": "979f383a543221175a905b12bb44d713727ed7ff4fe693e638e0007d90f513c8"
           }
         ],
         "advanced": []
@@ -2006,7 +2006,7 @@
       },
       "pass": true,
       "failures": [],
-      "durationMs": 17566
+      "durationMs": 17640
     }
   ]
 }

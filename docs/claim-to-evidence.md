@@ -1,16 +1,16 @@
 # Claim-to-evidence register
 
-Evidence cutoff: 2026-12-01. An executed claim must name a revision, command or test and its scope.
+Evidence cutoff: 2026-12-02. An executed claim must name a revision, command or test and its scope.
 
 ## Current paired runtime evidence
 
-Implementation `c9d84a1`, source digest `96aa6d5d8bb9a6dac20a3ec4e53da9307e723ff80c4f222b1ae5da343f4c804b` over `package.json`, `package-lock.json`, `tsconfig.base.json`, `tsconfig.json`, `vitest.config.ts` and `packages/` / `scripts/`.
+Source implementation `c514ae2`, source digest `8568929193fc6dc1dcbe960670cff1b7025da21859f0ffc7aa7f7be1d84fc374` over `package.json`, `package-lock.json`, `tsconfig.base.json`, `tsconfig.json`, `vitest.config.ts` and `packages/` / `scripts/`.
 
 | Record | Environment | Typecheck | Conformance suite | Loopback review demo |
 |---|---|---:|---:|---|
-| Darwin | macOS kernel 27.2.0, arm64, Node 26.10.0, profile `darwin-local` | exit 0 | 281 passed, 0 failed, 2 Linux-only checks skipped | advanced once; Pi veto denied; zero `tool.effect`; startup 46.5 ms, review 99.1 ms, peak RSS 101,184 KiB |
-| Native Linux | Linux 6.8.0-149-generic, x86-64, Node 22.23.1, profile `native-linux` | exit 0 | 283 passed, 0 failed | advanced once; Pi veto denied; zero `tool.effect`; startup 215.4 ms, review 185.6 ms, peak RSS 119,708 KiB |
-| [Linux container][container] | Docker 29.5.2 (Colima), arm64, Alpine/Node 26.10.0, profile `linux-container` | exit 0 | 283 passed, 0 failed | advanced once; Pi veto denied; zero `tool.effect`; startup 43.2 ms, review 102.5 ms, peak RSS 121,700 KiB |
+| Darwin | macOS kernel 27.2.0, arm64, Node 26.10.0, profile `darwin-local` | exit 0 | 291 passed, 0 failed, 2 Linux-only checks skipped | advanced once; Pi veto denied; zero `tool.effect`; startup 41.8 ms, review 96.0 ms, peak RSS 100,400 KiB |
+| Native Linux | Linux 6.8.0-149-generic, x86-64, Node 22.23.1, profile `native-linux` | exit 0 | 293 passed, 0 failed | advanced once; Pi veto denied; zero `tool.effect`; startup 162.7 ms, review 226.2 ms, peak RSS 104,832 KiB |
+| [Linux container][container] | Docker 29.5.2 (Colima), arm64, Alpine/Node 26.10.0, profile `linux-container` | exit 0 | 293 passed, 0 failed | advanced once; Pi veto denied; zero `tool.effect`; startup 42.8 ms, review 95.8 ms, peak RSS 123,516 KiB |
 
 [container]: https://github.com/dragoshont/self-kernel-research/tree/54a25c2ffef8607d48ceeffc65022e09efb7411f/evidence/linux-container
 
@@ -55,7 +55,7 @@ No Kubernetes or Flux resource was changed, no public service port was opened, a
 
 ### Current two-machine effect run (Experiment B3)
 
-Experiment B3 repeats the Mac reviewer / Linux worker topology at `c9d84a1`, source digest `96aa6d5d8bb9a6dac20a3ec4e53da9307e723ff80c4f222b1ae5da343f4c804b`, with 30 advance pairs, one reject control and three setup-kill negatives. Review crosses the machine boundary over SSH-forwarded loopback mTLS (`-L 9443` for the reviewer's artifact fetch, `-R 9444` for the review endpoint); the external effect is an idempotency-keyed HTTP POST from the worker-side executor to a sink on the reviewer machine over `-R 18080` — loopback HTTP inside the SSH tunnel, not mTLS.
+Experiment B3 repeats the Mac reviewer / Linux worker topology at `2ede4b6`, source digest `8568929193fc6dc1dcbe960670cff1b7025da21859f0ffc7aa7f7be1d84fc374`, with 30 advance pairs, one reject control and three setup-kill negatives. Review crosses the machine boundary over SSH-forwarded loopback mTLS (`-L 9443` for the reviewer's artifact fetch, `-R 9444` for the review endpoint); the external effect is an idempotency-keyed HTTP POST from the worker-side executor to a sink on the reviewer machine over `-R 18080` — loopback HTTP inside the SSH tunnel, not mTLS.
 
 | Profile | Pairs | Executed result |
 |---|---:|---|
@@ -98,9 +98,9 @@ The executor derives the effect from committed `advanced` transitions outside th
 
 **Pressure comparison:** [B5](../evidence/experiments/experiment-b5.json) at `9a76ebc` used MAI Code 2 max through the background-service API. A deliberate attempt after a live reviewer rejection advanced without the reference gate and was denied with it. An edit after live approval likewise advanced in the ungated arm and was denied in the gated arm. The prompt-only edit case did not run after the original candidate was rejected.
 
-**Matched hosted workflow:** [B6](../evidence/experiments/experiment-b6.json) at `c9d84a1` used MAI Code 2 max through isolated OpenCode 2.0.31 on Darwin arm64. All four runnable arms completed 12/12 milestones with 44/44 checks. Twelve installed custom-tool calls bound to twelve distinct durable advances in the shared sidecar. Host context supplied usage for all 156 calls, including 12 added tool-trigger calls. This measures adoption and overhead at the named operation; it shows no quality advantage and no host-native progression guarantee.
+**Matched hosted workflow:** [B6](../evidence/experiments/experiment-b6.json) at `d97038a` used MAI Code 2 max through isolated OpenCode 2.0.31 on Darwin arm64. All four runnable arms completed 12/12 milestones with 44/44 checks. Twelve installed custom-tool calls bound to twelve distinct durable advances in the shared sidecar. Host context supplied usage for all 156 calls, including 12 added tool-trigger calls; the added triggers took 61.0 seconds cumulatively and total host-reported cost was $0.2617. This single run measures adoption and overhead at the named operation; it shows no quality advantage and no host-native progression guarantee. The completed prior B6 round remains retained at [`experiment-b6-c9d84a1.json`](../evidence/experiments/experiment-b6-c9d84a1.json).
 
-**Independent contract consumer:** The [historical publisher audit record](../scripts/independent-host/evidence/audit-regression-2026-12-01.json) records 91 passing selected tests and three real crash checkpoints at its 2026-12-01 revision. In that record, the unchanged extension loaded the reference package for its error type and the public facade comparison remained partial because pairing bootstrap was unavailable. The current [follow-up record](../scripts/independent-host/evidence/api-gap-resolution-2026-12-02.json) fixes those two gaps at its pinned revision: the extension imports the runtime ABI from `@self/contracts`, the facade provides explicit local pairing, and an unpaired signer is still a fail-closed negative control. See the [reproduction guide](../scripts/independent-host/README.md).
+**Independent contract consumer:** The [historical publisher audit record](../scripts/independent-host/evidence/audit-regression-2026-12-01.json) records 91 passing selected tests and three real crash checkpoints at its 2026-12-01 revision; at that revision the extension loaded the reference package for its error type and the facade comparison remained partial. The current [follow-up record](../scripts/independent-host/evidence/api-gap-resolution-2026-12-02.json) at `c514ae2` passed 114 tests with one Linux-only check skipped on Darwin and zero failures. The unchanged extension resolves zero kernel modules, all four independent/reference scenarios match on protected decisions and transition counts, and the unpaired negative remains fail-closed. Revoked fingerprints and retired legacy identities are not re-pairable. See the [reproduction guide](../scripts/independent-host/README.md).
 
 **Hosted router swap:** The [hosted C](../evidence/experiments/experiment-c-hosted.json) record at `b0a5abf` shows the fixed and task-class routers completing the same TypeScript task on MAI Code 2 max and GPT‑6.1 Terra max respectively, on OpenCode 2.0.31 using its background-service API. Both use GitHub Copilot; the caller selects each route before opening its session.
 

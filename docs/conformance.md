@@ -2,13 +2,13 @@
 
 Source: research document section 9. The row IDs below are local identifiers, not an external standard. Every row ends in executable evidence or an explicit narrow/`NOT EXECUTED` result.
 
-**Current reference run:** 2026-12-01, implementation `c9d84a1`, source digest `96aa6d5d8bb9a6dac20a3ec4e53da9307e723ff80c4f222b1ae5da343f4c804b`.
+**Current reference run:** 2026-12-02, source implementation `c514ae2`, source digest `8568929193fc6dc1dcbe960670cff1b7025da21859f0ffc7aa7f7be1d84fc374`.
 
 | Record | Environment | Result | Evidence |
 |---|---|---:|---|
-| Darwin | macOS kernel 27.2.0, arm64, Node 26.10.0 | typecheck 0; 71 suites; 281 passed; 2 Linux-only checks skipped | `evidence/latest.json`, `evidence/vitest.json`, `evidence/local-demo.stdout.json` |
-| Native Linux | Linux 6.8.0-149-generic, x86-64, Node 22.23.1 | typecheck 0; 71 suites; 283 passed; 0 failed | `evidence/native-linux/latest.json`, `evidence/native-linux/vitest.json`, `evidence/native-linux/local-demo.stdout.json` |
-| Linux container | Docker 29.5.2 (Colima), arm64, Node 26.10.0 Alpine | typecheck 0; 71 suites; 283 passed; loopback demo passed | [container evidence][container] |
+| Darwin | macOS kernel 27.2.0, arm64, Node 26.10.0 | typecheck 0; 73 suites; 291 passed; 2 Linux-only checks skipped | `evidence/latest.json`, `evidence/vitest.json`, `evidence/local-demo.stdout.json` |
+| Native Linux | Linux 6.8.0-149-generic, x86-64, Node 22.23.1 | typecheck 0; 73 suites; 293 passed; 0 failed | `evidence/native-linux/latest.json`, `evidence/native-linux/vitest.json`, `evidence/native-linux/local-demo.stdout.json` |
+| Linux container | Docker 29.5.2 (Colima), arm64, Node 26.10.0 Alpine | typecheck 0; 73 suites; 293 passed; loopback demo passed | [container evidence][container] |
 
 | Cross-record comparison | Same runtime source digest; ephemeral identity/port/time differences ignored | matching protected demo event traces and zero veto effect | `evidence/platform-comparison.json` |
 

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "self-kernel.experiment-a5/1",
-  "startedAt": "2026-12-01T19:46:49.087Z",
-  "recordedAt": "2026-12-01T19:46:49.638Z",
+  "startedAt": "2026-12-02T19:01:49.626Z",
+  "recordedAt": "2026-12-02T19:01:49.881Z",
   "mode": "offline",
   "environment": {
     "node": "v26.10.0",
@@ -9,12 +9,12 @@
     "arch": "arm64"
   },
   "source": {
-    "revision": "c9d84a17d8dd5a45c54bccf0d6392eb7536accad",
+    "revision": "2ede4b6e7a27b2a3cd8ece6b4920007f1917aa43",
     "sourceDirtyAtStart": false,
-    "digestBefore": "96aa6d5d8bb9a6dac20a3ec4e53da9307e723ff80c4f222b1ae5da343f4c804b",
+    "digestBefore": "8568929193fc6dc1dcbe960670cff1b7025da21859f0ffc7aa7f7be1d84fc374",
     "unchangedDuringRun": true,
-    "reviewPolicySourceSha256": "fca8802c50a5f02bf0ee12c655652e5cb83f24b3030baf15436881c5497d30c7",
-    "runtimeArtifactDigest": "87b81a00675434c7006399ac729ed3d26f4adf779edbeb1fc0d1b651dfa2edc1",
+    "reviewPolicySourceSha256": "8037563c19a4679182ddc1c9ce66db7a26baac4b1db021979811e975146f0144",
+    "runtimeArtifactDigest": "4e45803fbf13d57b79f4c972a9a17013e2d1763bd7f72f6f2f580445806e55c9",
     "runtimeArtifactsUnchangedDuringRun": true,
     "postRunVerificationAvailable": true,
     "sourceBuildEquivalenceVerified": false
