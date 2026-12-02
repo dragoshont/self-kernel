@@ -39,7 +39,7 @@ These are **trusted-native** modules. They are not named “sandboxed.”
 
 | Capability | Current limitation | Re-entry evidence |
 |---|---|---|
-| Wasmtime/Extism/Component Model runtime | No loader, WIT/binding, fuel/epoch, memory, filesystem or host-function runtime | Complete the [Wasm evaluation](https://github.com/dragoshont/self-kernel-research/blob/main/docs/wasm-evaluation.md) on Mac and Linux |
+| Wasmtime/Extism/Component Model runtime | No loader, WIT/binding, fuel/epoch, memory, filesystem or host-function runtime | Complete the [Wasm evaluation](https://github.com/dragoshont/self-kernel-research/blob/a33e9b57c0c40754786cb0433583e3764da08ddb/docs/wasm-evaluation.md) on Mac and Linux |
 | Full A2A wire/protocol conformance | Custom HTTPS/mTLS review task API only | Interop vectors and official semantics comparison; never infer from peer proximity |
 | Agent Card discovery, mDNS pairing or automatic peer install | Discovery hints type exists; demo pairing is manual/out-of-band | Authenticated trust bootstrap and revocation tests; keep discovery hint untrusted |
 | ACP client integration | No module or protocol implementation | Scope decision from ACP/AHP/framework comparison |
