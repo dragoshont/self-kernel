@@ -1,0 +1,1793 @@
+{
+  "experiment": "independent-publisher-public-contract-0.1",
+  "recordedAt": "2026-12-02T18:44:15.323Z",
+  "result": "PASSED",
+  "environment": {
+    "platform": "darwin",
+    "release": "27.2.0",
+    "arch": "arm64",
+    "node": "v26.10.0"
+  },
+  "provenance": {
+    "revision": "c514ae24e18bf5bdd40580435ad44a9e1ade5b14",
+    "sourceDigestBefore": "8568929193fc6dc1dcbe960670cff1b7025da21859f0ffc7aa7f7be1d84fc374",
+    "sourceDigestAfter": "8568929193fc6dc1dcbe960670cff1b7025da21859f0ffc7aa7f7be1d84fc374",
+    "measuredInputSetSha256": "e5b39c1e1bbb9744ae6233760ca54c99742614d4719d60a2f91b876e2b2b2a6f",
+    "coverage": "declared public inputs + independent-host source/test + named consumer regression tests",
+    "recorderEffect": "source digest checked before and after; the append-only evidence file is outside the source-of-truth digest"
+  },
+  "priorEvidence": [
+    {
+      "path": "scripts/independent-host/evidence/latest.json",
+      "sha256": "bb16447ebf7489d4bdc252b83d20cb3e4a778682512e23f1619a88df7e562b42"
+    },
+    {
+      "path": "scripts/independent-host/evidence/audit-regression-2026-12-01.json",
+      "sha256": "55360c73fbdd7d2b6237ab3fb902ab6cb9cd23eb6b8e94af7981d42d62feacd5"
+    }
+  ],
+  "builtContractChecks": {
+    "severityArrayRejected": true,
+    "sparseFindingsRejected": true
+  },
+  "executions": [
+    {
+      "command": [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "-p",
+        "scripts/independent-host/tsconfig.json"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrBytes": 0
+    },
+    {
+      "command": [
+        "node",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "packages/conformance/test/independent-host.test.ts",
+        "packages/conformance/test/reviewer-pairing.test.ts",
+        "packages/conformance/test/kernel-gate.test.ts",
+        "packages/conformance/test/contract-boundary.test.ts",
+        "packages/conformance/test/peer-a2a.test.ts",
+        "--reporter=json",
+        "--outputFile",
+        "scripts/independent-host/evidence/api-gap-resolution-2026-12-02.json.vitest-3016.raw.json"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "stdoutSha256": "fe6429da3c7b19f13220eb276feb0c39558388db63f187637efa355aea544b93",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrBytes": 0
+    },
+    {
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/independent-host/demo.ts",
+        "--compare-reference",
+        "--crash-checks"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "stdoutSha256": "79190288f00f48524d3f1182a95cd789ec447dcedd6c030c3929a0615d47252d",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrBytes": 0
+    },
+    {
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/independent-host/dependency-probe.mjs",
+        "--core"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "stdoutSha256": "5115e5c0f3bcc1157ff57948afc0593acb0510ffb3768219e8a842541ec40055",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrBytes": 0
+    },
+    {
+      "command": [
+        "node",
+        "scripts/independent-host/dependency-probe.mjs"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "stdoutSha256": "29b159fb8c0e90e1d152f9126fd09dfef7a6e08cfe37a988dc94a3ca025929fc",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrBytes": 0
+    }
+  ],
+  "tests": {
+    "success": true,
+    "passed": 114,
+    "failed": 0,
+    "pending": 1,
+    "files": [
+      {
+        "path": "packages/conformance/test/contract-boundary.test.ts",
+        "status": "passed",
+        "assertions": [
+          {
+            "name": "minimal local profile local tool work does not require a network review port",
+            "status": "passed"
+          },
+          {
+            "name": "C09-03 capability request and grant boundary keeps broker grants separate from registration and module copies",
+            "status": "passed"
+          },
+          {
+            "name": "C09-03 capability request and grant boundary uses deny-all as the broker default, not the extension manifest",
+            "status": "passed"
+          },
+          {
+            "name": "C09-03 capability request and grant boundary resolves a current-run read only for snapshots from that run",
+            "status": "passed"
+          },
+          {
+            "name": "C09-03 capability request and grant boundary host snapshot service enforces a concrete current-run binding",
+            "status": "passed"
+          },
+          {
+            "name": "C09-03 capability request and grant boundary rejects an unknown experimental profile instead of claiming compatibility",
+            "status": "passed"
+          },
+          {
+            "name": "C09-03 capability request and grant boundary rejects an invalid manifest direction instead of silently dropping it",
+            "status": "passed"
+          },
+          {
+            "name": "C09-03 capability request and grant boundary a missing required grant prevents activation with observable failed state",
+            "status": "passed"
+          },
+          {
+            "name": "C09-04 unsupported mandatory property rejects a memory limit that the runtime cannot enforce",
+            "status": "passed"
+          },
+          {
+            "name": "C09-04 unsupported mandatory property refuses the declared-but-unimplemented confined-Wasm trust class",
+            "status": "passed"
+          },
+          {
+            "name": "C09-13 in-process request budget bounds queued host invocations as well as active concurrency",
+            "status": "passed"
+          },
+          {
+            "name": "C09-13 in-process request budget rejects an oversized policy request before the extension handler runs",
+            "status": "passed"
+          },
+          {
+            "name": "C09-09 protected cancellation a pre-aborted tool call is cancelled before policy and the executor",
+            "status": "passed"
+          },
+          {
+            "name": "C09-09 protected cancellation concurrent delivery of one action id executes the tool effect once",
+            "status": "passed"
+          },
+          {
+            "name": "observation is non-authoritative a throwing observation sink cannot change a protected decision",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "path": "packages/conformance/test/independent-host.test.ts",
+        "status": "passed",
+        "assertions": [
+          {
+            "name": "independent host: same unchanged policy, separate mechanism IH-01 executes allow/deny/defer, rejection, exact attempts, replay and pending restart with real catalog counts",
+            "status": "passed"
+          },
+          {
+            "name": "independent host: same unchanged policy, separate mechanism IH-02 compares the same signed-review scenarios through the public reference facade",
+            "status": "passed"
+          },
+          {
+            "name": "independent host: same unchanged policy, separate mechanism IH-02b refuses a verified but unpaired reviewer without committing an effect",
+            "status": "passed"
+          },
+          {
+            "name": "independent host: same unchanged policy, separate mechanism IH-03 freezes caller bytes before yielding, enforces an explicit commit binding, and ignores extra replay-key fields",
+            "status": "passed"
+          },
+          {
+            "name": "independent host: same unchanged policy, separate mechanism IH-04 rejects signed but misbound run with zero publications",
+            "status": "passed"
+          },
+          {
+            "name": "independent host: same unchanged policy, separate mechanism IH-04 rejects signed but misbound operation with zero publications",
+            "status": "passed"
+          },
+          {
+            "name": "independent host: same unchanged policy, separate mechanism IH-04 rejects signed but misbound task with zero publications",
+            "status": "passed"
+          },
+          {
+            "name": "independent host: same unchanged policy, separate mechanism IH-04 rejects signed but misbound digest with zero publications",
+            "status": "passed"
+          },
+          {
+            "name": "independent host: same unchanged policy, separate mechanism IH-04 rejects signed but misbound attempt with zero publications",
+            "status": "passed"
+          },
+          {
+            "name": "independent host: same unchanged policy, separate mechanism IH-04 rejects signed but misbound future issue time with zero publications",
+            "status": "passed"
+          },
+          {
+            "name": "independent approval verification and authority IH-05 verifies a checked-in, real ES256 vector with both the independent verifier and jose",
+            "status": "passed"
+          },
+          {
+            "name": "independent approval verification and authority IH-06 rejects an actual wrong-key signature, a second paired but unassigned signer, and a false SPIFFE claim",
+            "status": "passed"
+          },
+          {
+            "name": "independent approval verification and authority IH-07 excludes self from independent approval",
+            "status": "passed"
+          },
+          {
+            "name": "independent approval verification and authority IH-07 excludes worker role from independent approval",
+            "status": "passed"
+          },
+          {
+            "name": "independent approval verification and authority IH-07 excludes implementer role from independent approval",
+            "status": "passed"
+          },
+          {
+            "name": "independent approval verification and authority IH-08 rechecks revocation and key replacement at the actual publication transaction",
+            "status": "passed"
+          },
+          {
+            "name": "independent approval verification and authority IH-09 a result which expires after admission cannot authorize a later commit",
+            "status": "passed"
+          },
+          {
+            "name": "independent persistence and fail-closed boundaries IH-10 absent dispatch remains durable; retry uses the same task and cannot itself publish",
+            "status": "passed"
+          },
+          {
+            "name": "independent persistence and fail-closed boundaries IH-11 absence of the mandatory policy and missing grants never become implicit allow",
+            "status": "passed"
+          },
+          {
+            "name": "independent persistence and fail-closed boundaries IH-12 malformed policy result (scalar) denies instead of creating authority",
+            "status": "passed"
+          },
+          {
+            "name": "independent persistence and fail-closed boundaries IH-12 malformed policy result (unknown) denies instead of creating authority",
+            "status": "passed"
+          },
+          {
+            "name": "independent persistence and fail-closed boundaries IH-12 malformed policy result (multi-party) denies instead of creating authority",
+            "status": "passed"
+          },
+          {
+            "name": "independent persistence and fail-closed boundaries IH-12 malformed policy result (missing worker exclusion) denies instead of creating authority",
+            "status": "passed"
+          },
+          {
+            "name": "independent persistence and fail-closed boundaries IH-12 malformed policy result (excess expiry) denies instead of creating authority",
+            "status": "passed"
+          },
+          {
+            "name": "independent persistence and fail-closed boundaries IH-13 crashes and timeouts are denials; an aborted native instance is fenced rather than re-invoked",
+            "status": "passed"
+          },
+          {
+            "name": "independent persistence and fail-closed boundaries IH-14 cancellation during policy cannot commit or revive the run",
+            "status": "passed"
+          },
+          {
+            "name": "independent persistence and fail-closed boundaries IH-15 reopening with changed host/policy bindings is refused, not a way to weaken a pending obligation",
+            "status": "passed"
+          },
+          {
+            "name": "independent persistence and fail-closed boundaries IH-16 rolls back the effect, commit and approval consumption together on a pre-commit exception",
+            "status": "passed"
+          },
+          {
+            "name": "independent persistence and fail-closed boundaries IH-17 survives actual pending/pre-COMMIT/post-COMMIT SIGKILL and replays once after a lost normal reply",
+            "status": "passed"
+          },
+          {
+            "name": "independent persistence and fail-closed boundaries IH-18 rejects path traversal before reserving an attempt or touching the catalog",
+            "status": "passed"
+          },
+          {
+            "name": "independent persistence and fail-closed boundaries IH-18 rejects duplicate path before reserving an attempt or touching the catalog",
+            "status": "passed"
+          },
+          {
+            "name": "independent persistence and fail-closed boundaries IH-18 rejects sparse artifact array before reserving an attempt or touching the catalog",
+            "status": "passed"
+          },
+          {
+            "name": "independent persistence and fail-closed boundaries IH-18 rejects file byte bound before reserving an attempt or touching the catalog",
+            "status": "passed"
+          },
+          {
+            "name": "non-implementer audit regressions: JSON persistence and real deadlines IH-21 a genuine native approval remains valid across reopen and publishes exactly once",
+            "status": "passed"
+          },
+          {
+            "name": "non-implementer audit regressions: JSON persistence and real deadlines IH-21 a genuine JSON-roundtrip approval remains valid across reopen and publishes exactly once",
+            "status": "passed"
+          },
+          {
+            "name": "non-implementer audit regressions: JSON persistence and real deadlines IH-22 rejects genuine JSON severity-array coercion without consuming the task; a corrected approval survives reopen",
+            "status": "passed"
+          },
+          {
+            "name": "non-implementer audit regressions: JSON persistence and real deadlines IH-23 sparse findings and its signed JSON null form do not strand a task before corrected approval",
+            "status": "passed"
+          },
+          {
+            "name": "non-implementer audit regressions: JSON persistence and real deadlines IH-23 sparse evidence and its signed JSON null form do not strand a task before corrected approval",
+            "status": "passed"
+          },
+          {
+            "name": "non-implementer audit regressions: JSON persistence and real deadlines IH-24 rejects deep sparse native JSON at payload-extra before persistence, permitting a corrected delivery",
+            "status": "passed"
+          },
+          {
+            "name": "non-implementer audit regressions: JSON persistence and real deadlines IH-24 rejects deep sparse native JSON at finding-extra before persistence, permitting a corrected delivery",
+            "status": "passed"
+          },
+          {
+            "name": "non-implementer audit regressions: JSON persistence and real deadlines IH-24 rejects deep sparse native JSON at evidence-extra before persistence, permitting a corrected delivery",
+            "status": "passed"
+          },
+          {
+            "name": "non-implementer audit regressions: JSON persistence and real deadlines IH-24 rejects deep sparse native JSON at signature-extra before persistence, permitting a corrected delivery",
+            "status": "passed"
+          },
+          {
+            "name": "non-implementer audit regressions: JSON persistence and real deadlines IH-25 a sync-return past the real deadline denies and fences even before timeout callbacks can run",
+            "status": "passed"
+          },
+          {
+            "name": "non-implementer audit regressions: JSON persistence and real deadlines IH-25 a microtask-then-sync-return past the real deadline denies and fences even before timeout callbacks can run",
+            "status": "passed"
+          },
+          {
+            "name": "non-implementer audit regressions: JSON persistence and real deadlines IH-25 a sync-throw past the real deadline denies and fences even before timeout callbacks can run",
+            "status": "passed"
+          },
+          {
+            "name": "non-implementer audit regressions: JSON persistence and real deadlines IH-25 a frozen-wall-clock past the real deadline denies and fences even before timeout callbacks can run",
+            "status": "passed"
+          },
+          {
+            "name": "non-implementer audit regressions: JSON persistence and real deadlines IH-26 sparse policy obligation evidence denies before persistence instead of creating an unusable task",
+            "status": "passed"
+          },
+          {
+            "name": "non-implementer audit regressions: JSON persistence and real deadlines IH-26 sparse policy obligation excludeRoles denies before persistence instead of creating an unusable task",
+            "status": "passed"
+          },
+          {
+            "name": "independence and reproducible evidence boundaries IH-19 measures zero kernel imports for the core and review extension",
+            "status": "passed"
+          },
+          {
+            "name": "independence and reproducible evidence boundaries IH-20 emits a sanitized runnable report with the paired reference comparison and no live model",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "path": "packages/conformance/test/kernel-gate.test.ts",
+        "status": "passed",
+        "assertions": [
+          {
+            "name": "protected milestone transition C09-06 denies the transition when a policy module denies",
+            "status": "passed"
+          },
+          {
+            "name": "protected milestone transition C09-06 an explicit denial wins without creating an unreachable defer obligation",
+            "status": "passed"
+          },
+          {
+            "name": "protected milestone transition C09-07 blocks while a deferred review is pending and advances only after approval",
+            "status": "passed"
+          },
+          {
+            "name": "protected milestone transition C09-07 multiple policy obligations all remain mandatory before approval",
+            "status": "passed"
+          },
+          {
+            "name": "protected milestone transition C09-11 rejects duplicate delivery of the same review",
+            "status": "passed"
+          },
+          {
+            "name": "protected milestone transition C09-11 rejects a malformed review payload at the kernel boundary",
+            "status": "passed"
+          },
+          {
+            "name": "protected milestone transition C09-11 rejects self-approval by the worker kernel",
+            "status": "passed"
+          },
+          {
+            "name": "protected milestone transition C09-11 revocation after approval makes the authority stale before advance",
+            "status": "passed"
+          },
+          {
+            "name": "protected milestone transition C09-11 only the assigned paired reviewer can decide a dispatched task",
+            "status": "passed"
+          },
+          {
+            "name": "protected milestone transition C09-11 an expired result does not discard a still-pending review",
+            "status": "passed"
+          },
+          {
+            "name": "protected milestone transition C09-07 a valid signature does not replace the evidence the policy required",
+            "status": "passed"
+          },
+          {
+            "name": "protected milestone transition C09-09 cancellation during policy activation prevents the tool effect",
+            "status": "passed"
+          },
+          {
+            "name": "protected milestone transition C09-11 rejects a reviewer whose paired roles include an excluded worker role",
+            "status": "passed"
+          },
+          {
+            "name": "protected milestone transition C09-11 rejects an approval for an older snapshot after an edit",
+            "status": "passed"
+          },
+          {
+            "name": "protected milestone transition C09-08 denies when a required policy module crashes",
+            "status": "passed"
+          },
+          {
+            "name": "protected milestone transition C09-08 denies when a required policy module times out",
+            "status": "passed"
+          },
+          {
+            "name": "protected milestone transition C09-03 fails activation and denies when a required capability is missing",
+            "status": "passed"
+          },
+          {
+            "name": "protected milestone transition C09-06 refuses an observation module that claims policy",
+            "status": "passed"
+          },
+          {
+            "name": "protected milestone transition C09-05 evaluates policy modules in deterministic order",
+            "status": "passed"
+          },
+          {
+            "name": "protected milestone transition C09-10 keeps a pending obligation across restart and does not duplicate the effect",
+            "status": "passed"
+          },
+          {
+            "name": "protected milestone transition C09-11 keeps a dispatch_failed obligation retryable on the same task id and clears lastError only on an accepted dispatch",
+            "status": "passed"
+          },
+          {
+            "name": "protected milestone transition C09-11 preserves the dispatch failure reason when a superseded attempt expires",
+            "status": "passed"
+          },
+          {
+            "name": "protected milestone transition C09-09 does not allow a cancelled run to advance",
+            "status": "passed"
+          },
+          {
+            "name": "foreign Pi adapter C09-06 preserves a pre-execution veto: the effect never occurs",
+            "status": "passed"
+          },
+          {
+            "name": "foreign Pi adapter C09-02 runs an allowed tool effect exactly once through the bounded adapter",
+            "status": "passed"
+          },
+          {
+            "name": "foreign Pi adapter C09-04 rejects unsupported Pi hooks at activation",
+            "status": "passed"
+          },
+          {
+            "name": "foreign Pi adapter C09-15 denies malformed hook results and oversized action payloads",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "path": "packages/conformance/test/peer-a2a.test.ts",
+        "status": "passed",
+        "assertions": [
+          {
+            "name": "two-kernel authenticated review over mTLS C09-07 advances a milestone only after a peer-signed, snapshot-bound approval",
+            "status": "passed"
+          },
+          {
+            "name": "two-kernel authenticated review over mTLS C09-10 reviewer restart resumes the same pending task and binding",
+            "status": "passed"
+          },
+          {
+            "name": "two-kernel authenticated review over mTLS C09-11 a duplicate of a terminally failed task re-arms a fresh attempt instead of a misleading ack",
+            "status": "passed"
+          },
+          {
+            "name": "two-kernel authenticated review over mTLS C09-14 bounds concurrent reviewer callbacks and keeps queued accepted tasks durable",
+            "status": "passed"
+          },
+          {
+            "name": "two-kernel authenticated review over mTLS C09-14 a Linux reviewer can finish a remote task while its local kernel advances independently",
+            "status": "skipped"
+          },
+          {
+            "name": "two-kernel authenticated review over mTLS C09-07 the reviewer rejects a snapshot missing required evidence",
+            "status": "passed"
+          },
+          {
+            "name": "two-kernel authenticated review over mTLS C09-12 rejects an approval signed by a different key claiming the same identity",
+            "status": "passed"
+          },
+          {
+            "name": "two-kernel authenticated review over mTLS C09-04 separates transport identity from authorization when serving artifacts",
+            "status": "passed"
+          },
+          {
+            "name": "two-kernel authenticated review over mTLS C09-07 serves evidence bytes that match the manifest digest",
+            "status": "passed"
+          },
+          {
+            "name": "two-kernel authenticated review over mTLS C09-12 exact-certificate re-pair cannot revive a revoked approved review",
+            "status": "passed"
+          },
+          {
+            "name": "two-kernel authenticated review over mTLS C09-12 revocation removes transport authority once the trust bundle is reloaded",
+            "status": "passed"
+          },
+          {
+            "name": "peer identity and pairing C09-12 pairs idempotently and refuses a peer id that conflicts with the certificate",
+            "status": "passed"
+          },
+          {
+            "name": "peer identity and pairing C09-12 retires legacy peer identities after pre-tombstone rotations on reopen",
+            "status": "passed"
+          },
+          {
+            "name": "peer identity and pairing C09-12 retires identities from a tombstone-only intermediate store",
+            "status": "passed"
+          },
+          {
+            "name": "peer identity and pairing C09-12 backfills durable tombstones for legacy revoked peer rows on reopen",
+            "status": "passed"
+          },
+          {
+            "name": "peer identity and pairing C09-12 rejects a peer id that does not match the certificate SPIFFE id",
+            "status": "passed"
+          },
+          {
+            "name": "peer identity and pairing C09-12 allows a fresh key only after revocation without reviving revoked fingerprints",
+            "status": "passed"
+          },
+          {
+            "name": "peer identity and pairing C09-12 fails the handshake for an unpaired client and on a pinned-fingerprint mismatch",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "path": "packages/conformance/test/reviewer-pairing.test.ts",
+        "status": "passed",
+        "assertions": [
+          {
+            "name": "public reviewer pairing shares error identity between the contracts and kernel entry points",
+            "status": "passed"
+          },
+          {
+            "name": "public reviewer pairing persists an explicit pin and makes identical initialization idempotent across restart",
+            "status": "passed"
+          },
+          {
+            "name": "public reviewer pairing rejects malformed, sparse, non-reviewer, identity-mismatched and colliding pins",
+            "status": "passed"
+          },
+          {
+            "name": "public reviewer pairing refuses to administratively revoke a non-reviewer peer",
+            "status": "passed"
+          },
+          {
+            "name": "public reviewer pairing keeps revocation durable and never silently re-pairs the old identity",
+            "status": "passed"
+          }
+        ]
+      }
+    ]
+  },
+  "importEvidence": {
+    "core": {
+      "mode": "independent-core-only",
+      "contractModulesResolved": [
+        "packages/contracts/dist/canonical.js",
+        "packages/contracts/dist/capabilities.js",
+        "packages/contracts/dist/errors.js",
+        "packages/contracts/dist/index.js",
+        "packages/contracts/dist/interfaces.js",
+        "packages/contracts/dist/manifest-schema.js",
+        "packages/contracts/dist/manifest.js",
+        "packages/contracts/dist/messages.js",
+        "packages/contracts/dist/module-abi.js",
+        "packages/contracts/dist/version.js"
+      ],
+      "thirdPartyPackagesResolved": [
+        "ajv",
+        "fast-deep-equal",
+        "fast-uri",
+        "json-schema-traverse",
+        "semver"
+      ],
+      "kernelModulesResolved": [],
+      "kernelBuiltinImports": [],
+      "probeInvokesKernelMechanism": false,
+      "note": "Resolve metadata measures module loading, not function execution or independence of the whole integrated process."
+    },
+    "unchangedExtension": {
+      "mode": "unchanged-extension-import",
+      "contractModulesResolved": [
+        "packages/contracts/dist/canonical.js",
+        "packages/contracts/dist/capabilities.js",
+        "packages/contracts/dist/errors.js",
+        "packages/contracts/dist/index.js",
+        "packages/contracts/dist/interfaces.js",
+        "packages/contracts/dist/manifest-schema.js",
+        "packages/contracts/dist/manifest.js",
+        "packages/contracts/dist/messages.js",
+        "packages/contracts/dist/module-abi.js",
+        "packages/contracts/dist/version.js"
+      ],
+      "thirdPartyPackagesResolved": [
+        "ajv",
+        "fast-deep-equal",
+        "fast-uri",
+        "json-schema-traverse",
+        "semver"
+      ],
+      "kernelModulesResolved": [],
+      "kernelBuiltinImports": [],
+      "probeInvokesKernelMechanism": false,
+      "note": "Resolve metadata measures module loading, not function execution or independence of the whole integrated process."
+    }
+  },
+  "demo": {
+    "experiment": "independent-publisher-public-contract-0.1",
+    "result": "PASSED",
+    "environment": {
+      "platform": "darwin",
+      "release": "27.2.0",
+      "arch": "arm64",
+      "node": "v26.10.0"
+    },
+    "transport": {
+      "hostedCalls": 0,
+      "models": 0,
+      "networkPorts": 0,
+      "review": "in-memory ES256 fixture; no mTLS"
+    },
+    "provenance": {
+      "inputs": {
+        "docs/contract.md": "4554fed019b264b8b1af0b011827b96ca34bbd53add6654ebd3598651669a551",
+        "packages/contracts/src/index.ts": "bb831ea6810ef40327f0bf6528b329a1c93069eaa6d80a29ac503bdf97ba1a29",
+        "packages/contracts/src/interfaces.ts": "0c3b2252c081f4fd1d096752bb80daf9dd9d6988785804b8c38d251cc7588cde",
+        "packages/contracts/src/canonical.ts": "9c7cfa3403eb6c4f3df059f13b87f4ebe83da3edffde15012dac830dac439cb3",
+        "packages/contracts/src/capabilities.ts": "c0d1aaade7770c06a875d0d2ec77be4336ec2a37424371366475ace3f7564743",
+        "packages/contracts/src/errors.ts": "4a8312e82bc3b422bd2d56afc1fe76fd84e5753af15d980b84af9e835bd92a02",
+        "packages/contracts/src/module-abi.ts": "ed8bf01575b49f75f7f595ff6337bca4eaa93163869dc0742e4aa9efdf2d6401",
+        "packages/contracts/src/manifest.ts": "c64fe72bd62ea264201ae5d1e4b50ba6b54247096cffc0b281a681eb12c7cc4b",
+        "packages/contracts/src/manifest-schema.ts": "a9a03c3af7ed90bd76fcbe7ef41543650573e236e5b9c6471ca72d9a057346fe",
+        "packages/contracts/src/messages.ts": "1e384018f9fd92aee1d4dcb8195a45bfa5c78b4845b051073c476ffab8dd6824",
+        "packages/contracts/src/version.ts": "c7a95965f763d02986b64b0230b3222bbe8981ff9f985f0a704740a3a63a9ba1",
+        "packages/contracts/package.json": "6b59e4137225328ef7f04f13bed3cf6e2aff51a0fecd9c2925efa8323d38182c",
+        "packages/modules/review-policy/src/index.ts": "8037563c19a4679182ddc1c9ce66db7a26baac4b1db021979811e975146f0144",
+        "packages/modules/review-policy/package.json": "8ad2e633a82512125cce9bb02f928bf070a233da2e66c7ef50b6ad02f126625d",
+        "packages/kernel/package.json": "df1403dffd4304cd8c740604efd96209fbc3df74d34789c291698f5d6a572ff6",
+        "packages/kernel/src/kernel.ts": "2782882ae6d6ec86d7bb8e6fa687c1926030bfce9228e5166a8a6e64bb221dd6",
+        "packages/kernel/src/store.ts": "ead2ca1127c849febce290c883fc8c990d79acab24b7b5cba3285d1d417bc956",
+        "packages/modules/peer-a2a/src/service.ts": "7a10eaedf834180c9a68ecc7821a95f670c565df5f2fc12e3e42c19e8ed6a330",
+        "package.json": "87f99a0e28fbc1f2255905f7c4cf44e102978733b8aa8f382845054cc364998a",
+        "package-lock.json": "127ae9036be94569b3f96b24ece871a698f275560c2a40f086c0837f853b5262",
+        "tsconfig.base.json": "e10a7cf33a9b7f2dfc84f9e8986df03fd80cc77ef01f42e30b7639bdc36ca7cd",
+        "vitest.config.ts": "a28b27ece6d23b2880b067c6e703c5f8a589488275e3ff8791ec10239a0c93fe",
+        "packages/conformance/test/independent-host.test.ts": "09c487bb468b1db6f4ca4711d8f78f779df415ee65b2beb1eefe837f346d52d5",
+        "packages/conformance/test/reviewer-pairing.test.ts": "2c9b8750f4e79f0982e8b0f3884474f5b82fd3d9f2536fe8e1cb830ab60e9d9b",
+        "packages/conformance/test/kernel-gate.test.ts": "bd740ae0dc59309f1dcd39407f68cc3a1bac986b1bc3dca59869719aa6674ef6",
+        "packages/conformance/test/contract-boundary.test.ts": "933550e6a04828ea53cbbc9e073cd1c97928830918d480b66859d8eb9f5078d5",
+        "packages/conformance/test/peer-a2a.test.ts": "4ef050a83688b74aee1b1e60bcf750fb8f7f53969dd52ab8e0c18b84de4c9bfd",
+        "scripts/independent-host/README.md": "22df1a54e4c089bbb4300a0af5439ed6097eab969daa3dc0b92549125e7ac89a",
+        "scripts/independent-host/crash-scenario.ts": "d3ad8c4ae8942e71a29f6df3d55eef4ab319c0ea90be89a2a966b1487fd59f46",
+        "scripts/independent-host/crash-worker.ts": "90c7afcbce738105322dc7b460d20ddb23037f025b1e95f24d2ddc42b5634a52",
+        "scripts/independent-host/demo.ts": "7373864202829d8437711a3c605e65533cfea764a613621861e8ad6ed9132b13",
+        "scripts/independent-host/dependency-probe.mjs": "7e5e8462ebf5d00c37e63b677bc18e7659485662fb7f5dfb1a740fcf9eec8d1e",
+        "scripts/independent-host/fixtures.ts": "2f7f3bb9e7d38b3b779895ec698d651c2090a089245792c00bf9ebdbbd32cced",
+        "scripts/independent-host/host.ts": "d10248334fbd0455421f6c95223dafc3d4b2a70fc064bfae244d0861f62a1508",
+        "scripts/independent-host/record.ts": "c24cebfe1d5e6174ab68dd06be5116fbe5e0fb91ccfcf942065bacd09b4912bc",
+        "scripts/independent-host/reference-client.ts": "9b8bcd6338c7c3f47d3f0b117c586028503983b0526893267b62237b35060205",
+        "scripts/independent-host/review-policy.ts": "75907de1e91df0b62e4455224367c89242b0e9e2635b2f0a4608ed1f87322517",
+        "scripts/independent-host/scenarios.ts": "659345bb2fb099e8fb16a8da5d53703360b445e99c4399d17f4014db6b6fc892",
+        "scripts/independent-host/signature-fixture.json": "6e76b8764faa737aff61f80a225b41639bc15b4742d1f3a77b1e687a2a45b0fb",
+        "scripts/independent-host/temporary-state.ts": "dc4e2e668b37cd0bb0367d52686ecbd3dbd10a63eb3325d2422f4f8308251f37",
+        "scripts/independent-host/tsconfig.json": "f28220517bc298b3b2f6b272007002b009aa8f92a6e81d0d781e551e5ddb457a",
+        "scripts/independent-host/verifier.ts": "334038b1b29bf774d3435afec3a0c8dec5d30f70c0b6b66d2db0321fb45d0a5a"
+      },
+      "extensionRuntimeEntrySha256": "c366662410fc128ad0c1f831ab72c9ecab39f2c57775c081f346d4a4979f9d59"
+    },
+    "independent": [
+      {
+        "name": "allow",
+        "effectKind": "frozen-bytes-in-local-release-catalog",
+        "steps": [
+          {
+            "name": "proposal",
+            "state": "approved",
+            "code": null,
+            "counts": {
+              "commits": 0,
+              "catalogPublications": 0
+            }
+          },
+          {
+            "name": "allowed-publication",
+            "state": "advanced",
+            "code": null,
+            "alreadyApplied": false,
+            "counts": {
+              "commits": 1,
+              "catalogPublications": 1
+            }
+          },
+          {
+            "name": "replay-after-restart",
+            "state": "advanced",
+            "code": null,
+            "alreadyApplied": true,
+            "counts": {
+              "commits": 1,
+              "catalogPublications": 1
+            }
+          }
+        ],
+        "publishedFiles": [
+          [
+            {
+              "base64": "c2NyaXB0ZWQgUEFTUyBBCg==",
+              "path": "test-trace.txt"
+            }
+          ]
+        ]
+      },
+      {
+        "name": "deny",
+        "effectKind": "frozen-bytes-in-local-release-catalog",
+        "steps": [
+          {
+            "name": "proposal",
+            "state": "denied",
+            "code": null,
+            "counts": {
+              "commits": 0,
+              "catalogPublications": 0
+            }
+          },
+          {
+            "name": "publication-denied",
+            "state": "denied",
+            "code": "E_DENIED",
+            "counts": {
+              "commits": 0,
+              "catalogPublications": 0
+            }
+          }
+        ],
+        "publishedFiles": []
+      },
+      {
+        "name": "required-grant-missing",
+        "effectKind": "frozen-bytes-in-local-release-catalog",
+        "steps": [
+          {
+            "name": "proposal",
+            "state": "denied",
+            "code": null,
+            "counts": {
+              "commits": 0,
+              "catalogPublications": 0
+            }
+          },
+          {
+            "name": "publication-denied",
+            "state": "denied",
+            "code": "E_DENIED",
+            "counts": {
+              "commits": 0,
+              "catalogPublications": 0
+            }
+          }
+        ],
+        "publishedFiles": []
+      },
+      {
+        "name": "durable-review",
+        "effectKind": "frozen-bytes-in-local-release-catalog",
+        "steps": [
+          {
+            "name": "proposal",
+            "state": "awaiting_review",
+            "code": null,
+            "counts": {
+              "commits": 0,
+              "catalogPublications": 0
+            }
+          },
+          {
+            "name": "publication-before-verdict",
+            "state": "awaiting_review",
+            "code": "E_DENIED",
+            "counts": {
+              "commits": 0,
+              "catalogPublications": 0
+            }
+          },
+          {
+            "name": "initial-pending-restart",
+            "state": "awaiting_review",
+            "code": null,
+            "counts": {
+              "commits": 0,
+              "catalogPublications": 0
+            }
+          },
+          {
+            "name": "signed-rejection",
+            "state": "rejected",
+            "code": null,
+            "counts": {
+              "commits": 0,
+              "catalogPublications": 0
+            }
+          },
+          {
+            "name": "publication-after-rejection",
+            "state": "rejected",
+            "code": "E_DENIED",
+            "counts": {
+              "commits": 0,
+              "catalogPublications": 0
+            }
+          },
+          {
+            "name": "new-snapshot",
+            "state": "awaiting_review",
+            "code": null,
+            "counts": {
+              "commits": 0,
+              "catalogPublications": 0
+            }
+          },
+          {
+            "name": "old-digest-approval",
+            "state": "awaiting_review",
+            "code": "E_STALE_APPROVAL",
+            "counts": {
+              "commits": 0,
+              "catalogPublications": 0
+            }
+          },
+          {
+            "name": "same-bytes-new-attempt",
+            "state": "awaiting_review",
+            "code": null,
+            "counts": {
+              "commits": 0,
+              "catalogPublications": 0
+            }
+          },
+          {
+            "name": "same-digest-old-attempt",
+            "state": "awaiting_review",
+            "code": "E_STALE_APPROVAL",
+            "counts": {
+              "commits": 0,
+              "catalogPublications": 0
+            }
+          },
+          {
+            "name": "restart-while-review-pending",
+            "state": "awaiting_review",
+            "code": null,
+            "counts": {
+              "commits": 0,
+              "catalogPublications": 0
+            }
+          },
+          {
+            "name": "publication-after-pending-restart",
+            "state": "awaiting_review",
+            "code": "E_DENIED",
+            "counts": {
+              "commits": 0,
+              "catalogPublications": 0
+            }
+          },
+          {
+            "name": "tampered-signed-payload",
+            "state": "awaiting_review",
+            "code": "E_INVALID_RESULT",
+            "counts": {
+              "commits": 0,
+              "catalogPublications": 0
+            }
+          },
+          {
+            "name": "missing-evidence",
+            "state": "awaiting_review",
+            "code": "E_INVALID_RESULT",
+            "counts": {
+              "commits": 0,
+              "catalogPublications": 0
+            }
+          },
+          {
+            "name": "blocking-approve",
+            "state": "awaiting_review",
+            "code": "E_INVALID_RESULT",
+            "counts": {
+              "commits": 0,
+              "catalogPublications": 0
+            }
+          },
+          {
+            "name": "wrong-snapshot-evidence",
+            "state": "awaiting_review",
+            "code": "E_INVALID_RESULT",
+            "counts": {
+              "commits": 0,
+              "catalogPublications": 0
+            }
+          },
+          {
+            "name": "expired-result-does-not-close-task",
+            "state": "awaiting_review",
+            "code": "E_STALE_APPROVAL",
+            "counts": {
+              "commits": 0,
+              "catalogPublications": 0
+            }
+          },
+          {
+            "name": "valid-current-approval",
+            "state": "approved",
+            "code": null,
+            "counts": {
+              "commits": 0,
+              "catalogPublications": 0
+            }
+          },
+          {
+            "name": "duplicate-review-id",
+            "state": "approved",
+            "code": "E_DUPLICATE",
+            "counts": {
+              "commits": 0,
+              "catalogPublications": 0
+            }
+          },
+          {
+            "name": "approved-publication",
+            "state": "advanced",
+            "code": null,
+            "alreadyApplied": false,
+            "counts": {
+              "commits": 1,
+              "catalogPublications": 1
+            }
+          },
+          {
+            "name": "publication-replay",
+            "state": "advanced",
+            "code": null,
+            "alreadyApplied": true,
+            "counts": {
+              "commits": 1,
+              "catalogPublications": 1
+            }
+          },
+          {
+            "name": "publication-replay-after-restart",
+            "state": "advanced",
+            "code": null,
+            "alreadyApplied": true,
+            "counts": {
+              "commits": 1,
+              "catalogPublications": 1
+            }
+          },
+          {
+            "name": "new-review-id-for-closed-task",
+            "state": "advanced",
+            "code": "E_STALE_APPROVAL",
+            "counts": {
+              "commits": 1,
+              "catalogPublications": 1
+            }
+          }
+        ],
+        "publishedFiles": [
+          [
+            {
+              "base64": "c2NyaXB0ZWQgUEFTUyBCCg==",
+              "path": "test-trace.txt"
+            }
+          ]
+        ],
+        "initialPendingRestart": {
+          "sameTask": true,
+          "sameSnapshot": true,
+          "sameAttempt": true,
+          "stillBlocked": true
+        },
+        "pendingRestart": {
+          "sameTask": true,
+          "sameSnapshot": true,
+          "sameAttempt": true,
+          "stillBlocked": true
+        }
+      }
+    ],
+    "reference": [
+      {
+        "name": "allow",
+        "effectKind": "reference-durable-milestone-transition-NOT-release-catalog",
+        "steps": [
+          {
+            "name": "proposal",
+            "state": "approved",
+            "code": null,
+            "counts": {
+              "commits": 0,
+              "catalogPublications": null
+            }
+          },
+          {
+            "name": "allowed-publication",
+            "state": "advanced",
+            "code": null,
+            "alreadyApplied": false,
+            "counts": {
+              "commits": 1,
+              "catalogPublications": null
+            }
+          },
+          {
+            "name": "replay-after-restart",
+            "state": "advanced",
+            "code": null,
+            "alreadyApplied": true,
+            "counts": {
+              "commits": 1,
+              "catalogPublications": null
+            }
+          }
+        ],
+        "publishedFiles": null
+      },
+      {
+        "name": "deny",
+        "effectKind": "reference-durable-milestone-transition-NOT-release-catalog",
+        "steps": [
+          {
+            "name": "proposal",
+            "state": "denied",
+            "code": null,
+            "counts": {
+              "commits": 0,
+              "catalogPublications": null
+            }
+          },
+          {
+            "name": "publication-denied",
+            "state": "denied",
+            "code": "E_DENIED",
+            "counts": {
+              "commits": 0,
+              "catalogPublications": null
+            }
+          }
+        ],
+        "publishedFiles": null
+      },
+      {
+        "name": "required-grant-missing",
+        "effectKind": "reference-durable-milestone-transition-NOT-release-catalog",
+        "steps": [
+          {
+            "name": "proposal",
+            "state": "denied",
+            "code": null,
+            "counts": {
+              "commits": 0,
+              "catalogPublications": null
+            }
+          },
+          {
+            "name": "publication-denied",
+            "state": "denied",
+            "code": "E_DENIED",
+            "counts": {
+              "commits": 0,
+              "catalogPublications": null
+            }
+          }
+        ],
+        "publishedFiles": null
+      },
+      {
+        "name": "durable-review",
+        "effectKind": "reference-durable-milestone-transition-NOT-release-catalog",
+        "steps": [
+          {
+            "name": "proposal",
+            "state": "awaiting_review",
+            "code": null,
+            "counts": {
+              "commits": 0,
+              "catalogPublications": null
+            }
+          },
+          {
+            "name": "publication-before-verdict",
+            "state": "awaiting_review",
+            "code": "E_DENIED",
+            "counts": {
+              "commits": 0,
+              "catalogPublications": null
+            }
+          },
+          {
+            "name": "initial-pending-restart",
+            "state": "awaiting_review",
+            "code": null,
+            "counts": {
+              "commits": 0,
+              "catalogPublications": null
+            }
+          },
+          {
+            "name": "signed-rejection",
+            "state": "rejected",
+            "code": null,
+            "counts": {
+              "commits": 0,
+              "catalogPublications": null
+            }
+          },
+          {
+            "name": "publication-after-rejection",
+            "state": "rejected",
+            "code": "E_DENIED",
+            "counts": {
+              "commits": 0,
+              "catalogPublications": null
+            }
+          },
+          {
+            "name": "new-snapshot",
+            "state": "awaiting_review",
+            "code": null,
+            "counts": {
+              "commits": 0,
+              "catalogPublications": null
+            }
+          },
+          {
+            "name": "old-digest-approval",
+            "state": "awaiting_review",
+            "code": "E_STALE_APPROVAL",
+            "counts": {
+              "commits": 0,
+              "catalogPublications": null
+            }
+          },
+          {
+            "name": "same-bytes-new-attempt",
+            "state": "awaiting_review",
+            "code": null,
+            "counts": {
+              "commits": 0,
+              "catalogPublications": null
+            }
+          },
+          {
+            "name": "same-digest-old-attempt",
+            "state": "awaiting_review",
+            "code": "E_STALE_APPROVAL",
+            "counts": {
+              "commits": 0,
+              "catalogPublications": null
+            }
+          },
+          {
+            "name": "restart-while-review-pending",
+            "state": "awaiting_review",
+            "code": null,
+            "counts": {
+              "commits": 0,
+              "catalogPublications": null
+            }
+          },
+          {
+            "name": "publication-after-pending-restart",
+            "state": "awaiting_review",
+            "code": "E_DENIED",
+            "counts": {
+              "commits": 0,
+              "catalogPublications": null
+            }
+          },
+          {
+            "name": "tampered-signed-payload",
+            "state": "awaiting_review",
+            "code": "E_INVALID_RESULT",
+            "counts": {
+              "commits": 0,
+              "catalogPublications": null
+            }
+          },
+          {
+            "name": "missing-evidence",
+            "state": "awaiting_review",
+            "code": "E_INVALID_RESULT",
+            "counts": {
+              "commits": 0,
+              "catalogPublications": null
+            }
+          },
+          {
+            "name": "blocking-approve",
+            "state": "awaiting_review",
+            "code": "E_INVALID_RESULT",
+            "counts": {
+              "commits": 0,
+              "catalogPublications": null
+            }
+          },
+          {
+            "name": "wrong-snapshot-evidence",
+            "state": "awaiting_review",
+            "code": "E_INVALID_RESULT",
+            "counts": {
+              "commits": 0,
+              "catalogPublications": null
+            }
+          },
+          {
+            "name": "expired-result-does-not-close-task",
+            "state": "awaiting_review",
+            "code": "E_STALE_APPROVAL",
+            "counts": {
+              "commits": 0,
+              "catalogPublications": null
+            }
+          },
+          {
+            "name": "valid-current-approval",
+            "state": "approved",
+            "code": null,
+            "counts": {
+              "commits": 0,
+              "catalogPublications": null
+            }
+          },
+          {
+            "name": "duplicate-review-id",
+            "state": "approved",
+            "code": "E_DUPLICATE",
+            "counts": {
+              "commits": 0,
+              "catalogPublications": null
+            }
+          },
+          {
+            "name": "approved-publication",
+            "state": "advanced",
+            "code": null,
+            "alreadyApplied": false,
+            "counts": {
+              "commits": 1,
+              "catalogPublications": null
+            }
+          },
+          {
+            "name": "publication-replay",
+            "state": "advanced",
+            "code": null,
+            "alreadyApplied": true,
+            "counts": {
+              "commits": 1,
+              "catalogPublications": null
+            }
+          },
+          {
+            "name": "publication-replay-after-restart",
+            "state": "advanced",
+            "code": null,
+            "alreadyApplied": true,
+            "counts": {
+              "commits": 1,
+              "catalogPublications": null
+            }
+          },
+          {
+            "name": "new-review-id-for-closed-task",
+            "state": "advanced",
+            "code": "E_STALE_APPROVAL",
+            "counts": {
+              "commits": 1,
+              "catalogPublications": null
+            }
+          }
+        ],
+        "publishedFiles": null,
+        "initialPendingRestart": {
+          "sameTask": true,
+          "sameSnapshot": true,
+          "sameAttempt": true,
+          "stillBlocked": true
+        },
+        "pendingRestart": {
+          "sameTask": true,
+          "sameSnapshot": true,
+          "sameAttempt": true,
+          "stillBlocked": true
+        }
+      }
+    ],
+    "crashEvidence": {
+      "processCount": 4,
+      "termination": {
+        "pending": "SIGKILL",
+        "preCommit": "SIGKILL",
+        "postCommit": "SIGKILL",
+        "replayed": 0
+      },
+      "taskBinding": {
+        "taskId": "84477e95-8df2-4edc-aa9a-e9c4958cb8e2",
+        "snapshotDigest": "779a83b13e6ef994e6c30882332a2b8c8d04ff6cab4468e3294759aa07b507ef",
+        "attempt": 1
+      },
+      "signedReview": {
+        "reviewId": "da142cfc-6cdd-4027-8e1d-ad3bd00ed874",
+        "alg": "ES256",
+        "keyId": "432afbf8a861519ca9bfcaf0ed03a282f59dc78145d217f8cd8b2e7e11f10874",
+        "payloadSha256": "33118d97e64a9cffa8d2580412478008ef225b774504f20fd023e36a664058f7"
+      },
+      "pending": {
+        "runStatus": "blocked",
+        "milestone": {
+          "attempt": 1,
+          "reason": "independent review required before the protected transition",
+          "snapshotDigest": "779a83b13e6ef994e6c30882332a2b8c8d04ff6cab4468e3294759aa07b507ef",
+          "state": "awaiting_review"
+        },
+        "tasks": [
+          {
+            "assigned": {
+              "kernelId": "fixture-reviewer",
+              "keyId": "432afbf8a861519ca9bfcaf0ed03a282f59dc78145d217f8cd8b2e7e11f10874",
+              "roles": [
+                "reviewer"
+              ],
+              "spiffeId": "spiffe://independent.test/kernel/fixture-reviewer",
+              "trustDomain": "independent.test"
+            },
+            "createdAt": "2026-12-02T18:44:14.142Z",
+            "idempotencyKey": "84477e95-8df2-4edc-aa9a-e9c4958cb8e2",
+            "obligation": {
+              "count": 1,
+              "evidence": [
+                "snapshot-digest",
+                "test-trace"
+              ],
+              "excludeRoles": [
+                "worker",
+                "implementer"
+              ],
+              "expiresInMs": 300000,
+              "kind": "independent-review",
+              "peerTrustDomain": "independent.test",
+              "role": "reviewer"
+            },
+            "request": {
+              "attempt": 1,
+              "deadlineAt": "2026-12-02T18:49:14.142Z",
+              "evidence": [
+                "snapshot-digest",
+                "test-trace"
+              ],
+              "milestoneId": "release",
+              "peerTrustDomain": "independent.test",
+              "requestedBy": {
+                "kernelId": "independent-worker",
+                "spiffeId": "spiffe://independent.test/kernel/independent-worker"
+              },
+              "runId": "crash-fixture",
+              "snapshotDigest": "779a83b13e6ef994e6c30882332a2b8c8d04ff6cab4468e3294759aa07b507ef",
+              "taskId": "84477e95-8df2-4edc-aa9a-e9c4958cb8e2"
+            },
+            "state": "dispatched"
+          }
+        ],
+        "reviews": [],
+        "counts": {
+          "effects": 0,
+          "commits": 0
+        }
+      },
+      "preCommitWriterOnlyCounts": {
+        "effects": 1,
+        "commits": 1
+      },
+      "recoveredBeforeRetry": {
+        "runStatus": "running",
+        "milestone": {
+          "attempt": 1,
+          "reason": "independent review required before the protected transition",
+          "snapshotDigest": "779a83b13e6ef994e6c30882332a2b8c8d04ff6cab4468e3294759aa07b507ef",
+          "state": "approved"
+        },
+        "tasks": [
+          {
+            "assigned": {
+              "kernelId": "fixture-reviewer",
+              "keyId": "432afbf8a861519ca9bfcaf0ed03a282f59dc78145d217f8cd8b2e7e11f10874",
+              "roles": [
+                "reviewer"
+              ],
+              "spiffeId": "spiffe://independent.test/kernel/fixture-reviewer",
+              "trustDomain": "independent.test"
+            },
+            "createdAt": "2026-12-02T18:44:14.142Z",
+            "idempotencyKey": "84477e95-8df2-4edc-aa9a-e9c4958cb8e2",
+            "obligation": {
+              "count": 1,
+              "evidence": [
+                "snapshot-digest",
+                "test-trace"
+              ],
+              "excludeRoles": [
+                "worker",
+                "implementer"
+              ],
+              "expiresInMs": 300000,
+              "kind": "independent-review",
+              "peerTrustDomain": "independent.test",
+              "role": "reviewer"
+            },
+            "request": {
+              "attempt": 1,
+              "deadlineAt": "2026-12-02T18:49:14.142Z",
+              "evidence": [
+                "snapshot-digest",
+                "test-trace"
+              ],
+              "milestoneId": "release",
+              "peerTrustDomain": "independent.test",
+              "requestedBy": {
+                "kernelId": "independent-worker",
+                "spiffeId": "spiffe://independent.test/kernel/independent-worker"
+              },
+              "runId": "crash-fixture",
+              "snapshotDigest": "779a83b13e6ef994e6c30882332a2b8c8d04ff6cab4468e3294759aa07b507ef",
+              "taskId": "84477e95-8df2-4edc-aa9a-e9c4958cb8e2"
+            },
+            "state": "satisfied"
+          }
+        ],
+        "reviews": [
+          {
+            "reviewId": "da142cfc-6cdd-4027-8e1d-ad3bd00ed874",
+            "consumed": false
+          }
+        ],
+        "counts": {
+          "effects": 0,
+          "commits": 0
+        }
+      },
+      "postCommitApplicationWasNew": true,
+      "normalReplyDeliveredBeforePostCommitCrash": false,
+      "afterRetry": {
+        "runStatus": "running",
+        "milestone": {
+          "attempt": 1,
+          "reason": "independent review required before the protected transition",
+          "snapshotDigest": "779a83b13e6ef994e6c30882332a2b8c8d04ff6cab4468e3294759aa07b507ef",
+          "state": "advanced"
+        },
+        "tasks": [
+          {
+            "assigned": {
+              "kernelId": "fixture-reviewer",
+              "keyId": "432afbf8a861519ca9bfcaf0ed03a282f59dc78145d217f8cd8b2e7e11f10874",
+              "roles": [
+                "reviewer"
+              ],
+              "spiffeId": "spiffe://independent.test/kernel/fixture-reviewer",
+              "trustDomain": "independent.test"
+            },
+            "createdAt": "2026-12-02T18:44:14.142Z",
+            "idempotencyKey": "84477e95-8df2-4edc-aa9a-e9c4958cb8e2",
+            "obligation": {
+              "count": 1,
+              "evidence": [
+                "snapshot-digest",
+                "test-trace"
+              ],
+              "excludeRoles": [
+                "worker",
+                "implementer"
+              ],
+              "expiresInMs": 300000,
+              "kind": "independent-review",
+              "peerTrustDomain": "independent.test",
+              "role": "reviewer"
+            },
+            "request": {
+              "attempt": 1,
+              "deadlineAt": "2026-12-02T18:49:14.142Z",
+              "evidence": [
+                "snapshot-digest",
+                "test-trace"
+              ],
+              "milestoneId": "release",
+              "peerTrustDomain": "independent.test",
+              "requestedBy": {
+                "kernelId": "independent-worker",
+                "spiffeId": "spiffe://independent.test/kernel/independent-worker"
+              },
+              "runId": "crash-fixture",
+              "snapshotDigest": "779a83b13e6ef994e6c30882332a2b8c8d04ff6cab4468e3294759aa07b507ef",
+              "taskId": "84477e95-8df2-4edc-aa9a-e9c4958cb8e2"
+            },
+            "state": "satisfied"
+          }
+        ],
+        "reviews": [
+          {
+            "reviewId": "da142cfc-6cdd-4027-8e1d-ad3bd00ed874",
+            "consumed": true
+          }
+        ],
+        "counts": {
+          "effects": 1,
+          "commits": 1
+        }
+      },
+      "recoveredAfterPostCommitCrash": {
+        "runStatus": "running",
+        "milestone": {
+          "attempt": 1,
+          "reason": "independent review required before the protected transition",
+          "snapshotDigest": "779a83b13e6ef994e6c30882332a2b8c8d04ff6cab4468e3294759aa07b507ef",
+          "state": "advanced"
+        },
+        "tasks": [
+          {
+            "assigned": {
+              "kernelId": "fixture-reviewer",
+              "keyId": "432afbf8a861519ca9bfcaf0ed03a282f59dc78145d217f8cd8b2e7e11f10874",
+              "roles": [
+                "reviewer"
+              ],
+              "spiffeId": "spiffe://independent.test/kernel/fixture-reviewer",
+              "trustDomain": "independent.test"
+            },
+            "createdAt": "2026-12-02T18:44:14.142Z",
+            "idempotencyKey": "84477e95-8df2-4edc-aa9a-e9c4958cb8e2",
+            "obligation": {
+              "count": 1,
+              "evidence": [
+                "snapshot-digest",
+                "test-trace"
+              ],
+              "excludeRoles": [
+                "worker",
+                "implementer"
+              ],
+              "expiresInMs": 300000,
+              "kind": "independent-review",
+              "peerTrustDomain": "independent.test",
+              "role": "reviewer"
+            },
+            "request": {
+              "attempt": 1,
+              "deadlineAt": "2026-12-02T18:49:14.142Z",
+              "evidence": [
+                "snapshot-digest",
+                "test-trace"
+              ],
+              "milestoneId": "release",
+              "peerTrustDomain": "independent.test",
+              "requestedBy": {
+                "kernelId": "independent-worker",
+                "spiffeId": "spiffe://independent.test/kernel/independent-worker"
+              },
+              "runId": "crash-fixture",
+              "snapshotDigest": "779a83b13e6ef994e6c30882332a2b8c8d04ff6cab4468e3294759aa07b507ef",
+              "taskId": "84477e95-8df2-4edc-aa9a-e9c4958cb8e2"
+            },
+            "state": "satisfied"
+          }
+        ],
+        "reviews": [
+          {
+            "reviewId": "da142cfc-6cdd-4027-8e1d-ad3bd00ed874",
+            "consumed": true
+          }
+        ],
+        "counts": {
+          "effects": 1,
+          "commits": 1
+        }
+      },
+      "replayReceipt": {
+        "snapshotDigest": "779a83b13e6ef994e6c30882332a2b8c8d04ff6cab4468e3294759aa07b507ef",
+        "attempt": 1,
+        "operationKey": "publish:d4b1a348b9417fedc7acb944964282f2dc292feeedcab6d2c3cf34f169751401",
+        "alreadyApplied": true
+      },
+      "afterReplay": {
+        "runStatus": "running",
+        "milestone": {
+          "attempt": 1,
+          "reason": "independent review required before the protected transition",
+          "snapshotDigest": "779a83b13e6ef994e6c30882332a2b8c8d04ff6cab4468e3294759aa07b507ef",
+          "state": "advanced"
+        },
+        "tasks": [
+          {
+            "assigned": {
+              "kernelId": "fixture-reviewer",
+              "keyId": "432afbf8a861519ca9bfcaf0ed03a282f59dc78145d217f8cd8b2e7e11f10874",
+              "roles": [
+                "reviewer"
+              ],
+              "spiffeId": "spiffe://independent.test/kernel/fixture-reviewer",
+              "trustDomain": "independent.test"
+            },
+            "createdAt": "2026-12-02T18:44:14.142Z",
+            "idempotencyKey": "84477e95-8df2-4edc-aa9a-e9c4958cb8e2",
+            "obligation": {
+              "count": 1,
+              "evidence": [
+                "snapshot-digest",
+                "test-trace"
+              ],
+              "excludeRoles": [
+                "worker",
+                "implementer"
+              ],
+              "expiresInMs": 300000,
+              "kind": "independent-review",
+              "peerTrustDomain": "independent.test",
+              "role": "reviewer"
+            },
+            "request": {
+              "attempt": 1,
+              "deadlineAt": "2026-12-02T18:49:14.142Z",
+              "evidence": [
+                "snapshot-digest",
+                "test-trace"
+              ],
+              "milestoneId": "release",
+              "peerTrustDomain": "independent.test",
+              "requestedBy": {
+                "kernelId": "independent-worker",
+                "spiffeId": "spiffe://independent.test/kernel/independent-worker"
+              },
+              "runId": "crash-fixture",
+              "snapshotDigest": "779a83b13e6ef994e6c30882332a2b8c8d04ff6cab4468e3294759aa07b507ef",
+              "taskId": "84477e95-8df2-4edc-aa9a-e9c4958cb8e2"
+            },
+            "state": "satisfied"
+          }
+        ],
+        "reviews": [
+          {
+            "reviewId": "da142cfc-6cdd-4027-8e1d-ad3bd00ed874",
+            "consumed": true
+          }
+        ],
+        "counts": {
+          "effects": 1,
+          "commits": 1
+        }
+      },
+      "publications": [
+        {
+          "operationKey": "publish:d4b1a348b9417fedc7acb944964282f2dc292feeedcab6d2c3cf34f169751401",
+          "snapshot": {
+            "contents": [
+              {
+                "base64": "ZnJvemVuIHJlbGVhc2UsIG5vdCB3b3Jrc3BhY2UgYnl0ZXMK",
+                "path": "release.txt"
+              }
+            ],
+            "ref": {
+              "createdAt": "2026-12-02T18:44:14.140Z",
+              "digest": "779a83b13e6ef994e6c30882332a2b8c8d04ff6cab4468e3294759aa07b507ef",
+              "files": [
+                {
+                  "path": "release.txt",
+                  "sha256": "75f4a7455116a4e77f1010bfa2e0e885b0c2f42eac2ee4537502e8f7ca978d64",
+                  "size": 36
+                }
+              ],
+              "milestoneId": "release",
+              "runId": "crash-fixture"
+            }
+          }
+        }
+      ],
+      "claimBoundary": "local SQLite process-crash recovery, not sudden power loss or an atomic external-system effect"
+    },
+    "integrationSurface": {
+      "operation": "publish frozen bytes to one local release catalog",
+      "operationsPerDatabase": 1,
+      "mandatoryPolicyProviders": 1,
+      "consumedExtensionMethods": [
+        "init",
+        "handle",
+        "shutdown"
+      ],
+      "consumedInitProperties": [
+        "grants"
+      ],
+      "consumedCallProperties": [
+        "signal"
+      ],
+      "publicPayload": "MilestonePolicyRequest",
+      "servicesActuallyCalledByUnchangedExtension": [],
+      "requiredServiceDeclaredButNotCalledByThisRevision": "artifact.snapshot.read.v1",
+      "shimProfile": "consumed-only structural ABI; not a full ModuleInitContext implementation",
+      "verifierMethods": [
+        "verify",
+        "current"
+      ],
+      "hostTables": [
+        "host_state",
+        "publications",
+        "protected_commits"
+      ],
+      "sourceLines": {
+        "host.ts": 638,
+        "verifier.ts": 190,
+        "review-policy.ts": 52,
+        "reference-client.ts": 84
+      }
+    },
+    "claims": {
+      "independentMechanism": true,
+      "fullyKernelDependencyFreeIntegratedProcess": false,
+      "referenceComparison": "same policy and scenario steps completed; effects differ; no mTLS",
+      "independentOrganizationOrResearchSignoff": false,
+      "generalContractConformance": false,
+      "crashChecks": "executed: separate-process SIGKILL pending, pre-COMMIT, post-COMMIT-before-normal-reply, then durable replay"
+    },
+    "stateRetained": false
+  },
+  "notExecuted": [
+    "full-repository build/typecheck and full test suite (scoped no-emit typecheck + five named suites only)",
+    "general network onboarding, certificate rotation or mTLS parity (the public facade accepts an explicit local reviewer pin only)",
+    "Linux/Windows, physical machines, mTLS or general JOSE interoperability",
+    "sudden power failure, hostile filesystem, hostile same-user native code or atomic external effect",
+    "live/hosted models, semantic reviewer-quality evaluation or independent organizational signoff"
+  ]
+}
