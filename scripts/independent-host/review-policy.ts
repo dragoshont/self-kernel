@@ -5,15 +5,15 @@ import type { PublisherPolicy } from "./host.js";
 
 /**
  * Compatibility shim for ONLY the consumed surface of the unchanged extension's
- * public entry point. contracts does not export its in-process init/call ABI.
+ * public entry point. The full in-process init/call ABI is exported by contracts.
  *
  * The structural assertion is intentional and documented, not a claim that this
  * is a general KernelModule implementation. init reads grants; handle reads
  * signal and the public policy input; shutdown takes no arguments. No reference
  * host, gate, store, capability broker or ReviewPort is imported/called here.
  *
- * WARNING: the extension itself imports KernelError from @self/kernel. Node ESM
- * therefore loads the kernel barrel's transitive modules. See dependency-probe.
+ * This shim implements only the methods used by this extension, not the full
+ * host services ABI. See dependency-probe for the actual runtime closure.
  */
 interface ConsumedModule {
   manifest: ExtensionManifest;

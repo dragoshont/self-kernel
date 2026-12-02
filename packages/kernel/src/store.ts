@@ -383,6 +383,34 @@ CREATE TABLE IF NOT EXISTS peers (
   revoked_at TEXT
 );
 
+-- Revoked certificate fingerprints are tombstones, not merely a mutable field on
+-- the latest peer row. They survive a later certificate rotation and prevent an
+-- old signing identity from becoming authoritative again after re-pairing.
+CREATE TABLE IF NOT EXISTS peer_revocations (
+  fingerprint TEXT PRIMARY KEY,
+  peer_id TEXT NOT NULL,
+  spiffe_id TEXT NOT NULL,
+  revoked_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS peer_revocations_peer ON peer_revocations (peer_id);
+
+-- A pre-tombstone store may already have discarded earlier fingerprints by
+-- rotating its single peers row. Retiring that identity is the only safe
+-- migration: reusing the old SPIFFE peer ID could otherwise revive history that
+-- this process cannot reconstruct.
+CREATE TABLE IF NOT EXISTS retired_peer_identities (
+  peer_id TEXT PRIMARY KEY,
+  retired_at TEXT NOT NULL
+);
+
+-- Backfill stores created before fingerprint tombstones existed. This must run on
+-- every open so an old peers.revoked_at row cannot become re-pairable after
+-- upgrade.
+INSERT OR IGNORE INTO peer_revocations (fingerprint, peer_id, spiffe_id, revoked_at)
+SELECT fingerprint, peer_id, spiffe_id, revoked_at
+FROM peers
+WHERE revoked_at IS NOT NULL;
+
 CREATE TABLE IF NOT EXISTS kv (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL
@@ -398,7 +426,24 @@ export class Store {
     this.db.exec("PRAGMA journal_mode = WAL;");
     this.db.exec("PRAGMA synchronous = FULL;");
     this.db.exec("PRAGMA foreign_keys = ON;");
-    this.db.exec(SCHEMA);
+    const tableExists = (name: string) => this.db.prepare(
+      "SELECT 1 AS present FROM sqlite_master WHERE type = 'table' AND name = ?",
+    ).get(name) !== undefined;
+    const migrateLegacyPeerRows = tableExists("peers") && !tableExists("retired_peer_identities");
+    this.db.exec("BEGIN IMMEDIATE;");
+    try {
+      this.db.exec(SCHEMA);
+      if (migrateLegacyPeerRows) {
+        this.db.prepare(
+          `INSERT OR IGNORE INTO retired_peer_identities (peer_id, retired_at)
+           SELECT peer_id, COALESCE(revoked_at, ?) FROM peers`,
+        ).run(new Date().toISOString());
+      }
+      this.db.exec("COMMIT;");
+    } catch (error) {
+      this.db.exec("ROLLBACK;");
+      throw error;
+    }
   }
 
   static open(path: string): Store {
@@ -812,19 +857,54 @@ export class Store {
     );
   }
 
+  private hydratePeer(row: SqliteRow | undefined): PeerRecord | undefined {
+    if (!row) return undefined;
+    const fingerprintRevocation = this.stmt(
+      "SELECT revoked_at FROM peer_revocations WHERE fingerprint = ?",
+    ).get(String(row.fingerprint)) as { revoked_at?: unknown } | undefined;
+    const identityRetirement = this.stmt(
+      "SELECT retired_at FROM retired_peer_identities WHERE peer_id = ?",
+    ).get(String(row.peer_id)) as { retired_at?: unknown } | undefined;
+    return rowToPeer({
+      ...row,
+      revoked_at: row.revoked_at ?? fingerprintRevocation?.revoked_at ?? identityRetirement?.retired_at ?? null,
+    });
+  }
+
   getPeer(peerId: string): PeerRecord | undefined {
     const row = this.stmt("SELECT * FROM peers WHERE peer_id = ?").get(peerId) as
       | SqliteRow
       | undefined;
-    return row ? rowToPeer(row) : undefined;
+    return this.hydratePeer(row);
   }
 
   listPeers(): PeerRecord[] {
     const rows = this.stmt("SELECT * FROM peers ORDER BY peer_id ASC").all() as SqliteRow[];
-    return rows.map(rowToPeer);
+    return rows.map((row) => this.hydratePeer(row)!).filter(Boolean);
   }
 
+  isPeerFingerprintRevoked(fingerprint: string): boolean {
+    const row = this.stmt(
+      "SELECT 1 AS present FROM peer_revocations WHERE fingerprint = ?",
+    ).get(fingerprint) as { present?: unknown } | undefined;
+    return row !== undefined;
+  }
+
+  isPeerIdentityRetired(peerId: string): boolean {
+    const row = this.stmt(
+      "SELECT 1 AS present FROM retired_peer_identities WHERE peer_id = ?",
+    ).get(peerId) as { present?: unknown } | undefined;
+    return row !== undefined;
+  }
+
+  /** Tombstone first so a crash can never make a revocation reversible. */
   revokePeer(peerId: string, at: string): void {
+    const peer = this.getPeer(peerId);
+    if (!peer) return;
+    this.stmt(
+      `INSERT OR IGNORE INTO peer_revocations (fingerprint, peer_id, spiffe_id, revoked_at)
+       VALUES (?, ?, ?, ?)`,
+    ).run(peer.fingerprint, peer.peerId, peer.spiffeId, at);
     this.stmt("UPDATE peers SET revoked_at = ? WHERE peer_id = ?").run(at, peerId);
   }
 

@@ -11,59 +11,21 @@ import type {
   ReviewTaskRequest,
   SignedReviewResult,
   SnapshotRef,
-  ToolActionOutcome,
-  ToolActionRequest,
 } from "@self/contracts";
 import type { Clock } from "./clock.js";
 import type { PeerRecord, Store } from "./store.js";
 
-export interface CallContext {
-  extensionId: string;
-  requestId: string;
-  traceId: string;
-  deadlineMs: number;
-  idempotencyKey?: string;
-  signal: AbortSignal;
-  runId?: string;
-}
-
-export interface ModuleServices {
-  nowIso(): string;
-  emit(type: string, data: Record<string, unknown>): void;
-  readSnapshot(digest: string, path: string): Promise<Uint8Array>;
-  requestReview(request: ReviewTaskRequest): Promise<ReviewTaskAck>;
-  discoverPeers(): Promise<PeerCandidate[]>;
-  connectPeer(peerId: string): Promise<PeerConnectionInfo>;
-}
-
-export interface ModuleInitContext {
-  kernelId: string;
-  extensionId: string;
-  grants: CapabilityGrant[];
-  config: Record<string, unknown>;
-  services: ModuleServices;
-}
-
 /**
- * A module is the implementation behind an extension manifest. In-process
- * modules are trusted native code: the host controls dispatch and capabilities,
- * but the module still has the OS authority of the kernel process.
+ * The in-process extension ABI is specified by `@self/contracts`.
+ * It is re-exported here so kernel-side hosts and modules keep one import
+ * surface; the definitions are not duplicated.
  */
-export interface KernelModule {
-  readonly manifest: ExtensionManifest;
-  init(context: ModuleInitContext): Promise<void>;
-  handle(
-    interfaceId: string,
-    payload: unknown,
-    context: CallContext,
-  ): Promise<unknown>;
-  /** Best-effort post-effect observation. It may never alter or replay an effect. */
-  afterTool?(
-    action: ToolActionRequest,
-    outcome: ToolActionOutcome,
-  ): void | Promise<void>;
-  shutdown(): Promise<void>;
-}
+export type {
+  CallContext,
+  KernelModule,
+  ModuleInitContext,
+  ModuleServices,
+} from "@self/contracts";
 
 export interface CreateSnapshotInput {
   runId: string;

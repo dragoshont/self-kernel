@@ -5,11 +5,11 @@
 **publishing frozen bytes to a local release catalog**. It is not a coding
 harness, a reference-kernel client in disguise, or a kernel sidecar.
 
-**Important qualification:** the integrated process is **not fully independent
-of the kernel package**. The unchanged extension imports `KernelError` from
-`@self/kernel`; that imports the reference ESM barrel transitively. The new
-publisher/verifier do not import, instantiate or invoke the reference host,
-gate, store, broker or verifier. Module loading is measured separately below.
+**Important qualification:** the publisher/verifier do not import, instantiate
+or invoke the reference host, gate, store, broker or verifier. The review
+extension now imports its ABI and error class from `@self/contracts`, rather
+than the reference kernel; module loading is measured separately below. A run
+with `--compare-reference` deliberately loads the reference package as well.
 This is clean-room-*style* mechanism work by an agent under the same operator,
 not an independent organization, audit, research review or signoff.
 
@@ -42,12 +42,14 @@ The owned fixes now:
   This still cannot preempt arbitrary native CPU work: it denies the overdue
   result when control returns, not forcibly terminate the thread.
 
-The post-audit run is **49 host tests + 42 existing gate/boundary tests = 91
-passed, zero failed/skipped**, with scoped no-emit typecheck exit 0. IH-21–26
-name the roundtrip/reopen, real signed enum, sparse/corrected approval, deep
-sparse JSON, blocked-thread/frozen-wall-clock deadline and sparse-policy
+The historical post-audit run is **49 host tests + 42 existing gate/boundary
+tests = 91 passed, zero failed/skipped**, with scoped no-emit typecheck exit 0.
+IH-21–26 name the roundtrip/reopen, real signed enum, sparse/corrected approval,
+deep sparse JSON, blocked-thread/frozen-wall-clock deadline and sparse-policy
 regressions; IH-18 adds sparse artifact-list rejection. See
 [`evidence/audit-regression-2026-12-01.json`](evidence/audit-regression-2026-12-01.json).
+This later API-gap revision has its own append-only record and must not be
+back-propagated into that historical result.
 
 [`evidence/latest.json`](evidence/latest.json) is preserved byte-for-byte as
 the **historical pre-audit 75-test record**, not evidence for these fixes. A
@@ -59,8 +61,9 @@ No shared package was rebuilt by this agent during the audit follow-up.
 No migration or rollback of pre-fix bad approvals/effects was added. An already
 closed review cannot be corrected in place; a fresh proposal/attempt and review
 ID are the supported path. A publication already committed before the fix is
-not undone. The reference pairing/API boundary and consumed-only extension ABI
-limitations below also remain; this audit fix does not establish full parity.
+not undone. At that historical audit revision the public pairing boundary was
+still incomplete. The later facade bootstrap and comparison below do not
+retroactively change the historical record or establish general host parity.
 
 ## Run it (repository root)
 
@@ -227,9 +230,8 @@ only snapshot metadata. The independent publisher exposes a bounded local
 structural surface. A future extension which starts calling services needs a
 versioned bridge change and tests, not a claim of existing compatibility.
 
-The extension entry imports **one runtime symbol**, `KernelError`, and **three
-type-only names**, `CallContext`, `KernelModule`, `ModuleInitContext`, from
-`@self/kernel`. Types erase, but native Node ESM loads the barrel exports.
+The extension entry imports its runtime `KernelError` and type-only
+`CallContext`, `KernelModule`, and `ModuleInitContext` from `@self/contracts`.
 Measure without opening implementation source:
 
 ```bash
@@ -237,17 +239,10 @@ node --import tsx scripts/independent-host/dependency-probe.mjs --core
 node scripts/independent-host/dependency-probe.mjs
 ```
 
-The core probe resolves **zero reference-kernel modules**. The unchanged
-extension probe resolves these **12 kernel files** under
-`packages/kernel/dist/`:
-
-```text
-artifacts.js  budget.js  capabilities.js  clock.js  errors.js  gate.js
-host.js  index.js  kernel.js  rpc.js  store.js  types.js
-```
-
-Those kernel files also resolve `node:child_process`, `node:crypto`, `node:fs`,
-`node:fs/promises`, `node:path`, `node:readline`, and `node:sqlite`.
+Both the core probe and the review extension probe resolve **zero
+reference-kernel modules**. The historical audit record at `301814c` instead
+resolved 12 kernel files, because that earlier extension imported its error
+from the kernel. That historical observation remains valid for that revision.
 The probe additionally records the public contracts modules and third-party
 package names loaded through their barrel. It measures **resolution/module
 loading, not a function-call trace**; it never invokes a kernel mechanism.
@@ -268,11 +263,11 @@ aliases consume source exports. The report hashes the unchanged source entry
 and resolved runtime entry separately; hashes are provenance, not executable
 integrity enforcement or a claim that a build is reproducible.
 
-## Same-scenario reference comparison: explicitly partial
+## Same-scenario reference comparison
 
 `scenarios.ts` drives the same byte inputs, unchanged extension/config and
 assertions through two separate adapters. `reference-client.ts` uses only
-`Kernel.open/createRun/registerModule/proposeMilestone/status/submitReview/`
+`Kernel.open/pairReviewer/createRun/registerModule/proposeMilestone/status/submitReview/`
 `advance/events/close` and a custom public `ReviewPort`. It never reaches
 through `.store`, `.gate` or `.host` or reuses the reference verifier.
 
@@ -282,25 +277,31 @@ through `.store`, `.gate` or `.host` or reuses the reference verifier.
 | Module denies insufficient file evidence | Zero effects/commits | Zero protected transitions |
 | Required `artifact.read` grant missing | Denied, zero effects/commits | Denied, zero protected transitions |
 | Defer + pre-verdict advance + pending restart | Blocked; task/digest/attempt unchanged | Same observed blocked state and binding |
-| Submit signed reject after pending restart | `rejected`, zero effects/commits | **`E_UNAUTHORIZED_PEER`; still blocked, zero transitions** |
-| Valid approval, rejection, stale/expired/forged/replayed review and crash matrix | Executed, named assertions and counts retained | **NOT completed through this restricted public facade** |
+| Submit signed reject after pending restart | `rejected`, zero effects/commits | `rejected`, zero transitions |
+| Valid approval and stale/expired/forged/replayed review | Executed, named assertions and counts retained | The same scenario steps and transition counts match |
+| Crash matrix | Real subprocess crash controls on the local catalog | Not compared as the same effect |
 
-A verifying `ReviewPort` plus `reviewerIds` does not create the reference
-kernel's durable paired-peer record. The public `Kernel` facade/options and
-`@self/contracts` provide no pairing bootstrap method. Reference peer
-infrastructure can pair peers using its registry/store, and the existing
-reference regression tests exercise that implementation, but private
-kernel/store objects are expressly outside `docs/contract.md` §1. This
-experiment does not cross that boundary just to manufacture full parity.
+A verifying `ReviewPort` plus `reviewerIds` alone still does not create the
+durable paired-peer record. The driver now provisions it explicitly through
+`Kernel.pairReviewer` from its out-of-band fixture identity. The port verifies
+the actual ES256 signature independently; the facade is not itself a verifier
+or a network pairing protocol. IH-02b deliberately omits pairing and confirms
+that the signed result is rejected with no protected transition. The reference
+registry permits a new certificate fingerprint only after revocation; it keeps
+revoked fingerprints as durable tombstones, so exact-key re-pairing or rollback
+to an older certificate cannot revive an approval. A legacy store whose prior
+single peer row may have discarded earlier keys has all of its peer IDs retired
+atomically on open; the operator must create fresh identities. This tests local
+authority lifecycle, not certificate issuance, key rotation operations, or mTLS
+parity.
 
-The stdout/evidence result is therefore
-**`INDEPENDENT_PASSED_REFERENCE_PARTIAL`**, not a universal compatibility pass.
-Three scenarios match on decisions/protected-commit counts; pending restart
-also matches. Reference catalog counts are `null`, **not zero or fabricated
-external effects**: a milestone transition is not this host's publication.
-Neither full deferred-review parity nor identical effect implementations is
-claimed. IH-02 asserts this exact boundary without skipping it; a future API
-change should change the evidence rather than silently retain the limitation.
+The earlier audit record remains **`INDEPENDENT_PASSED_REFERENCE_PARTIAL`** at
+its recorded revision. The new comparison exercises all four scenario paths;
+reference catalog counts remain `null`, **not zero or fabricated effects**:
+a milestone transition is not this host's publication. The signature fixture
+is in-memory ES256, not the reference certificate/mTLS transport. No general
+contract conformance, identical effects, or independent organizational audit
+is claimed.
 
 ## Public specification ambiguities and local assumptions
 
@@ -311,8 +312,8 @@ These are not proposed amendments to the repository's contract.
 | §11 exact task/run/milestone/digest/attempt/identity/role/verdict/time/evidence binding; §12 no effect before approval | **Normative for the exercised boundary.** Independently checked at admission and again at publication; accepted review IDs are unique. |
 | §8/§9 mandatory failure cannot become approval | **Normative.** Missing grants fail before init; missing configured provider, invalid result, crash, timeout and cancellation produce no publication. |
 | Manifest requests vs concrete grants | **Normative distinction.** Only explicit `artifact.read/current-run` is supported here; other required capabilities/runtimes/provider surfaces and optional-failure policies are refused. This is not a general 0.1 host. |
-| In-process `KernelModule`/init/call/services and `KernelError` are not in public contracts | **Integration gap.** Consumed-only shim, runtime kernel dependency disclosed; full extension ABI independence is not established. |
-| `ReviewPort` is an exported reference type, not a self-contained standardized pairing protocol | **Integration gap.** Custom verifier/dispatcher work locally; reference full-review comparison stops at the durable-pairing boundary. |
+| In-process `KernelModule`/init/call/services and `KernelError` are in public contracts | **Narrow improvement.** The current extension resolves without kernel modules, but the independent shim still implements only the consumed ABI. |
+| `ReviewPort` is an exported reference type, not a self-contained standardized pairing protocol | **Remaining gap.** The facade supports explicit local pinning; verification, transport, key rotation and interoperable reviewer onboarding remain separate. |
 | SnapshotRef does not define the complete digest preimage serialization | **Local assumption.** SHA-256 of public `canonicalJson({files})`; paths sorted by deterministic string order; refs contain path/hash/size. Run/operation/time are outside digest, but inside approval/attempt binding. Cross-host digest equality is not claimed. |
 | Missing `expiresInMs` and time tolerance are not fixed by public payload types | **Local choices.** Five-minute task TTL by default; max one hour as specified; no clock-skew allowance; issue time must be between task creation and now. Expired tasks remain blocked until an explicit new proposal; no scheduler magically approves them. |
 | Host mandatory-provider inventory is not a standardized options type | **Local requirement.** This publisher requires exactly one policy and fails closed if absent. It does not equate no registered reference modules with a failed mandatory module. Missing-provider negative is independent-only; missing required grant is compared. |

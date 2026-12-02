@@ -110,32 +110,37 @@ describe("independent host: same unchanged policy, separate mechanism", () => {
     expect(review.steps.filter((step) => step.alreadyApplied === true)).toHaveLength(2);
   });
 
-  it("IH-02 attempts the same scenarios through only the reference facade and records the public pairing boundary, not false parity", async () => {
+  it("IH-02 compares the same signed-review scenarios through the public reference facade", async () => {
     const { openReferenceDriver } = await import("../../../scripts/independent-host/reference-client.js");
     const reviewer = ephemeralReviewer();
     const independent = await runBehavioralScenarios(openIndependentDriver, join(await fresh(), "independent"), reviewer);
-    let boundary: PublicApiBoundaryError | undefined;
-    try {
-      await runBehavioralScenarios(openReferenceDriver, join(await fresh(), "reference"), reviewer, { referencePairingBoundary: true });
-    } catch (error) {
-      expect(error).toBeInstanceOf(PublicApiBoundaryError);
-      boundary = error as PublicApiBoundaryError;
-    }
-    expect(boundary?.evidence).toMatchObject({
-      result: "PARTIAL_PUBLIC_API_BOUNDARY", completedScenarios: ["allow", "deny", "required-grant-missing"],
-      expectedWithPairing: "rejected", observedCode: "E_UNAUTHORIZED_PEER",
-    });
+    const reference = await runBehavioralScenarios(openReferenceDriver, join(await fresh(), "reference"), reviewer);
     const comparable = (record: ScenarioEvidence) => record.steps.map((step) => ({
       name: step.name, state: step.state, code: step.code, alreadyApplied: step.alreadyApplied, commits: step.counts.commits,
     }));
-    const reference = boundary!.evidence.records;
-    for (let index = 0; index < 3; index++) {
+    expect(reference).toHaveLength(4);
+    for (let index = 0; index < reference.length; index++) {
       expect(comparable(reference[index]!)).toEqual(comparable(independent[index]!));
       expect(reference[index]!.publishedFiles).toBeNull();
       expect(reference[index]!.steps.every((step) => step.counts.catalogPublications === null)).toBe(true);
     }
     expect(reference[3]!.initialPendingRestart).toEqual({ sameTask: true, sameSnapshot: true, sameAttempt: true, stillBlocked: true });
-    expect(reference[3]!.steps.at(-1)).toMatchObject({ state: "awaiting_review", code: "E_UNAUTHORIZED_PEER", counts: { commits: 0 } });
+    expect(reference[3]!.pendingRestart).toEqual(reference[3]!.initialPendingRestart);
+    expect(reference[3]!.steps.at(-1)).toMatchObject({ state: "advanced", code: "E_STALE_APPROVAL", counts: { commits: 1 } });
+  });
+
+  it("IH-02b refuses a verified but unpaired reviewer without committing an effect", async () => {
+    const { openReferenceDriver } = await import("../../../scripts/independent-host/reference-client.js");
+    const unpaired: typeof openReferenceDriver = (options) => openReferenceDriver({ ...options, pairReviewer: false });
+    let boundary: PublicApiBoundaryError | undefined;
+    try {
+      await runBehavioralScenarios(unpaired, join(await fresh(), "reference"), ephemeralReviewer(), { referencePairingBoundary: true });
+    } catch (error) {
+      expect(error).toBeInstanceOf(PublicApiBoundaryError);
+      boundary = error as PublicApiBoundaryError;
+    }
+    expect(boundary?.evidence).toMatchObject({ result: "UNPAIRED_NEGATIVE_CONTROL", observedCode: "E_UNAUTHORIZED_PEER" });
+    expect(boundary!.evidence.records[3]!.steps.at(-1)).toMatchObject({ state: "awaiting_review", counts: { commits: 0 } });
   });
 
   it("IH-03 freezes caller bytes before yielding, enforces an explicit commit binding, and ignores extra replay-key fields", async () => {
@@ -586,7 +591,7 @@ describe("non-implementer audit regressions: JSON persistence and real deadlines
 });
 
 describe("independence and reproducible evidence boundaries", () => {
-  it("IH-19 measures zero kernel imports for the core, but the unchanged extension really loads the reference barrel transitively", () => {
+  it("IH-19 measures zero kernel imports for the core and review extension", () => {
     const script = "scripts/independent-host/dependency-probe.mjs";
     const core = child(script, ["--core"]);
     expect(core.status).toBe(0);
@@ -596,23 +601,19 @@ describe("independence and reproducible evidence boundaries", () => {
     expect(integrated.status).toBe(0);
     expectCleanStderr(integrated.stderr);
     const dependency = JSON.parse(integrated.stdout);
-    expect(dependency.kernelModulesResolved).toEqual([
-      "packages/kernel/dist/artifacts.js", "packages/kernel/dist/budget.js", "packages/kernel/dist/capabilities.js",
-      "packages/kernel/dist/clock.js", "packages/kernel/dist/errors.js", "packages/kernel/dist/gate.js", "packages/kernel/dist/host.js",
-      "packages/kernel/dist/index.js", "packages/kernel/dist/kernel.js", "packages/kernel/dist/rpc.js", "packages/kernel/dist/store.js", "packages/kernel/dist/types.js",
-    ]);
-    expect(dependency.kernelBuiltinImports).toContain("node:sqlite");
+    expect(dependency.kernelModulesResolved).toEqual([]);
+    expect(dependency.kernelBuiltinImports).toEqual([]);
   });
 
-  it("IH-20 emits a sanitized runnable report with partial reference comparison and no live model", () => {
+  it("IH-20 emits a sanitized runnable report with the paired reference comparison and no live model", () => {
     const result = child("scripts/independent-host/demo.ts", ["--compare-reference"]);
     expect(result.error).toBeUndefined();
     expect(result.status).toBe(0);
     expectCleanStderr(result.stderr);
     const record = JSON.parse(result.stdout);
-    expect(record.result).toBe("INDEPENDENT_PASSED_REFERENCE_PARTIAL");
+    expect(record.result).toBe("PASSED");
     expect(record.independent).toHaveLength(4);
-    expect(record.reference.result).toBe("PARTIAL_PUBLIC_API_BOUNDARY");
+    expect(record.reference).toHaveLength(4);
     expect(record.transport).toMatchObject({ hostedCalls: 0, models: 0, networkPorts: 0 });
     expect(record.claims).toMatchObject({ independentMechanism: true, fullyKernelDependencyFreeIntegratedProcess: false, independentOrganizationOrResearchSignoff: false, generalContractConformance: false });
     expect(record.provenance.extensionRuntimeEntrySha256).toMatch(/^[a-f0-9]{64}$/);

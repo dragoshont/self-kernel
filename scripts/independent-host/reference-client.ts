@@ -39,11 +39,16 @@ export const openReferenceDriver: DriverFactory = async (options) => {
       workerSpiffeId: FIXTURE_WORKER.identity,
       capabilityPolicy: (request) => options.grantArtifactRead !== false && request.capability === "artifact.read" && request.scope === "current-run",
     });
+    if (options.pairReviewer !== false) {
+      const { kernelId: peerId, spiffeId, keyId: fingerprint, roles, trustDomain } = options.reviewer.identity;
+      kernel.pairReviewer({ peerId, spiffeId, fingerprint, roles, trustDomain });
+    }
     kernel.registerModule(createReviewPolicyModule(FIXTURE_POLICY));
     return kernel;
   };
   let kernel = open();
-  kernel.createRun({ runId: options.runId, workerKernelId: FIXTURE_WORKER.kernelId, workerIdentity: FIXTURE_WORKER.identity, roles: FIXTURE_WORKER.roles });
+  const restoreRun = () => kernel.createRun({ runId: options.runId, workerKernelId: FIXTURE_WORKER.kernelId, workerIdentity: FIXTURE_WORKER.identity, roles: FIXTURE_WORKER.roles });
+  restoreRun();
   let sourceNumber = 0;
   const status = (): DriverStatus => {
     const current = kernel.status(options.runId, options.milestoneId);
@@ -72,7 +77,7 @@ export const openReferenceDriver: DriverFactory = async (options) => {
     // The facade takes run/operation, not an explicit expected digest/attempt.
     // The scenario always uses the CURRENT binding; no parity for this API shape is claimed.
     publish: async () => kernel.advance(options.runId, options.milestoneId),
-    restart: async () => { await kernel.close(); kernel = open(); },
+    restart: async () => { await kernel.close(); kernel = open(); restoreRun(); },
     close: () => kernel.close(),
     publications: () => null,
   };

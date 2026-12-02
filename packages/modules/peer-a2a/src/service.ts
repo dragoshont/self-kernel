@@ -91,6 +91,18 @@ export class PeerRegistry {
       throw new KernelError("E_UNAUTHORIZED_PEER", "peer must have at least one role");
     }
     const fingerprint = certificateFingerprint(input.certPem);
+    if (this.store.isPeerIdentityRetired(input.peerId)) {
+      throw new KernelError(
+        "E_UNAUTHORIZED_PEER",
+        "legacy peer identity retired; provision a fresh kernel identity",
+      );
+    }
+    if (this.store.isPeerFingerprintRevoked(fingerprint)) {
+      throw new KernelError(
+        "E_UNAUTHORIZED_PEER",
+        "revoked peer certificate fingerprints cannot be paired again",
+      );
+    }
     const existing = this.store.getPeer(input.peerId);
     const active = existing && !existing.revokedAt;
     if (active && existing.fingerprint !== fingerprint) {
@@ -103,7 +115,6 @@ export class PeerRegistry {
       .listPeers()
       .find(
         (peer) =>
-          !peer.revokedAt &&
           peer.fingerprint === fingerprint &&
           peer.peerId !== input.peerId,
       );

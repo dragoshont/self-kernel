@@ -71,6 +71,20 @@ export interface CreateRunInput {
 }
 
 /**
+ * Out-of-band reviewer authority installed by the trusted local host operator.
+ * The fingerprint must be the same key identifier verified by ReviewPort.
+ * This record does not verify a signature, authenticate a network peer, or
+ * establish that the submitted key belongs to the claimed identity.
+ */
+export interface ReviewerPairing {
+  peerId: string;
+  spiffeId: string;
+  fingerprint: string;
+  roles: string[];
+  trustDomain: string;
+}
+
+/**
  * Kernel facade. It owns durable state and the protected transition; policy and
  * service behaviour lives behind ports and modules.
  */
@@ -152,6 +166,65 @@ export class Kernel {
         } satisfies ReviewPort),
     };
     return new Kernel(normalized, store, artifacts, clock);
+  }
+
+  /**
+   * Pin an out-of-band verified reviewer for a trusted ReviewPort. This is a
+   * local administrative API, not an extension service or a discovery API.
+   * An identical active pin is idempotent. Revoked identities cannot be
+   * re-paired here: doing so could revive approvals made before revocation.
+   */
+  pairReviewer(input: ReviewerPairing): void {
+    const invalid = () => new KernelError("E_UNAUTHORIZED_PEER", "invalid reviewer pairing");
+    if (!input || typeof input !== "object") throw invalid();
+    const { peerId, spiffeId, fingerprint, trustDomain } = input;
+    if (
+      typeof peerId !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u.test(peerId) ||
+      typeof trustDomain !== "string" || trustDomain.length > 253 ||
+      !trustDomain.split(".").every((label) => label.length > 0 && label.length <= 63 &&
+        /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/u.test(label)) ||
+      typeof spiffeId !== "string" || spiffeId !== `spiffe://${trustDomain}/kernel/${peerId}` ||
+      typeof fingerprint !== "string" || !/^[a-f0-9]{64}$/u.test(fingerprint) ||
+      !Array.isArray(input.roles) || input.roles.length === 0 || input.roles.length > 32
+    ) throw invalid();
+    const roles = Array.from(input.roles);
+    if (roles.some((role) => typeof role !== "string" || !/^[A-Za-z0-9._-]{1,128}$/u.test(role)) ||
+        new Set(roles).size !== roles.length || !roles.includes("reviewer")) throw invalid();
+    roles.sort();
+    if (this.store.isPeerIdentityRetired(peerId)) {
+      throw new KernelError("E_UNAUTHORIZED_PEER", "legacy reviewer identity retired; provision a fresh identity");
+    }
+    if (this.store.isPeerFingerprintRevoked(fingerprint)) {
+      throw new KernelError("E_UNAUTHORIZED_PEER", "revoked reviewer fingerprints cannot be paired again");
+    }
+    this.store.transaction(() => {
+      const current = this.store.getPeer(peerId);
+      if (current) {
+        if (current.revokedAt) {
+          throw new KernelError("E_UNAUTHORIZED_PEER", "revoked reviewer identities cannot be re-paired");
+        }
+        if (current.spiffeId !== spiffeId || current.fingerprint !== fingerprint || current.trustDomain !== trustDomain ||
+            JSON.stringify([...current.roles].sort()) !== JSON.stringify(roles)) {
+          throw new KernelError("E_UNAUTHORIZED_PEER", "reviewer identity is already paired differently");
+        }
+        return;
+      }
+      if (this.store.listPeers().some((peer) => peer.peerId !== peerId && peer.fingerprint === fingerprint)) {
+        throw new KernelError("E_UNAUTHORIZED_PEER", "reviewer fingerprint is already paired to another identity");
+      }
+      this.store.upsertPeer({ peerId, spiffeId, fingerprint, roles, trustDomain, pairedAt: this.clock.nowIso() });
+    });
+  }
+
+  /** Revoke an active pairing. Existing approvals are rechecked before advance. */
+  revokeReviewer(peerId: string): void {
+    this.store.transaction(() => {
+      const current = this.store.getPeer(peerId);
+      if (!current || current.revokedAt || !current.roles.includes("reviewer")) {
+        throw new KernelError("E_UNAUTHORIZED_PEER", "reviewer is not actively paired");
+      }
+      this.store.revokePeer(peerId, this.clock.nowIso());
+    });
   }
 
   createRun(input: CreateRunInput): RunRecord {

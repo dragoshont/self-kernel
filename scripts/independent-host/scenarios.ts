@@ -27,6 +27,8 @@ export interface DriverOptions {
   milestoneId: string;
   reviewer: FixtureReviewer;
   grantArtifactRead?: boolean;
+  /** Reference-driver negative control; discovery must never implicitly pair. */
+  pairReviewer?: boolean;
 }
 export type DriverFactory = (options: DriverOptions) => Promise<ScenarioDriver>;
 
@@ -81,15 +83,15 @@ export interface ScenarioEvidence {
 export class PublicApiBoundaryError extends Error {
   readonly evidence;
   constructor(records: ScenarioEvidence[]) {
-    super("Reference facade cannot establish durable reviewer pairing without an out-of-contract store object");
+    super("The reference reviewer was deliberately not paired for this negative control");
     this.name = "PublicApiBoundaryError";
     this.evidence = {
-      result: "PARTIAL_PUBLIC_API_BOUNDARY" as const,
+      result: "UNPAIRED_NEGATIVE_CONTROL" as const,
       completedScenarios: records.filter((record) => record.name !== "durable-review").map((record) => record.name),
       attemptedReviewResult: "signed reject from the configured, cryptographically verified reviewer",
       expectedWithPairing: "rejected",
       observedCode: "E_UNAUTHORIZED_PEER",
-      missingPublicSeam: "KernelOptions/Kernel facade cannot create the durable paired-peer record; .store is not the public extension contract",
+      missingPublicSeam: "explicit reviewer pairing was deliberately omitted",
       records,
     };
   }

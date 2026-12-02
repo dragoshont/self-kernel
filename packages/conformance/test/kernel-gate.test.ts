@@ -243,10 +243,14 @@ describe("protected milestone transition", () => {
       attempt: proposal.attempt,
     });
     expect((await kernel.submitReview(signed)).state).toBe("approved");
-    kernel.store.revokePeer("reviewer-1", new Date().toISOString());
+    const paired = kernel.store.getPeer("reviewer-1")!;
+    kernel.revokeReviewer("reviewer-1");
     await expect(kernel.advance(runId, "m-revoked")).rejects.toMatchObject({
       code: "E_STALE_APPROVAL",
     });
+    // Re-pairing the same key must not revive an old approval.
+    expect(() => kernel.pairReviewer(paired)).toThrowError(/revoked reviewer fingerprints/);
+    await expect(kernel.advance(runId, "m-revoked")).rejects.toMatchObject({ code: "E_STALE_APPROVAL" });
     await kernel.close();
   });
 

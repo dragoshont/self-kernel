@@ -19,8 +19,7 @@
     "build": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@self/contracts": "0.1.0",
-    "@self/kernel": "0.1.0"
+    "@self/contracts": "0.1.0"
   },
   "license": "Apache-2.0",
   "repository": {

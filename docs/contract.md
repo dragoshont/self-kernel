@@ -22,6 +22,35 @@ The contract does **not** standardize model-provider streaming, an entire agent 
 
 Where prose and a test disagree, the version-0.1 implementation is the evidence of current behavior, and the corresponding conformance claim must be narrowed or the implementation changed. A private kernel/store object is never part of this contract.
 
+The public `@self/contracts` entry exports the native in-process module types
+(`KernelModule`, `ModuleInitContext`, `ModuleServices`, and `CallContext`) and
+the structured `KernelError` classes. The reference `@self/kernel` entry
+re-exports the same error classes and module types. This permits an extension to
+depend on the contracts package without loading the reference implementation;
+it does not sandbox trusted native code or imply that a partial host shim
+implements every service.
+
+For a custom trusted `ReviewPort`, the reference `Kernel.pairReviewer` facade
+also accepts an explicit, out-of-band reviewer identity and fingerprint. It is a
+local administrative operation, not a discovery result, extension service,
+signature verifier, certificate validator, or network authentication protocol.
+The operator must provision the pin and verifier consistently. An identical
+active pin is idempotent; conflicting and revoked pins fail closed. The facade
+does not re-pair a revoked identity, because doing so could revive old approvals.
+Revocation invalidates unconsumed authority at advance. The durable peer store retains revoked certificate fingerprints as tombstones,
+so reusing an old certificate cannot revive an approval after a certificate
+rotation. Stores created before tombstone support cannot prove which fingerprints
+their old single peer row discarded during earlier rotations. Their peer IDs are
+therefore retired atomically on open; the operator must provision fresh kernel
+identities rather than silently reusing an unknown legacy key history. Upgrade
+recovery is to stop the old processes, retain the state as read-only audit
+material, generate new worker/reviewer kernel IDs and certificates, exchange the
+new public certificates out of band, and update the configured reviewer/worker
+IDs before restarting. Do not delete a peer database merely to reuse an old
+identity. Pairing does not select a reviewer or issue a `review.request`
+capability; reviewer selection and host grants remain separate decisions. This
+narrow bootstrap is not a standard onboarding or certificate-rotation protocol.
+
 ### Implementing one extension point in another host
 
 Start with an operation your host already owns. For example, “publish the bytes of this reviewed artifact” is testable; “the assistant must behave responsibly” has no identifiable effect to measure. A host need not implement the entire reference kernel to describe one supported operation. It must say which guarantees apply to that operation. Use this checklist when proposing a new adapter:

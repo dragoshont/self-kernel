@@ -1,9 +1,12 @@
 import {
+  KernelError,
+  type CallContext,
   type ExtensionManifest,
+  type KernelModule,
   type MilestonePolicyRequest,
+  type ModuleInitContext,
   type PolicyDecision,
 } from "@self/contracts";
-import { KernelError, type CallContext, type KernelModule, type ModuleInitContext } from "@self/kernel";
 
 export interface ReviewPolicyConfig {
   /** If set, only these milestone ids require independent review. */

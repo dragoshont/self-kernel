@@ -11,9 +11,6 @@
   "references": [
     {
       "path": "../../contracts"
-    },
-    {
-      "path": "../../kernel"
     }
   ]
 }

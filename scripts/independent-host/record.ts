@@ -4,6 +4,7 @@ import { arch, platform, release } from "node:os";
 import { relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { digestOf, isReviewResultPayload, sha256Hex } from "@self/contracts";
+import { sourceDigest } from "../source-digest.js";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const args = process.argv.slice(2);
@@ -18,9 +19,17 @@ const exists = await access(outputUrl).then(() => true, (error: NodeJS.ErrnoExce
   return false;
 });
 if (exists) throw new Error("evidence is append-only; choose --output NEW_BASENAME.json rather than replacing an earlier record");
-const priorEvidence = outputName !== "latest.json" ? await readFile(new URL("./evidence/latest.json", import.meta.url)).then((bytes) => ({
-  path: "scripts/independent-host/evidence/latest.json", sha256: sha256Hex(bytes),
-}), (error: NodeJS.ErrnoException) => { if (error.code !== "ENOENT") throw error; return undefined; }) : undefined;
+const priorEvidence = outputName !== "latest.json" ? await Promise.all([
+  "latest.json",
+  "audit-regression-2026-12-01.json",
+].map(async (name) => {
+  const bytes = await readFile(new URL(`./evidence/${name}`, import.meta.url));
+  return { path: `scripts/independent-host/evidence/${name}`, sha256: sha256Hex(bytes) };
+})) : undefined;
+const sourceDigestBefore = await sourceDigest(root);
+const revisionResult = spawnSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8", env: process.env });
+const revision = revisionResult.status === 0 ? revisionResult.stdout.trim() : "";
+if (!/^[0-9a-f]{40}$/u.test(revision)) throw new Error("recording revision is unavailable");
 
 // Node subprocesses consume built package exports, while Vitest aliases source.
 // Refuse a fresh standalone record if a coordinator's public guard fix has not
@@ -62,7 +71,8 @@ const testOutput = await (async () => {
     // artifact inside this owned directory, then discard its absolute paths.
     run([
       "node_modules/vitest/vitest.mjs", "run", "packages/conformance/test/independent-host.test.ts",
-      "packages/conformance/test/kernel-gate.test.ts", "packages/conformance/test/contract-boundary.test.ts", "--reporter=json",
+      "packages/conformance/test/reviewer-pairing.test.ts", "packages/conformance/test/kernel-gate.test.ts",
+      "packages/conformance/test/contract-boundary.test.ts", "packages/conformance/test/peer-a2a.test.ts", "--reporter=json",
       "--outputFile", `scripts/independent-host/evidence/${rawTestName}`,
     ]);
     return JSON.parse(await readFile(rawTestUrl, "utf8"));
@@ -73,6 +83,8 @@ const testOutput = await (async () => {
 const demo = JSON.parse(run(["--import", "tsx", "scripts/independent-host/demo.ts", "--compare-reference", "--crash-checks"]));
 const coreImports = JSON.parse(run(["--import", "tsx", "scripts/independent-host/dependency-probe.mjs", "--core"]));
 const extensionImports = JSON.parse(run(["scripts/independent-host/dependency-probe.mjs"]));
+const sourceDigestAfter = await sourceDigest(root);
+if (sourceDigestAfter !== sourceDigestBefore) throw new Error("source digest changed while recording independent-host evidence");
 
 const record = {
   experiment: "independent-publisher-public-contract-0.1",
@@ -80,9 +92,12 @@ const record = {
   result: demo.result,
   environment: { platform: platform(), release: release(), arch: arch(), node: process.version },
   provenance: {
+    revision,
+    sourceDigestBefore,
+    sourceDigestAfter,
     measuredInputSetSha256: digestOf(demo.provenance.inputs),
-    coverage: "declared public inputs + independent-host source/test + named consumer regression tests; NOT a whole-reference-runtime source digest",
-    sharedWorktree: "active unrelated edits were left untouched; no staging/commit/build of other packages",
+    coverage: "declared public inputs + independent-host source/test + named consumer regression tests",
+    recorderEffect: "source digest checked before and after; the append-only evidence file is outside the source-of-truth digest",
   },
   priorEvidence,
   builtContractChecks,
@@ -98,8 +113,8 @@ const record = {
   importEvidence: { core: coreImports, unchangedExtension: extensionImports },
   demo,
   notExecuted: [
-    "full-repository build/typecheck and full test suite (scoped no-emit typecheck + three named suites only)",
-    "full reference deferred-review parity through only public contract/facade (durable pairing API missing)",
+    "full-repository build/typecheck and full test suite (scoped no-emit typecheck + five named suites only)",
+    "general network onboarding, certificate rotation or mTLS parity (the public facade accepts an explicit local reviewer pin only)",
     "Linux/Windows, physical machines, mTLS or general JOSE interoperability",
     "sudden power failure, hostile filesystem, hostile same-user native code or atomic external effect",
     "live/hosted models, semantic reviewer-quality evaluation or independent organizational signoff",

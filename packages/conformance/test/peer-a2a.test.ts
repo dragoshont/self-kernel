@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { randomBytes } from "node:crypto";
 import { request as httpsRequest } from "node:https";
+import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
 import {
   Kernel,
@@ -671,6 +672,25 @@ describe("two-kernel authenticated review over mTLS", () => {
     await c.close();
   }, 60_000);
 
+  it("C09-12 exact-certificate re-pair cannot revive a revoked approved review", async () => {
+    const c = await cluster();
+    const source = await sourceTree(await tempDir("revived-review"), { "test-trace.txt": "PASS\n" });
+    const proposal = await c.kernel.proposeMilestone({
+      runId: c.runId, milestoneId: "m-revoked-proof", sourceDir: source,
+    });
+    const signed = await c.worker.waitForResult(proposal.obligations[0]!.taskId!, { timeoutMs: 20_000 });
+    expect((await c.kernel.submitReview(signed)).state).toBe("approved");
+    c.workerRegistry.revoke("reviewer-1");
+    expect(() => c.workerRegistry.pair({
+      peerId: "reviewer-1", certPem: c.reviewerIdentity.certPem,
+      roles: ["reviewer"], endpoint: c.reviewerEndpoint,
+    })).toThrow(/revoked peer certificate fingerprints/);
+    await expect(c.kernel.advance(c.runId, "m-revoked-proof")).rejects.toMatchObject({
+      code: "E_STALE_APPROVAL",
+    });
+    await c.close();
+  }, 60_000);
+
   it("C09-12 revocation removes transport authority once the trust bundle is reloaded", async () => {
     const c = await cluster();
     const url = `${c.worker.endpoint!}/a2a/artifacts/${"0".repeat(64)}/manifest`;
@@ -723,6 +743,109 @@ describe("peer identity and pairing", () => {
     certs.close();
   });
 
+  it("C09-12 retires legacy peer identities after pre-tombstone rotations on reopen", async () => {
+    const dir = await tempDir("legacy-rotation");
+    const old = await loadOrCreateIdentity({
+      dir: join(dir, "old"), kernelId: "legacy-rotated", roles: ["reviewer"],
+    });
+    const current = await loadOrCreateIdentity({
+      dir: join(dir, "current"), kernelId: "legacy-rotated", roles: ["reviewer"],
+    });
+    const fresh = await loadOrCreateIdentity({
+      dir: join(dir, "fresh"), kernelId: "fresh-identity", roles: ["reviewer"],
+    });
+    const path = join(dir, "legacy.db");
+    const legacyDb = new DatabaseSync(path);
+    legacyDb.exec(`CREATE TABLE peers (
+      peer_id TEXT PRIMARY KEY, spiffe_id TEXT NOT NULL, fingerprint TEXT NOT NULL,
+      roles TEXT NOT NULL, trust_domain TEXT NOT NULL, endpoint TEXT,
+      paired_at TEXT NOT NULL, revoked_at TEXT
+    )`);
+    legacyDb.prepare(
+      "INSERT INTO peers VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+    ).run("legacy-rotated", current.spiffeId, current.fingerprint,
+      JSON.stringify(["reviewer"]), "self.local", null, new Date().toISOString(), null);
+    legacyDb.close();
+
+    const reopened = Store.open(path);
+    expect(reopened.isPeerIdentityRetired("legacy-rotated")).toBe(true);
+    expect(reopened.getPeer("legacy-rotated")?.revokedAt).toBeTruthy();
+    const registry = new PeerRegistry(reopened);
+    expect(() => registry.pair({
+      peerId: "legacy-rotated", certPem: old.certPem, roles: ["reviewer"],
+    })).toThrow(/legacy peer identity retired/);
+    expect(() => registry.pair({
+      peerId: "legacy-rotated", certPem: current.certPem, roles: ["reviewer"],
+    })).toThrow(/legacy peer identity retired/);
+    registry.pair({ peerId: "fresh-identity", certPem: fresh.certPem, roles: ["reviewer"] });
+    expect(registry.get("fresh-identity")?.revokedAt).toBeUndefined();
+    reopened.close();
+  });
+
+  it("C09-12 retires identities from a tombstone-only intermediate store", async () => {
+    const dir = await tempDir("tombstone-intermediate");
+    const old = await loadOrCreateIdentity({
+      dir: join(dir, "old"), kernelId: "intermediate", roles: ["reviewer"],
+    });
+    const current = await loadOrCreateIdentity({
+      dir: join(dir, "current"), kernelId: "intermediate", roles: ["reviewer"],
+    });
+    const path = join(dir, "intermediate.db");
+    const intermediate = new DatabaseSync(path);
+    intermediate.exec(`
+      CREATE TABLE peers (
+        peer_id TEXT PRIMARY KEY, spiffe_id TEXT NOT NULL, fingerprint TEXT NOT NULL,
+        roles TEXT NOT NULL, trust_domain TEXT NOT NULL, endpoint TEXT,
+        paired_at TEXT NOT NULL, revoked_at TEXT
+      );
+      CREATE TABLE peer_revocations (
+        fingerprint TEXT PRIMARY KEY, peer_id TEXT NOT NULL,
+        spiffe_id TEXT NOT NULL, revoked_at TEXT NOT NULL
+      );
+    `);
+    intermediate.prepare(
+      "INSERT INTO peers VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+    ).run("intermediate", current.spiffeId, current.fingerprint,
+      JSON.stringify(["reviewer"]), "self.local", null, new Date().toISOString(), null);
+    intermediate.prepare(
+      "INSERT INTO peer_revocations VALUES (?, ?, ?, ?)",
+    ).run(old.fingerprint, "intermediate", old.spiffeId, new Date().toISOString());
+    intermediate.close();
+
+    const reopened = Store.open(path);
+    expect(reopened.isPeerIdentityRetired("intermediate")).toBe(true);
+    const registry = new PeerRegistry(reopened);
+    expect(() => registry.pair({
+      peerId: "intermediate", certPem: old.certPem, roles: ["reviewer"],
+    })).toThrow(/legacy peer identity retired/);
+    expect(() => registry.pair({
+      peerId: "intermediate", certPem: current.certPem, roles: ["reviewer"],
+    })).toThrow(/legacy peer identity retired/);
+    reopened.close();
+  });
+
+  it("C09-12 backfills durable tombstones for legacy revoked peer rows on reopen", async () => {
+    const dir = await tempDir("legacy-revocation");
+    const identity = await loadOrCreateIdentity({
+      dir: join(dir, "legacy"), kernelId: "legacy", roles: ["reviewer"],
+    });
+    const path = join(dir, "kernel.db");
+    const legacy = Store.open(path);
+    legacy.upsertPeer({
+      peerId: "legacy", spiffeId: identity.spiffeId, fingerprint: identity.fingerprint,
+      roles: ["reviewer"], trustDomain: "self.local", pairedAt: new Date().toISOString(),
+      revokedAt: new Date().toISOString(),
+    });
+    legacy.close();
+    const reopened = Store.open(path);
+    expect(reopened.isPeerFingerprintRevoked(identity.fingerprint)).toBe(true);
+    const registry = new PeerRegistry(reopened);
+    expect(() => registry.pair({
+      peerId: "legacy", certPem: identity.certPem, roles: ["reviewer"],
+    })).toThrow(/revoked peer certificate fingerprints/);
+    reopened.close();
+  });
+
   it("C09-12 rejects a peer id that does not match the certificate SPIFFE id", async () => {
     const dir = await tempDir("spiffe");
     const identity = await loadOrCreateIdentity({
@@ -746,7 +869,7 @@ describe("peer identity and pairing", () => {
     db.close();
   });
 
-  it("C09-12 re-pairing a peer with a rotated key is rejected until revoked", async () => {
+  it("C09-12 allows a fresh key only after revocation without reviving revoked fingerprints", async () => {
     const dir = await tempDir("rotate");
     const identity = await loadOrCreateIdentity({
       dir: join(dir, "a"),
@@ -766,8 +889,19 @@ describe("peer identity and pairing", () => {
       registry.pair({ peerId: "a", certPem: rotated.certPem, roles: ["reviewer"] }),
     ).toThrow(/key changed/);
     registry.revoke("a");
+    expect(() =>
+      registry.pair({ peerId: "a", certPem: identity.certPem, roles: ["reviewer"] }),
+    ).toThrow(/revoked peer certificate fingerprints/);
     registry.pair({ peerId: "a", certPem: rotated.certPem, roles: ["reviewer"] });
     expect(registry.get("a")?.fingerprint).toBe(rotated.fingerprint);
+    registry.revoke("a");
+    expect(() =>
+      registry.pair({ peerId: "a", certPem: identity.certPem, roles: ["reviewer"] }),
+    ).toThrow(/revoked peer certificate fingerprints/);
+    expect(() =>
+      registry.pair({ peerId: "a", certPem: rotated.certPem, roles: ["reviewer"] }),
+    ).toThrow(/revoked peer certificate fingerprints/);
+    expect(registry.get("a")?.revokedAt).toBeTruthy();
     db.close();
     certs.close();
   });

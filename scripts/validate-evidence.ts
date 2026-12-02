@@ -55,6 +55,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 
+import { digestOf } from "@self/contracts";
 import { DECISION_MATRIX } from "../packages/conformance/test/fixtures/cross-harness-matrix.js";
 import { INLINE_MATRIX_CASE, expectedPermissionResource } from "./experiment-a3-matrix.js";
 import { A4_HOST_PIN, A4_MODEL, A4_OPERATION } from "./experiment-a4-protocol.js";
@@ -99,6 +100,7 @@ const ALLOWED_HISTORICAL_DIGESTS = new Set([
   "03d34e6bb1622594cc334e8da01b638229d479ce82d4481fea70a982e730e2b6",
   "ce0bccea9652423ca0821d89c4594224388b66af7af6437d741fbf5a245cf5d7",
   "92b3e8738f6f74600b6c9efc74698ca5aaab45ec089071d8d95f7c70af0b90f4",
+  "96aa6d5d8bb9a6dac20a3ec4e53da9307e723ff80c4f222b1ae5da343f4c804b",
 ]);
 
 /** Pinned Docker base image digest (a runtime image, not a source digest). */
@@ -122,6 +124,7 @@ const REQUIRED_FILES = [
   join("docs", "claim-to-evidence.md"),
   join("docs", "unsupported.md"),
   join("docs", "two-kernel-demo.md"),
+  join("scripts", "independent-host", "evidence", "api-gap-resolution-2026-12-02.json"),
   join("evidence", "README.md"),
   join("evidence", "latest.json"),
   join("evidence", "vitest.json"),
@@ -158,6 +161,7 @@ const EXPERIMENT_A5_OFFLINE_PATH = join("evidence", "experiments", "experiment-a
 const EXPERIMENT_A5_LIVE_PATH = join("evidence", "experiments", "experiment-a5-live.json");
 const EXPERIMENT_C_PATH = join("evidence", "experiments", "experiment-c.json");
 const EXPERIMENT_C_HOSTED_PATH = join("evidence", "experiments", "experiment-c-hosted.json");
+const INDEPENDENT_API_EVIDENCE_PATH = join("scripts", "independent-host", "evidence", "api-gap-resolution-2026-12-02.json");
 const EXPERIMENT_A3_PATH = join("evidence", "experiments", "experiment-a3.json");
 const EXPERIMENT_B3_PATH = join("evidence", "experiments", "experiment-b3.json");
 
@@ -1248,6 +1252,72 @@ async function validateHostedRouting(root: string, _expectedDigest: string, fail
     }), failures, "experiment C hosted: provenance, pinned routing task or verified live observations differ");
 }
 
+async function validateIndependentApiEvidence(root: string, expectedDigest: string, failures: string[]) {
+  const report = await readExperimentReport(root, INDEPENDENT_API_EVIDENCE_PATH, "independent API evidence", failures);
+  if (!report) return;
+  const prior = asRecords(report.priorEvidence);
+  const priorMatches = prior.length === 2 && (await Promise.all(prior.map(async (entry) => {
+    const path = entry.path;
+    if (path !== "scripts/independent-host/evidence/latest.json" &&
+        path !== "scripts/independent-host/evidence/audit-regression-2026-12-01.json") return false;
+    return createHash("sha256").update(await readFile(join(root, path))).digest("hex") === entry.sha256;
+  }))).every(Boolean);
+  const executions = asRecords(report.executions);
+  const testFiles = asRecords(report.tests?.files);
+  const demo = isPlainObject(report.demo) ? report.demo : {};
+  const independent = asRecords(demo.independent);
+  const reference = asRecords(demo.reference);
+  const crash = isPlainObject(demo.crashEvidence) ? demo.crashEvidence : {};
+  const inputDigests = isPlainObject(demo.provenance?.inputs) ? demo.provenance.inputs : {};
+  const inputEntries = Object.entries(inputDigests);
+  const inputFilesMatch = inputEntries.length > 0 && (await Promise.all(inputEntries.map(async ([path, digest]) => {
+    if (!/^(?:[A-Za-z0-9._-]+\/)*[A-Za-z0-9._-]+$/.test(path) || path.split("/").includes("..") ||
+      !RAW_DIGEST.test(digest)) return false;
+    return createHash("sha256").update(await readFile(join(root, path))).digest("hex") === digest;
+  }))).every(Boolean);
+  assert(report.experiment === "independent-publisher-public-contract-0.1" && report.result === "PASSED" &&
+    report.provenance?.sourceDigestBefore === expectedDigest && report.provenance?.sourceDigestAfter === expectedDigest &&
+    /^[0-9a-f]{40}$/u.test(report.provenance?.revision ?? "") &&
+    inputFilesMatch && report.provenance?.measuredInputSetSha256 === digestOf(inputDigests),
+  failures, "independent API evidence: experiment result or source/input provenance differs");
+  assert(report.builtContractChecks?.severityArrayRejected === true &&
+    report.builtContractChecks?.sparseFindingsRejected === true &&
+    executions.length === 5 && executions.every((entry) => entry.exitCode === 0 && entry.signal === null) &&
+    report.tests?.success === true && report.tests?.passed === 114 && report.tests?.failed === 0 &&
+    report.tests?.pending === 1 && testFiles.length === 5 && testFiles.every((entry) => entry.status === "passed"),
+  failures, "independent API evidence: scoped contract tests or public-package preflight differ");
+  assert(report.importEvidence?.core?.kernelModulesResolved?.length === 0 &&
+    report.importEvidence?.core?.kernelBuiltinImports?.length === 0 &&
+    report.importEvidence?.unchangedExtension?.kernelModulesResolved?.length === 0 &&
+    report.importEvidence?.unchangedExtension?.kernelBuiltinImports?.length === 0 &&
+    Array.isArray(report.importEvidence?.unchangedExtension?.contractModulesResolved) &&
+    report.importEvidence.unchangedExtension.contractModulesResolved.length > 0,
+  failures, "independent API evidence: extension dependency closure loaded the reference kernel");
+  assert(demo.result === "PASSED" && demo.transport?.hostedCalls === 0 && demo.transport?.models === 0 &&
+    demo.transport?.networkPorts === 0 && demo.claims?.independentMechanism === true &&
+    demo.claims?.independentOrganizationOrResearchSignoff === false && demo.claims?.generalContractConformance === false &&
+    independent.length === 4 && reference.length === 4 && independent.every((entry, index) => {
+      const paired = reference[index];
+      const comparable = (record: Record<string, any>) => asRecords(record.steps).map((step) => ({
+        name: step.name, state: step.state, code: step.code, alreadyApplied: step.alreadyApplied,
+        commits: step.counts?.commits,
+      }));
+      return entry.name === paired?.name && isDeepStrictEqual(comparable(entry), comparable(paired)) &&
+        paired.publishedFiles === null && asRecords(paired.steps).every((step) => step.counts?.catalogPublications === null);
+    }) &&
+    crash.processCount === 4 && crash.recoveredBeforeRetry?.counts?.effects === 0 &&
+    crash.afterRetry?.counts?.effects === 1 && crash.afterRetry?.counts?.commits === 1 &&
+    crash.recoveredAfterPostCommitCrash?.counts?.effects === 1 &&
+    crash.replayReceipt?.alreadyApplied === true,
+  failures, "independent API evidence: behavioral, reference or crash comparison is incomplete");
+  assert(priorMatches && prior[0]?.path === "scripts/independent-host/evidence/latest.json" &&
+    prior[1]?.path === "scripts/independent-host/evidence/audit-regression-2026-12-01.json" &&
+    prior.every((entry) => RAW_DIGEST.test(entry.sha256)) &&
+    RAW_DIGEST.test(inputDigests["packages/contracts/src/module-abi.ts"]) &&
+    RAW_DIGEST.test(inputDigests["packages/contracts/src/errors.ts"]),
+  failures, "independent API evidence: historical lineage or contracts input digests are missing");
+}
+
 async function validateExperiments(root: string, expectedDigest: string, failures: string[]) {
   for (const [label, validate] of [
     ["B", validateExperimentB], ["C", validateExperimentC], ["A3", validateExperimentA3], ["B3", validateExperimentB3],
@@ -1340,6 +1410,8 @@ async function main(): Promise<number> {
   await validateNativeOpenCode(root, expectedDigest, failures)
     .catch(() => { failures.push("OpenCode SDK: could not validate native evidence"); });
   await validateExperiments(root, expectedDigest, failures);
+  await validateIndependentApiEvidence(root, expectedDigest, failures)
+    .catch(() => { failures.push("independent API evidence: could not validate the report structure"); });
 
   const boundary = latest?.claimBoundary ?? {};
   for (const key of [
