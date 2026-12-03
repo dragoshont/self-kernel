@@ -1,4 +1,7 @@
 node_modules/
+# Phase 2 worktree convenience links are read-only local dependencies, not artifacts.
+/node_modules
+/scripts/opencode-native-deps/node_modules
 **/dist/
 **/*.tsbuildinfo
 .demo-run/

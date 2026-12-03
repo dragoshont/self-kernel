@@ -1,0 +1,9 @@
+# Frozen same-core application protocol v1
+
+Frozen before execution. Consume the unchanged baseline `@self/kernel` build at canonical digest `8568929193fc6dc1dcbe960670cff1b7025da21859f0ffc7aa7f7be1d84fc374`. Do not modify the core between applications. These are native compositions using a trusted executor port and explicit native authorization module, not new standardized model/agent extension interfaces.
+
+Applications: deterministic marker (no inference); chat (one local Qwen turn); coding (actual Pi agent loop and local Qwen provider, at most three model requests, one fixture TypeScript source write, independently evaluated tests). Only loopback `http://127.0.0.1:8000/v1/chat/completions` with model `Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP` may receive synthetic prompts. No provider credentials or user files. Record exact response model and usage. No cloud fallback.
+
+Every model request and write must pass through `Kernel.executeTool`, with principal `phase2-app-worker`, explicit permitted kinds, current run status, and fixture-only workspace. Before normal work, a wrong-principal request must leave model/file effect counts at zero. Deterministic action replay must not duplicate the marker. Chat must return `PHASE2_CHAT_OK` in a response. Coding must call `write_candidate` with source exporting `sumSquares(values: number[]): number`, then terminate in <=3 provider requests. Check [], [1,2,3], [-1,2], [0,0], [1.5,-2], [-3,-4], [10], and [0.1,0.2] against independent arithmetic. No repair or favorable rerun. Scripted coding fallback may establish only a separately labeled PARTIAL result; do not call it live.
+
+Outputs are actual marker/candidate bytes and provider requests. A valid function does not establish general coding quality. VM checks have a time budget but are not claimed as a hostile-code sandbox. The core retains SQLite and filesystem state; no memory-only or durability-free core claim.

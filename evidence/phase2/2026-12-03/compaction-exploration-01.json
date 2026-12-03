@@ -1,0 +1,77 @@
+{
+  "classification": "unscored-exploration",
+  "source": {
+    "experiments/phase2/common.ts": "96f82f15dcfda131dd418ac9b5e1d0a28418cbb81a4eaf7dbd76e9616117248d",
+    "experiments/phase2/explore-compaction.ts": "19ac1e073efd81ae2b1b508a9a6f81e375a98b982a0e8adaa686e0b776b41430"
+  },
+  "outcomes": [
+    {
+      "host": "opencode-native-sdk-2.4.3",
+      "hooks": [
+        {
+          "roles": [
+            "user",
+            "assistant",
+            "user",
+            "assistant"
+          ],
+          "messageKeys": [
+            [
+              "id",
+              "role",
+              "content"
+            ],
+            [
+              "id",
+              "role",
+              "content"
+            ],
+            [
+              "id",
+              "role",
+              "content"
+            ],
+            [
+              "id",
+              "role",
+              "content"
+            ]
+          ],
+          "systemCount": 4
+        }
+      ],
+      "calls": [
+        {
+          "kind": "host-provider",
+          "model": "scripted",
+          "containsSummary": false
+        },
+        {
+          "kind": "host-provider",
+          "model": "scripted",
+          "containsSummary": false
+        },
+        {
+          "kind": "upstream-summary-provider",
+          "roles": [
+            "system",
+            "user"
+          ],
+          "containsOldMarker": true
+        },
+        {
+          "kind": "host-provider",
+          "model": "scripted",
+          "containsSummary": true
+        }
+      ],
+      "storedContextTypes": [
+        "compaction",
+        "idle"
+      ],
+      "storedContainsDonorSummary": true
+    }
+  ],
+  "paidCalls": 0,
+  "realInferenceCalls": 0
+}

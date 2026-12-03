@@ -1,0 +1,65 @@
+{
+  "experiment": "phase2-installed-compaction-boundary",
+  "classification": "single-scoped-boundary-probe",
+  "result": "BLOCKED",
+  "startedAt": "2026-12-03T14:37:29.828Z",
+  "finishedAt": "2026-12-03T14:37:32.195Z",
+  "failure": "Unexpected end of JSON input",
+  "source": {
+    "experiments/phase2/common.ts": "96f82f15dcfda131dd418ac9b5e1d0a28418cbb81a4eaf7dbd76e9616117248d",
+    "experiments/phase2/installed/PROTOCOL.md": "c77caf61f95bb246e2dc66b533532573f3065b4ad5cfe91dddde84a9acdf1502",
+    "experiments/phase2/installed/run.ts": "cf8d10b4fa17ac02f6b01ab436742cd4cb355508dcc56208954bcc0e79c4544b"
+  },
+  "baselineDigest": "8568929193fc6dc1dcbe960670cff1b7025da21859f0ffc7aa7f7be1d84fc374",
+  "host": "installed OpenCode CLI 2.0.31",
+  "transport": "loopback HTTP API + loopback scripted provider + supported git-loaded plugin",
+  "environment": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "node": "v26.10.0"
+  },
+  "observed": {
+    "providerRequests": [
+      {
+        "model": "scripted",
+        "containsDonorSummary": false,
+        "requestSha256": "b4d5b36218e17438a41972691c97e7e11bd3fdf75d85c61bb50371be6321a0fb",
+        "messageCount": 2
+      }
+    ],
+    "hookReceipts": [],
+    "cleanup": {
+      "hostStopped": true
+    },
+    "externalInferenceCalls": 0,
+    "cliVersion": "opencode v2.0.31",
+    "serverInfo": {
+      "version": "2.0.31",
+      "pid": 78942,
+      "urls": [
+        "http://127.0.0.1:49260"
+      ],
+      "paths": {
+        "tmp": "<temporary-path>"
+      },
+      "capabilities": {
+        "persistentPty": true
+      }
+    },
+    "sessionIDSha256": "1d2b9f670d89a082476c7bdcd8f0a8a9b12540e7a60501d5aab615da07086757",
+    "pluginInventory": [],
+    "failureStack": [
+      "    at JSON.parse (<anonymous>)",
+      "    at api (<checkout>/experiments/phase2/installed/run.ts:125:25)",
+      "    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"
+    ]
+  },
+  "additionalHostedCalls": 0,
+  "realInferenceCalls": 0,
+  "claimBoundary": [
+    "foreign summary-generation subcomponent, not full Pi compaction planner/session-tree parity",
+    "actual installed host operation, not a separate SDK-only execution",
+    "trusted native plugin, no sandbox claim"
+  ],
+  "privateHostLogSha256": "40d08429cff02b0e686508623dcf8f56333281980044f6155799779eaf3b4af6"
+}
