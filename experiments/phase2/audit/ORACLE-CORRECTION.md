@@ -1,0 +1,5 @@
+# Frozen stronger-oracle follow-up
+
+Independent review found fixed-filename marker counts insufficient to prove that an executor was not called twice. It also found the core04 reference reopen had no executor configured. Old records are retained and adjudicated; their conclusions are not silently strengthened.
+
+This new, bounded deterministic follow-up uses an append-only executor ledger and the same working executor before/after clean kernel reopen. For each of two variants (observation sink configured/omitted), freeze: allow -> exactly one append; deny -> no new append; pre-cancel -> no new append; duplicate action -> alreadyApplied and no append; close/reopen -> duplicate still adds none; fresh action after reopen -> executor does append, proving the control is sensitive. Both variants must have identical ledger values and core-runtime fingerprints. No inference, no process crash, no C3 crash-recovery or arbitrary external exactly-once claim. This is one actual reference-core observation-removal substitution, not proof all toy-governor ablations apply to the reference core.

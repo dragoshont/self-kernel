@@ -1,0 +1,62 @@
+{
+  "experiment": "phase2-core-import-after-recorder-correction",
+  "result": "PASS",
+  "recordedAt": "2026-12-03T15:07:34.901Z",
+  "environment": {
+    "node": "v26.10.0",
+    "platform": "darwin",
+    "arch": "arm64"
+  },
+  "source": {
+    "experiments/phase2/core/run-import-probe.ts": "3f3763b22ee1ec3a3e2f54343364127e6c053b207c9a92ac2bc30d6b8c03876a",
+    "experiments/phase2/core/probe-entry.mjs": "23c0634de617489b7db90eaaec89e5ee794ebf84c3beab4665fc8f06331e12b8",
+    "experiments/phase2/core/probe-loader.mjs": "46e832e2832810be764ecd99afaacedfae0b1882fedb13b8cd93e389b11f5346",
+    "experiments/phase2/core/lib/harness.ts": "744cdde1f17e4c6cdb6ee59c09e1001e2a23e5ec7f0cec706e6e364a4900add6"
+  },
+  "phase2CoreDigest": "34b63a8450f102710e71bcce5ec8f0bbc5bf9bc3a4eba520f43ba0e86c44d2fc",
+  "child": {
+    "ok": true,
+    "entryUrl": "<baseline>/packages/kernel/dist/index.js",
+    "contractsUrl": "<baseline>/packages/contracts/dist/index.js",
+    "kernelExports": 28,
+    "contractsExports": 33,
+    "error": null
+  },
+  "modules": [
+    "<baseline>/node_modules/ajv/dist/ajv.js",
+    "<baseline>/node_modules/semver/index.js",
+    "<baseline>/packages/contracts/dist/canonical.js",
+    "<baseline>/packages/contracts/dist/capabilities.js",
+    "<baseline>/packages/contracts/dist/errors.js",
+    "<baseline>/packages/contracts/dist/index.js",
+    "<baseline>/packages/contracts/dist/interfaces.js",
+    "<baseline>/packages/contracts/dist/manifest-schema.js",
+    "<baseline>/packages/contracts/dist/manifest.js",
+    "<baseline>/packages/contracts/dist/messages.js",
+    "<baseline>/packages/contracts/dist/module-abi.js",
+    "<baseline>/packages/contracts/dist/version.js",
+    "<baseline>/packages/kernel/dist/artifacts.js",
+    "<baseline>/packages/kernel/dist/budget.js",
+    "<baseline>/packages/kernel/dist/capabilities.js",
+    "<baseline>/packages/kernel/dist/clock.js",
+    "<baseline>/packages/kernel/dist/errors.js",
+    "<baseline>/packages/kernel/dist/gate.js",
+    "<baseline>/packages/kernel/dist/host.js",
+    "<baseline>/packages/kernel/dist/index.js",
+    "<baseline>/packages/kernel/dist/kernel.js",
+    "<baseline>/packages/kernel/dist/rpc.js",
+    "<baseline>/packages/kernel/dist/store.js",
+    "<baseline>/packages/kernel/dist/types.js",
+    "node:child_process",
+    "node:crypto",
+    "node:fs",
+    "node:fs/promises",
+    "node:path",
+    "node:readline",
+    "node:sqlite"
+  ],
+  "forbidden": [],
+  "modelCalls": 0,
+  "credentialEnvironmentCopied": false,
+  "scope": "bare reference core import graph plus publication-redaction regression; no CLI/provider/agent invocation"
+}

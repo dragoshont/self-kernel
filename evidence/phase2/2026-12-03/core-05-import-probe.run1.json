@@ -1,0 +1,126 @@
+{
+  "schema": "self-kernel.phase2.core/1",
+  "runId": "core-05-1796309750799",
+  "generatedAt": "2026-12-03T14:55:50.799Z",
+  "env": {
+    "node": "v26.10.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "runnerUser": "phase2-core-subagent",
+    "evidenceDir": "<phase2-evidence>",
+    "commands": [
+      "node <probe-entry.mjs> (scrubbed child: env allowlisted to PATH/HOME/TMPDIR)"
+    ],
+    "phase2CoreDigest": "4374d1549af7df6a2b70dcaef58aacd670a254d3e47bc22564970bcde4e0a865"
+  },
+  "baseline": {
+    "canonicalDigest": "8568929193fc6dc1dcbe960670cff1b7025da21859f0ffc7aa7f7be1d84fc374",
+    "note": "child resolves the bare @self/kernel import through the worktree node_modules symlink to the unchanged baseline built dist"
+  },
+  "scope": "CORE-IMPORT: read-only bare @self/kernel import-resolution in a scrubbed child; personal paths relocated, no model/credential/network",
+  "limits": [
+    "Builtin node:sqlite/node builtins are not agent/model dependencies",
+    "Third-party general libs (ajv/semver) may appear; only agent/model/provider/CLI/pi packages count as forbidden",
+    "Child env allowlisted to PATH/HOME/TMPDIR fresh fixture; no ambient auth copied"
+  ],
+  "observations": [
+    {
+      "id": "PROBE.entry",
+      "kind": "resolved-module",
+      "value": {
+        "entry": "<baseline>/packages/kernel/dist/index.js"
+      }
+    },
+    {
+      "id": "PROBE.counts",
+      "kind": "count",
+      "value": {
+        "totalResolvedUnique": 31,
+        "builtin": 7,
+        "selfPackages": [
+          "@self/kernel",
+          "@self/contracts"
+        ],
+        "thirdParty": [
+          "ajv/dist",
+          "semver/index.js"
+        ]
+      }
+    },
+    {
+      "id": "PROBE.thirdparty",
+      "kind": "resolved-module",
+      "value": [
+        "ajv/dist",
+        "semver/index.js"
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "id": "PROBE.kernel-loaded",
+      "expect": "bare @self/kernel import loads the baseline reference kernel",
+      "actual": true,
+      "status": "PASS",
+      "profiles": [
+        "H3"
+      ]
+    },
+    {
+      "id": "PROBE.no-forbidden-deps",
+      "expect": "resolved graph contains no @earendil/pi, @opencode, provider SDK, or CLI package",
+      "actual": [],
+      "status": "PASS",
+      "profiles": [
+        "H3",
+        "H5"
+      ]
+    },
+    {
+      "id": "PROBE.cli-not-resolved",
+      "expect": "@self/cli / conformance / module-* must not be resolved",
+      "actual": [],
+      "status": "PASS",
+      "profiles": [
+        "H5"
+      ]
+    },
+    {
+      "id": "PROBE.sqlite-builtin",
+      "expect": "node:sqlite is pulled as a Node builtin (allowed, not an agent/model dep)",
+      "actual": [
+        "node:sqlite"
+      ],
+      "status": "PASS",
+      "profiles": [
+        "H3"
+      ]
+    }
+  ],
+  "summary": {
+    "pass": 4,
+    "partial": 0,
+    "fail": 0,
+    "blocked": 0,
+    "notRun": 0,
+    "notSupported": 0,
+    "overall": "PASS"
+  },
+  "raw": {
+    "childSummary": {
+      "ok": true,
+      "entryUrl": "file://<baseline>/packages/kernel/dist/index.js",
+      "contractsUrl": "file://<baseline>/packages/contracts/dist/index.js",
+      "kernelExports": 28,
+      "contractsExports": 33,
+      "error": null
+    },
+    "childError": null,
+    "forbidden": [],
+    "thirdParty": [
+      "ajv/dist",
+      "semver/index.js"
+    ],
+    "resolvedCount": 31
+  }
+}

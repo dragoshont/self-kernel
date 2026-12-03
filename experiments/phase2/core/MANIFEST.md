@@ -29,8 +29,9 @@ any `@self/kernel` source change; any baseline package/script/test/lockfile chan
 
 - Baseline canonical digest (frozen protocol):
   `8568929193fc6dc1dcbe960670cff1b7025da21859f0ffc7aa7f7be1d84fc374`.
-  Reproduced in-run by `scripts/source-digest.ts` over `SOURCE_INCLUDES` (baseline
-  `package.json`, lockfile, tsconfigs, vitest config, full `packages/`, `scripts/`).
+  Declared here and separately rehashed by the parent audit over `SOURCE_INCLUDES`
+  (baseline `package.json`, lockfile, tsconfigs, vitest config, `packages/`, `scripts/`).
+  The original core runners themselves computed only the Phase 2 core-tree digest.
 - `@self/kernel` / `@self/contracts` resolve through the worktree `node_modules`
   symlink to the unchanged baseline built `packages/*/dist`. Fixtures import only
   `@self/kernel`, `@self/contracts`, and Node builtins. No conformance/helper import
@@ -115,8 +116,10 @@ retained/lost invariants, transferred trust, footprint and dependency shift:
 - A static-vs-registry dispatch (remove name->handler registry indirection).
 - B observation removal (remove the audit/observation sink).
 - C memory-vs-persistence (remove the durable transition log; keep in-memory only).
-- D cancellation/binding removal (negative control: remove the pre-effect cancel
-  check and the idempotency binding).
+- D JOINT cancellation/binding removal (not counted as a one-responsibility ablation).
+  Independent review found fixed filenames and absent ledger configuration weaken
+  its duplicate-effect/intact-control claims. See PUBLICATION-CORRECTION.md and the
+  append-only core-review-adjudication record; raw outcome counts are retained.
 
 `CORE-IMPORT` (`core-05`): scrubbed child resolves a bare `@self/kernel` import;
 records resolved module URLs relative to `<baseline>` / `<worktree>` (no personal

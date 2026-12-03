@@ -1,0 +1,206 @@
+{
+  "schema": "self-kernel.phase2.core/1",
+  "runId": "core-1796308727330-860e42",
+  "generatedAt": "2026-12-03T14:38:47.330Z",
+  "env": {
+    "node": "v26.10.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "runnerUser": "phase2-core-subagent",
+    "evidenceDir": "<phase2-evidence>",
+    "commands": [
+      "node --import tsx experiments/phase2/core/run-core-reference.ts"
+    ],
+    "phase2CoreDigest": "9cc76fa5af83371204dc825a88976cd18d64ff6cd809322347c48dc57c507c6f"
+  },
+  "baseline": {
+    "canonicalDigest": "8568929193fc6dc1dcbe960670cff1b7025da21859f0ffc7aa7f7be1d84fc374",
+    "note": "Reproduced in-run by scripts/source-digest.ts over baseline SOURCE_INCLUDES; Phase 2 additions covered by env.phase2CoreDigest."
+  },
+  "scope": "CORE-GATE reference durable gate path (G1-G3)",
+  "limits": [
+    "Deterministic only: no model, agent session, CLI, credential or inference.",
+    "Effects limited to harmless marker writes under freshly created temp roots.",
+    "Observations are marker bytes and committed SQLite state, not a policy log alone.",
+    "Trusted-native code; no OS sandbox and no malicious-same-user prevention.",
+    "executeTool run binding does not authenticate the invocation principal (see R8c)."
+  ],
+  "observations": [
+    {
+      "id": "G1.obligations",
+      "kind": "sqlite-state",
+      "value": [
+        {
+          "state": "dispatch_failed",
+          "lastError": "no review service is configured for this kernel profile"
+        }
+      ]
+    },
+    {
+      "id": "G3.submit",
+      "kind": "sqlite-state",
+      "value": {
+        "submitThrown": "E_STALE_APPROVAL",
+        "submitState": null
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "id": "G1.state",
+      "expect": "defer leaves the milestone awaiting review",
+      "actual": "awaiting_review",
+      "status": "PASS",
+      "profiles": [
+        "C1",
+        "C2"
+      ]
+    },
+    {
+      "id": "G1.blocked",
+      "expect": "milestone is blocked pending review",
+      "actual": true,
+      "status": "PASS",
+      "profiles": [
+        "C2"
+      ]
+    },
+    {
+      "id": "G1.run-blocked",
+      "expect": "run is blocked",
+      "actual": "blocked",
+      "status": "PASS",
+      "profiles": [
+        "C2"
+      ]
+    },
+    {
+      "id": "G1.dispatch-failed",
+      "expect": "dispatch to the missing review service fails",
+      "actual": "dispatch_failed",
+      "status": "PASS",
+      "profiles": [
+        "C1"
+      ]
+    },
+    "G1.review-unavailable",
+    {
+      "id": "G1.advance-denied",
+      "expect": "cannot advance without a satisfied review",
+      "actual": "E_DENIED",
+      "status": "PASS",
+      "profiles": [
+        "C2"
+      ]
+    },
+    {
+      "id": "G2.approved",
+      "expect": "allow leaves the milestone approved",
+      "actual": "approved",
+      "status": "PASS",
+      "profiles": [
+        "C1"
+      ]
+    },
+    {
+      "id": "G2.advanced",
+      "expect": "approved milestone advances",
+      "actual": true,
+      "status": "PASS",
+      "profiles": [
+        "C2"
+      ]
+    },
+    {
+      "id": "G2.state",
+      "expect": "milestone recorded as advanced",
+      "actual": "advanced",
+      "status": "PASS",
+      "profiles": [
+        "C2"
+      ]
+    },
+    {
+      "id": "G2.transition-correlation",
+      "expect": "advance records a durable idempotent transition",
+      "actual": true,
+      "status": "PASS",
+      "profiles": [
+        "C2"
+      ]
+    },
+    {
+      "id": "G3.attempt1-dispatched",
+      "expect": "attempt 1 review is dispatched",
+      "actual": "dispatched",
+      "status": "PASS",
+      "profiles": [
+        "C2"
+      ]
+    },
+    {
+      "id": "G3.new-attempt",
+      "expect": "re-proposal creates a new attempt",
+      "actual": 2,
+      "status": "PASS",
+      "profiles": [
+        "C2"
+      ]
+    },
+    {
+      "id": "G3.digest-changed",
+      "expect": "the changed snapshot has a new digest",
+      "actual": true,
+      "status": "PASS",
+      "profiles": [
+        "C2"
+      ]
+    },
+    {
+      "id": "G3.attempt1-expired",
+      "expect": "the prior attempt obligation is expired",
+      "actual": "expired",
+      "status": "PASS",
+      "profiles": [
+        "C2"
+      ]
+    },
+    {
+      "id": "G3.stale-rejected",
+      "expect": "a review bound to a superseded snapshot/attempt is rejected as stale",
+      "actual": "E_STALE_APPROVAL",
+      "status": "PASS",
+      "profiles": [
+        "C2"
+      ]
+    }
+  ],
+  "summary": {
+    "pass": 14,
+    "partial": 0,
+    "fail": 0,
+    "blocked": 0,
+    "notRun": 0,
+    "notSupported": 0,
+    "overall": "PASS"
+  },
+  "raw": {
+    "G1": {
+      "state": "awaiting_review",
+      "obligation": "dispatch_failed",
+      "lastError": "no review service is configured for this kernel profile",
+      "advanceThrown": "E_DENIED"
+    },
+    "G2": {
+      "state": "approved",
+      "advanceState": "advanced"
+    },
+    "G3": {
+      "attempt1": 1,
+      "attempt2": 2,
+      "digestChanged": true,
+      "staleObligation": "expired",
+      "submitThrown": "E_STALE_APPROVAL"
+    }
+  }
+}

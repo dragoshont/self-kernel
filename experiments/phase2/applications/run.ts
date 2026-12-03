@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 import { Script } from "node:vm";
 import { performance } from "node:perf_hooks";
 import { fresh, isolate, removeOwned, sources, hash, baselineDigest, evidenceRoot, root } from "../common.ts";
+import { gradeCandidate } from "./grade.ts";
+import { firstPartyRuntimeFingerprint } from "./runtime-provenance.ts";
 
 const outputName = process.argv[2] ?? "same-core-applications-01.json";
 if (!/^same-core-applications-\d\d\.json$/u.test(outputName)) throw new Error("new numbered evidence basename required");
@@ -13,10 +15,11 @@ const reservedOutput = await open(join(evidenceRoot, outputName), "wx", 0o600);
 const directory = await fresh("applications");
 await isolate(directory);
 const { Kernel } = await import("@self/kernel");
-const inputPaths = ["experiments/phase2/common.ts", "experiments/phase2/applications/PROTOCOL.md", "experiments/phase2/applications/TYPECHECK-01.md", "experiments/phase2/applications/CORRECTION-02.md", "experiments/phase2/applications/run.ts"];
+const inputPaths = ["experiments/phase2/common.ts", "experiments/phase2/applications/PROTOCOL.md", "experiments/phase2/applications/TYPECHECK-01.md", "experiments/phase2/applications/CORRECTION-02.md", "experiments/phase2/applications/run.ts", "experiments/phase2/applications/grade.ts", "experiments/phase2/applications/runtime-provenance.ts"];
 const sourceBefore = await sources(inputPaths);
 const coreEntry = fileURLToPath(import.meta.resolve("@self/kernel"));
 const coreHashBefore = hash(await readFile(coreEntry));
+const runtimeBefore = await firstPartyRuntimeFingerprint();
 const modelId = "Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP";
 const baseURL = "http://127.0.0.1:8000/v1/chat/completions";
 const manifests: unknown[] = [];
@@ -209,17 +212,7 @@ try {
     observation.agentEvents = events;
     const source = await readFile(join(appDir, "candidate.ts"), "utf8");
     observation.candidateSource = source;
-    assert(!/\b(?:import|require|process|globalThis|eval)\b/u.test(source));
-    const ts = await import("typescript");
-    const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
-    const vectors = [[], [1, 2, 3], [-1, 2], [0, 0], [1.5, -2], [-3, -4], [10], [0.1, 0.2]];
-    const expected = vectors.map(v => v.reduce((sum, n) => sum + n * n, 0));
-    const sandbox: any = { exports: {}, answers: undefined };
-    new Script(compiled + `\nanswers = ${JSON.stringify(vectors)}.map(v => exports.sumSquares(v));`)
-      .runInNewContext(sandbox, { timeout: 500 });
-    const actual = JSON.parse(JSON.stringify(sandbox.answers));
-    actual.forEach((value: number, index: number) => assert(Math.abs(value - expected[index]!) < 1e-10));
-    observation.checks = { passed: vectors.length, total: vectors.length, expected, actual };
+    observation.checks = gradeCandidate(source);
     assert.equal(observation.effects.filter((e: any) => e.kind === "candidate-write").length, 1);
     observation.assertions.push("actual-upstream-agent-loop", "real-local-model", "core-mediated-file-effects", "independent-artifact-checks");
   });
@@ -227,11 +220,14 @@ try {
   const after = await sources(inputPaths);
   const sourceUnchanged = JSON.stringify(sourceBefore) === JSON.stringify(after);
   const coreHashAfter = hash(await readFile(coreEntry));
+  const runtimeAfter = await firstPartyRuntimeFingerprint();
   const report = {
-    experiment: "phase2-H3-same-core-applications", result: applications.every(a => a.status === "PASS") ? "PASS" : "PARTIAL",
+    experiment: "phase2-H3-same-core-applications", result: applications.every(a => a.status === "PASS") && sourceUnchanged &&
+      coreHashBefore === coreHashAfter && runtimeBefore.digest === runtimeAfter.digest ? "PASS" : "PARTIAL",
     recordedAt: new Date().toISOString(), environment: { platform: process.platform, arch: process.arch, node: process.version },
     provenance: { baselineDigest, corePackage: "@self/kernel@0.1.0", coreEntrySha256Before: coreHashBefore,
-      coreEntrySha256After: coreHashAfter, sameCore: coreHashBefore === coreHashAfter, sourceUnchanged, files: sourceBefore },
+      coreEntrySha256After: coreHashAfter, sameCore: coreHashBefore === coreHashAfter, sourceUnchanged, files: sourceBefore,
+      runtimeBefore, runtimeAfter, runtimeClosureUnchanged: runtimeBefore.digest === runtimeAfter.digest },
     manifests, applications, liveLocalCalls: liveCalls, additionalHostedCalls: 0,
     billing: "local inference; usage comes from local HTTP response, not a cloud bill",
     claimBoundary: ["trusted native compositions, not sandboxed", "SQLite remains mandatory in the unchanged baseline",

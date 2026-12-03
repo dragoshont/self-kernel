@@ -28,7 +28,7 @@ try{
       cold.push({index:i,...JSON.parse(output.stdout.trim()),outerProcessWallMs:performance.now()-start,stderr:output.stderr});
     }catch(error){cold.push({index:i,arm,status:"FAIL",error:error instanceof Error?error.message:String(error),outerProcessWallMs:performance.now()-start});}
   }
-  const stats=(values:number[])=>{const sorted=[...values].sort((a,b)=>a-b);return {n:values.length,min:sorted[0],median:sorted[Math.floor(sorted.length/2)],max:sorted.at(-1),mean:values.reduce((a,b)=>a+b,0)/values.length};};
+  const stats=(values:number[])=>{const sorted=[...values].sort((a,b)=>a-b);const mid=Math.floor(sorted.length/2);const median=sorted.length%2?sorted[mid]:(sorted[mid-1]!+sorted[mid]!)/2;return {n:values.length,min:sorted[0],median,max:sorted.at(-1),mean:values.reduce((a,b)=>a+b,0)/values.length};};
   outcomes.push({warm:{samplesMs:samples,stats:{direct:stats(samples.direct!),contract:stats(samples.contract!)},resultHashes},cold,
     coldStats:Object.fromEntries(["direct","contract"].map(arm=>[arm,stats(cold.filter(c=>c.arm===arm&&c.invocationMs!==undefined).map(c=>c.invocationMs))])),
     equalFunctionalResults:new Set([...resultHashes.direct!,...resultHashes.contract!,...cold.filter(c=>c.text).map(({text,usage})=>jsonHash({text,usage}))]).size===1});

@@ -1,0 +1,271 @@
+{
+  "classification": "append-only-adversarial-review-adjudication",
+  "result": "PARTIAL",
+  "recordedAt": "2026-12-03T15:17:04.205Z",
+  "records": [
+    {
+      "name": "core-01-reference-executor.run1.json",
+      "sha256": "2603535271b3bda895375478e600f70f7c197adae88d7b2d6429ce0c8de155f8",
+      "recordedSummary": {
+        "pass": 26,
+        "partial": 0,
+        "fail": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "notSupported": 0,
+        "overall": "PASS"
+      },
+      "invalidAssertions": [
+        12,
+        21,
+        28
+      ],
+      "recorderValidity": "INVALID_OR_INCOMPLETE",
+      "statusInterpretation": "Recorded PASS rollup is not an additional passing replication"
+    },
+    {
+      "name": "core-01-reference-executor.run2.json",
+      "sha256": "d8b8adf1546707592f3f9949d9b20235704e2ff11cdef1f5fee5e41723d63057",
+      "recordedSummary": {
+        "pass": 28,
+        "partial": 0,
+        "fail": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "notSupported": 1,
+        "overall": "PARTIAL"
+      },
+      "invalidAssertions": [],
+      "recorderValidity": "STRUCTURALLY_VALID",
+      "statusInterpretation": "subject to explicit scope adjudication"
+    },
+    {
+      "name": "core-02-reference-gate.run1.json",
+      "sha256": "da924a8dab692923369b1e339e468303b06e980b77d16ea4f2173d40eddf2a8d",
+      "recordedSummary": {
+        "pass": 14,
+        "partial": 0,
+        "fail": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "notSupported": 0,
+        "overall": "PASS"
+      },
+      "invalidAssertions": [
+        4
+      ],
+      "recorderValidity": "INVALID_OR_INCOMPLETE",
+      "statusInterpretation": "Recorded PASS rollup is not an additional passing replication"
+    },
+    {
+      "name": "core-02-reference-gate.run2.json",
+      "sha256": "82f255d9503e7d28af8e30c3fc329af33d139929b34c3236daa05be264813aa8",
+      "recordedSummary": {
+        "pass": 15,
+        "partial": 0,
+        "fail": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "notSupported": 0,
+        "overall": "PASS"
+      },
+      "invalidAssertions": [],
+      "recorderValidity": "STRUCTURALLY_VALID",
+      "statusInterpretation": "subject to explicit scope adjudication"
+    },
+    {
+      "name": "core-03-direct-call-comparator.run1.json",
+      "sha256": "512efb2551a03f1ef9cfbe1ee21c5d21bb55cb719cf717611e55f0a19a8b8a50",
+      "recordedSummary": {
+        "pass": 21,
+        "partial": 0,
+        "fail": 1,
+        "blocked": 0,
+        "notRun": 0,
+        "notSupported": 2,
+        "overall": "FAIL"
+      },
+      "invalidAssertions": [],
+      "recorderValidity": "STRUCTURALLY_VALID",
+      "statusInterpretation": "subject to explicit scope adjudication"
+    },
+    {
+      "name": "core-03-direct-call-comparator.run2.json",
+      "sha256": "d6279094266bddaac71e0f6d8bc1a437123e17ce1150883b597f15e351ac87a5",
+      "recordedSummary": {
+        "pass": 22,
+        "partial": 0,
+        "fail": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "notSupported": 2,
+        "overall": "PARTIAL"
+      },
+      "invalidAssertions": [],
+      "recorderValidity": "STRUCTURALLY_VALID",
+      "statusInterpretation": "subject to explicit scope adjudication"
+    },
+    {
+      "name": "core-04-ablations.run1.json",
+      "sha256": "9bec70157710e37fa1756471593371ceb28684a8410d35342d27ca7506bb592d",
+      "recordedSummary": {
+        "pass": 15,
+        "partial": 0,
+        "fail": 1,
+        "blocked": 0,
+        "notRun": 0,
+        "notSupported": 0,
+        "overall": "FAIL"
+      },
+      "invalidAssertions": [],
+      "recorderValidity": "STRUCTURALLY_VALID",
+      "statusInterpretation": "subject to explicit scope adjudication"
+    },
+    {
+      "name": "core-04-ablations.run2.json",
+      "sha256": "5384f95300ad266465879ff8edb6f230fe7fff39a43c027089070816ca979062",
+      "recordedSummary": {
+        "pass": 16,
+        "partial": 0,
+        "fail": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "notSupported": 0,
+        "overall": "PASS"
+      },
+      "invalidAssertions": [],
+      "recorderValidity": "STRUCTURALLY_VALID",
+      "statusInterpretation": "subject to explicit scope adjudication"
+    },
+    {
+      "name": "core-05-import-probe.run1.json",
+      "sha256": "c0f3af375db888563637f2a8d95bce3008fb8276a1fccb60cf9ed9e783f1e18b",
+      "recordedSummary": {
+        "pass": 4,
+        "partial": 0,
+        "fail": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "notSupported": 0,
+        "overall": "PASS"
+      },
+      "invalidAssertions": [],
+      "recorderValidity": "STRUCTURALLY_VALID",
+      "statusInterpretation": "subject to explicit scope adjudication"
+    }
+  ],
+  "canonicalScientificRecords": [
+    "core-01-reference-executor.run2.json",
+    "core-02-reference-gate.run2.json",
+    "core-03-direct-call-comparator.run2.json",
+    "core-04-ablations.run2.json",
+    "core-05-import-probe.run1.json"
+  ],
+  "privacy": {
+    "rawOriginalsRetainedPrivately": true,
+    "publicTransformationLedger": "core-sanitization-01.json",
+    "outcomesUnchanged": true
+  },
+  "findings": [
+    {
+      "id": "R-ABLATION-D",
+      "severity": "high",
+      "source": "core/ablations.ts",
+      "status": "CLAIM_NARROWED",
+      "adjudication": "D removes cancellation and replay jointly, not one responsibility. Returned statuses/two unique marker files do not independently count duplicate effects. FULL_FLAGS without ledgerPath is not a valid intact durable replay control. Do not count D among isolated ablations."
+    },
+    {
+      "id": "R-APPROVAL",
+      "severity": "high",
+      "source": "core/comparator.ts; core/run-comparator.ts",
+      "status": "CLAIM_NARROWED",
+      "adjudication": "Action-ID approval allowlist is PARTIAL/different fixture, not snapshot/attempt/principal/expiry/revocation-bound reference authority. Changed-input freshness/rebinding NOT_RUN."
+    },
+    {
+      "id": "R-PROVENANCE",
+      "severity": "medium",
+      "status": "CLAIM_NARROWED_AND_FUTURE_RECORDER_FIXED",
+      "adjudication": "Core runner baseline digest was declared, not recomputed there; parent audit/strong-oracle separately rehashed it. Application02 proves unchanged entry hash/source inputs, not dispatch-time complete compiled closure. Full first-party JS fingerprint now recorded only as post-hoc/current or in new deterministic controls; do not retroattest live calls."
+    },
+    {
+      "id": "R-EFFECT-ORACLE",
+      "severity": "medium",
+      "status": "OLD_CLAIM_NARROWED_NEW_CONTROL_ADDED",
+      "adjudication": "Old fixed filenames/reopen-without-executor do not independently prove non-reexecution. strong-oracle-01 uses actual append-only effects and the same working executor before/after clean reopen, with observer configured/omitted. Clean reopen is not injected process failure."
+    },
+    {
+      "id": "R-GRADER",
+      "severity": "medium",
+      "status": "FIXED_AND_RETAINED_ARTIFACT_REGRADED",
+      "adjudication": "Future grader requires exact exported TS signature, strict typecheck, eight finite numeric results and independent values. Retained candidate passes; numeric-string/wrong-signature controls rejected. No model rerun."
+    },
+    {
+      "id": "R-IMPORT-REPRODUCTION",
+      "severity": "medium",
+      "status": "ORIGINAL_SCOPE_NARROWED_NEW_PROBE_REPRODUCIBLE",
+      "adjudication": "Original core05 is an aggregate from a one-off launcher, not a fully retained raw resolver log. A committed run-import-probe.ts now writes full relocated module list/child summary with scrubbed env and no model/CLI/provider dependencies."
+    },
+    {
+      "id": "R-MEDIAN",
+      "severity": "low",
+      "status": "DERIVED_ANALYSIS_CORRECTED",
+      "adjudication": "Even-count medians now average the middle pair. Original raw timing record unchanged; derived corrected sample statistics require no timing rerun and imply no significance."
+    },
+    {
+      "id": "R-REPLAY-SCOPE",
+      "severity": "medium",
+      "status": "CLAIM_NARROWED",
+      "adjudication": "Primary transplant replay regrades saved observations. Supplemental/maintenance status tables include copied summaries; do not call those copied tables an independent full semantic replay."
+    }
+  ],
+  "H3": {
+    "status": "PARTIAL",
+    "modelFreeReferenceImport": "PASS scoped to fresh resolution probe",
+    "functionalCompositions": "PASS deterministic/chat/coding",
+    "strictLiveCompiledClosureAttestation": "NOT_RECORDED before dispatch",
+    "modelProviderMediation": "application-direct/outside core tool API",
+    "callerAuthentication": "NOT_SUPPORTED by executeTool facade; trusted run creator remains in TCB",
+    "baselineRequiresSQLite": true
+  },
+  "H4": {
+    "status": "PARTIAL",
+    "toyCompositionSubstitutions": [
+      "static binding",
+      "observation removal",
+      "memory versus configured persistent ledger"
+    ],
+    "jointControlExcludedFromIsolatedCount": "D",
+    "actualReferenceSubstitution": "observation sink configured/omitted with strong executor oracle",
+    "unproved": [
+      "global minimum",
+      "general C1 deny parity for original C memory predicate",
+      "C3 process-failure recovery",
+      "removal of reference kernel registry/storage internals"
+    ]
+  },
+  "H5": {
+    "status": "PARTIAL",
+    "supported": "Actual native summary hooks/direct import need no Self-Kernel runtime for that scope",
+    "limits": [
+      "direct-call governed comparator is narrower than reference snapshot/review authority",
+      "Temporal/Dapr/Wasm/DeepSeek current sources unavailable; not disproved"
+    ]
+  },
+  "followups": [
+    "privacy-regression-01.json",
+    "core-import-after-redaction-01.json",
+    "strong-oracle-01.json",
+    "artifact-regrade-and-statistics-01.json"
+  ],
+  "reviewer": {
+    "context": "separate non-implementer GitHub Copilot-backed general subagent",
+    "effectiveModelReadback": "not exposed",
+    "usage": "not exposed",
+    "externalCertification": false
+  },
+  "source": {
+    "experiments/phase2/audit/adjudicate.ts": "daa0c2a5716c9d51f8e9fcbbac739a0ab45203d157c344eeddd44e65b907a0bd",
+    "experiments/phase2/common.ts": "96f82f15dcfda131dd418ac9b5e1d0a28418cbb81a4eaf7dbd76e9616117248d"
+  },
+  "noModelOrScoredHostRunRepeatedForThisAdjudication": true
+}

@@ -128,7 +128,7 @@ function finalize(
     env,
     baseline: {
       canonicalDigest: envBaselineDigest(),
-      note: "Reproduced in-run by scripts/source-digest.ts over baseline SOURCE_INCLUDES; Phase 2 additions covered by env.phase2CoreDigest.",
+      note: "Baseline digest declared from the frozen protocol and separately verified by parent audit; this runner computes only env.phase2CoreDigest.",
     },
     scope,
     limits,

@@ -1,0 +1,13 @@
+# Core publication correction — not a favorable scored rerun
+
+The initial nine core records included absolute local directory metadata, plus raw child entry URLs in the import-probe record. Before publication, the parent retained byte-identical originals in an owned private temporary archive and generated sanitized copies at the original public basenames. `core-sanitization-01.json` records raw/public SHA-256 lineage and verifies every observation, assertion, summary, count, scope and outcome unchanged. Failed and partial records remain failed and partial.
+
+Original experimental source is retained at local commit `f4af536`. The writer now sanitizes metadata/URLs recursively and uses exclusive creation, and the child import summary returns portable labels. Cleanup now rejects paths outside the owned fixture prefix, never follows symlinks when changing permissions, and uses the approved temporary subdirectory. A synthetic privacy-only regression and fresh model-free import probe validate affected recorder behavior; they do not replace the scientific run1/run2 results.
+
+`MANIFEST.md` originally named a run-import-probe command whose implementation was supplied as a one-off prepared-child invocation. A committed runner is now provided for reproducibility. Actual outcome summaries must be read from JSON, not the earlier helper prose: reference executor run2 has 28 passes/one unsupported boundary; durable gate run2 has 15 passes; direct comparator run2 has 22 passes/two unsupported boundaries; ablations run2 has 16 passing assertions; original import probe has four passes.
+
+## Non-implementer review disposition
+
+`core-review-adjudication-01.json` takes precedence over old broad labels. D is a joint cancellation/replay negative control, not an isolated ablation or independent duplicate-effect count. C's original admission predicate did not test deny/no-effect parity. An absent ledgerPath weakens the old FULL_FLAGS replay controls. The direct comparator's action-ID approval Set does not bind input digest/attempt/principal/expiry/revocation; that row is PARTIAL/different fixture. Its header and future row metadata now state the limit rather than imply reference C2 parity.
+
+Fixed marker filenames and a reference reopen without an executor cannot independently demonstrate non-reexecution. New `strong-oracle-01.json` uses append-only effects and the same working reference executor before/after clean reopen, comparing observer configured/omitted. It does not retroactively strengthen the old records or establish process-crash recovery. The original core05 remains an aggregate observation; `core-import-after-redaction-01.json` now retains the full relocated module list from a committed runner.

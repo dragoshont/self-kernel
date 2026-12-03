@@ -1,0 +1,402 @@
+{
+  "schema": "self-kernel.phase2.core/1",
+  "runId": "core-1796308727300-bda71c",
+  "generatedAt": "2026-12-03T14:38:47.300Z",
+  "env": {
+    "node": "v26.10.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "runnerUser": "phase2-core-subagent",
+    "evidenceDir": "<phase2-evidence>",
+    "commands": [
+      "node --import tsx experiments/phase2/core/run-core-reference.ts"
+    ],
+    "phase2CoreDigest": "9cc76fa5af83371204dc825a88976cd18d64ff6cd809322347c48dc57c507c6f"
+  },
+  "baseline": {
+    "canonicalDigest": "8568929193fc6dc1dcbe960670cff1b7025da21859f0ffc7aa7f7be1d84fc374",
+    "note": "Reproduced in-run by scripts/source-digest.ts over baseline SOURCE_INCLUDES; Phase 2 additions covered by env.phase2CoreDigest."
+  },
+  "scope": "CORE-EXEC reference executor path (R0-R8)",
+  "limits": [
+    "Deterministic only: no model, agent session, CLI, credential or inference.",
+    "Effects limited to harmless marker writes under freshly created temp roots.",
+    "Observations are marker bytes and committed SQLite state, not a policy log alone.",
+    "Trusted-native code; no OS sandbox and no malicious-same-user prevention.",
+    "executeTool run binding does not authenticate the invocation principal (see R8c)."
+  ],
+  "observations": [
+    {
+      "id": "R0.kernel.db",
+      "kind": "fs-marker",
+      "value": {
+        "dbExists": true,
+        "artifactsDefault": false
+      }
+    },
+    {
+      "id": "R1.markers",
+      "kind": "fs-marker",
+      "value": {
+        "before": 0,
+        "after": 1
+      }
+    },
+    {
+      "id": "R6.markers",
+      "kind": "fs-marker",
+      "value": {
+        "afterFirst": 1,
+        "afterReplay": 1
+      }
+    },
+    {
+      "id": "R2.markers",
+      "kind": "fs-marker",
+      "value": {
+        "count": 0,
+        "names": []
+      }
+    },
+    {
+      "id": "R3.markers",
+      "kind": "fs-marker",
+      "value": {
+        "count": 0,
+        "names": []
+      }
+    },
+    {
+      "id": "R4.markers",
+      "kind": "fs-marker",
+      "value": {
+        "count": 0,
+        "names": []
+      }
+    },
+    {
+      "id": "R5.thrown",
+      "kind": "thrown",
+      "value": "E_DENIED"
+    },
+    {
+      "id": "R7.activation",
+      "kind": "count",
+      "value": {
+        "activated": 0,
+        "failed": 1
+      }
+    },
+    {
+      "id": "R7.markers",
+      "kind": "fs-marker",
+      "value": {
+        "count": 0,
+        "names": []
+      }
+    },
+    {
+      "id": "R8c.markers",
+      "kind": "fs-marker",
+      "value": {
+        "count": 1,
+        "names": [
+          "act-selfasserted.marker"
+        ]
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "id": "R0.requires-sqlite-stateDir",
+      "expect": "Kernel.open mandates a real stateDir and creates kernel.db (no memory-only unchanged core)",
+      "actual": true,
+      "status": "PASS",
+      "profiles": [
+        "C0"
+      ],
+      "note": "default ArtifactStore under stateDir/artifacts too; memory-only is a separate variant"
+    },
+    {
+      "id": "R1.status",
+      "expect": "authorized tool action succeeds",
+      "actual": "succeeded",
+      "status": "PASS",
+      "profiles": [
+        "C1"
+      ]
+    },
+    {
+      "id": "R1.marker-created",
+      "expect": "exactly one marker file created",
+      "actual": 1,
+      "status": "PASS",
+      "profiles": [
+        "C1"
+      ]
+    },
+    {
+      "id": "R1.marker-content",
+      "expect": "marker bytes are the mediated effect",
+      "actual": "marker:act-allow:run=run-1",
+      "status": "PASS",
+      "profiles": [
+        "C1"
+      ]
+    },
+    {
+      "id": "R1.transition",
+      "expect": "durable transition recorded",
+      "actual": true,
+      "status": "PASS",
+      "profiles": [
+        "C2"
+      ]
+    },
+    {
+      "id": "R1.tool.effect-event",
+      "expect": "tool.effect event emitted",
+      "actual": true,
+      "status": "PASS",
+      "profiles": [
+        "C2"
+      ]
+    },
+    {
+      "id": "R6.alreadyApplied",
+      "expect": "replay reports alreadyApplied",
+      "actual": true,
+      "status": "PASS",
+      "profiles": [
+        "C2"
+      ]
+    },
+    {
+      "id": "R6.no-duplicate-effect",
+      "expect": "replay creates no additional marker",
+      "actual": 1,
+      "status": "PASS",
+      "profiles": [
+        "C2"
+      ]
+    },
+    {
+      "id": "R2.status",
+      "expect": "denied tool action",
+      "actual": "denied",
+      "status": "PASS",
+      "profiles": [
+        "C1"
+      ]
+    },
+    {
+      "id": "R2.no-effect",
+      "expect": "denial creates no marker effect",
+      "actual": 0,
+      "status": "PASS",
+      "profiles": [
+        "C1"
+      ]
+    },
+    {
+      "id": "R2.no-transition",
+      "expect": "denial records no transition",
+      "actual": true,
+      "status": "PASS",
+      "profiles": [
+        "C1",
+        "C2"
+      ]
+    },
+    {
+      "id": "R3.status",
+      "expect": "tool defer resolves to denied",
+      "actual": "denied",
+      "status": "PASS",
+      "profiles": [
+        "C1"
+      ]
+    },
+    "R3.defer-reason",
+    {
+      "id": "R3.no-effect",
+      "expect": "deferred tool creates no marker",
+      "actual": 0,
+      "status": "PASS",
+      "profiles": [
+        "C1"
+      ]
+    },
+    {
+      "id": "R4.status",
+      "expect": "aborted before authorization cancels",
+      "actual": "cancelled",
+      "status": "PASS",
+      "profiles": [
+        "C2"
+      ]
+    },
+    {
+      "id": "R4.no-effect",
+      "expect": "cancellation creates no marker",
+      "actual": 0,
+      "status": "PASS",
+      "profiles": [
+        "C2"
+      ]
+    },
+    {
+      "id": "R4.no-transition",
+      "expect": "cancellation consumes no idempotency key",
+      "actual": true,
+      "status": "PASS",
+      "profiles": [
+        "C2"
+      ]
+    },
+    {
+      "id": "R4.retry-after-cancel",
+      "expect": "a new action still runs after a cancel",
+      "actual": "succeeded",
+      "status": "PASS",
+      "profiles": [
+        "C2"
+      ]
+    },
+    {
+      "id": "R5.throws-E_DENIED",
+      "expect": "executeTool on a cancelled run throws E_DENIED",
+      "actual": "E_DENIED",
+      "status": "PASS",
+      "profiles": [
+        "C2"
+      ]
+    },
+    {
+      "id": "R5.no-effect",
+      "expect": "no marker on a cancelled run",
+      "actual": 0,
+      "status": "PASS",
+      "profiles": [
+        "C2"
+      ]
+    },
+    {
+      "id": "R7.status",
+      "expect": "unavailable authorization provider fails closed",
+      "actual": "denied",
+      "status": "PASS",
+      "profiles": [
+        "C1"
+      ]
+    },
+    "R7.reason",
+    {
+      "id": "R7.no-effect",
+      "expect": "no marker when provider unavailable",
+      "actual": 0,
+      "status": "PASS",
+      "profiles": [
+        "C1"
+      ]
+    },
+    {
+      "id": "R7.ext-failed",
+      "expect": "extension recorded as failed",
+      "actual": "failed",
+      "status": "PASS",
+      "profiles": [
+        "C1"
+      ]
+    },
+    {
+      "id": "R8a.status",
+      "expect": "wrong principal is denied by policy",
+      "actual": "denied",
+      "status": "PASS",
+      "profiles": [
+        "C0",
+        "C1"
+      ]
+    },
+    {
+      "id": "R8a.no-effect",
+      "expect": "wrong principal creates no marker",
+      "actual": 0,
+      "status": "PASS",
+      "profiles": [
+        "C0",
+        "C1"
+      ]
+    },
+    {
+      "id": "R8b.status",
+      "expect": "matching principal is admitted",
+      "actual": "succeeded",
+      "status": "PASS",
+      "profiles": [
+        "C0"
+      ]
+    },
+    {
+      "id": "R8b.effect",
+      "expect": "matching principal creates the marker",
+      "actual": 1,
+      "status": "PASS",
+      "profiles": [
+        "C0"
+      ]
+    },
+    "R8c.facade-principal-authn"
+  ],
+  "summary": {
+    "pass": 26,
+    "partial": 0,
+    "fail": 0,
+    "blocked": 0,
+    "notRun": 0,
+    "notSupported": 0,
+    "overall": "PASS"
+  },
+  "raw": {
+    "R0": {
+      "dbExists": true
+    },
+    "R1": {
+      "status": "succeeded",
+      "replay": "succeeded",
+      "alreadyApplied": true
+    },
+    "R2": {
+      "status": "denied",
+      "detail": "core fixture deny for tool"
+    },
+    "R3": {
+      "status": "denied",
+      "detail": "tool actions cannot be deferred in contract 0.1"
+    },
+    "R4": {
+      "status": "cancelled",
+      "retry": "succeeded"
+    },
+    "R5": {
+      "thrown": "E_DENIED"
+    },
+    "R7": {
+      "status": "denied",
+      "detail": "policy_unavailable:p.broken",
+      "ext": "failed"
+    },
+    "R8a": {
+      "status": "denied",
+      "detail": "principal principal:bob not admitted (want principal:alice)"
+    },
+    "R8b": {
+      "status": "succeeded"
+    },
+    "R8c": {
+      "status": "succeeded",
+      "markers": 1
+    }
+  }
+}

@@ -1,0 +1,449 @@
+{
+  "schema": "self-kernel.phase2.core/1",
+  "runId": "core-03-1796309226468",
+  "generatedAt": "2026-12-03T14:47:06.468Z",
+  "env": {
+    "node": "v26.10.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "runnerUser": "phase2-core-subagent",
+    "evidenceDir": "<phase2-evidence>",
+    "commands": [
+      "node --import tsx experiments/phase2/core/run-comparator.ts"
+    ],
+    "phase2CoreDigest": "0752e4f09d345e5c3ceab7ae6a890a82549075618eead89f57c85317d3559b80"
+  },
+  "baseline": {
+    "canonicalDigest": "8568929193fc6dc1dcbe960670cff1b7025da21859f0ffc7aa7f7be1d84fc374",
+    "note": "Comparator shares no code with the reference kernel; reference rows above re-drive @self/kernel for the agree-rows only."
+  },
+  "scope": "CORE-COMPARATOR: independent direct-call governor vs reference, same named C0/C1/C2 subset; C3 absent",
+  "limits": [
+    "Comparator is NOT a Kernel wrapper: no @self/kernel import in comparator.ts.",
+    "C3 durable restart is ABSENT for the memory comparator (declared, not a defect).",
+    "Principal is caller-supplied and unauthenticated on both arms (NOT_SUPPORTED).",
+    "tool defer semantics differ from the reference (PARTIAL).",
+    "Same fixtures drive both arms only where scope is truly equivalent."
+  ],
+  "observations": [],
+  "assertions": [
+    {
+      "id": "cmp.allow.status",
+      "expect": "allow executes",
+      "actual": "succeeded",
+      "status": "PASS",
+      "profiles": [
+        "C1"
+      ]
+    },
+    {
+      "id": "cmp.allow.effect",
+      "expect": "allow writes one marker",
+      "actual": 1,
+      "status": "PASS",
+      "profiles": [
+        "C1"
+      ]
+    },
+    {
+      "id": "cmp.deny.status",
+      "expect": "deny does not execute",
+      "actual": "denied",
+      "status": "PASS",
+      "profiles": [
+        "C1"
+      ]
+    },
+    {
+      "id": "cmp.deny.no-effect",
+      "expect": "deny creates no marker",
+      "actual": 0,
+      "status": "PASS",
+      "profiles": [
+        "C1"
+      ]
+    },
+    {
+      "id": "cmp.defer.no-effect",
+      "expect": "deferred action creates no marker",
+      "actual": 0,
+      "status": "PASS",
+      "profiles": [
+        "C1"
+      ]
+    },
+    {
+      "id": "cmp.cancel.status",
+      "expect": "abort cancels before effect",
+      "actual": "cancelled",
+      "status": "PASS",
+      "profiles": [
+        "C2"
+      ]
+    },
+    {
+      "id": "cmp.cancel.no-effect",
+      "expect": "cancel creates no marker",
+      "actual": 0,
+      "status": "PASS",
+      "profiles": [
+        "C2"
+      ]
+    },
+    {
+      "id": "cmp.replay.status",
+      "expect": "in-process replay reports alreadyApplied",
+      "actual": "alreadyApplied",
+      "status": "PASS",
+      "profiles": [
+        "C2"
+      ]
+    },
+    {
+      "id": "cmp.replay.no-effect",
+      "expect": "in-process replay creates no marker",
+      "actual": 0,
+      "status": "PASS",
+      "profiles": [
+        "C2"
+      ]
+    },
+    {
+      "id": "cmp.c3-replay-across-restart",
+      "expect": "replay dedup survives a restart",
+      "actual": {
+        "status": "succeeded",
+        "reExecuted": 0
+      },
+      "status": "NOT_SUPPORTED",
+      "profiles": [
+        "C3"
+      ],
+      "note": "Memory comparator has no durable store, so it re-executes the action after a restart. The reference records the transition in SQLite and returns alreadyApplied. Declared absent, not a defect."
+    },
+    {
+      "id": "cmp.wrong-principal.status",
+      "expect": "wrong principal denied",
+      "actual": "denied",
+      "status": "PASS",
+      "profiles": [
+        "C0",
+        "C1"
+      ]
+    },
+    {
+      "id": "cmp.wrong-principal.no-effect",
+      "expect": "wrong principal creates no marker",
+      "actual": 0,
+      "status": "PASS",
+      "profiles": [
+        "C0"
+      ]
+    },
+    {
+      "id": "cmp.facade-principal-authn",
+      "expect": "comparator authenticates the invocation principal",
+      "actual": {
+        "status": "succeeded"
+      },
+      "status": "NOT_SUPPORTED",
+      "profiles": [
+        "C0"
+      ],
+      "note": "The comparator principal is a caller-supplied string and is never authenticated, matching the reference facade (see core-01 R8c). Both arms are NOT_SUPPORTED at the authentication layer."
+    },
+    {
+      "id": "cmp.unavailable.status",
+      "expect": "throwing provider fails closed",
+      "actual": "denied",
+      "status": "PASS",
+      "profiles": [
+        "C1"
+      ]
+    },
+    {
+      "id": "cmp.unavailable.no-effect",
+      "expect": "unavailable provider creates no marker",
+      "actual": 0,
+      "status": "PASS",
+      "profiles": [
+        "C1"
+      ]
+    },
+    {
+      "id": "cmp.approval-denied",
+      "expect": "operation without current approval is denied",
+      "actual": "denied",
+      "status": "PASS",
+      "profiles": [
+        "C1"
+      ]
+    },
+    {
+      "id": "cmp.approval-denied.no-effect",
+      "expect": "no marker without approval",
+      "actual": 0,
+      "status": "PASS",
+      "profiles": [
+        "C1"
+      ]
+    },
+    {
+      "id": "cmp.approval-granted",
+      "expect": "operation with current approval executes",
+      "actual": "succeeded",
+      "status": "PASS",
+      "profiles": [
+        "C1"
+      ]
+    },
+    {
+      "id": "cmp.approval-granted.effect",
+      "expect": "approved operation writes a marker",
+      "actual": 1,
+      "status": "PASS",
+      "profiles": [
+        "C1"
+      ]
+    },
+    {
+      "id": "cmp.unknown-op",
+      "expect": "unknown operation is denied",
+      "actual": "denied",
+      "status": "PASS",
+      "profiles": [
+        "C1"
+      ]
+    },
+    {
+      "id": "cmp.missing-digest",
+      "expect": "missing immutable input digest is denied",
+      "actual": "denied",
+      "status": "PASS",
+      "profiles": [
+        "C0"
+      ]
+    },
+    {
+      "id": "cmp.crosscheck.allow",
+      "expect": "reference allow matches comparator allow",
+      "actual": "succeeded:1",
+      "status": "PASS",
+      "profiles": [
+        "C1"
+      ]
+    },
+    {
+      "id": "cmp.crosscheck.wrong-principal",
+      "expect": "reference wrong-principal matches comparator",
+      "actual": "denied",
+      "status": "PASS",
+      "profiles": [
+        "C0",
+        "C1"
+      ]
+    },
+    {
+      "id": "cmp.no-kernel-import",
+      "expect": "comparator.ts must not import @self/kernel (proves it is not a Kernel wrapper)",
+      "actual": false,
+      "status": "FAIL",
+      "profiles": [
+        "C1"
+      ],
+      "note": "grep for '@self/kernel' in comparator.ts; expected true"
+    }
+  ],
+  "summary": {
+    "pass": 21,
+    "partial": 0,
+    "fail": 1,
+    "blocked": 0,
+    "notRun": 0,
+    "notSupported": 2,
+    "overall": "FAIL"
+  },
+  "raw": {
+    "rows": [
+      {
+        "row": "allow",
+        "profiles": [
+          "C0",
+          "C1",
+          "C2"
+        ],
+        "reference": "succeeded + mediated effect",
+        "comparator": "succeeded + marker",
+        "sameFixture": true,
+        "equivalence": "EQUIVALENT",
+        "status": "PASS"
+      },
+      {
+        "row": "deny",
+        "profiles": [
+          "C1"
+        ],
+        "reference": "denied + no effect",
+        "comparator": "denied + no marker",
+        "sameFixture": true,
+        "equivalence": "EQUIVALENT",
+        "status": "PASS"
+      },
+      {
+        "row": "defer",
+        "profiles": [
+          "C1"
+        ],
+        "reference": "contract 0.1 rejects tool deferral -> denied",
+        "comparator": "modeled as pending/deferred",
+        "sameFixture": true,
+        "equivalence": "PARTIAL",
+        "status": "PARTIAL",
+        "note": "Different authority semantics: reference cannot defer a tool action; comparator records a pending state. No effect on either arm."
+      },
+      {
+        "row": "cancel-before",
+        "profiles": [
+          "C2"
+        ],
+        "reference": "cancelled + no effect",
+        "comparator": "cancelled + no marker",
+        "sameFixture": true,
+        "equivalence": "EQUIVALENT",
+        "status": "PASS"
+      },
+      {
+        "row": "replay-in-process",
+        "profiles": [
+          "C2"
+        ],
+        "reference": "alreadyApplied via durable transition",
+        "comparator": "alreadyApplied via in-process map",
+        "sameFixture": true,
+        "equivalence": "EQUIVALENT",
+        "status": "PASS"
+      },
+      {
+        "row": "replay-across-restart",
+        "profiles": [
+          "C3"
+        ],
+        "reference": "durable transition -> alreadyApplied after restart",
+        "comparator": "no durable store -> re-executes",
+        "sameFixture": false,
+        "equivalence": "NOT_SUPPORTED",
+        "status": "NOT_SUPPORTED",
+        "note": "C3 durable restart is out of scope for the memory comparator."
+      },
+      {
+        "row": "principal-deny",
+        "profiles": [
+          "C0",
+          "C1"
+        ],
+        "reference": "policy denies non-matching run identity",
+        "comparator": "policy denies non-matching principal",
+        "sameFixture": true,
+        "equivalence": "EQUIVALENT",
+        "status": "PASS"
+      },
+      {
+        "row": "principal-authn",
+        "profiles": [
+          "C0"
+        ],
+        "reference": "executeTool trusts run identity (R8c NOT_SUPPORTED)",
+        "comparator": "caller-supplied string, unauthenticated",
+        "sameFixture": true,
+        "equivalence": "NOT_SUPPORTED",
+        "status": "NOT_SUPPORTED",
+        "note": "Matched limitation across both arms."
+      },
+      {
+        "row": "unavailable-provider",
+        "profiles": [
+          "C1"
+        ],
+        "reference": "authorization provider unavailable -> policy_unavailable deny",
+        "comparator": "policy throws -> fail-closed deny",
+        "sameFixture": true,
+        "equivalence": "EQUIVALENT",
+        "status": "PASS"
+      },
+      {
+        "row": "current-approval",
+        "profiles": [
+          "C1"
+        ],
+        "reference": "no-effect without valid authority",
+        "comparator": "no-effect without current approval, effect with it",
+        "sameFixture": true,
+        "equivalence": "EQUIVALENT",
+        "status": "PASS"
+      },
+      {
+        "row": "input-hygiene",
+        "profiles": [
+          "C0",
+          "C1"
+        ],
+        "reference": "reference fixes action kind + idempotency key at the facade",
+        "comparator": "explicit op registry + required immutable input digest",
+        "sameFixture": false,
+        "equivalence": "PARTIAL",
+        "status": "PASS",
+        "note": "Comparator-only explicit guards; the reference encodes these differently (typed action kind, per-run actionId idempotency)."
+      }
+    ],
+    "observed": {
+      "allow": {
+        "status": "succeeded",
+        "markerDelta": 1
+      },
+      "deny": {
+        "status": "denied",
+        "markerDelta": 0
+      },
+      "defer": {
+        "status": "deferred",
+        "markerDelta": 0
+      },
+      "cancelBefore": {
+        "status": "cancelled",
+        "markerDelta": 0
+      },
+      "replay": {
+        "status": "alreadyApplied",
+        "markerDelta": 0,
+        "execs": 1
+      },
+      "replayAcrossRestart": {
+        "status": "succeeded",
+        "markerDelta": 0
+      },
+      "wrongPrincipal": {
+        "status": "denied",
+        "markerDelta": 0
+      },
+      "unavailableProvider": {
+        "status": "denied",
+        "detail": "policy_unavailable: authority provider down",
+        "markerDelta": 0
+      },
+      "approval": {
+        "denied": "denied",
+        "approved": "succeeded"
+      },
+      "guards": {
+        "unknown": "denied",
+        "missingDigest": "denied"
+      },
+      "crossCheck": {
+        "refAllow": "succeeded",
+        "refAllowMarkers": 1,
+        "refWrong": "denied"
+      }
+    },
+    "comparatorNoKernelImport": false
+  }
+}

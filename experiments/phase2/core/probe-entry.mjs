@@ -33,8 +33,8 @@ try {
 process.stdout.write(
   JSON.stringify({
     ok: loaded,
-    entryUrl,
-    contractsUrl,
+    entryUrl: entryUrl?.includes("/packages/kernel/dist/") ? "<baseline>/packages/kernel/dist/index.js" : null,
+    contractsUrl: contractsUrl?.includes("/packages/contracts/dist/") ? "<baseline>/packages/contracts/dist/index.js" : null,
     kernelExports,
     contractsExports,
     error,

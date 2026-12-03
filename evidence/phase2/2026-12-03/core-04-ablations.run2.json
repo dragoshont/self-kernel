@@ -1,0 +1,352 @@
+{
+  "schema": "self-kernel.phase2.core/1",
+  "runId": "core-04-1796309632650",
+  "generatedAt": "2026-12-03T14:53:52.650Z",
+  "env": {
+    "node": "v26.10.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "runnerUser": "phase2-core-subagent",
+    "evidenceDir": "<phase2-evidence>",
+    "commands": [
+      "node --import tsx experiments/phase2/core/run-ablations.ts"
+    ],
+    "phase2CoreDigest": "4374d1549af7df6a2b70dcaef58aacd670a254d3e47bc22564970bcde4e0a865"
+  },
+  "baseline": {
+    "canonicalDigest": "8568929193fc6dc1dcbe960670cff1b7025da21859f0ffc7aa7f7be1d84fc374",
+    "note": "Variants alter the composition under study; the reference is not modified. Footprint is variant-function source size, not a minimality metric."
+  },
+  "scope": "CORE-ABLATION: 4 one-responsibility removal/substitution variants + reference persistence contrast",
+  "limits": [
+    "No mathematical/minimality theorem; one responsibility removed per variant.",
+    "C3 loss in the memory variant is not proof that persistence is essential to C1 (see variant C: C1 admission unaffected).",
+    "D is a negative control showing a removed control matters, not an endorsement.",
+    "Footprint = variant function source bytes/lines; not LOC-based maintainability."
+  ],
+  "observations": [
+    {
+      "id": "B.out-of-band-retained",
+      "kind": "fs-marker",
+      "value": {
+        "withSink": 1,
+        "withoutSink": 1
+      }
+    },
+    {
+      "id": "C.memory-reexecutes",
+      "kind": "count",
+      "value": {
+        "memExecs": 2,
+        "ledgerWritten": true
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "id": "A.allow-equivalent",
+      "expect": "allow effect identical across registry/static",
+      "actual": [
+        "succeeded",
+        1,
+        "succeeded",
+        1
+      ],
+      "status": "PASS",
+      "profiles": [
+        "C1"
+      ]
+    },
+    {
+      "id": "A.deny-equivalent",
+      "expect": "deny creates no marker in either",
+      "actual": [
+        "denied",
+        "denied"
+      ],
+      "status": "PASS",
+      "profiles": [
+        "C1"
+      ]
+    },
+    {
+      "id": "A.static-loses-runtime-registration",
+      "expect": "static dispatch cannot reach a runtime-registered operation",
+      "actual": [
+        "succeeded",
+        "denied"
+      ],
+      "status": "PASS",
+      "profiles": [
+        "C1"
+      ]
+    },
+    {
+      "id": "B.effect-retained",
+      "expect": "effect still mediated and written with the sink removed",
+      "actual": 1,
+      "status": "PASS",
+      "profiles": [
+        "C1"
+      ]
+    },
+    {
+      "id": "B.authority-retained",
+      "expect": "deny still blocks with the sink removed",
+      "actual": "denied",
+      "status": "PASS",
+      "profiles": [
+        "C1"
+      ]
+    },
+    {
+      "id": "B.observability-lost",
+      "expect": "in-band observation events disappear with the sink",
+      "actual": [
+        1,
+        0
+      ],
+      "status": "PASS",
+      "profiles": [
+        "C2"
+      ]
+    },
+    {
+      "id": "C.intra-process-dedup-retained",
+      "expect": "memory variant dedups within one process",
+      "actual": [
+        "succeeded",
+        "alreadyApplied"
+      ],
+      "status": "PASS",
+      "profiles": [
+        "C2"
+      ]
+    },
+    {
+      "id": "C.restart-dedup-lost",
+      "expect": "memory variant re-executes after a restart",
+      "actual": "succeeded",
+      "status": "PASS",
+      "profiles": [
+        "C3"
+      ]
+    },
+    {
+      "id": "C.restart-dedup-retained-when-persistent",
+      "expect": "persistent variant dedups across a restart",
+      "actual": "alreadyApplied",
+      "status": "PASS",
+      "profiles": [
+        "C3"
+      ]
+    },
+    {
+      "id": "C.admission-unaffected",
+      "expect": "C1 admission does not depend on persistence",
+      "actual": true,
+      "status": "PASS",
+      "profiles": [
+        "C1"
+      ]
+    },
+    {
+      "id": "D.cancel-respected-when-present",
+      "expect": "base variant does not effect a cancelled action",
+      "actual": [
+        "cancelled",
+        0
+      ],
+      "status": "PASS",
+      "profiles": [
+        "C2"
+      ]
+    },
+    {
+      "id": "D.cancel-ignored-when-removed",
+      "expect": "removing cancellation lets an aborted action effect",
+      "actual": [
+        "succeeded",
+        1
+      ],
+      "status": "PASS",
+      "profiles": [
+        "C2"
+      ]
+    },
+    {
+      "id": "D.double-effect-when-binding-removed",
+      "expect": "removing the replay binding permits a duplicate effect",
+      "actual": [
+        "succeeded",
+        "succeeded",
+        2
+      ],
+      "status": "PASS",
+      "profiles": [
+        "C2"
+      ]
+    },
+    {
+      "id": "D.admission-still-present",
+      "expect": "allow/deny still functions without cancellation",
+      "actual": "denied",
+      "status": "PASS",
+      "profiles": [
+        "C1"
+      ]
+    },
+    {
+      "id": "REF.dedup-persists-across-reopen",
+      "expect": "reference dedup survives a store reopen (persistence present)",
+      "actual": true,
+      "status": "PASS",
+      "profiles": [
+        "C3"
+      ]
+    },
+    {
+      "id": "REF.no-duplicate-marker-after-reopen",
+      "expect": "reopen replay creates no additional marker",
+      "actual": 1,
+      "status": "PASS",
+      "profiles": [
+        "C3"
+      ]
+    }
+  ],
+  "summary": {
+    "pass": 16,
+    "partial": 0,
+    "fail": 0,
+    "blocked": 0,
+    "notRun": 0,
+    "notSupported": 0,
+    "overall": "PASS"
+  },
+  "raw": {
+    "variants": [
+      {
+        "id": "A.static-vs-registry",
+        "responsibility": "operation dispatch: dynamic registry vs static knowledge",
+        "profiles": [
+          "C1"
+        ],
+        "invariantsRetained": [
+          "allow admits the mediated effect",
+          "deny blocks the effect"
+        ],
+        "invariantsLost": [
+          "open registration of new operations without editing code"
+        ],
+        "transferredTrust": "static variant trusts the compile-time op set; new ops require a source change",
+        "dependencyShift": "removes the operation registry/indirection",
+        "footprint": {
+          "variantFnBytes": 2340,
+          "variantFnLines": 1
+        },
+        "observations": {
+          "regAllow": "succeeded",
+          "staticAllow": "succeeded",
+          "regExtra": "succeeded",
+          "staticExtra": "denied",
+          "regMarkers": 1,
+          "staticMarkers": 1
+        }
+      },
+      {
+        "id": "B.observation-removal",
+        "responsibility": "non-authoritative observation sink (never a veto)",
+        "profiles": [
+          "C1",
+          "C2"
+        ],
+        "invariantsRetained": [
+          "authority (allow/deny) unchanged",
+          "mediated effect unchanged"
+        ],
+        "invariantsLost": [
+          "in-band audit trail of the action"
+        ],
+        "transferredTrust": "auditing must come from out-of-band observation (the marker on disk) or elsewhere",
+        "dependencyShift": "removes the observation sink dependency",
+        "footprint": {
+          "variantFnBytes": 1902,
+          "variantFnLines": 1
+        },
+        "observations": {
+          "withSinkEvents": [
+            "effect:b-with"
+          ],
+          "withoutSinkEvents": [],
+          "withMarkers": 1,
+          "noSinkMarkers": 1
+        }
+      },
+      {
+        "id": "C.memory-vs-persistence",
+        "responsibility": "durable transition ledger vs in-memory replay set",
+        "profiles": [
+          "C2",
+          "C3"
+        ],
+        "invariantsRetained": [
+          "C1 admission is unaffected",
+          "in-process replay/dedup retained"
+        ],
+        "invariantsLost": [
+          "replay/dedup durability across a process restart (C3)"
+        ],
+        "transferredTrust": "post-crash dedup now depends on external durable state; memory-only trusts the live process",
+        "dependencyShift": "memory variant removes the durable store (analogous to dropping SQLite/stateDir); persistent variant needs it",
+        "footprint": {
+          "variantFnBytes": 2443,
+          "variantFnLines": 1
+        },
+        "observations": {
+          "first": "succeeded",
+          "sameProc": "alreadyApplied",
+          "afterRestart": "succeeded",
+          "perAfterRestart": "alreadyApplied",
+          "memExecs": 2,
+          "ledgerWritten": true
+        }
+      },
+      {
+        "id": "D.cancellation-binding-removal",
+        "responsibility": "pre-effect cancellation gate + idempotency/replay binding",
+        "profiles": [
+          "C2"
+        ],
+        "invariantsRetained": [
+          "allow/deny admission still functions"
+        ],
+        "invariantsLost": [
+          "cancellation leaves the world unchanged",
+          "an action cannot double-apply"
+        ],
+        "transferredTrust": "correctness on cancel/retry is pushed onto the executor/caller to self-cancel and self-dedupe",
+        "dependencyShift": "removes in-kernel cancellation and the durable idempotency key",
+        "footprint": {
+          "variantFnBytes": 2535,
+          "variantFnLines": 1
+        },
+        "observations": {
+          "cancelled": "cancelled",
+          "baseMarkers": 0,
+          "executedDespiteCancel": "succeeded",
+          "ablMarkers": 1,
+          "repeat": "succeeded",
+          "repeat2": "succeeded",
+          "doubleEffect": 2
+        }
+      }
+    ],
+    "referenceReopenAlreadyApplied": true,
+    "totals": {
+      "retained": 7,
+      "lost": 5,
+      "variants": 4
+    }
+  }
+}

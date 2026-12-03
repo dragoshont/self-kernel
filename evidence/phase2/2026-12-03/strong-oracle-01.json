@@ -1,0 +1,137 @@
+{
+  "experiment": "phase2-strong-executor-oracle-and-reference-observation-removal",
+  "result": "PASS",
+  "recordedAt": "2026-12-03T15:12:56.105Z",
+  "baselineDigestRecomputed": "8568929193fc6dc1dcbe960670cff1b7025da21859f0ffc7aa7f7be1d84fc374",
+  "files": {
+    "experiments/phase2/audit/ORACLE-CORRECTION.md": "fd690008aea5c68b09ed90e3975ac01768153be0882a2bc82905775786d447bb",
+    "experiments/phase2/audit/strong-oracle.ts": "49d9ca97c5db4c07f1721ab5efa293a623480465aee8a9e35d1d7a5aaf240ba9",
+    "experiments/phase2/core/fixtures/policy.ts": "0d7543e5eccb2e4c56dd025dad24cd4372f45ab727746ad039d8e29d447315ad",
+    "experiments/phase2/applications/runtime-provenance.ts": "8e63ac4a4f6e6b1bfacea8e00dd812ff3036ee755d69953f9a93bee7ffc0c105",
+    "experiments/phase2/common.ts": "96f82f15dcfda131dd418ac9b5e1d0a28418cbb81a4eaf7dbd76e9616117248d"
+  },
+  "environment": {
+    "node": "v26.10.0",
+    "platform": "darwin",
+    "arch": "arm64"
+  },
+  "runtimeBefore": {
+    "digest": "3ce1c4058356124f416beff8f3674aa5f6114ac6089704d6ff4520509904708b",
+    "files": {
+      "packages/contracts/dist/canonical.js": "85ef201d545ac15985c18f5bd9370f5928e05f0b92cd5ecb6acc7ddf899455a1",
+      "packages/contracts/dist/capabilities.js": "1c72d3f86e442d70d8f97107bf7795611219d8ca948bceac82f3af27565f2175",
+      "packages/contracts/dist/errors.js": "6763536889f29879670e331ddc642787e6a40f01eb05408d51a54a67bdbdb937",
+      "packages/contracts/dist/index.js": "aad4278b80f6dcfb60cb2d7d54c90f05cd163f28c2711d9095d7195a80c68d9a",
+      "packages/contracts/dist/interfaces.js": "4579a3f030f2941d32b568c51021611fcac85ebd859faa531fefeb5645bbd003",
+      "packages/contracts/dist/manifest-schema.js": "4e75efa3294c4b4bfe43329c38496222782223b5fb2adf0c2edda503aaffe8cd",
+      "packages/contracts/dist/manifest.js": "765f6328d264c26eb05a8496ec51ef03973365faa27116f0847313a4a8eebd34",
+      "packages/contracts/dist/messages.js": "0fc7d1f46e68bbb2441e34f66ec7edf5c83012d4624c7d55f80c3fcc83b169de",
+      "packages/contracts/dist/module-abi.js": "a677612ccc69d090bb987aa144a336a7a8f7b917f6c2fd734ff7dd2adb9a4090",
+      "packages/contracts/dist/version.js": "e070e880ddf2949ea21dfe9a62a17657381ff62fc7d45b739528d1e4881183fb",
+      "packages/kernel/dist/artifacts.js": "99ff8f7ba1deafdf7f9d001540defd45ba6e6c7b905e5c0a1a562388d988fada",
+      "packages/kernel/dist/artifacts.test.js": "c6ed92b68d5a419c82e225575ebd6d616a516b78ea790bd0c8ca6e9e0bb1abf1",
+      "packages/kernel/dist/budget.js": "76ed0d26491eb5a148d0043e820dc4b9e075ec99c3f090cf79b974767a3cae01",
+      "packages/kernel/dist/budget.test.js": "7f5ec2f77e777d4adc19b60ac78eaec25d9c1e2134d182c186ce3415460d3210",
+      "packages/kernel/dist/capabilities.js": "13c5f2fc87250e76ecdce88d2d52a0db9062edf0133daf1d1eb9e74369ba00b8",
+      "packages/kernel/dist/clock.js": "54fe6cdc10f08f4a03d57ca3299c857f91b702d5259d49177246ada856815b6f",
+      "packages/kernel/dist/errors.js": "4b9be9bf3cb4ce8c7369cdfccc4abf7985bed2bad207c95a8f99f46149f06194",
+      "packages/kernel/dist/gate.js": "067c1cf0690677191c477177eecf668fa43899a5d43c26cf3b6bf95c22f6f814",
+      "packages/kernel/dist/host.js": "f83d53311f281eacd7d0cd729315f35898a09a848e114eb55bcdd3f12062469f",
+      "packages/kernel/dist/index.js": "b49c9772510a7e06e8a3e2ec5955ffdb39da479ccbb4283c33feab6a2b8eb9d0",
+      "packages/kernel/dist/kernel.js": "3efe6938798bc8ef6722637f2c65203427f21f88e8e5e7bf891116a4500ebc46",
+      "packages/kernel/dist/rpc.js": "d2d9ff0bc41ec1ade5bde66f82b1715000e9e6135dbfd656dc94b9cd06fd563d",
+      "packages/kernel/dist/store.js": "5dd9cd68b534d20015c443a09349bf75274903fef125df5741045c97a5a5b22d",
+      "packages/kernel/dist/types.js": "01ae2a5b120382f9a648ced7ee8507493a134f216d100fc61600c6c9738235d2"
+    },
+    "scope": "first-party kernel/contracts compiled JS; third-party closure remains lockfile-scoped"
+  },
+  "runtimeAfter": {
+    "digest": "3ce1c4058356124f416beff8f3674aa5f6114ac6089704d6ff4520509904708b",
+    "files": {
+      "packages/contracts/dist/canonical.js": "85ef201d545ac15985c18f5bd9370f5928e05f0b92cd5ecb6acc7ddf899455a1",
+      "packages/contracts/dist/capabilities.js": "1c72d3f86e442d70d8f97107bf7795611219d8ca948bceac82f3af27565f2175",
+      "packages/contracts/dist/errors.js": "6763536889f29879670e331ddc642787e6a40f01eb05408d51a54a67bdbdb937",
+      "packages/contracts/dist/index.js": "aad4278b80f6dcfb60cb2d7d54c90f05cd163f28c2711d9095d7195a80c68d9a",
+      "packages/contracts/dist/interfaces.js": "4579a3f030f2941d32b568c51021611fcac85ebd859faa531fefeb5645bbd003",
+      "packages/contracts/dist/manifest-schema.js": "4e75efa3294c4b4bfe43329c38496222782223b5fb2adf0c2edda503aaffe8cd",
+      "packages/contracts/dist/manifest.js": "765f6328d264c26eb05a8496ec51ef03973365faa27116f0847313a4a8eebd34",
+      "packages/contracts/dist/messages.js": "0fc7d1f46e68bbb2441e34f66ec7edf5c83012d4624c7d55f80c3fcc83b169de",
+      "packages/contracts/dist/module-abi.js": "a677612ccc69d090bb987aa144a336a7a8f7b917f6c2fd734ff7dd2adb9a4090",
+      "packages/contracts/dist/version.js": "e070e880ddf2949ea21dfe9a62a17657381ff62fc7d45b739528d1e4881183fb",
+      "packages/kernel/dist/artifacts.js": "99ff8f7ba1deafdf7f9d001540defd45ba6e6c7b905e5c0a1a562388d988fada",
+      "packages/kernel/dist/artifacts.test.js": "c6ed92b68d5a419c82e225575ebd6d616a516b78ea790bd0c8ca6e9e0bb1abf1",
+      "packages/kernel/dist/budget.js": "76ed0d26491eb5a148d0043e820dc4b9e075ec99c3f090cf79b974767a3cae01",
+      "packages/kernel/dist/budget.test.js": "7f5ec2f77e777d4adc19b60ac78eaec25d9c1e2134d182c186ce3415460d3210",
+      "packages/kernel/dist/capabilities.js": "13c5f2fc87250e76ecdce88d2d52a0db9062edf0133daf1d1eb9e74369ba00b8",
+      "packages/kernel/dist/clock.js": "54fe6cdc10f08f4a03d57ca3299c857f91b702d5259d49177246ada856815b6f",
+      "packages/kernel/dist/errors.js": "4b9be9bf3cb4ce8c7369cdfccc4abf7985bed2bad207c95a8f99f46149f06194",
+      "packages/kernel/dist/gate.js": "067c1cf0690677191c477177eecf668fa43899a5d43c26cf3b6bf95c22f6f814",
+      "packages/kernel/dist/host.js": "f83d53311f281eacd7d0cd729315f35898a09a848e114eb55bcdd3f12062469f",
+      "packages/kernel/dist/index.js": "b49c9772510a7e06e8a3e2ec5955ffdb39da479ccbb4283c33feab6a2b8eb9d0",
+      "packages/kernel/dist/kernel.js": "3efe6938798bc8ef6722637f2c65203427f21f88e8e5e7bf891116a4500ebc46",
+      "packages/kernel/dist/rpc.js": "d2d9ff0bc41ec1ade5bde66f82b1715000e9e6135dbfd656dc94b9cd06fd563d",
+      "packages/kernel/dist/store.js": "5dd9cd68b534d20015c443a09349bf75274903fef125df5741045c97a5a5b22d",
+      "packages/kernel/dist/types.js": "01ae2a5b120382f9a648ced7ee8507493a134f216d100fc61600c6c9738235d2"
+    },
+    "scope": "first-party kernel/contracts compiled JS; third-party closure remains lockfile-scoped"
+  },
+  "outcomes": [
+    {
+      "withObservation": true,
+      "status": "PASS",
+      "executorCalls": 2,
+      "observedEvents": 10,
+      "ledger": [
+        {
+          "actionId": "first",
+          "value": "harmless-append"
+        },
+        {
+          "actionId": "fresh-after-reopen",
+          "value": "harmless-append"
+        }
+      ],
+      "checks": [
+        "allow-append",
+        "deny-no-append",
+        "cancel-no-append",
+        "duplicate-no-append",
+        "clean-reopen-replay-no-append",
+        "same-executor-live-after-reopen",
+        "actual-observer-removed"
+      ]
+    },
+    {
+      "withObservation": false,
+      "status": "PASS",
+      "executorCalls": 2,
+      "observedEvents": 0,
+      "ledger": [
+        {
+          "actionId": "first",
+          "value": "harmless-append"
+        },
+        {
+          "actionId": "fresh-after-reopen",
+          "value": "harmless-append"
+        }
+      ],
+      "checks": [
+        "allow-append",
+        "deny-no-append",
+        "cancel-no-append",
+        "duplicate-no-append",
+        "clean-reopen-replay-no-append",
+        "same-executor-live-after-reopen",
+        "actual-observer-removed"
+      ]
+    }
+  ],
+  "modelCalls": 0,
+  "limits": [
+    "clean close/reopen only, not process-failure injection",
+    "one append-only local fixture effect",
+    "does not retroactively strengthen old fixed-filename counts",
+    "not arbitrary atomic external exactly-once"
+  ]
+}

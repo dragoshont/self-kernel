@@ -1,0 +1,17 @@
+{
+  "experiment": "phase2-recorder-publication-regression",
+  "result": "PASS",
+  "syntheticOnly": true,
+  "checks": [
+    "metadata-redacted",
+    "raw-file-url-redacted",
+    "failed-status-preserved",
+    "exclusive-next-output",
+    "symlink-target-preserved"
+  ],
+  "source": {
+    "experiments/phase2/audit/privacy-regression.ts": "9a660c0026b79cd76b3fcbf852330cb0b2abf21526754058c00aa464c71390b7",
+    "experiments/phase2/core/lib/harness.ts": "744cdde1f17e4c6cdb6ee59c09e1001e2a23e5ec7f0cec706e6e364a4900add6"
+  },
+  "noScoredCoreTrialRepeated": true
+}

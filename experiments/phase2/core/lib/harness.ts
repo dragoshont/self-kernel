@@ -10,6 +10,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  lstatSync,
   readdirSync,
   readFileSync,
   rmSync,
@@ -19,7 +20,7 @@ import {
 import { tmpdir, userInfo } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
 
-/** Baseline canonical digest reproduced in-run from the frozen protocol value. */
+/** Pinned baseline digest; parent audit rehashes it, these runners do not. */
 export const BASELINE_DIGEST =
   "8568929193fc6dc1dcbe960670cff1b7025da21859f0ffc7aa7f7be1d84fc374";
 
@@ -56,13 +57,17 @@ export interface TempRoot {
 /** Robust recursive delete (handles read-only 0444/0555 artifact trees). */
 export function removeTree(dir: string): void {
   if (!dir || !existsSync(dir)) return;
+  if (!resolve(dir).startsWith(join(resolve(tempBase()), "selfkernel-core-"))) {
+    throw new Error("refuse cleanup outside owned core fixture prefix");
+  }
   const fix = (p: string): void => {
     let st;
     try {
-      st = statSync(p);
+      st = lstatSync(p);
     } catch {
       return;
     }
+    if (st.isSymbolicLink()) return;
     if (st.isDirectory()) {
       try {
         chmodSync(p, 0o755);
@@ -93,8 +98,8 @@ function safeReaddir(dir: string): string[] {
 /** Base temp dir: honour an explicit TMPDIR, else the OS temp dir. */
 function tempBase(): string {
   const base = process.env.TMPDIR && process.env.TMPDIR.length > 0
-    ? process.env.TMPDIR
-    : tmpdir();
+    ? join(process.env.TMPDIR, "opencode")
+    : join(tmpdir(), "opencode");
   mkdirSync(base, { recursive: true });
   return base;
 }
@@ -294,10 +299,23 @@ export function writeEvidence(
 ): string {
   mkdirSync(evidenceDir, { recursive: true });
   let k = 1;
-  while (existsSync(join(evidenceDir, `${baseName}.run${k}.json`))) k++;
-  const file = join(evidenceDir, `${baseName}.run${k}.json`);
-  writeFileSync(file, JSON.stringify(record, null, 2) + "\n", "utf8");
-  return file;
+  const text = JSON.stringify(record, evidenceReplacer, 2) + "\n";
+  for (;;) {
+    const file = join(evidenceDir, `${baseName}.run${k}.json`);
+    try { writeFileSync(file, text, { encoding: "utf8", flag: "wx", mode: 0o600 }); return file; }
+    catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+      k++;
+    }
+  }
+}
+
+/** Redact publication metadata recursively; never claim it authenticates input. */
+export function evidenceReplacer(key: string, value: unknown): unknown {
+  if (key === "evidenceDir") return "<phase2-evidence>";
+  if (typeof value !== "string") return value;
+  return value.replace(/\/(?:Users|home)\/[^\s"']+/gu, "<local-path>")
+    .replace(/\/(?:private\/)?var\/folders\/[^\s"']+/gu, "<temporary-path>");
 }
 
 export function isPersonalPath(p: string): boolean {

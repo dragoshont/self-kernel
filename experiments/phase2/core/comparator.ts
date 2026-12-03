@@ -3,9 +3,11 @@
  * C0/C1/C2 subset. This is NOT a wrapper around `Kernel`: it shares no code with
  * `@self/kernel` and only uses Node builtins, the harness digest, and its own
  * types. It genuinely mediates a function/tool marker effect (a marker file)
- * behind explicit principal, operation, immutable input digest/attempt,
- * allow/deny/defer, current approval, cancellation, and an in-process replay
- * guard. It has NO durable store, so C3 durable restart is declared ABSENT.
+ * behind caller-supplied principal/operation, allow/deny/defer, an action-ID
+ * approval allowlist, cancellation, and an in-process replay guard. inputDigest
+ * is only checked for presence; approval does NOT bind its value, an attempt,
+ * principal, expiry or revocation. It has NO durable store. Snapshot-bound C2
+ * authority and C3 crash/restart equivalence are NOT established.
  *
  * The compatibility notes are deliberately conservative: this is a scoped
  * comparator for equivalent component scope, not a claim of kernel parity.

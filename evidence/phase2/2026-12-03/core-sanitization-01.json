@@ -1,0 +1,158 @@
+{
+  "classification": "publication-redaction-transformation-not-a-new-trial",
+  "recordedAt": "2026-12-03T15:03:15.867Z",
+  "privateOriginalArchive": "<operator-private-directory>",
+  "privateOriginalsRetained": true,
+  "transformations": [
+    {
+      "file": "core-01-reference-executor.run1.json",
+      "privateOriginalSha256": "5f7dc831bb0490c377555af953148320e6f8c6c62ff03406e342daab9ea37d73",
+      "publicationSha256": "2603535271b3bda895375478e600f70f7c197adae88d7b2d6429ce0c8de155f8",
+      "scientificValuesUnchanged": true,
+      "originalSummary": {
+        "pass": 26,
+        "partial": 0,
+        "fail": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "notSupported": 0,
+        "overall": "PASS"
+      },
+      "transformation": "env.evidenceDir replaced; personal absolute strings/file URLs relocated in metadata/raw only"
+    },
+    {
+      "file": "core-01-reference-executor.run2.json",
+      "privateOriginalSha256": "9076487015152a2c7393ceb3539db4d8ce1ca9983a671fe2e95f091b12ad51b3",
+      "publicationSha256": "d8b8adf1546707592f3f9949d9b20235704e2ff11cdef1f5fee5e41723d63057",
+      "scientificValuesUnchanged": true,
+      "originalSummary": {
+        "pass": 28,
+        "partial": 0,
+        "fail": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "notSupported": 1,
+        "overall": "PARTIAL"
+      },
+      "transformation": "env.evidenceDir replaced; personal absolute strings/file URLs relocated in metadata/raw only"
+    },
+    {
+      "file": "core-02-reference-gate.run1.json",
+      "privateOriginalSha256": "8606bc71e1a8f6dd30475c2d2fc519b1b2d03b2648f3b8cb92d2e7f18efe2443",
+      "publicationSha256": "da924a8dab692923369b1e339e468303b06e980b77d16ea4f2173d40eddf2a8d",
+      "scientificValuesUnchanged": true,
+      "originalSummary": {
+        "pass": 14,
+        "partial": 0,
+        "fail": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "notSupported": 0,
+        "overall": "PASS"
+      },
+      "transformation": "env.evidenceDir replaced; personal absolute strings/file URLs relocated in metadata/raw only"
+    },
+    {
+      "file": "core-02-reference-gate.run2.json",
+      "privateOriginalSha256": "ddc5c2a2953e41083966427bb777a950fa59bfb4e2b2034d0d6b5537abbec604",
+      "publicationSha256": "82f255d9503e7d28af8e30c3fc329af33d139929b34c3236daa05be264813aa8",
+      "scientificValuesUnchanged": true,
+      "originalSummary": {
+        "pass": 15,
+        "partial": 0,
+        "fail": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "notSupported": 0,
+        "overall": "PASS"
+      },
+      "transformation": "env.evidenceDir replaced; personal absolute strings/file URLs relocated in metadata/raw only"
+    },
+    {
+      "file": "core-03-direct-call-comparator.run1.json",
+      "privateOriginalSha256": "c6894a7be132ca67d33d88194eee4e4a2f3c4ba7b94f4b5a98e0a94ef2a9c484",
+      "publicationSha256": "512efb2551a03f1ef9cfbe1ee21c5d21bb55cb719cf717611e55f0a19a8b8a50",
+      "scientificValuesUnchanged": true,
+      "originalSummary": {
+        "pass": 21,
+        "partial": 0,
+        "fail": 1,
+        "blocked": 0,
+        "notRun": 0,
+        "notSupported": 2,
+        "overall": "FAIL"
+      },
+      "transformation": "env.evidenceDir replaced; personal absolute strings/file URLs relocated in metadata/raw only"
+    },
+    {
+      "file": "core-03-direct-call-comparator.run2.json",
+      "privateOriginalSha256": "a653af6c0439b9ae8220ebcc96dd3e69a03a03879d8c9c5774d9cb96f8a5707c",
+      "publicationSha256": "d6279094266bddaac71e0f6d8bc1a437123e17ce1150883b597f15e351ac87a5",
+      "scientificValuesUnchanged": true,
+      "originalSummary": {
+        "pass": 22,
+        "partial": 0,
+        "fail": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "notSupported": 2,
+        "overall": "PARTIAL"
+      },
+      "transformation": "env.evidenceDir replaced; personal absolute strings/file URLs relocated in metadata/raw only"
+    },
+    {
+      "file": "core-04-ablations.run1.json",
+      "privateOriginalSha256": "4bfc0d77362e45d148c120bb3fa40e9ed99ea5c40b37f9eb3ad17affde256a9f",
+      "publicationSha256": "9bec70157710e37fa1756471593371ceb28684a8410d35342d27ca7506bb592d",
+      "scientificValuesUnchanged": true,
+      "originalSummary": {
+        "pass": 15,
+        "partial": 0,
+        "fail": 1,
+        "blocked": 0,
+        "notRun": 0,
+        "notSupported": 0,
+        "overall": "FAIL"
+      },
+      "transformation": "env.evidenceDir replaced; personal absolute strings/file URLs relocated in metadata/raw only"
+    },
+    {
+      "file": "core-04-ablations.run2.json",
+      "privateOriginalSha256": "3a4908a6a5788f4636faa09c06c42956ca45ccf50f29a8dce05e6f4d3fb9afb7",
+      "publicationSha256": "5384f95300ad266465879ff8edb6f230fe7fff39a43c027089070816ca979062",
+      "scientificValuesUnchanged": true,
+      "originalSummary": {
+        "pass": 16,
+        "partial": 0,
+        "fail": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "notSupported": 0,
+        "overall": "PASS"
+      },
+      "transformation": "env.evidenceDir replaced; personal absolute strings/file URLs relocated in metadata/raw only"
+    },
+    {
+      "file": "core-05-import-probe.run1.json",
+      "privateOriginalSha256": "9e9f3e0c149d0db45d8fb0c2b7e0ab6a73bb4d0e4b757ec9e87aa87cf863e917",
+      "publicationSha256": "c0f3af375db888563637f2a8d95bce3008fb8276a1fccb60cf9ed9e783f1e18b",
+      "scientificValuesUnchanged": true,
+      "originalSummary": {
+        "pass": 4,
+        "partial": 0,
+        "fail": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "notSupported": 0,
+        "overall": "PASS"
+      },
+      "transformation": "env.evidenceDir replaced; personal absolute strings/file URLs relocated in metadata/raw only"
+    }
+  ],
+  "source": {
+    "experiments/phase2/audit/sanitize-core.ts": "ae1aef9f8db2ef249f28631235ec47eff847df9a2502faad37236ab9fd70edb4",
+    "experiments/phase2/common.ts": "96f82f15dcfda131dd418ac9b5e1d0a28418cbb81a4eaf7dbd76e9616117248d"
+  },
+  "sourceBeforeRecorderFixCommit": "f4af536",
+  "scope": "No assertion, observation, status, count or behavioral outcome changed"
+}

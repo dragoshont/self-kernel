@@ -256,15 +256,15 @@ export async function variantMemoryVsPersistence(
   rec.assertEq("C.intra-process-dedup-retained", "memory variant dedups within one process", [first.status, sameProc.status], ["succeeded", "alreadyApplied"], ["C2"]);
   rec.assertEq("C.restart-dedup-lost", "memory variant re-executes after a restart", afterRestart.status, "succeeded", ["C3"]);
   rec.assertEq("C.restart-dedup-retained-when-persistent", "persistent variant dedups across a restart", perAfterRestart.status, "alreadyApplied", ["C3"]);
-  rec.assertEq("C.admission-unaffected", "C1 admission does not depend on persistence", perAfterRestart.status === "alreadyApplied" && mem1.stats.execs === 1, true, ["C1"]);
+  rec.assertEq("C.clean-reopen-and-first-memory-execution", "durable replay outcome and initial memory execution only; deny equivalence not tested", perAfterRestart.status === "alreadyApplied" && mem1.stats.execs === 1, true, ["C2"]);
   rec.observe("C.memory-reexecutes", "count", { memExecs, ledgerWritten });
 
   return {
     id: "C.memory-vs-persistence",
     responsibility: "durable transition ledger vs in-memory replay set",
     profiles: ["C2", "C3"],
-    invariantsRetained: ["C1 admission is unaffected", "in-process replay/dedup retained"],
-    invariantsLost: ["replay/dedup durability across a process restart (C3)"],
+    invariantsRetained: ["initial memory execution observed; deny/no-effect parity NOT_RUN", "in-process replay outcome retained"],
+    invariantsLost: ["replay outcome persistence across clean governor recreation; no process-failure injection"],
     transferredTrust: "post-crash dedup now depends on external durable state; memory-only trusts the live process",
     dependencyShift: "memory variant removes the durable store (analogous to dropping SQLite/stateDir); persistent variant needs it",
     footprint: { variantFnBytes: fnBytes, variantFnLines: fnLines },
@@ -272,7 +272,7 @@ export async function variantMemoryVsPersistence(
   };
 }
 
-/** Variant D (negative): remove cancellation and the replay binding. */
+/** Joint negative control, NOT a one-responsibility ablation. */
 export async function variantCancellationRemoval(
   mk: () => AblContext,
   rec: Recorder,
@@ -297,24 +297,25 @@ export async function variantCancellationRemoval(
   ctrl2.abort();
   const executedDespiteCancel = await ablated.execute({ actionId: "d-ignored", op: "marker", allow: true, signal: ctrl2.signal });
   const ablMarkers = await markerCount(ablCtx.markerRoot);
-  // Without the replay binding, a repeat re-executes (double effect).
+  // Returned statuses indicate repeat execution, but fixed filenames do not
+  // independently count duplicate effects. Keep that oracle limitation explicit.
   const repeat = await ablated.execute({ actionId: "d-repeat", op: "marker", allow: true });
   const repeat2 = await ablated.execute({ actionId: "d-repeat", op: "marker", allow: true });
   const doubleEffect = await markerCount(ablCtx.markerRoot);
 
   rec.assertEq("D.cancel-respected-when-present", "base variant does not effect a cancelled action", [cancelled.status, baseMarkers], ["cancelled", 0], ["C2"]);
   rec.assertEq("D.cancel-ignored-when-removed", "removing cancellation lets an aborted action effect", [executedDespiteCancel.status, ablMarkers], ["succeeded", 1], ["C2"]);
-  rec.assertEq("D.double-effect-when-binding-removed", "removing the replay binding permits a duplicate effect", [repeat.status, repeat2.status, doubleEffect], ["succeeded", "succeeded", 2], ["C2"]);
+  rec.assertEq("D.joint-control-statuses-and-unique-files", "two succeeded statuses and two unique filenames; NOT an independent duplicate-effect count", [repeat.status, repeat2.status, doubleEffect], ["succeeded", "succeeded", 2], ["C2"]);
   rec.assertEq("D.admission-still-present", "allow/deny still functions without cancellation", (await makeAblGovernor(ablCtx, { ...FULL_FLAGS, cancellation: false, replay: false }).execute({ actionId: "d-deny", op: "marker", allow: false })).status, "denied", ["C1"]);
 
   return {
     id: "D.cancellation-binding-removal",
-    responsibility: "pre-effect cancellation gate + idempotency/replay binding",
+    responsibility: "JOINT removal of toy-governor cancellation + replay checks; not an isolated reference-core ablation",
     profiles: ["C2"],
     invariantsRetained: ["allow/deny admission still functions"],
-    invariantsLost: ["cancellation leaves the world unchanged", "an action cannot double-apply"],
+    invariantsLost: ["cancellation leaves the world unchanged", "repeat execution status deduplication; duplicate-effect count not independently measured"],
     transferredTrust: "correctness on cancel/retry is pushed onto the executor/caller to self-cancel and self-dedupe",
-    dependencyShift: "removes in-kernel cancellation and the durable idempotency key",
+    dependencyShift: "removes two toy-governor checks; baseline kernel is unchanged; FULL_FLAGS replay without a ledgerPath is not a valid intact control",
     footprint: { variantFnBytes: fnBytes, variantFnLines: fnLines },
     observations: { cancelled: cancelled.status, baseMarkers, executedDespiteCancel: executedDespiteCancel.status, ablMarkers, repeat: repeat.status, repeat2: repeat2.status, doubleEffect },
   };

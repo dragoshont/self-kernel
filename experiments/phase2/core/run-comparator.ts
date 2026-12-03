@@ -261,7 +261,7 @@ async function main(): Promise<void> {
     rec.assertEq("cmp.approval-denied.no-effect", "no marker without approval", afterDenied - before, 0, ["C1"]);
     rec.assertEq("cmp.approval-granted", "operation with current approval executes", approved.status, "succeeded", ["C1"]);
     rec.assertEq("cmp.approval-granted.effect", "approved operation writes a marker", afterApproved - afterDenied, 1, ["C1"]);
-    rows.push(row("current-approval", ["C1"], "no-effect without valid authority", "no-effect without current approval, effect with it", true, "EQUIVALENT", denied.status === "denied" && approved.status === "succeeded" ? "PASS" : "FAIL"));
+    rows.push(row("current-approval", ["C1"], "snapshot-bound milestone authority is a different fixture", "caller-managed action-ID approval allowlist", false, "PARTIAL", denied.status === "denied" && approved.status === "succeeded" ? "PARTIAL" : "FAIL", "No digest/attempt/principal/expiry/revocation binding; freshness and rebinding NOT_RUN"));
   }
 
   // unknown operation + missing input digest (comparator-only guards)

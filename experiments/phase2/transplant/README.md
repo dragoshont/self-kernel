@@ -48,3 +48,11 @@ node node_modules/typescript/bin/tsc --noEmit --target es2022 --module nodenext 
 The exact historical command is also embedded in each record. `probe.ts`, `supplement.ts`, `native-interrupt.ts`, `runtime.ts` and `maintenance.ts` each write a fixed `-01` record and intentionally refuse to replace it; use an owned disposable checkout or change the output suffix **before** an additional run. `stage-update.ts` writes staged files exclusively and likewise refuses restaging over existing files. Offline `replay.ts` requires no host/model/network and rechecks raw sanitized provider/state observations, not the stored pass booleans. Capture hashes originally precede common path sanitization; replay separately hashes the exact sanitized raw objects.
 
 No Self-Kernel dependency, `policy.review`, agent delegation, paid API, new subscription, remote host, public push, package installation, baseline edit or shared-module mutation is involved. Trusted fixture code is **not** an OS sandbox, and this compaction service does not mediate arbitrary tools/processes/network/API callers or establish C1/C3 guarantees. Coordinator model tokens/cost and active human time are unknown, not zero.
+
+## Independent-review corrections and source snapshot
+
+The scored source/metrics above are retained at local commit `b92793e` with digest `1e0dc76d…08b5ea`. Later harness typing/statistics corrections have separate final-source provenance; they do not rewrite old records or rerun host/model/maintenance cases. A global no-emit compile needed staged-JS declarations and literal narrowing beyond the earlier direct/contract-only compilation; it now passes.
+
+The original warm20 statistic used the upper middle sample. Append-only `artifact-regrade-and-statistics-01.json` corrects medians to **0.0244585 ms direct / 0.0260415 ms contract**; cold invocation medians are **1.47125 / 1.487709 ms**. Raw samples are unchanged and no significance or whole-host claim is added.
+
+Primary saved-record replay regrades its observations; supplemental/maintenance status tables include copied summaries and must not be called a full independent semantic regrade. The parent's `core-review-adjudication-01.json` also narrows separate core/comparator claims and records stronger executor/artifact/privacy controls. H1 remains PARTIAL and H2's benefit criterion remains unmet.

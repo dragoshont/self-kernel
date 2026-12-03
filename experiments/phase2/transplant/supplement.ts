@@ -21,8 +21,8 @@ try{
     const cwd=join(directory,control);await mkdir(cwd,{recursive:true});
     const manager=pi.SessionManager.inMemory(cwd),captures:any[]=[],hostRequests:any[]=[],preparations:any[]=[],events:any[]=[];
     const msg=(role:string,text:string)=>({role,content:[{type:"text",text}],timestamp:1});
-    const answer=(content:any[])=>({role:"assistant",content,api:donorModel.api,provider:donorModel.provider,model:donorModel.id,
-      stopReason:"stop",timestamp:1,usage});
+    const answer=(content:any[])=>({role:"assistant" as const,content,api:donorModel.api,provider:donorModel.provider,model:donorModel.id,
+      stopReason:"stop" as const,timestamp:1,usage});
     manager.appendMessage(msg("user",OLD));
     if(control==="splitAndFiles"){
       for(const [id,name,path] of [["read1","read","read-only.txt"],["read2","read","modified.txt"],["edit1","edit","modified.txt"]]){
