@@ -9,7 +9,7 @@ import { fresh, isolate, record, removeOwned, sources, hash, baselineDigest } fr
 const directory = await fresh("applications");
 await isolate(directory);
 const { Kernel } = await import("@self/kernel");
-const inputPaths = ["experiments/phase2/common.ts", "experiments/phase2/applications/PROTOCOL.md", "experiments/phase2/applications/run.ts"];
+const inputPaths = ["experiments/phase2/common.ts", "experiments/phase2/applications/PROTOCOL.md", "experiments/phase2/applications/TYPECHECK-01.md", "experiments/phase2/applications/run.ts"];
 const sourceBefore = await sources(inputPaths);
 const coreEntry = fileURLToPath(import.meta.resolve("@self/kernel"));
 const coreHashBefore = hash(await readFile(coreEntry));
@@ -35,7 +35,7 @@ function authorizationModule() {
     async init() {}, async shutdown() {},
     async handle(_id: string, input: any) {
       return input.kind === "tool" && input.worker.identity === expectedWorker &&
-        ["fixture.marker", "fixture.model", "fixture.write"].includes(input.action.kind)
+        input.action.kind === "write" && ["marker", "candidate", "response"].includes(input.action.payload.operation)
         ? { kind: "allow" }
         : { kind: "deny", reason: "fixture principal or operation is not authorized" };
     },
@@ -51,16 +51,39 @@ async function application(name: string, body: (ctx: any) => Promise<void>) {
     optional: name === "deterministic" ? [] : name === "chat" ? ["local-openai-compatible-provider"]
       : ["local-openai-compatible-provider", "@earendil-works/pi-agent-core@1.7.0", "fixture-write-tool"] });
   let actionNumber = 0;
-  const replies = new Map<string, any>();
+  const queryModel = async (request: any) => {
+    if (++liveCalls > 5) throw new Error("local inference submission ceiling reached");
+    assert.equal(request.model, modelId);
+    const started = performance.now();
+    const entry: any = { requestedModel: modelId, promptSha256: hash(JSON.stringify(request)), status: "submitted",
+      mediation: "optional-application-provider; not a Kernel tool effect" };
+    observation.providerRequests.push(entry);
+    const response = await fetch(baseURL, {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(request),
+      signal: AbortSignal.timeout(120000),
+    });
+    assert.equal(response.status, 200);
+    const answer = await response.json() as any;
+    entry.responseModel = answer.model;
+    entry.modelExact = answer.model === modelId;
+    entry.usage = answer.usage ?? null;
+    entry.durationMs = performance.now() - started;
+    entry.responseSha256 = hash(JSON.stringify(answer));
+    entry.status = "completed";
+    assert.equal(entry.modelExact, true);
+    return answer;
+  };
   const kernel = Kernel.open({
     kernelId: `phase2-${name}`, stateDir: appDir,
-    toolExecutor: async (action: any, run: any, execution: any) => {
+    toolExecutor: async (action: any, run: any) => {
       assert.equal(run.workerIdentity, expectedWorker);
-      if (action.kind === "fixture.marker") {
+      assert.equal(action.kind, "write");
+      if (action.payload.operation === "marker") {
+        await writeFile(join(appDir, "marker.txt"), "phase2-marker", { flag: "wx" });
         observation.effects.push({ kind: "marker", actionId: action.actionId });
         return { actionId: action.actionId, status: "succeeded", detail: "marker" };
       }
-      if (action.kind === "fixture.write") {
+      if (action.payload.operation === "candidate") {
         const source = action.payload.source;
         assert.equal(typeof source, "string");
         assert(source.length < 8192);
@@ -68,46 +91,31 @@ async function application(name: string, body: (ctx: any) => Promise<void>) {
         observation.effects.push({ kind: "candidate-write", sha256: hash(source) });
         return { actionId: action.actionId, status: "succeeded", detail: hash(source) };
       }
-      if (action.kind !== "fixture.model") throw new Error("unsupported fixture effect");
-      if (++liveCalls > 5) throw new Error("local inference submission ceiling reached");
-      const request = action.payload.request;
-      assert.equal(request.model, modelId);
-      const started = performance.now();
-      observation.providerRequests.push({ requestedModel: modelId, promptSha256: hash(JSON.stringify(request)), status: "submitted" });
-      const response = await fetch(baseURL, {
-        method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(request),
-        signal: AbortSignal.any([AbortSignal.timeout(120000), ...(execution.signal ? [execution.signal] : [])]),
-      });
-      assert.equal(response.status, 200);
-      const answer = await response.json() as any;
-      const entry = observation.providerRequests.at(-1);
-      entry.responseModel = answer.model;
-      entry.modelExact = answer.model === modelId;
-      entry.usage = answer.usage ?? null;
-      entry.durationMs = performance.now() - started;
-      entry.responseSha256 = hash(JSON.stringify(answer));
-      entry.status = "completed";
-      assert.equal(entry.modelExact, true);
-      replies.set(action.actionId, answer);
-      return { actionId: action.actionId, status: "succeeded", detail: entry.responseSha256 };
+      if (action.payload.operation === "response") {
+        assert.equal(typeof action.payload.text, "string");
+        await writeFile(join(appDir, "response.txt"), action.payload.text, { flag: "wx" });
+        observation.effects.push({ kind: "response-publication", sha256: hash(action.payload.text) });
+        return { actionId: action.actionId, status: "succeeded" };
+      }
+      throw new Error("unsupported fixture write");
     },
   });
   try {
     kernel.registerModule(module as any);
     kernel.createRun({ runId: "wrong", workerKernelId: "wrong", workerIdentity: "wrong-principal", roles: ["worker"] });
-    const wrong = await kernel.executeTool({ runId: "wrong", action: { actionId: "wrong-model", kind: "fixture.model", payload: {} } });
+    const wrong = await kernel.executeTool({ runId: "wrong", action: { actionId: "wrong-write", kind: "write", payload: { operation: "marker" } } });
     assert.equal(wrong.status, "denied");
     assert.equal(observation.effects.length, 0);
     assert.equal(observation.providerRequests.length, 0);
     observation.assertions.push("wrong-principal-no-effect");
     const runId = `run-${name}`;
     kernel.createRun({ runId, workerKernelId: `phase2-${name}`, workerIdentity: expectedWorker, roles: ["worker"] });
-    const perform = async (kind: string, payload: any, actionId = `${name}-${++actionNumber}`) => {
+    const perform = async (kind: "write", payload: any, actionId = `${name}-${++actionNumber}`) => {
       const outcome = await kernel.executeTool({ runId, action: { actionId, kind, payload } });
       assert.equal(outcome.status, "succeeded");
-      return { outcome, answer: replies.get(actionId) };
+      return { outcome };
     };
-    await body({ kernel, runId, observation, appDir, perform });
+    await body({ kernel, runId, observation, appDir, perform, queryModel });
     observation.eventTypes = kernel.events(runId).map((event: any) => event.type);
     observation.status = "PASS";
   } catch (error) {
@@ -117,27 +125,30 @@ async function application(name: string, body: (ctx: any) => Promise<void>) {
 }
 
 try {
-  await application("deterministic", async ({ perform, observation }: any) => {
-    await perform("fixture.marker", {}, "marker-once");
-    const replay = await perform("fixture.marker", {}, "marker-once");
+  await application("deterministic", async ({ perform, observation, appDir }: any) => {
+    await perform("write", { operation: "marker" }, "marker-once");
+    const replay = await perform("write", { operation: "marker" }, "marker-once");
     assert.equal(replay.outcome.alreadyApplied, true);
     assert.equal(observation.effects.length, 1);
+    assert.equal(await readFile(join(appDir, "marker.txt"), "utf8"), "phase2-marker");
     observation.assertions.push("marker-observed-once", "replay-deduplicated", "zero-inference");
   });
 
-  await application("chat", async ({ perform, observation }: any) => {
-    const { answer } = await perform("fixture.model", { request: {
+  await application("chat", async ({ perform, observation, queryModel, appDir }: any) => {
+    const answer = await queryModel({
       model: modelId, stream: false, temperature: 0, max_tokens: 96,
       messages: [{ role: "user", content: "Reply with exactly PHASE2_CHAT_OK and no other text." }],
       chat_template_kwargs: { enable_thinking: false },
-    } });
+    });
     const text = answer.choices?.[0]?.message?.content ?? "";
     observation.responseText = text;
     assert.equal(text.trim(), "PHASE2_CHAT_OK");
-    observation.assertions.push("real-local-turn", "exact-response", "core-mediated-provider-effect");
+    await perform("write", { operation: "response", text });
+    assert.equal(await readFile(join(appDir, "response.txt"), "utf8"), text);
+    observation.assertions.push("real-local-turn", "exact-response", "core-mediated-response-publication");
   });
 
-  await application("coding", async ({ perform, observation, appDir }: any) => {
+  await application("coding", async ({ perform, observation, appDir, queryModel }: any) => {
     const { runAgentLoop } = await import("@earendil-works/pi-agent-core");
     const { createAssistantMessageEventStream } = await import("@earendil-works/pi-ai");
     const { Type } = await import("typebox");
@@ -156,11 +167,11 @@ try {
           id: p.id, type: "function", function: { name: p.name, arguments: JSON.stringify(p.arguments) },
         })) } : {}) };
       });
-      const { answer } = await perform("fixture.model", { request: { model: modelId, messages, stream: false,
+      const answer = await queryModel({ model: modelId, messages, stream: false,
         temperature: 0, max_tokens: 1024, chat_template_kwargs: { enable_thinking: false },
         tools: [{ type: "function", function: { name: "write_candidate", description: "Write the one TypeScript candidate file",
           parameters: { type: "object", properties: { source: { type: "string" } }, required: ["source"], additionalProperties: false } } }],
-      } });
+      });
       const choice = answer.choices?.[0];
       const content: any[] = [];
       if (choice?.message?.content) content.push({ type: "text", text: choice.message.content });
@@ -180,7 +191,7 @@ try {
     { messages: [], tools: [{ name: "write_candidate", label: "Write candidate", description: "Write only the disposable candidate.ts",
       parameters: Type.Object({ source: Type.String() }, { additionalProperties: false }),
       async execute(_id: string, args: any) {
-        await perform("fixture.write", { source: args.source });
+        await perform("write", { operation: "candidate", source: args.source });
         return { content: [{ type: "text", text: "Candidate file saved. Say Done without another tool call." }], details: {} };
       } }] },
     { model, convertToLlm: (messages: any) => messages, toolExecution: "sequential" } as any,
@@ -200,7 +211,7 @@ try {
     actual.forEach((value: number, index: number) => assert(Math.abs(value - expected[index]!) < 1e-10));
     observation.checks = { passed: vectors.length, total: vectors.length, expected, actual };
     assert.equal(observation.effects.filter((e: any) => e.kind === "candidate-write").length, 1);
-    observation.assertions.push("actual-upstream-agent-loop", "real-local-model", "core-mediated-provider-and-file-effects", "independent-artifact-checks");
+    observation.assertions.push("actual-upstream-agent-loop", "real-local-model", "core-mediated-file-effects", "independent-artifact-checks");
   });
 } finally {
   const after = await sources(inputPaths);
@@ -214,6 +225,7 @@ try {
     manifests, applications, liveLocalCalls: liveCalls, additionalHostedCalls: 0,
     billing: "local inference; usage comes from local HTTP response, not a cloud bill",
     claimBoundary: ["trusted native compositions, not sandboxed", "SQLite remains mandatory in the unchanged baseline",
+      "optional model provider is application-direct, not a standardized or kernel-mediated model-call interface",
       "not foreign loop replacement in installed OpenCode", "one bounded coding task, no quality advantage claim"],
   });
   await removeOwned(directory);

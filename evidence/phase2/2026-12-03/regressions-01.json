@@ -1,0 +1,40 @@
+{
+  "experiment": "phase2-affected-baseline-regressions",
+  "result": "PASS",
+  "baselineDigest": "8568929193fc6dc1dcbe960670cff1b7025da21859f0ffc7aa7f7be1d84fc374",
+  "recordedAt": "2026-12-03T14:46:24.821Z",
+  "environment": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "node": "v26.10.0"
+  },
+  "command": "node node_modules/vitest/vitest.mjs run <five recorded suites> --reporter=json --outputFile=<temporary-report>",
+  "tests": {
+    "passed": 114,
+    "failed": 0,
+    "skipped": 1,
+    "total": 115,
+    "testFiles": [
+      "<phase2-checkout>/packages/conformance/test/contract-boundary.test.ts",
+      "<phase2-checkout>/packages/conformance/test/independent-host.test.ts",
+      "<phase2-checkout>/packages/conformance/test/kernel-gate.test.ts",
+      "<phase2-checkout>/packages/conformance/test/peer-a2a.test.ts",
+      "<phase2-checkout>/packages/conformance/test/reviewer-pairing.test.ts"
+    ]
+  },
+  "rawLocalReportSha256": "ac0fe6a35279ee09e7b4a0e93f94ea74a0253f6b32540c9feb49abf248f6aa5e",
+  "sanitizedReport": "regressions-vitest-01.json",
+  "sanitizedReportSha256": "363aacabd53e2de3871d5e7ab95aa8a90a8461a7bb02c6aed516cecc1d210290",
+  "files": {
+    "experiments/phase2/audit/record-regressions.ts": "39295d3dcd0c740696e138bef956bb59a82a2b7d1cdb2c0f72285c99cbb8d76d",
+    "experiments/phase2/common.ts": "96f82f15dcfda131dd418ac9b5e1d0a28418cbb81a4eaf7dbd76e9616117248d",
+    "packages/conformance/test/contract-boundary.test.ts": "933550e6a04828ea53cbbc9e073cd1c97928830918d480b66859d8eb9f5078d5",
+    "packages/conformance/test/reviewer-pairing.test.ts": "2c9b8750f4e79f0982e8b0f3884474f5b82fd3d9f2536fe8e1cb830ab60e9d9b",
+    "packages/conformance/test/independent-host.test.ts": "09c487bb468b1db6f4ca4711d8f78f779df415ee65b2beb1eefe837f346d52d5",
+    "packages/conformance/test/kernel-gate.test.ts": "bd740ae0dc59309f1dcd39407f68cc3a1bac986b1bc3dca59869719aa6674ef6",
+    "packages/conformance/test/peer-a2a.test.ts": "4ef050a83688b74aee1b1e60bcf750fb8f7f53969dd52ab8e0c18b84de4c9bfd"
+  },
+  "realInferenceCalls": 0,
+  "additionalHostedCalls": 0,
+  "scope": "one Darwin targeted regression run, not the broad platform campaign"
+}

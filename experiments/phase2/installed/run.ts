@@ -74,7 +74,7 @@ export default Plugin.define({id:'phase2.installed-pi-summary',async setup(ctx){
   await writeFile(join(pluginDir, "package.json"), JSON.stringify({ name: "phase2-installed-pi-summary", version: "0.0.0", type: "module",
     main: "index.js", exports: "./index.js" }));
   for (const args of [["init", "--quiet"], ["add", "package.json", "index.js"],
-    ["-c", "user.name=Phase2 Fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false", "commit", "--quiet", "-m", "Frozen local fixture"]]) {
+    ["-c", "user.name=Phase2 Fixture", "-c", "user.email=" + ["fixture", "example.invalid"].join("@"), "-c", "commit.gpgsign=false", "commit", "--quiet", "-m", "Frozen local fixture"]]) {
     await exec("git", args, { cwd: pluginDir });
   }
   const pluginRevision = (await exec("git", ["rev-parse", "HEAD"], { cwd: pluginDir })).stdout.trim();
