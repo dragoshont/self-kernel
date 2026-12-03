@@ -1,0 +1,112 @@
+{
+  "classification": "publication-integrity-not-scientific-conformance",
+  "result": "PASS",
+  "recordedAt": "2026-12-03T15:36:02.267Z",
+  "checks": [
+    {
+      "name": "unchanged-baseline-source",
+      "pass": true
+    },
+    {
+      "name": "published-main-checkouts-untouched",
+      "pass": true
+    },
+    {
+      "name": "new-evidence-json-readable",
+      "pass": true,
+      "detail": {
+        "files": 63
+      }
+    },
+    {
+      "name": "transplant-scored-source-snapshot",
+      "pass": true,
+      "detail": {
+        "sourceFiles": 29,
+        "historicalCommit": "b92793e",
+        "result": "PARTIAL"
+      }
+    },
+    {
+      "name": "primary-replay-input-bindings-and-retained-failures",
+      "pass": true,
+      "detail": {
+        "passed": 64,
+        "total": 66,
+        "meaning": "two semantic failures retained, not an all-pass suite"
+      }
+    },
+    {
+      "name": "direct-contract-source-surface",
+      "pass": true,
+      "detail": {
+        "interpretation": "no measured contract maintenance advantage"
+      }
+    },
+    {
+      "name": "strict-retained-local-artifact",
+      "pass": true,
+      "detail": {
+        "artifactTests": 8,
+        "originalLiveClosureAttestation": "partial; do not retroattest"
+      }
+    },
+    {
+      "name": "installed-original-source-reconstruction",
+      "pass": true
+    },
+    {
+      "name": "core-redaction-lineage-and-adjudication",
+      "pass": true
+    },
+    {
+      "name": "strong-new-reference-effect-oracle",
+      "pass": true
+    },
+    {
+      "name": "phase2-global-no-emit-typecheck",
+      "pass": true
+    },
+    {
+      "name": "required-research-deliverables",
+      "pass": true
+    },
+    {
+      "name": "privacy-phase2-source",
+      "pass": true,
+      "detail": {
+        "scanned": 73,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "privacy-phase2-evidence",
+      "pass": true,
+      "detail": {
+        "scanned": 63,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "privacy-phase2-research",
+      "pass": true,
+      "detail": {
+        "scanned": 111,
+        "skipped": 0
+      }
+    }
+  ],
+  "scientificHypotheses": {
+    "H1": "PARTIAL",
+    "H2": "FAIL",
+    "H3": "PARTIAL",
+    "H4": "PARTIAL",
+    "H5": "PARTIAL"
+  },
+  "source": {
+    "experiments/phase2/verify.ts": "5ce80d01220bc5a4af92524c219d061ccdbc75b722ac772f27668d4da17d11e6",
+    "experiments/phase2/common.ts": "96f82f15dcfda131dd418ac9b5e1d0a28418cbb81a4eaf7dbd76e9616117248d"
+  },
+  "realInferenceCalls": 0,
+  "hostExecutions": 0
+}
