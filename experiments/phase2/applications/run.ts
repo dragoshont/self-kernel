@@ -1,15 +1,19 @@
 import assert from "node:assert/strict";
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile, mkdir, open } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Script } from "node:vm";
 import { performance } from "node:perf_hooks";
-import { fresh, isolate, record, removeOwned, sources, hash, baselineDigest } from "../common.ts";
+import { fresh, isolate, removeOwned, sources, hash, baselineDigest, evidenceRoot, root } from "../common.ts";
 
+const outputName = process.argv[2] ?? "same-core-applications-01.json";
+if (!/^same-core-applications-\d\d\.json$/u.test(outputName)) throw new Error("new numbered evidence basename required");
+await mkdir(evidenceRoot, { recursive: true });
+const reservedOutput = await open(join(evidenceRoot, outputName), "wx", 0o600);
 const directory = await fresh("applications");
 await isolate(directory);
 const { Kernel } = await import("@self/kernel");
-const inputPaths = ["experiments/phase2/common.ts", "experiments/phase2/applications/PROTOCOL.md", "experiments/phase2/applications/TYPECHECK-01.md", "experiments/phase2/applications/run.ts"];
+const inputPaths = ["experiments/phase2/common.ts", "experiments/phase2/applications/PROTOCOL.md", "experiments/phase2/applications/TYPECHECK-01.md", "experiments/phase2/applications/CORRECTION-02.md", "experiments/phase2/applications/run.ts"];
 const sourceBefore = await sources(inputPaths);
 const coreEntry = fileURLToPath(import.meta.resolve("@self/kernel"));
 const coreHashBefore = hash(await readFile(coreEntry));
@@ -73,7 +77,7 @@ async function application(name: string, body: (ctx: any) => Promise<void>) {
     assert.equal(entry.modelExact, true);
     return answer;
   };
-  const kernel = Kernel.open({
+  const openKernel = () => Kernel.open({
     kernelId: `phase2-${name}`, stateDir: appDir,
     toolExecutor: async (action: any, run: any) => {
       assert.equal(run.workerIdentity, expectedWorker);
@@ -100,6 +104,7 @@ async function application(name: string, body: (ctx: any) => Promise<void>) {
       throw new Error("unsupported fixture write");
     },
   });
+  let kernel = openKernel();
   try {
     kernel.registerModule(module as any);
     kernel.createRun({ runId: "wrong", workerKernelId: "wrong", workerIdentity: "wrong-principal", roles: ["worker"] });
@@ -108,6 +113,11 @@ async function application(name: string, body: (ctx: any) => Promise<void>) {
     assert.equal(observation.effects.length, 0);
     assert.equal(observation.providerRequests.length, 0);
     observation.assertions.push("wrong-principal-no-effect");
+    // A native kernel host binds one current run while its extensions are active.
+    // A fresh kernel session is required, not a bypass of that lifecycle rule.
+    await kernel.close();
+    kernel = openKernel();
+    kernel.registerModule(authorizationModule() as any);
     const runId = `run-${name}`;
     kernel.createRun({ runId, workerKernelId: `phase2-${name}`, workerIdentity: expectedWorker, roles: ["worker"] });
     const perform = async (kind: "write", payload: any, actionId = `${name}-${++actionNumber}`) => {
@@ -217,7 +227,7 @@ try {
   const after = await sources(inputPaths);
   const sourceUnchanged = JSON.stringify(sourceBefore) === JSON.stringify(after);
   const coreHashAfter = hash(await readFile(coreEntry));
-  await record("same-core-applications-01.json", {
+  const report = {
     experiment: "phase2-H3-same-core-applications", result: applications.every(a => a.status === "PASS") ? "PASS" : "PARTIAL",
     recordedAt: new Date().toISOString(), environment: { platform: process.platform, arch: process.arch, node: process.version },
     provenance: { baselineDigest, corePackage: "@self/kernel@0.1.0", coreEntrySha256Before: coreHashBefore,
@@ -227,6 +237,11 @@ try {
     claimBoundary: ["trusted native compositions, not sandboxed", "SQLite remains mandatory in the unchanged baseline",
       "optional model provider is application-direct, not a standardized or kernel-mediated model-call interface",
       "not foreign loop replacement in installed OpenCode", "one bounded coding task, no quality advantage claim"],
-  });
+  };
+  const serialized = (JSON.stringify(report, null, 2) + "\n").replaceAll(root, "<phase2-checkout>")
+    .replace(/\/(?:Users|home)\/[^\s"']+/gu, "<local-path>")
+    .replace(/\/(?:private\/)?var\/folders\/[^\s"']+/gu, "<temporary-path>");
+  await reservedOutput.writeFile(serialized); await reservedOutput.sync(); await reservedOutput.close();
+  console.log(JSON.stringify({ recorded: `evidence/phase2/2026-12-03/${outputName}`, result: report.result, localCalls: liveCalls, sha256: hash(serialized) }));
   await removeOwned(directory);
 }

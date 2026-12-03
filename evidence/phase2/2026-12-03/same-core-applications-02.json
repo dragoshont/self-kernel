@@ -1,0 +1,400 @@
+{
+  "experiment": "phase2-H3-same-core-applications",
+  "result": "PASS",
+  "recordedAt": "2026-12-03T14:59:41.178Z",
+  "environment": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "node": "v26.10.0"
+  },
+  "provenance": {
+    "baselineDigest": "8568929193fc6dc1dcbe960670cff1b7025da21859f0ffc7aa7f7be1d84fc374",
+    "corePackage": "@self/kernel@0.1.0",
+    "coreEntrySha256Before": "b49c9772510a7e06e8a3e2ec5955ffdb39da479ccbb4283c33feab6a2b8eb9d0",
+    "coreEntrySha256After": "b49c9772510a7e06e8a3e2ec5955ffdb39da479ccbb4283c33feab6a2b8eb9d0",
+    "sameCore": true,
+    "sourceUnchanged": true,
+    "files": {
+      "experiments/phase2/common.ts": "96f82f15dcfda131dd418ac9b5e1d0a28418cbb81a4eaf7dbd76e9616117248d",
+      "experiments/phase2/applications/PROTOCOL.md": "963665e07f4b0578d93654e67b8d3fa13ecbeb526c981d4b6617bc0dd5ad9638",
+      "experiments/phase2/applications/TYPECHECK-01.md": "a74cd247f8fe36cbb340d0cf3f580d4494a7a8fd3ea6daf38106985f2a452f9c",
+      "experiments/phase2/applications/CORRECTION-02.md": "da3eda3ec1f56ffa0d548751d50545e3faf2b03c96da49246cfac800eb3491f9",
+      "experiments/phase2/applications/run.ts": "2b03079678ee4d95285dcd7430ec6560a012e8838fba5dbb7e66c8271f0553f5"
+    }
+  },
+  "manifests": [
+    {
+      "application": "deterministic",
+      "core": "@self/kernel@0.1.0",
+      "authorization": {
+        "manifestVersion": "0.1",
+        "id": "org.phase2.application-policy",
+        "version": "0.1.0",
+        "description": "Fixture principal and operation allowlist",
+        "classification": "authorization",
+        "priority": 1,
+        "contract": {
+          "api": "self.kernel",
+          "range": ">=0.1.0 <0.2.0",
+          "profile": "milestone-policy.v1"
+        },
+        "runtime": {
+          "kind": "in-process",
+          "trustClass": "trusted-native"
+        },
+        "provides": [
+          "policy.evaluate.v1"
+        ],
+        "requires": [],
+        "permissions": {
+          "required": [],
+          "optional": []
+        },
+        "lifecycle": {
+          "activateOn": [
+            "run.start"
+          ],
+          "reloadDuringRun": false
+        },
+        "failure": {
+          "crash": "deny",
+          "decisionTimeout": "deny",
+          "protocolError": "deny"
+        },
+        "limits": {
+          "decisionTimeoutMs": 1000,
+          "maxConcurrentDecisions": 1
+        },
+        "provenance": {
+          "license": "Apache-2.0",
+          "sourceRevision": "phase2-applications-v1",
+          "artifactDigest": "unverified:fixture-source-hashed-in-report"
+        }
+      },
+      "optional": []
+    },
+    {
+      "application": "chat",
+      "core": "@self/kernel@0.1.0",
+      "authorization": {
+        "manifestVersion": "0.1",
+        "id": "org.phase2.application-policy",
+        "version": "0.1.0",
+        "description": "Fixture principal and operation allowlist",
+        "classification": "authorization",
+        "priority": 1,
+        "contract": {
+          "api": "self.kernel",
+          "range": ">=0.1.0 <0.2.0",
+          "profile": "milestone-policy.v1"
+        },
+        "runtime": {
+          "kind": "in-process",
+          "trustClass": "trusted-native"
+        },
+        "provides": [
+          "policy.evaluate.v1"
+        ],
+        "requires": [],
+        "permissions": {
+          "required": [],
+          "optional": []
+        },
+        "lifecycle": {
+          "activateOn": [
+            "run.start"
+          ],
+          "reloadDuringRun": false
+        },
+        "failure": {
+          "crash": "deny",
+          "decisionTimeout": "deny",
+          "protocolError": "deny"
+        },
+        "limits": {
+          "decisionTimeoutMs": 1000,
+          "maxConcurrentDecisions": 1
+        },
+        "provenance": {
+          "license": "Apache-2.0",
+          "sourceRevision": "phase2-applications-v1",
+          "artifactDigest": "unverified:fixture-source-hashed-in-report"
+        }
+      },
+      "optional": [
+        "local-openai-compatible-provider"
+      ]
+    },
+    {
+      "application": "coding",
+      "core": "@self/kernel@0.1.0",
+      "authorization": {
+        "manifestVersion": "0.1",
+        "id": "org.phase2.application-policy",
+        "version": "0.1.0",
+        "description": "Fixture principal and operation allowlist",
+        "classification": "authorization",
+        "priority": 1,
+        "contract": {
+          "api": "self.kernel",
+          "range": ">=0.1.0 <0.2.0",
+          "profile": "milestone-policy.v1"
+        },
+        "runtime": {
+          "kind": "in-process",
+          "trustClass": "trusted-native"
+        },
+        "provides": [
+          "policy.evaluate.v1"
+        ],
+        "requires": [],
+        "permissions": {
+          "required": [],
+          "optional": []
+        },
+        "lifecycle": {
+          "activateOn": [
+            "run.start"
+          ],
+          "reloadDuringRun": false
+        },
+        "failure": {
+          "crash": "deny",
+          "decisionTimeout": "deny",
+          "protocolError": "deny"
+        },
+        "limits": {
+          "decisionTimeoutMs": 1000,
+          "maxConcurrentDecisions": 1
+        },
+        "provenance": {
+          "license": "Apache-2.0",
+          "sourceRevision": "phase2-applications-v1",
+          "artifactDigest": "unverified:fixture-source-hashed-in-report"
+        }
+      },
+      "optional": [
+        "local-openai-compatible-provider",
+        "@earendil-works/pi-agent-core@1.7.0",
+        "fixture-write-tool"
+      ]
+    }
+  ],
+  "applications": [
+    {
+      "name": "deterministic",
+      "coreEntrySha256": "b49c9772510a7e06e8a3e2ec5955ffdb39da479ccbb4283c33feab6a2b8eb9d0",
+      "status": "PASS",
+      "effects": [
+        {
+          "kind": "marker",
+          "actionId": "marker-once"
+        }
+      ],
+      "providerRequests": [],
+      "assertions": [
+        "wrong-principal-no-effect",
+        "marker-observed-once",
+        "replay-deduplicated",
+        "zero-inference"
+      ],
+      "eventTypes": [
+        "run.created",
+        "extension.activated",
+        "tool.effect"
+      ]
+    },
+    {
+      "name": "chat",
+      "coreEntrySha256": "b49c9772510a7e06e8a3e2ec5955ffdb39da479ccbb4283c33feab6a2b8eb9d0",
+      "status": "PASS",
+      "effects": [
+        {
+          "kind": "response-publication",
+          "sha256": "78ad10aaa8efdea161ce61a4173431368843e92dabb870fb1551bff831888d1d"
+        }
+      ],
+      "providerRequests": [
+        {
+          "requestedModel": "Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
+          "promptSha256": "defffe49c4734fb0d8df26459866729c01ce92e7ffabd1f1ee39f5864c511ee7",
+          "status": "completed",
+          "mediation": "optional-application-provider; not a Kernel tool effect",
+          "responseModel": "Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
+          "modelExact": true,
+          "usage": {
+            "prompt_tokens": 25,
+            "completion_tokens": 5,
+            "total_tokens": 30,
+            "input_tokens": 25,
+            "output_tokens": 5,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "time_to_first_token": 0.17,
+            "total_time": 0.23,
+            "prompt_eval_duration": 0.17,
+            "generation_duration": 0.06,
+            "prompt_tokens_per_second": 147.37,
+            "generation_tokens_per_second": 81.86
+          },
+          "durationMs": 247.28141599999998,
+          "responseSha256": "da6fb380f630bfc2b0c488c491d993361134e734fc488c169f6a4ace24cd08cd"
+        }
+      ],
+      "assertions": [
+        "wrong-principal-no-effect",
+        "real-local-turn",
+        "exact-response",
+        "core-mediated-response-publication"
+      ],
+      "responseText": "PHASE2_CHAT_OK",
+      "eventTypes": [
+        "run.created",
+        "extension.activated",
+        "tool.effect"
+      ]
+    },
+    {
+      "name": "coding",
+      "coreEntrySha256": "b49c9772510a7e06e8a3e2ec5955ffdb39da479ccbb4283c33feab6a2b8eb9d0",
+      "status": "PASS",
+      "effects": [
+        {
+          "kind": "candidate-write",
+          "sha256": "f862bc079ac0201734bb7cdbee0aafd2556f5c62eeaefb986c6f5ac164289283"
+        }
+      ],
+      "providerRequests": [
+        {
+          "requestedModel": "Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
+          "promptSha256": "954dbed4f12dec6a249342cf1ec8835e3d3a9af75d392f8f1a4601385f7645b1",
+          "status": "completed",
+          "mediation": "optional-application-provider; not a Kernel tool effect",
+          "responseModel": "Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
+          "modelExact": true,
+          "usage": {
+            "prompt_tokens": 331,
+            "completion_tokens": 72,
+            "total_tokens": 403,
+            "input_tokens": 331,
+            "output_tokens": 72,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "time_to_first_token": 0.52,
+            "total_time": 1.15,
+            "prompt_eval_duration": 0.52,
+            "generation_duration": 0.63,
+            "prompt_tokens_per_second": 634.28,
+            "generation_tokens_per_second": 113.87
+          },
+          "durationMs": 1158.4749590000001,
+          "responseSha256": "0203e8a7a7e1b29b2161ed93fbad8498d4c0f19767468a5b5156d6ec00b40634"
+        },
+        {
+          "requestedModel": "Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
+          "promptSha256": "9aaf971d2dc2297453cba79d2a90dce77104b7fdb2cb3dd37448f5ca16dea7a7",
+          "status": "completed",
+          "mediation": "optional-application-provider; not a Kernel tool effect",
+          "responseModel": "Qwen3.8-Flash-Next-oQ5e-WLSRefit-MTP",
+          "modelExact": true,
+          "usage": {
+            "prompt_tokens": 432,
+            "completion_tokens": 1,
+            "total_tokens": 433,
+            "input_tokens": 432,
+            "output_tokens": 1,
+            "prompt_tokens_details": {
+              "cached_tokens": 324
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "time_to_first_token": 0.41,
+            "total_time": 0.44,
+            "prompt_eval_duration": 0.41,
+            "generation_duration": 0.03,
+            "prompt_tokens_per_second": 263.92,
+            "generation_tokens_per_second": 34.75
+          },
+          "durationMs": 441.6639590000002,
+          "responseSha256": "fa08db71ae997b6eed3435f2e805e6be8b43a9f0aa9c284c6af89813b1f1027e"
+        }
+      ],
+      "assertions": [
+        "wrong-principal-no-effect",
+        "actual-upstream-agent-loop",
+        "real-local-model",
+        "core-mediated-file-effects",
+        "independent-artifact-checks"
+      ],
+      "agentEvents": [
+        "agent_start",
+        "turn_start",
+        "message_start",
+        "message_end",
+        "message_start",
+        "message_end",
+        "message_start",
+        "message_end",
+        "tool_execution_start",
+        "tool_execution_end",
+        "message_start",
+        "message_end",
+        "turn_end",
+        "turn_start",
+        "message_start",
+        "message_end",
+        "turn_end",
+        "agent_end"
+      ],
+      "candidateSource": "export function sumSquares(values: number[]): number {\n  let total = 0;\n  for (const value of values) {\n    total += value * value;\n  }\n  return total;\n}\n",
+      "checks": {
+        "passed": 8,
+        "total": 8,
+        "expected": [
+          0,
+          14,
+          5,
+          0,
+          6.25,
+          25,
+          100,
+          0.05000000000000001
+        ],
+        "actual": [
+          0,
+          14,
+          5,
+          0,
+          6.25,
+          25,
+          100,
+          0.05000000000000001
+        ]
+      },
+      "eventTypes": [
+        "run.created",
+        "extension.activated",
+        "tool.effect"
+      ]
+    }
+  ],
+  "liveLocalCalls": 3,
+  "additionalHostedCalls": 0,
+  "billing": "local inference; usage comes from local HTTP response, not a cloud bill",
+  "claimBoundary": [
+    "trusted native compositions, not sandboxed",
+    "SQLite remains mandatory in the unchanged baseline",
+    "optional model provider is application-direct, not a standardized or kernel-mediated model-call interface",
+    "not foreign loop replacement in installed OpenCode",
+    "one bounded coding task, no quality advantage claim"
+  ]
+}

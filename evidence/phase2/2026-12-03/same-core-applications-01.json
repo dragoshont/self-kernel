@@ -1,0 +1,227 @@
+{
+  "experiment": "phase2-H3-same-core-applications",
+  "result": "PARTIAL",
+  "recordedAt": "2026-12-03T14:58:08.871Z",
+  "environment": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "node": "v26.10.0"
+  },
+  "provenance": {
+    "baselineDigest": "8568929193fc6dc1dcbe960670cff1b7025da21859f0ffc7aa7f7be1d84fc374",
+    "corePackage": "@self/kernel@0.1.0",
+    "coreEntrySha256Before": "b49c9772510a7e06e8a3e2ec5955ffdb39da479ccbb4283c33feab6a2b8eb9d0",
+    "coreEntrySha256After": "b49c9772510a7e06e8a3e2ec5955ffdb39da479ccbb4283c33feab6a2b8eb9d0",
+    "sameCore": true,
+    "sourceUnchanged": true,
+    "files": {
+      "experiments/phase2/common.ts": "96f82f15dcfda131dd418ac9b5e1d0a28418cbb81a4eaf7dbd76e9616117248d",
+      "experiments/phase2/applications/PROTOCOL.md": "963665e07f4b0578d93654e67b8d3fa13ecbeb526c981d4b6617bc0dd5ad9638",
+      "experiments/phase2/applications/TYPECHECK-01.md": "a74cd247f8fe36cbb340d0cf3f580d4494a7a8fd3ea6daf38106985f2a452f9c",
+      "experiments/phase2/applications/run.ts": "28f63043a3859df399740d39dd104a3b3ae09b5f8b0553fee6f7d8a57141e925"
+    }
+  },
+  "manifests": [
+    {
+      "application": "deterministic",
+      "core": "@self/kernel@0.1.0",
+      "authorization": {
+        "manifestVersion": "0.1",
+        "id": "org.phase2.application-policy",
+        "version": "0.1.0",
+        "description": "Fixture principal and operation allowlist",
+        "classification": "authorization",
+        "priority": 1,
+        "contract": {
+          "api": "self.kernel",
+          "range": ">=0.1.0 <0.2.0",
+          "profile": "milestone-policy.v1"
+        },
+        "runtime": {
+          "kind": "in-process",
+          "trustClass": "trusted-native"
+        },
+        "provides": [
+          "policy.evaluate.v1"
+        ],
+        "requires": [],
+        "permissions": {
+          "required": [],
+          "optional": []
+        },
+        "lifecycle": {
+          "activateOn": [
+            "run.start"
+          ],
+          "reloadDuringRun": false
+        },
+        "failure": {
+          "crash": "deny",
+          "decisionTimeout": "deny",
+          "protocolError": "deny"
+        },
+        "limits": {
+          "decisionTimeoutMs": 1000,
+          "maxConcurrentDecisions": 1
+        },
+        "provenance": {
+          "license": "Apache-2.0",
+          "sourceRevision": "phase2-applications-v1",
+          "artifactDigest": "unverified:fixture-source-hashed-in-report"
+        }
+      },
+      "optional": []
+    },
+    {
+      "application": "chat",
+      "core": "@self/kernel@0.1.0",
+      "authorization": {
+        "manifestVersion": "0.1",
+        "id": "org.phase2.application-policy",
+        "version": "0.1.0",
+        "description": "Fixture principal and operation allowlist",
+        "classification": "authorization",
+        "priority": 1,
+        "contract": {
+          "api": "self.kernel",
+          "range": ">=0.1.0 <0.2.0",
+          "profile": "milestone-policy.v1"
+        },
+        "runtime": {
+          "kind": "in-process",
+          "trustClass": "trusted-native"
+        },
+        "provides": [
+          "policy.evaluate.v1"
+        ],
+        "requires": [],
+        "permissions": {
+          "required": [],
+          "optional": []
+        },
+        "lifecycle": {
+          "activateOn": [
+            "run.start"
+          ],
+          "reloadDuringRun": false
+        },
+        "failure": {
+          "crash": "deny",
+          "decisionTimeout": "deny",
+          "protocolError": "deny"
+        },
+        "limits": {
+          "decisionTimeoutMs": 1000,
+          "maxConcurrentDecisions": 1
+        },
+        "provenance": {
+          "license": "Apache-2.0",
+          "sourceRevision": "phase2-applications-v1",
+          "artifactDigest": "unverified:fixture-source-hashed-in-report"
+        }
+      },
+      "optional": [
+        "local-openai-compatible-provider"
+      ]
+    },
+    {
+      "application": "coding",
+      "core": "@self/kernel@0.1.0",
+      "authorization": {
+        "manifestVersion": "0.1",
+        "id": "org.phase2.application-policy",
+        "version": "0.1.0",
+        "description": "Fixture principal and operation allowlist",
+        "classification": "authorization",
+        "priority": 1,
+        "contract": {
+          "api": "self.kernel",
+          "range": ">=0.1.0 <0.2.0",
+          "profile": "milestone-policy.v1"
+        },
+        "runtime": {
+          "kind": "in-process",
+          "trustClass": "trusted-native"
+        },
+        "provides": [
+          "policy.evaluate.v1"
+        ],
+        "requires": [],
+        "permissions": {
+          "required": [],
+          "optional": []
+        },
+        "lifecycle": {
+          "activateOn": [
+            "run.start"
+          ],
+          "reloadDuringRun": false
+        },
+        "failure": {
+          "crash": "deny",
+          "decisionTimeout": "deny",
+          "protocolError": "deny"
+        },
+        "limits": {
+          "decisionTimeoutMs": 1000,
+          "maxConcurrentDecisions": 1
+        },
+        "provenance": {
+          "license": "Apache-2.0",
+          "sourceRevision": "phase2-applications-v1",
+          "artifactDigest": "unverified:fixture-source-hashed-in-report"
+        }
+      },
+      "optional": [
+        "local-openai-compatible-provider",
+        "@earendil-works/pi-agent-core@1.7.0",
+        "fixture-write-tool"
+      ]
+    }
+  ],
+  "applications": [
+    {
+      "name": "deterministic",
+      "coreEntrySha256": "b49c9772510a7e06e8a3e2ec5955ffdb39da479ccbb4283c33feab6a2b8eb9d0",
+      "status": "FAIL",
+      "effects": [],
+      "providerRequests": [],
+      "assertions": [
+        "wrong-principal-no-effect"
+      ],
+      "error": "cannot switch current run while extensions are active; start a new kernel session"
+    },
+    {
+      "name": "chat",
+      "coreEntrySha256": "b49c9772510a7e06e8a3e2ec5955ffdb39da479ccbb4283c33feab6a2b8eb9d0",
+      "status": "FAIL",
+      "effects": [],
+      "providerRequests": [],
+      "assertions": [
+        "wrong-principal-no-effect"
+      ],
+      "error": "cannot switch current run while extensions are active; start a new kernel session"
+    },
+    {
+      "name": "coding",
+      "coreEntrySha256": "b49c9772510a7e06e8a3e2ec5955ffdb39da479ccbb4283c33feab6a2b8eb9d0",
+      "status": "FAIL",
+      "effects": [],
+      "providerRequests": [],
+      "assertions": [
+        "wrong-principal-no-effect"
+      ],
+      "error": "cannot switch current run while extensions are active; start a new kernel session"
+    }
+  ],
+  "liveLocalCalls": 0,
+  "additionalHostedCalls": 0,
+  "billing": "local inference; usage comes from local HTTP response, not a cloud bill",
+  "claimBoundary": [
+    "trusted native compositions, not sandboxed",
+    "SQLite remains mandatory in the unchanged baseline",
+    "optional model provider is application-direct, not a standardized or kernel-mediated model-call interface",
+    "not foreign loop replacement in installed OpenCode",
+    "one bounded coding task, no quality advantage claim"
+  ]
+}
