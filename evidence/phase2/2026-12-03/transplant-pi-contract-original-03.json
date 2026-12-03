@@ -1,0 +1,246 @@
+{
+  "classification": "scored-host-invocation",
+  "startedAt": "2026-12-03T14:45:58.036Z",
+  "endedAt": "2026-12-03T14:45:59.213Z",
+  "elapsedMs": 1175.2023330000002,
+  "baselineDigest": "8568929193fc6dc1dcbe960670cff1b7025da21859f0ffc7aa7f7be1d84fc374",
+  "phase2SourceDigest": "60eb88453573ec9e2cbf0112ef0f7486a01147e178f2de4658c8e7ca8848ad81",
+  "source": {
+    "experiments/phase2/transplant/cases.ts": "5c8e692e81c34d1d33f69ff2f689db7c6118c27dc8f0ddc4ff6b0cbeaeadb1f6",
+    "experiments/phase2/transplant/contract-adapter.ts": "e681117bd88e51d0be03ebb39605574f9a268e23b051445cf7a3dc8c5956a6e5",
+    "experiments/phase2/transplant/contract.ts": "1cc0876e7d39fb400a03994da127d4f3832900c082da84147b9a73fa2b76a898",
+    "experiments/phase2/transplant/direct.ts": "e046b200858010c0a70e175cb3248d60060b212265bb93e0c5dc6886d5002260",
+    "experiments/phase2/transplant/freeze.ts": "6b378c0d6df5fcfaea8cd15af67d6427d6171c63632d5e416b7343a647c51158",
+    "experiments/phase2/transplant/invoke.ts": "23cb0f74a01361ef45e11c638326d48c4c6c919fa7123dee3b962c04854ff623",
+    "experiments/phase2/transplant/maintenance.ts": "e0f0a6005ad1a49b8b6b602cde82f16b451b1e0ff730cd2ed9a921210cc9f947",
+    "experiments/phase2/transplant/manifest.json": "1ae6520217d18c60749aef94808fa2f101b522bee17a4e95aff0d1294d3547df",
+    "experiments/phase2/transplant/native-interrupt.ts": "f28da9d1091b509787403f80b79de8b1937f717889cf690e23a8ed8261f71cf6",
+    "experiments/phase2/transplant/opencode-host.ts": "102e9a610bf161b27cad74c172de996c296080a3a0bd743527ec798e560fb10c",
+    "experiments/phase2/transplant/pi-host.ts": "3cbb1fe2c8e64379f7ffbc559ad266e9f42063dce9c3dad5813984b98613a795",
+    "experiments/phase2/transplant/probe.ts": "cb6db239646a8be9e6decee6d1e808523875ac584cc9fc0d20dd95a1b7d04336",
+    "experiments/phase2/transplant/projection.ts": "1652a9d8a9f7c505c013857f7b6a6c716324ed520c437b8403b9c94a798feebc",
+    "experiments/phase2/transplant/run-hosts.ts": "95c28406877c45e73643e4b5f8ddd987ae27837175b178c729a5795b31273926",
+    "experiments/phase2/transplant/runtime-worker.ts": "d59b432eed58d924edc042ed461c866b7de7074b325e7d76f42287336a03e5a4",
+    "experiments/phase2/transplant/runtime.ts": "faf4bf0918760f3476767e1719908b9d95c5cad67f9bcbaeaa357b5f3b0a2a37",
+    "experiments/phase2/transplant/stage-update.ts": "3f7dd172e41ebaabf0aed7bf1236a8f79c5f28b1a953913a3fe38120e0daa38a",
+    "experiments/phase2/transplant/staged/LICENSE": "0567286d50b2c4b4afae9b98caa0824e38e68ea3bb9382782232e0af372cd1ef",
+    "experiments/phase2/transplant/staged/v1/compaction.js": "d600b3e2b03dde2f979bc18ab7d7dbe619158c5e26067bdb6d46930af207edc1",
+    "experiments/phase2/transplant/staged/v1/utils.js": "8239d95d40f95aec7c0c4f02d7a5075518975427927ef0910f9360c231e93abe",
+    "experiments/phase2/transplant/staged/v2/compaction.js": "d600b3e2b03dde2f979bc18ab7d7dbe619158c5e26067bdb6d46930af207edc1",
+    "experiments/phase2/transplant/staged/v2/utils.js": "67dc58cfeb4affede7a68c914ff43fbd4da139a1ca2a211f706e2a383d92a82f",
+    "experiments/phase2/transplant/supplement.ts": "5415e6858b2aa1d127fc92fc62ee2ffe57de7f6a9e346fe6c2601b72fee94ae0",
+    "experiments/phase2/transplant/support.ts": "ab17e678c0cc01308a7247b9d4b425708e36b5ef1e65452f59dd73401f325273"
+  },
+  "manifestSha256": "1ae6520217d18c60749aef94808fa2f101b522bee17a4e95aff0d1294d3547df",
+  "upstream": {
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/compaction/compaction.js": "8a2fe48e5d783b1e3f679cf625d1b691db3a17f7c3df3bbd537888b07df08feb",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/compaction/utils.js": "68409c9ac824176e86be7a3a922dbc77dae77da8b612039c235eac7de6c6931d"
+  },
+  "command": "TSX_DISABLE_CACHE=1 node --import tsx experiments/phase2/transplant/run-hosts.ts pi contract original 03 shortNonempty",
+  "environment": {
+    "node": "v26.10.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "homeIsolated": true,
+    "credentialSource": "public fixture string only",
+    "globalNetworkTrap": "observation not OS sandbox",
+    "deniedGlobalFetches": 0
+  },
+  "realInferenceCalls": 0,
+  "paidAPICalls": 0,
+  "harnessModelUsage": "unknown",
+  "version": "original",
+  "result": {
+    "host": "Pi SDK 1.7.0",
+    "arm": "contract",
+    "outcomes": [
+      {
+        "id": "shortNonempty",
+        "family": [
+          "F01"
+        ],
+        "status": "PASS",
+        "checks": [
+          {
+            "name": "native_compaction_hook_or_default_invoked",
+            "pass": true
+          },
+          {
+            "name": "too_small_has_no_commit",
+            "pass": true
+          }
+        ],
+        "hostError": "Nothing to compact (session too small)",
+        "donorErrors": [],
+        "hookCaptures": [],
+        "donorCaptures": [],
+        "hostCaptures": [
+          {
+            "hash": "d3058cbcd05f7b43b0cfef105a6ac1fc918e6e1aa8825128eb7e9bd591d9481d",
+            "bytes": 2157,
+            "roles": [
+              "system",
+              "user"
+            ],
+            "old": false,
+            "recent": false,
+            "donorSummary": false,
+            "toolHead": false,
+            "betweenCaps": false,
+            "toolTail": false,
+            "truncation": false,
+            "toolCall": false,
+            "toolResult": false,
+            "priorTags": false
+          },
+          {
+            "hash": "fa6a165c5d6b1ee54a6ccc7f3887414bf96ac7ec9edb52ed0f680757150ac133",
+            "bytes": 2602,
+            "roles": [
+              "system",
+              "user",
+              "assistant",
+              "user"
+            ],
+            "old": false,
+            "recent": false,
+            "donorSummary": false,
+            "toolHead": false,
+            "betweenCaps": false,
+            "toolTail": false,
+            "truncation": false,
+            "toolCall": false,
+            "toolResult": false,
+            "priorTags": false
+          }
+        ],
+        "nextProviderRequests": [
+          {
+            "hash": "fa6a165c5d6b1ee54a6ccc7f3887414bf96ac7ec9edb52ed0f680757150ac133",
+            "bytes": 2602,
+            "roles": [
+              "system",
+              "user",
+              "assistant",
+              "user"
+            ],
+            "old": false,
+            "recent": false,
+            "donorSummary": false,
+            "toolHead": false,
+            "betweenCaps": false,
+            "toolTail": false,
+            "truncation": false,
+            "toolCall": false,
+            "toolResult": false,
+            "priorTags": false,
+            "raw": {
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "",
+                  "sections": {
+                    "preamble": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.",
+                    "tools": "<tools>\n(none)\n\nAdditional tools may be available.\n</tools>",
+                    "rules": "<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>",
+                    "docs": "<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: <local-path>\n- Additional docs: <local-path>\n- Examples: <local-path> (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>",
+                    "cwd": "<cwd>\n<temporary-path>\n</cwd>"
+                  },
+                  "timestamp": 1796309159202,
+                  "toolsAdded": [
+                    {
+                      "name": "phase2_marker",
+                      "description": "Harmless in-memory result",
+                      "parameters": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  ]
+                },
+                {
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "SHORT_HISTORY_MARKER"
+                    }
+                  ],
+                  "timestamp": 1796309159202
+                },
+                {
+                  "role": "assistant",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Fixture answer"
+                    }
+                  ],
+                  "api": "phase2-scripted",
+                  "provider": "phase2-summary",
+                  "model": "scripted",
+                  "stopReason": "stop",
+                  "timestamp": 1,
+                  "usage": {
+                    "input": 100,
+                    "output": 2,
+                    "cacheRead": 2,
+                    "cacheWrite": 3,
+                    "totalTokens": 102,
+                    "cost": {
+                      "input": 0,
+                      "output": 0,
+                      "cacheRead": 0,
+                      "cacheWrite": 0,
+                      "total": 0
+                    }
+                  },
+                  "thinkingLevel": "off"
+                },
+                {
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "AFTER_COMPACTION"
+                    }
+                  ],
+                  "timestamp": 1796309159212
+                }
+              ]
+            }
+          }
+        ],
+        "storedCompactions": [],
+        "contextObservation": {
+          "hash": "063135a3f6226fc9ae6e5d2845a76ef5df04c2d8e2c8bd9269e1be308f0d0e1a",
+          "bytes": 2506,
+          "roles": [
+            "system",
+            "user",
+            "assistant"
+          ],
+          "old": false,
+          "recent": false,
+          "donorSummary": false,
+          "toolHead": false,
+          "betweenCaps": false,
+          "toolTail": false,
+          "truncation": false,
+          "toolCall": false,
+          "toolResult": false,
+          "priorTags": false
+        },
+        "compactResults": []
+      }
+    ]
+  }
+}

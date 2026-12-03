@@ -1,0 +1,26 @@
+{
+  "classification": "synthetic-staging-error",
+  "baselineDigest": "8568929193fc6dc1dcbe960670cff1b7025da21859f0ffc7aa7f7be1d84fc374",
+  "recordedAt": "2026-12-03T14:39:26.801Z",
+  "source": {
+    "experiments/phase2/transplant/cases.ts": "0796eb4746be1c523d44526630524788692734cd784c8f4e5e46b2a54ec47bcd",
+    "experiments/phase2/transplant/contract-adapter.ts": "e681117bd88e51d0be03ebb39605574f9a268e23b051445cf7a3dc8c5956a6e5",
+    "experiments/phase2/transplant/contract.ts": "1cc0876e7d39fb400a03994da127d4f3832900c082da84147b9a73fa2b76a898",
+    "experiments/phase2/transplant/direct.ts": "e046b200858010c0a70e175cb3248d60060b212265bb93e0c5dc6886d5002260",
+    "experiments/phase2/transplant/freeze.ts": "6b378c0d6df5fcfaea8cd15af67d6427d6171c63632d5e416b7343a647c51158",
+    "experiments/phase2/transplant/invoke.ts": "23cb0f74a01361ef45e11c638326d48c4c6c919fa7123dee3b962c04854ff623",
+    "experiments/phase2/transplant/manifest.json": "1ae6520217d18c60749aef94808fa2f101b522bee17a4e95aff0d1294d3547df",
+    "experiments/phase2/transplant/opencode-host.ts": "d2e275f668b827b9cda6a66e7b5ba5631301dc209a1a0faed13fb0f4dcf08b0e",
+    "experiments/phase2/transplant/pi-host.ts": "189fe2166a7331d234b0aeda90734a476e603d80c4a5bb6fc2f2e264412fe916",
+    "experiments/phase2/transplant/projection.ts": "1652a9d8a9f7c505c013857f7b6a6c716324ed520c437b8403b9c94a798feebc",
+    "experiments/phase2/transplant/run-hosts.ts": "95c28406877c45e73643e4b5f8ddd987ae27837175b178c729a5795b31273926",
+    "experiments/phase2/transplant/stage-update.ts": "923b22335c0ce395176a214f313e8a7457554c46c3d2f6e80e3d13693bc1d379",
+    "experiments/phase2/transplant/support.ts": "ab17e678c0cc01308a7247b9d4b425708e36b5ef1e65452f59dd73401f325273"
+  },
+  "phase2SourceDigest": "29568a8829b603b715fa672cb417b68d0ef1e4985625b25638ab5dc5d449fb50",
+  "command": "TSX_DISABLE_CACHE=1 node --import tsx experiments/phase2/transplant/stage-update.ts",
+  "status": "FAIL",
+  "exitCode": 1,
+  "error": "SyntaxError: Invalid regular expression: Invalid escape in unicode regex (escaped quote in character class)",
+  "effect": "Compilation stopped before any staged writes"
+}

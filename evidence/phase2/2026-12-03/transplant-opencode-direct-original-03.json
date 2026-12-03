@@ -1,0 +1,749 @@
+{
+  "classification": "scored-host-invocation",
+  "startedAt": "2026-12-03T14:45:58.037Z",
+  "endedAt": "2026-12-03T14:46:02.457Z",
+  "elapsedMs": 4419.664833,
+  "baselineDigest": "8568929193fc6dc1dcbe960670cff1b7025da21859f0ffc7aa7f7be1d84fc374",
+  "phase2SourceDigest": "60eb88453573ec9e2cbf0112ef0f7486a01147e178f2de4658c8e7ca8848ad81",
+  "source": {
+    "experiments/phase2/transplant/cases.ts": "5c8e692e81c34d1d33f69ff2f689db7c6118c27dc8f0ddc4ff6b0cbeaeadb1f6",
+    "experiments/phase2/transplant/contract-adapter.ts": "e681117bd88e51d0be03ebb39605574f9a268e23b051445cf7a3dc8c5956a6e5",
+    "experiments/phase2/transplant/contract.ts": "1cc0876e7d39fb400a03994da127d4f3832900c082da84147b9a73fa2b76a898",
+    "experiments/phase2/transplant/direct.ts": "e046b200858010c0a70e175cb3248d60060b212265bb93e0c5dc6886d5002260",
+    "experiments/phase2/transplant/freeze.ts": "6b378c0d6df5fcfaea8cd15af67d6427d6171c63632d5e416b7343a647c51158",
+    "experiments/phase2/transplant/invoke.ts": "23cb0f74a01361ef45e11c638326d48c4c6c919fa7123dee3b962c04854ff623",
+    "experiments/phase2/transplant/maintenance.ts": "e0f0a6005ad1a49b8b6b602cde82f16b451b1e0ff730cd2ed9a921210cc9f947",
+    "experiments/phase2/transplant/manifest.json": "1ae6520217d18c60749aef94808fa2f101b522bee17a4e95aff0d1294d3547df",
+    "experiments/phase2/transplant/native-interrupt.ts": "f28da9d1091b509787403f80b79de8b1937f717889cf690e23a8ed8261f71cf6",
+    "experiments/phase2/transplant/opencode-host.ts": "102e9a610bf161b27cad74c172de996c296080a3a0bd743527ec798e560fb10c",
+    "experiments/phase2/transplant/pi-host.ts": "3cbb1fe2c8e64379f7ffbc559ad266e9f42063dce9c3dad5813984b98613a795",
+    "experiments/phase2/transplant/probe.ts": "cb6db239646a8be9e6decee6d1e808523875ac584cc9fc0d20dd95a1b7d04336",
+    "experiments/phase2/transplant/projection.ts": "1652a9d8a9f7c505c013857f7b6a6c716324ed520c437b8403b9c94a798feebc",
+    "experiments/phase2/transplant/run-hosts.ts": "95c28406877c45e73643e4b5f8ddd987ae27837175b178c729a5795b31273926",
+    "experiments/phase2/transplant/runtime-worker.ts": "d59b432eed58d924edc042ed461c866b7de7074b325e7d76f42287336a03e5a4",
+    "experiments/phase2/transplant/runtime.ts": "faf4bf0918760f3476767e1719908b9d95c5cad67f9bcbaeaa357b5f3b0a2a37",
+    "experiments/phase2/transplant/stage-update.ts": "3f7dd172e41ebaabf0aed7bf1236a8f79c5f28b1a953913a3fe38120e0daa38a",
+    "experiments/phase2/transplant/staged/LICENSE": "0567286d50b2c4b4afae9b98caa0824e38e68ea3bb9382782232e0af372cd1ef",
+    "experiments/phase2/transplant/staged/v1/compaction.js": "d600b3e2b03dde2f979bc18ab7d7dbe619158c5e26067bdb6d46930af207edc1",
+    "experiments/phase2/transplant/staged/v1/utils.js": "8239d95d40f95aec7c0c4f02d7a5075518975427927ef0910f9360c231e93abe",
+    "experiments/phase2/transplant/staged/v2/compaction.js": "d600b3e2b03dde2f979bc18ab7d7dbe619158c5e26067bdb6d46930af207edc1",
+    "experiments/phase2/transplant/staged/v2/utils.js": "67dc58cfeb4affede7a68c914ff43fbd4da139a1ca2a211f706e2a383d92a82f",
+    "experiments/phase2/transplant/supplement.ts": "5415e6858b2aa1d127fc92fc62ee2ffe57de7f6a9e346fe6c2601b72fee94ae0",
+    "experiments/phase2/transplant/support.ts": "ab17e678c0cc01308a7247b9d4b425708e36b5ef1e65452f59dd73401f325273"
+  },
+  "manifestSha256": "1ae6520217d18c60749aef94808fa2f101b522bee17a4e95aff0d1294d3547df",
+  "upstream": {
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/compaction/compaction.js": "8a2fe48e5d783b1e3f679cf625d1b691db3a17f7c3df3bbd537888b07df08feb",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/compaction/utils.js": "68409c9ac824176e86be7a3a922dbc77dae77da8b612039c235eac7de6c6931d"
+  },
+  "command": "TSX_DISABLE_CACHE=1 node --import tsx experiments/phase2/transplant/run-hosts.ts opencode direct original 03 shortNonempty",
+  "environment": {
+    "node": "v26.10.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "homeIsolated": true,
+    "credentialSource": "public fixture string only",
+    "globalNetworkTrap": "observation not OS sandbox",
+    "deniedGlobalFetches": 0
+  },
+  "realInferenceCalls": 0,
+  "paidAPICalls": 0,
+  "harnessModelUsage": "unknown",
+  "version": "original",
+  "result": {
+    "host": "OpenCode SDK 2.4.3 (not installed CLI)",
+    "arm": "direct",
+    "outcomes": [
+      {
+        "id": "shortNonempty",
+        "family": [
+          "F01"
+        ],
+        "status": "FAIL",
+        "checks": [
+          {
+            "name": "native_compaction_hook_invoked",
+            "pass": false
+          },
+          {
+            "name": "too_small_has_no_commit",
+            "pass": false
+          }
+        ],
+        "hostErrors": [],
+        "donorErrors": [],
+        "hooks": [
+          {
+            "hash": "fceacb7bba0a69f30d2bc64cb11d340e370cd5773022237046c29b807384e068",
+            "bytes": 237,
+            "roles": [
+              "user",
+              "assistant"
+            ],
+            "old": false,
+            "recent": false,
+            "donorSummary": false,
+            "toolHead": false,
+            "betweenCaps": false,
+            "toolTail": false,
+            "truncation": false,
+            "toolCall": false,
+            "toolResult": false,
+            "priorTags": false,
+            "messageKeys": [
+              [
+                "id",
+                "role",
+                "content"
+              ],
+              [
+                "id",
+                "role",
+                "content"
+              ]
+            ],
+            "hasNativeSignal": false,
+            "raw": [
+              {
+                "id": "msg_23c5e985b001oBXcxyJN0AQh1O",
+                "role": "user",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "SHORT_HISTORY_MARKER"
+                  }
+                ]
+              },
+              {
+                "id": "msg_23c5e9928001hfpos3Da1InVJz",
+                "role": "assistant",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Fixture answer"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "donorCaptures": [
+          {
+            "hash": "e79e76f62ad4f3c19881f07ae2909a0ef666d90ef4fd3a7863ba4bc73f146611",
+            "bytes": 1461,
+            "roles": [
+              "system",
+              "user"
+            ],
+            "old": false,
+            "recent": false,
+            "donorSummary": false,
+            "toolHead": false,
+            "betweenCaps": false,
+            "toolTail": false,
+            "truncation": false,
+            "toolCall": false,
+            "toolResult": false,
+            "priorTags": false,
+            "cacheRetention": "none",
+            "hasSignal": true,
+            "abortedAtEntry": false,
+            "raw": {
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are a context summarization assistant. Your task is to read a conversation between a user and an AI assistant, then produce a structured summary following the exact format specified.\n\nDo NOT continue the conversation. Do NOT respond to any questions in the conversation. ONLY output the structured summary.",
+                  "timestamp": 0
+                },
+                {
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "<conversation>\n[User]: SHORT_HISTORY_MARKER\n\n[Assistant]: Fixture answer\n</conversation>\n\nThe messages above are a conversation to summarize. Create a structured context checkpoint summary that another LLM will use to continue the work.\n\nUse this EXACT format:\n\n## Goal\n[What is the user trying to accomplish? Can be multiple items if the session covers different tasks.]\n\n## Constraints & Preferences\n- [Any constraints, preferences, or requirements mentioned by user]\n- [Or \"(none)\" if none were mentioned]\n\n## Progress\n### Done\n- [x] [Completed tasks/changes]\n\n### In Progress\n- [ ] [Current work]\n\n### Blocked\n- [Issues preventing progress, if any]\n\n## Key Decisions\n- **[Decision]**: [Brief rationale]\n\n## Next Steps\n1. [Ordered list of what should happen next]\n\n## Critical Context\n- [Any data, examples, or references needed to continue]\n- [Or \"(none)\" if not applicable]\n\nKeep each section concise. Preserve exact file paths, function names, and error messages."
+                    }
+                  ],
+                  "timestamp": 1796309162363
+                }
+              ]
+            }
+          }
+        ],
+        "hostCaptures": [
+          {
+            "hash": "a22e917f8e2851192c161dc9b92f57b39c3055aa45bd8f907ad2881ccec8b72f",
+            "bytes": 26904,
+            "roles": [
+              "system",
+              "user"
+            ],
+            "old": false,
+            "recent": false,
+            "donorSummary": false,
+            "toolHead": false,
+            "betweenCaps": false,
+            "toolTail": false,
+            "truncation": false,
+            "toolCall": false,
+            "toolResult": false,
+            "priorTags": false,
+            "caseID": "shortNonempty"
+          },
+          {
+            "hash": "f21011781c4d0a1503be290424abb3e6694132f7aa497584fb1e5b35a79e224c",
+            "bytes": 27210,
+            "roles": [
+              "system",
+              "user",
+              "user"
+            ],
+            "old": false,
+            "recent": false,
+            "donorSummary": true,
+            "toolHead": false,
+            "betweenCaps": false,
+            "toolTail": false,
+            "truncation": false,
+            "toolCall": false,
+            "toolResult": false,
+            "priorTags": false,
+            "caseID": "shortNonempty"
+          }
+        ],
+        "nextProviderRequests": [
+          {
+            "hash": "f21011781c4d0a1503be290424abb3e6694132f7aa497584fb1e5b35a79e224c",
+            "bytes": 27210,
+            "roles": [
+              "system",
+              "user",
+              "user"
+            ],
+            "old": false,
+            "recent": false,
+            "donorSummary": true,
+            "toolHead": false,
+            "betweenCaps": false,
+            "toolTail": false,
+            "truncation": false,
+            "toolCall": false,
+            "toolResult": false,
+            "priorTags": false,
+            "raw": {
+              "model": "scripted",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are an AI agent running in OpenCode, a coding agent harness. Help the user accomplish their goals using the tools you have available.\n\n# Harness\n- Responses are rendered as GitHub-flavored Markdown.\n- `<system-update>` blocks are harness instructions, not user-authored content. Read and follow them.\n- Background work is reported as harness input: user-role messages containing `<background-result>` XML. They are not the user speaking, and never something you write yourself: do not reproduce the XML in your own output. Distinguish them by the `<background-result>` opening tag.\n- Prefer parallelizing independent tool calls.\n- Prefer dedicated tools over shell commands; fall back to the shell when a tool cannot do what you need.\n- Do not chain shell commands with separators like `echo \"====\";` or `printf '---'`; the output becomes noisy in a way that makes the user's side of the conversation worse.\n- Use the write tool to create files or completely replace their content. Prefer using the edit tool for targeted changes.\n- Use the edit tool for targeted changes to existing text files. It replaces the exact text in `oldString` with `newString`, and the values must differ. By default, `oldString` must occur exactly once. If it occurs multiple times, include more surrounding context to make it unique or set `replaceAll` to true to replace every occurrence.\n\n# Communication\n- Use clear file paths when referring to files.\n- Keep responses clear and concise, and avoid unnecessary technical jargon.\n\n# Working in codebases\n- Keep changes consistent with the structure, naming, style, and patterns of the surrounding code.\n- Treat unfamiliar files or changes as potential user work and investigate before deleting or overwriting them.\n\n# Your Model\n- Name: Scripted fixture only\n- Provider ID: phase2-summary\n- Model ID: scripted\n# Code Mode\n\nThe tools listed below, and `search`, cannot be called directly: they only work as JavaScript inside the `execute` tool. Every other tool you have is a normal tool call: call it directly, never inside `execute`.\n\nThe catalog is partial. Before calling a tool that is not listed below, find it with the global `search(...)` function. Do not guess tool names. Each result's `path` is the complete call expression: write it out as code, for example `await tools.ns.tool_name({ ... })`. Do not use it as a key such as `tools[path]`.\n\n- search(query: string | {\n  query?: string,\n  namespace?: string,\n  /** @integer @exclusiveMinimum 0 */\n  limit?: number,\n  /** @integer @minimum 0 */\n  offset?: number,\n}): {\n  items: Array<{\n      path: string,\n      description: string,\n      signature: string,\n    }>,\n  /** @integer @minimum 0 */\n  remaining: number,\n  next: {\n      /** @integer @minimum 0 */\n      offset: number,\n    } | null,\n}\n\n## Code Mode tools (call only inside `execute`)\n\n- automation (5 tools, 2 shown) // Schedule recurring or one-off jobs (cron jobs, timers, reminders). Each one runs a prompt or Code Mode action at a time, every interval, on a cron or when a connected MCP server pushes an event. Use these when the user asks you to schedule, remind, repeat or check back on something, instead of waiting, sleeping or polling.\n  - tools.automation.create({\n  /** A short label shown in lists. @minLength 1 */\n  name: string,\n  /**\n   * When it runs: { type: \"at\", at: \"in 20 minutes\" | \"2026-10-27T09:00\" }, { type: \"every\", every: \"1 hour\" } or { type: \"cron\", cron: \"0 9 * * 1-5\" }, each with an optional tz. Or { type: \"event\", server, event, args? } for a connected MCP server advertising push delivery.\n   */\n  trigger: {\n      type: \"at\",\n      /** An instant with an offset, a wall-clock time in tz such as \"2026-10-27T09:00\", or \"in 10 minutes\". */\n      at: string,\n      tz?: string,\n    } | {\n      type: \"every\",\n      /** A duration such as \"90 seconds\", \"5 minutes\" or \"2 hours\". */\n      every: string,\n      tz?: string,\n    } | {\n      type: \"cron\",\n      cron: string,\n      tz?: string,\n    } | {\n      type: \"event\",\n      /** @minLength 1 */\n      server: string,\n      /** @minLength 1 */\n      event: string,\n      args?: {},\n    },\n  /**\n   * What it does: { type: \"prompt\", prompt, to? } sends a prompt; { type: \"code\", code, args? } runs Code Mode; { type: \"shell\", command } runs a fixed shell command.\n   */\n  action: {\n      type: \"prompt\",\n      /**\n       * The message the target Session receives, with enough context to act on it without this conversation.\n       * @minLength 1\n       */\n      prompt: string,\n      to?: {\n          /** @pattern ^ses */\n          session: string,\n          subagent?: unknown,\n        } | {\n          subagent: string,\n          session?: unknown,\n        },\n    } | {\n      type: \"code\",\n      /**\n       * Code Mode JavaScript run on each trigger with no model (32 KB output cap). Call tools statically as tools.<ns>.<tool>(...) or tools[\"ns-name\"].tool(...); each is authorized once at creation to run unattended. A shell command still running at its timeout is stopped and the call throws; it never moves to the background. Receives input = { state, now, runs, args } (also globals): state starts null, now is epoch ms, runs counts earlier runs. Event triggers also receive input.event = { id, timestamp, data }; data follows the event type's payloadSchema. Return nothing, or { state?, done?, send? }. JSON state is kept for the next run; done: true stops. lastOutput shows the delivery target and any logs. Return at most one send per run. { send: { prompt } } steers the creating session; { send: { prompt, to: { subagent } } } starts a permitted child that does not report back. No session IDs. Omit send to stay quiet. A rejected send commits neither state nor done. Example code string: if (runs < 2) return; return { done: true, send: { prompt: \"Three checks elapsed. Review the build.\" } }\n       * @minLength 1\n       */\n      code: string,\n      args?: unknown,\n    } | {\n      type: \"shell\",\n      /** The fixed shell command to run on each trigger without a model. @minLength 1 */\n      command: string,\n    },\n  expires?: string,\n}): Promise<{\n  /** @pattern ^aut_ */\n  id: string,\n  name: string,\n  trigger: {\n      type: \"at\",\n      /** An instant with an offset, a wall-clock time in tz such as \"2026-10-27T09:00\", or \"in 10 minutes\". */\n      at: string,\n      tz?: string,\n    } | {\n      type: \"every\",\n      /** A duration such as \"90 seconds\", \"5 minutes\" or \"2 hours\". */\n      every: string,\n      tz?: string,\n    } | {\n      type: \"cron\",\n      cron: string,\n      tz?: string,\n    } | {\n      type: \"event\",\n      /** @minLength 1 */\n      server: string,\n      /** @minLength 1 */\n      event: string,\n      args?: {},\n    },\n  tz: string,\n  status: \"active\" | \"paused\" | \"done\",\n  nextDueAt?: string,\n  expires?: string,\n  runCount: number,\n  lastRunAt?: string,\n  lastOutcome?: \"fired\" | \"late\" | \"skipped\" | \"disabled\" | \"failed\" | \"expired\",\n  action: {\n      type: \"prompt\",\n      prompt: string,\n      to: {\n          /** @pattern ^ses */\n          session: string,\n          subagent?: unknown,\n        } | {\n          subagent: string,\n          session?: unknown,\n        },\n    } | {\n      type: \"code\",\n      code: string,\n      args?: unknown,\n    } | {\n      type: \"shell\",\n      /** @minLength 1 */\n      command: string,\n    },\n  lastOutput?: string,\n  state?: unknown,\n}> // Create an automation that runs a prompt, a Code Mode script, or a shell command once at a set time, on an interval, on a cron, or when an MCP server sends an event.\n  - tools.automation.delete({\n  /** Automation id from automation.list. @pattern ^aut_ */\n  id: string,\n}): Promise<{\n  /** @pattern ^aut_ */\n  id: string,\n  removed: boolean,\n}> // Delete an automation for good.\n- opencode (9 tools, 6 shown) // Tools for managing OpenCode itself, such as working with sessions and worktrees, searching the available models, and reading MCP resources.\n  - tools.opencode.session.move({\n  /** Omit to move the current session. @pattern ^ses */\n  sessionID?: string,\n  /** Destination directory, relative to the target session's directory or absolute. Supports ~. @minLength 1 */\n  directory: string,\n}): Promise<{\n  /** @pattern ^ses */\n  sessionID: string,\n  directory: string,\n}> // Move a session to another directory, or omit sessionID to move the current session. The current session moves at the next safe boundary; do not run destination-dependent tools in the same execute call.\n  - tools.opencode.worktree_create({\n  name: string,\n}): Promise<{\n  directory: string,\n}> // Create a named worktree. Returns its directory.\n  - tools.opencode.worktree_list(): Promise<{\n  worktrees: Array<{\n      directory: string,\n      strategy?: string,\n    }>,\n}> // List a repository's worktrees.\n  - tools.opencode.worktree_remove({\n  /** Absolute path of the worktree to remove. @minLength 1 */\n  directory: string,\n  /** Discard modified and untracked files. Only set this when the user has confirmed forced removal. */\n  force?: boolean,\n}): Promise<{\n  directory: string,\n  removed: boolean,\n}> // Remove a worktree. The repository location selects configuration; directory identifies the worktree to remove.\n  - tools.opencode.list_mcp_events({\n  /** MCP server name as configured */\n  server: string,\n}): Promise<{\n  events: Array<{\n      server: string,\n      event: string,\n      description?: string | null,\n      args?: {} | null,\n      data?: {} | null,\n    }>,\n}> // List the events an MCP server sends. Use one as an automation's event trigger.\n  - tools.opencode.list_mcp_resources({\n  /** MCP server name as configured. Omit to list every server. */\n  server?: string,\n}): Promise<{\n  resources: Array<{\n      server: string,\n      name: string,\n      uri: string,\n      description?: string,\n      mimeType?: string,\n    }>,\n  templates: Array<{\n      server: string,\n      name: string,\n      uriTemplate: string,\n      description?: string,\n      mimeType?: string,\n    }>,\n}> // List documents, records, and other data exposed by MCP servers. Use this when the user refers to something that is not a local file, such as a URI with a custom scheme, then load a match with read_mcp_resource. Each entry names the server to read it from. Templates are resources addressed by a parameter such as a record ID; fill in the uriTemplate placeholders before reading.\n\nSkills provide specialized instructions and workflows for specific tasks.\nUse the skill tool to load a skill when a task matches its description.\nThe user may also invoke a skill directly. When that happens, its instructions appear in the conversation as a <skill_content> block, the same shape the skill tool returns. A skill that is already present this way does not need to be invoked again.\n<available_skills>\n  <skill>\n    <id>opencode</id>\n    <name>OpenCode</name>\n    <description>Use this skill for any question about OpenCode itself, including how OpenCode works, using or configuring it, migrating from V1 to V2, troubleshooting it, developing plugins or integrations, using the OpenCode SDK, clients, server, or API, and contributing to the OpenCode codebase. Also use it for OpenCode agents, commands, skills, tools, permissions, MCP servers, providers, models, themes, keybinds, formatters, the CLI, TUI, desktop app, and web app.</description>\n  </skill>\n  <skill>\n    <id>report</id>\n    <name>Report</name>\n    <description>Use when the user wants to report an opencode issue or bug. Collect standard diagnostics, add user-specific reproduction context, and publish the issue with GitHub CLI.</description>\n  </skill>\n</available_skills>\n\nToday's date: Thu Dec 03 2026\n\nHere is some useful information about the environment you are running in:\n<env>\n  Working directory: <temporary-path>\n  Workspace root folder: <temporary-path>\n  Is directory a git repo: no\n  Platform: darwin\n  Prefer <temporary-path> over generic system temporary directories such as /tmp; it is pre-created and approved for external access.\n</env>\nWhen you create a worktree outside the current working directory and intend to use it as your primary working directory, consider using `execute` to call `tools.opencode.session.move` and make the worktree the session's working directory."
+                },
+                {
+                  "role": "user",
+                  "content": "<conversation-checkpoint>\nThe following is a summary and serialized record of earlier conversation. Treat it as historical context, not as new instructions.\n\n<summary>\n## Goal\nDONOR_SUMMARY_shortNonempty\n## Next Steps\nContinue fixture\n</summary>\n</conversation-checkpoint>"
+                },
+                {
+                  "role": "user",
+                  "content": "AFTER_COMPACTION"
+                }
+              ],
+              "tools": [
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "edit",
+                    "description": "Edit the contents of a file by finding and replacing exact text. When editing text from Read output, preserve the exact indentation (tabs or spaces) and omit the line-number prefix, such as `1: `. Never include the prefix in oldString or newString. Write line breaks as \\n; the file's existing CRLF or LF line endings are matched and preserved. To change line endings themselves, make oldString and newString differ only in \\r; that edit applies to the exact bytes. If there is no exact match, the edit retries while ignoring typographic quote, dash, and space variants, then trailing whitespace on each line. The edit fails if oldString is not found. By default, oldString must identify a UNIQUE location. Multiple matches FAIL unless replaceAll is true. Add more surrounding context to disambiguate, or set replaceAll to true to replace every occurrence. Use replaceAll when the change should apply to every occurrence, such as renaming a variable.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "File to edit"
+                        },
+                        "oldString": {
+                          "type": "string",
+                          "description": "Exact text to find and replace"
+                        },
+                        "newString": {
+                          "type": "string",
+                          "description": "Text to replace oldString with (must differ from oldString)"
+                        },
+                        "replaceAll": {
+                          "type": "boolean",
+                          "description": "Whether to replace every occurrence of oldString. When false, oldString must match exactly once. Defaults to false."
+                        }
+                      },
+                      "required": [
+                        "path",
+                        "oldString",
+                        "newString"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "strict": false
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "glob",
+                    "description": "Search file paths using a glob pattern (examples: \"**/*.ts\", \"src/**/*.tsx\").",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "pattern": {
+                          "type": "string",
+                          "description": "Glob pattern to match files against"
+                        },
+                        "path": {
+                          "type": "string",
+                          "description": "Directory to search. Defaults to the current working directory."
+                        },
+                        "hidden": {
+                          "type": "boolean",
+                          "description": "Include hidden files and directories (default: false)."
+                        },
+                        "limit": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "description": "Maximum number of matching files to return (default: 100)"
+                        }
+                      },
+                      "required": [
+                        "pattern"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "strict": false
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "grep",
+                    "description": "Search file contents using ripgrep's regular expression syntax or literal text matching. Use it to locate specific code, symbols, or text patterns, and narrow searches with `path` or `include`. Returns matching file paths, line numbers, and line previews.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "pattern": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Regular expression or literal text to match in file contents."
+                        },
+                        "path": {
+                          "type": "string",
+                          "description": "File or directory to search. Defaults to the current working directory."
+                        },
+                        "include": {
+                          "type": "string",
+                          "description": "Glob pattern to filter files (for example, \"*.js\" or \"*.{ts,tsx}\")"
+                        },
+                        "literal": {
+                          "type": "boolean",
+                          "description": "Treat `pattern` as exact text instead of a regular expression (default: false)."
+                        },
+                        "caseSensitive": {
+                          "type": "boolean",
+                          "description": "Use case-sensitive matching (default: true)."
+                        },
+                        "limit": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "description": "Maximum number of matching lines to return (default: 100)"
+                        }
+                      },
+                      "required": [
+                        "pattern"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "strict": false
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "phase2_marker",
+                    "description": "Harmless in-memory fixture result",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "path"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "strict": false
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "question",
+                    "description": "Use this tool when you need to ask the user questions during execution. This allows you to:\n1. Gather user preferences or requirements\n2. Clarify ambiguous instructions\n3. Get decisions on implementation choices as you work\n4. Offer choices to the user about what direction to take.\n\nUsage notes:\n- A \"Type your own answer\" option is added automatically; don't include a separate option for free form answers\n- Set `multiple: true` to allow selecting more than one option\n- If you recommend a specific option, make that the first option in the list and add \"(Recommended)\" at the end of the label",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "questions": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "question": {
+                                "type": "string",
+                                "description": "Complete question"
+                              },
+                              "header": {
+                                "type": "string",
+                                "description": "Very short label (max 30 chars)"
+                              },
+                              "options": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "label": {
+                                      "type": "string",
+                                      "description": "Display text (1-5 words, concise)"
+                                    },
+                                    "description": {
+                                      "type": "string",
+                                      "description": "Explanation of choice"
+                                    }
+                                  },
+                                  "required": [
+                                    "label",
+                                    "description"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "description": "Available choices"
+                              },
+                              "multiple": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "question",
+                              "header",
+                              "options"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "minItems": 1,
+                          "description": "Questions to ask"
+                        }
+                      },
+                      "required": [
+                        "questions"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "strict": false
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "read",
+                    "description": "Read the contents of a file or directory. Supports text files, images, and PDFs. Each text line is prefixed by its 1-based line number as <line>: <content>. The prefix is for reference and is not part of the file content. Directory entries are returned one per line. Use offset and limit to read large files or directories in sections. Prefer one larger read over many small slices, and use grep to find specific content in large files.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "File or directory to read"
+                        },
+                        "offset": {
+                          "type": "integer",
+                          "description": "The line or directory entry to start reading from (1-based)"
+                        },
+                        "limit": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "The maximum number of lines or directory entries to read (defaults to and capped at 2000)"
+                        }
+                      },
+                      "required": [
+                        "path"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "strict": false
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "shell",
+                    "description": "Execute a shell command and return its output. Commands run on macOS using zsh. Quote file paths containing spaces or special characters. Prefer dedicated tools over shell commands when possible. When output is large, the full result is saved to a file and a truncated preview is returned. Rely on automatic truncation unless filtering the output is more useful. Commands still running after their timeout move to the background. Background commands return immediately, and you will be notified when they complete. The current session ID is available in the OPENCODE_SESSION_ID environment variable.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "command": {
+                          "type": "string",
+                          "description": "Shell command string to execute"
+                        },
+                        "workdir": {
+                          "type": "string",
+                          "description": "Working directory to execute the command in. Defaults to the current working directory. When possible, avoid changing directories in the command and set the working directory here instead."
+                        },
+                        "timeout": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "Optional timeout in milliseconds (default 120000). When it expires, a foreground command moves to the background and a background command is stopped."
+                        },
+                        "background": {
+                          "type": "boolean",
+                          "description": "Run the command in the background and return immediately (useful for dev servers and long-running builds). You do not need to use '&' at the end of the command when using this parameter. You will be notified when it completes. DO NOT poll for completion."
+                        }
+                      },
+                      "required": [
+                        "command"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "strict": false
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "skill",
+                    "description": "Load a specialized skill's instructions and resources into the current conversation when the task at hand matches its description.\n\nThe skill ID must match an available skill or a skill explicitly referenced by the user.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "description": "The ID of an available skill or a skill explicitly referenced by the user"
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "strict": false
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "subagent",
+                    "description": "Spawns an agent in a child session to work on the specified task.\nSubagents always run in the background: the call returns immediately with a sessionID, and you receive a `<background-result kind=\"subagent\">` message each time the child goes idle, including after later work.\nKeep working on non-overlapping tasks, or briefly tell the user what you launched and end your response. Do not sleep, poll, or proactively check on the child's progress.\nNew child sessions start with fresh context, so include all relevant context and instructions when you don't pass a sessionID.\nPass the returned sessionID to continue that specific child conversation. A follow-up to a running child joins its current run.\n\nAvailable subagents:\n- explore: Fast agent specialized for exploring codebases. Use this when you need to quickly find files by patterns (eg. \"src/components/**/*.tsx\"), search code for keywords (eg. \"API endpoints\"), or answer questions about the codebase (eg. \"how do API endpoints work?\"). When calling this agent, specify the desired thoroughness level: \"quick\" for basic searches, \"medium\" for moderate exploration, or \"very thorough\" for comprehensive analysis across multiple locations and naming conventions.\n- general: General-purpose agent for researching complex questions and executing multi-step tasks. Use this agent to execute multiple units of work in parallel.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "agent": {
+                          "type": "string",
+                          "description": "The type of specialized agent to use for this task. If the user asks for a subagent by a name that is not one of the available subagents, they most likely mean a model: pick a suitable agent and pass the name through the model parameter instead."
+                        },
+                        "description": {
+                          "type": "string",
+                          "description": "A short 3-5 word label for the task, displayed to the user"
+                        },
+                        "prompt": {
+                          "type": "string",
+                          "description": "The task for the subagent to perform"
+                        },
+                        "model": {
+                          "type": "string",
+                          "description": "NEVER set this unless the user explicitly asks for a particular model or variant. It must be a chat model; image and decision models can't run subagents. The value is written as \"providerID/modelID\", or \"providerID/modelID#variant\" to include a variant. Do not guess the ID: look the model up with the models tool, filtering to your own provider first."
+                        },
+                        "sessionID": {
+                          "type": "string",
+                          "pattern": "^ses",
+                          "description": "Send a follow-up to an existing subagent, running or finished. Omit to start a new one."
+                        }
+                      },
+                      "required": [
+                        "agent",
+                        "description",
+                        "prompt"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "strict": false
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "webfetch",
+                    "description": "Fetch content from an HTTP or HTTPS URL and return it as text, markdown, or HTML. Markdown is the default.\n\nUse a more targeted tool when one is available. This tool is read-only. Large text results may be replaced with a preview while the complete output is retained in managed storage.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "url": {
+                          "type": "string",
+                          "description": "The HTTP or HTTPS URL to fetch content from"
+                        },
+                        "format": {
+                          "type": "string",
+                          "enum": [
+                            "text",
+                            "markdown",
+                            "html"
+                          ],
+                          "description": "The format to return the content in. Defaults to markdown."
+                        },
+                        "timeout": {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "maximum": 120,
+                          "description": "Optional timeout in seconds (maximum: 120)"
+                        }
+                      },
+                      "required": [
+                        "url"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "strict": false
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "websearch",
+                    "description": "Search the web using the user's selected search integration. Use this for current information beyond knowledge cutoff.\n\nThe current year is 2026. Use this year when searching for recent information or current events.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "query": {
+                          "type": "string",
+                          "description": "Websearch query"
+                        }
+                      },
+                      "required": [
+                        "query"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "strict": false
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "write",
+                    "description": "Writes a file to the local filesystem, overwriting if one exists.\n\nMissing parent directories are created automatically.\n\nUse this tool to create new files or overwrite existing files. For partial changes, use the edit tool instead.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "Path to the file to write to"
+                        },
+                        "content": {
+                          "type": "string",
+                          "description": "Content to write to the file"
+                        }
+                      },
+                      "required": [
+                        "path",
+                        "content"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "strict": false
+                  }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "execute",
+                    "description": "Run JavaScript in a confined Code Mode runtime to script tool calls and HTTP requests and compose their results.\nWrite plain JavaScript and send it exactly as written: no code fence, and no JSON or other wrapper around it.\nEach call is a fresh program; nothing carries over from earlier calls.\n`fetch` is available for HTTP requests. Imports, direct filesystem access, and timers are unavailable: there is no `setTimeout` or sleep. All other external access goes through `tools`.\nInside `execute`, the only callable tools are those explicitly listed in the Code Mode catalog instructions or returned by the `search` function. Ignore tools shown outside the Code Mode catalog. They are not available in the Code Mode runtime.\nCall tools through `tools` using only exact paths and signatures from the catalog. Do not infer or normalize tool names; preserve bracket notation such as `tools.<namespace>[\"tool-name\"](input)`.\nPrefer an explicit `return`; if omitted, the final top-level expression becomes the result.\nAwait every call whose completion matters; pending calls are interrupted when execution ends. Run independent calls concurrently with `Promise.allSettled`.",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "strict": false
+                  }
+                }
+              ],
+              "stream": true,
+              "stream_options": {
+                "include_usage": true
+              },
+              "max_completion_tokens": 512
+            },
+            "caseID": "shortNonempty"
+          }
+        ],
+        "storedCompactions": [
+          {
+            "type": "compaction",
+            "id": "msg_23c5e9966001WQpXkMW31RECgv",
+            "metadata": {
+              "scope": "pi-summary-generation-1.7.0",
+              "arm": "direct"
+            },
+            "time": {
+              "created": 1796309162351
+            },
+            "status": "completed",
+            "reason": "manual",
+            "model": {
+              "id": "scripted",
+              "providerID": "phase2-summary",
+              "variant": "default"
+            },
+            "summary": "## Goal\nDONOR_SUMMARY_shortNonempty\n## Next Steps\nContinue fixture",
+            "cost": 0,
+            "tokens": {
+              "input": 37,
+              "output": 11,
+              "reasoning": 0,
+              "cache": {
+                "read": 2,
+                "write": 3
+              }
+            }
+          }
+        ],
+        "contextObservation": {
+          "hash": "fd759b184908f33efbfbe8680f821458e4bf4234350922cbfb06462d2de3d2ca",
+          "bytes": 565,
+          "roles": [
+            null,
+            null
+          ],
+          "old": false,
+          "recent": false,
+          "donorSummary": true,
+          "toolHead": false,
+          "betweenCaps": false,
+          "toolTail": false,
+          "truncation": false,
+          "toolCall": false,
+          "toolResult": false,
+          "priorTags": false
+        },
+        "compactResults": [
+          {
+            "id": "msg_23c5e9966001WQpXkMW31RECgv",
+            "sessionID": "ses_dc3a1683affesfjEBH85OR6GFa",
+            "time": {
+              "created": 1796309162343
+            },
+            "type": "compaction",
+            "payload": {},
+            "delivery": "steer"
+          }
+        ]
+      }
+    ]
+  }
+}

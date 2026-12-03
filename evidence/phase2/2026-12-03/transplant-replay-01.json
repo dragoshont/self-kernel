@@ -1,0 +1,675 @@
+{
+  "classification": "offline-independent-semantic-replay",
+  "baselineDigest": "8568929193fc6dc1dcbe960670cff1b7025da21859f0ffc7aa7f7be1d84fc374",
+  "inputs": {
+    "transplant-pi-direct-original-03.json": "87cf855da9783a7badce7dc937c3b44205caff251dee81f68fe483fac32e080e",
+    "transplant-pi-direct-original-04.json": "75aa21cec1e9b18b3262a1878bcf4b8faae00a88456ecffdcdf9c86c85d74ce2",
+    "transplant-pi-contract-original-02.json": "d00f66808170b2ac8a52b7c387214466dd8e2ac28931a8dc05865d3f2fb01363",
+    "transplant-pi-contract-original-03.json": "dc9bc75231a2c96755ea9187d0ef4c1cc8c2f0c8810bd14444b0254be84916cd",
+    "transplant-opencode-direct-original-02.json": "20ef0795bd39498084ee47dc7dfe06303bcc9213f621138aff5670d4541d9d65",
+    "transplant-opencode-direct-original-03.json": "6695be501802a9597d9c51b7a70904d1bb27e0064ebbfa57375bb3eaa08116a8",
+    "transplant-opencode-contract-original-01.json": "407d6a59db3d4a121fb49cd3f8cf4fa13d1c509b5c4eec1a462e17fa4e71f9a1",
+    "transplant-opencode-contract-original-02.json": "07942b004f96e726a563709797c929730b4dfe90606fdc235022d9f404823271",
+    "reuse-maintenance-01.json": "0016274556ab03313222362a80fce830723a8b27053245ae6986a4daa354b24a",
+    "transplant-native-interrupt-01.json": "4ce4205babd8304cb41378e8358e4a2a54f646238d0ff879e65e8f51042bec65",
+    "transplant-supplement-01.json": "501ff69153f54c9fde57cbe5b4308f0acf59168ebbe47f00fd137b2586e52fc8"
+  },
+  "outcomes": [
+    {
+      "host": "pi",
+      "arm": "direct",
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "normal_summary_stored",
+          "pass": true
+        },
+        {
+          "name": "normal_next_actual_request",
+          "pass": true
+        },
+        {
+          "name": "normal_donor_received_old_history",
+          "pass": true
+        },
+        {
+          "name": "tool_call_and_result_in_actual_summary_request",
+          "pass": true
+        },
+        {
+          "name": "original_long_cap_exactly_2000",
+          "pass": true
+        },
+        {
+          "name": "original_long_truncation_count_exact",
+          "pass": true
+        },
+        {
+          "name": "prior_summary_in_next_compaction_request",
+          "pass": true
+        },
+        {
+          "name": "second_summary_next_actual_request",
+          "pass": true
+        },
+        {
+          "name": "short_no_donor_or_commit",
+          "pass": true
+        },
+        {
+          "name": "shortNonempty_no_donor_or_commit",
+          "pass": true
+        },
+        {
+          "name": "error_no_completed_compaction",
+          "pass": true
+        },
+        {
+          "name": "length_no_completed_compaction",
+          "pass": true
+        },
+        {
+          "name": "toolCall_no_completed_compaction",
+          "pass": true
+        },
+        {
+          "name": "unavailable_no_completed_compaction",
+          "pass": true
+        },
+        {
+          "name": "missing_service_not_called",
+          "pass": true
+        },
+        {
+          "name": "native_usage_committed",
+          "pass": true
+        }
+      ],
+      "gaps": {
+        "emptySummaryCommitted": true,
+        "injectedPreAbortedSummaryCommitted": true,
+        "injectedDuringAbortSummaryCommitted": false,
+        "previousSummaryUpdateTags": true
+      },
+      "caseStatuses": [
+        {
+          "id": "short",
+          "status": "PASS"
+        },
+        {
+          "id": "normal",
+          "status": "PASS"
+        },
+        {
+          "id": "tool",
+          "status": "PASS"
+        },
+        {
+          "id": "long",
+          "status": "PASS"
+        },
+        {
+          "id": "prior",
+          "status": "PASS"
+        },
+        {
+          "id": "error",
+          "status": "PASS"
+        },
+        {
+          "id": "length",
+          "status": "PASS"
+        },
+        {
+          "id": "toolCall",
+          "status": "PASS"
+        },
+        {
+          "id": "empty",
+          "status": "PASS"
+        },
+        {
+          "id": "cancelBefore",
+          "status": "FAIL"
+        },
+        {
+          "id": "cancelDuring",
+          "status": "PASS"
+        },
+        {
+          "id": "unavailable",
+          "status": "PASS"
+        }
+      ],
+      "shortNonemptyStatus": "PASS",
+      "rawHashScope": "Original capture hashes precede common.ts path sanitization. These replay hashes bind exact sanitized bytes; semantic markers are independently rechecked.",
+      "sanitizedRawHashes": {
+        "normalSummary": "313acf3390425a4b5219507da138dc99cd7d0ee80f596b41055db9fbf488c4f0",
+        "normalNextRequest": "c6174a86025db525f47960cb2885acd2affa501e08d34087a571ff0ddf28b32d"
+      }
+    },
+    {
+      "host": "pi",
+      "arm": "contract",
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "normal_summary_stored",
+          "pass": true
+        },
+        {
+          "name": "normal_next_actual_request",
+          "pass": true
+        },
+        {
+          "name": "normal_donor_received_old_history",
+          "pass": true
+        },
+        {
+          "name": "tool_call_and_result_in_actual_summary_request",
+          "pass": true
+        },
+        {
+          "name": "original_long_cap_exactly_2000",
+          "pass": true
+        },
+        {
+          "name": "original_long_truncation_count_exact",
+          "pass": true
+        },
+        {
+          "name": "prior_summary_in_next_compaction_request",
+          "pass": true
+        },
+        {
+          "name": "second_summary_next_actual_request",
+          "pass": true
+        },
+        {
+          "name": "short_no_donor_or_commit",
+          "pass": true
+        },
+        {
+          "name": "shortNonempty_no_donor_or_commit",
+          "pass": true
+        },
+        {
+          "name": "error_no_completed_compaction",
+          "pass": true
+        },
+        {
+          "name": "length_no_completed_compaction",
+          "pass": true
+        },
+        {
+          "name": "toolCall_no_completed_compaction",
+          "pass": true
+        },
+        {
+          "name": "unavailable_no_completed_compaction",
+          "pass": true
+        },
+        {
+          "name": "missing_service_not_called",
+          "pass": true
+        },
+        {
+          "name": "native_usage_committed",
+          "pass": true
+        }
+      ],
+      "gaps": {
+        "emptySummaryCommitted": true,
+        "injectedPreAbortedSummaryCommitted": true,
+        "injectedDuringAbortSummaryCommitted": false,
+        "previousSummaryUpdateTags": true
+      },
+      "caseStatuses": [
+        {
+          "id": "short",
+          "status": "PASS"
+        },
+        {
+          "id": "normal",
+          "status": "PASS"
+        },
+        {
+          "id": "tool",
+          "status": "PASS"
+        },
+        {
+          "id": "long",
+          "status": "PASS"
+        },
+        {
+          "id": "prior",
+          "status": "PASS"
+        },
+        {
+          "id": "error",
+          "status": "PASS"
+        },
+        {
+          "id": "length",
+          "status": "PASS"
+        },
+        {
+          "id": "toolCall",
+          "status": "PASS"
+        },
+        {
+          "id": "empty",
+          "status": "PASS"
+        },
+        {
+          "id": "cancelBefore",
+          "status": "FAIL"
+        },
+        {
+          "id": "cancelDuring",
+          "status": "PASS"
+        },
+        {
+          "id": "unavailable",
+          "status": "PASS"
+        }
+      ],
+      "shortNonemptyStatus": "PASS",
+      "rawHashScope": "Original capture hashes precede common.ts path sanitization. These replay hashes bind exact sanitized bytes; semantic markers are independently rechecked.",
+      "sanitizedRawHashes": {
+        "normalSummary": "a5709ab863e3666851d7759cdf740c0ac1a235de3540f812d0716b6d693aac1e",
+        "normalNextRequest": "c6174a86025db525f47960cb2885acd2affa501e08d34087a571ff0ddf28b32d"
+      }
+    },
+    {
+      "host": "pi",
+      "scope": "direct vs contract functional equivalence",
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "same_required_functional_observations_including_failures",
+          "pass": true
+        }
+      ],
+      "directHash": "721bcda3afdda549981911806944c05b0a9ceee42d6eb8427476d244f7845ae1",
+      "contractHash": "721bcda3afdda549981911806944c05b0a9ceee42d6eb8427476d244f7845ae1"
+    },
+    {
+      "host": "opencode",
+      "arm": "direct",
+      "status": "FAIL",
+      "checks": [
+        {
+          "name": "normal_summary_stored",
+          "pass": true
+        },
+        {
+          "name": "normal_next_actual_request",
+          "pass": true
+        },
+        {
+          "name": "normal_donor_received_old_history",
+          "pass": true
+        },
+        {
+          "name": "tool_call_and_result_in_actual_summary_request",
+          "pass": true
+        },
+        {
+          "name": "original_long_cap_exactly_2000",
+          "pass": true
+        },
+        {
+          "name": "original_long_truncation_count_exact",
+          "pass": true
+        },
+        {
+          "name": "prior_summary_in_next_compaction_request",
+          "pass": true
+        },
+        {
+          "name": "second_summary_next_actual_request",
+          "pass": true
+        },
+        {
+          "name": "short_no_donor_or_commit",
+          "pass": true
+        },
+        {
+          "name": "shortNonempty_no_donor_or_commit",
+          "pass": false
+        },
+        {
+          "name": "error_no_completed_compaction",
+          "pass": true
+        },
+        {
+          "name": "length_no_completed_compaction",
+          "pass": true
+        },
+        {
+          "name": "toolCall_no_completed_compaction",
+          "pass": true
+        },
+        {
+          "name": "unavailable_no_completed_compaction",
+          "pass": true
+        },
+        {
+          "name": "missing_service_not_called",
+          "pass": true
+        },
+        {
+          "name": "native_usage_committed",
+          "pass": true
+        }
+      ],
+      "gaps": {
+        "emptySummaryCommitted": true,
+        "injectedPreAbortedSummaryCommitted": true,
+        "injectedDuringAbortSummaryCommitted": true,
+        "previousSummaryUpdateTags": false,
+        "targetHookHasSignal": false
+      },
+      "caseStatuses": [
+        {
+          "id": "short",
+          "status": "PASS"
+        },
+        {
+          "id": "normal",
+          "status": "PASS"
+        },
+        {
+          "id": "tool",
+          "status": "PASS"
+        },
+        {
+          "id": "long",
+          "status": "PASS"
+        },
+        {
+          "id": "prior",
+          "status": "PASS"
+        },
+        {
+          "id": "error",
+          "status": "PASS"
+        },
+        {
+          "id": "length",
+          "status": "PASS"
+        },
+        {
+          "id": "toolCall",
+          "status": "PASS"
+        },
+        {
+          "id": "empty",
+          "status": "PASS"
+        },
+        {
+          "id": "cancelBefore",
+          "status": "FAIL"
+        },
+        {
+          "id": "cancelDuring",
+          "status": "FAIL"
+        },
+        {
+          "id": "unavailable",
+          "status": "PASS"
+        }
+      ],
+      "shortNonemptyStatus": "FAIL",
+      "rawHashScope": "Original capture hashes precede common.ts path sanitization. These replay hashes bind exact sanitized bytes; semantic markers are independently rechecked.",
+      "sanitizedRawHashes": {
+        "normalSummary": "6ec79d3be58c6daf53fc886172d873974227d6b980d6bf8c2cbf93ec09e3a9a7",
+        "normalNextRequest": "e277aacd39bf5099e043758e3b5cf2c04515c35f67bf559d619fb5e155102604"
+      }
+    },
+    {
+      "host": "opencode",
+      "arm": "contract",
+      "status": "FAIL",
+      "checks": [
+        {
+          "name": "normal_summary_stored",
+          "pass": true
+        },
+        {
+          "name": "normal_next_actual_request",
+          "pass": true
+        },
+        {
+          "name": "normal_donor_received_old_history",
+          "pass": true
+        },
+        {
+          "name": "tool_call_and_result_in_actual_summary_request",
+          "pass": true
+        },
+        {
+          "name": "original_long_cap_exactly_2000",
+          "pass": true
+        },
+        {
+          "name": "original_long_truncation_count_exact",
+          "pass": true
+        },
+        {
+          "name": "prior_summary_in_next_compaction_request",
+          "pass": true
+        },
+        {
+          "name": "second_summary_next_actual_request",
+          "pass": true
+        },
+        {
+          "name": "short_no_donor_or_commit",
+          "pass": true
+        },
+        {
+          "name": "shortNonempty_no_donor_or_commit",
+          "pass": false
+        },
+        {
+          "name": "error_no_completed_compaction",
+          "pass": true
+        },
+        {
+          "name": "length_no_completed_compaction",
+          "pass": true
+        },
+        {
+          "name": "toolCall_no_completed_compaction",
+          "pass": true
+        },
+        {
+          "name": "unavailable_no_completed_compaction",
+          "pass": true
+        },
+        {
+          "name": "missing_service_not_called",
+          "pass": true
+        },
+        {
+          "name": "native_usage_committed",
+          "pass": true
+        }
+      ],
+      "gaps": {
+        "emptySummaryCommitted": true,
+        "injectedPreAbortedSummaryCommitted": true,
+        "injectedDuringAbortSummaryCommitted": true,
+        "previousSummaryUpdateTags": false,
+        "targetHookHasSignal": false
+      },
+      "caseStatuses": [
+        {
+          "id": "short",
+          "status": "PASS"
+        },
+        {
+          "id": "normal",
+          "status": "PASS"
+        },
+        {
+          "id": "tool",
+          "status": "PASS"
+        },
+        {
+          "id": "long",
+          "status": "PASS"
+        },
+        {
+          "id": "prior",
+          "status": "PASS"
+        },
+        {
+          "id": "error",
+          "status": "PASS"
+        },
+        {
+          "id": "length",
+          "status": "PASS"
+        },
+        {
+          "id": "toolCall",
+          "status": "PASS"
+        },
+        {
+          "id": "empty",
+          "status": "PASS"
+        },
+        {
+          "id": "cancelBefore",
+          "status": "FAIL"
+        },
+        {
+          "id": "cancelDuring",
+          "status": "FAIL"
+        },
+        {
+          "id": "unavailable",
+          "status": "PASS"
+        }
+      ],
+      "shortNonemptyStatus": "FAIL",
+      "rawHashScope": "Original capture hashes precede common.ts path sanitization. These replay hashes bind exact sanitized bytes; semantic markers are independently rechecked.",
+      "sanitizedRawHashes": {
+        "normalSummary": "2ce8d5cc3c91040db5232b58dd8f2922bae1e150bdc8d82d77c4c0cdb4f20b7f",
+        "normalNextRequest": "e277aacd39bf5099e043758e3b5cf2c04515c35f67bf559d619fb5e155102604"
+      }
+    },
+    {
+      "host": "opencode",
+      "scope": "direct vs contract functional equivalence",
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "same_required_functional_observations_including_failures",
+          "pass": true
+        }
+      ],
+      "directHash": "27f3160bb1aa9866a1ad5b10e0a325fc1b9510bb53ffff1b8b740d84581e8f8f",
+      "contractHash": "27f3160bb1aa9866a1ad5b10e0a325fc1b9510bb53ffff1b8b740d84581e8f8f"
+    }
+  ],
+  "explicitLimitations": [
+    "A PASS here verifies the narrower required summary-hook observations, not all sixteen family capabilities",
+    "Expected/retained cancellation and empty-summary gaps are reported, not converted into functional passes",
+    "Native Pi/OpenCode cut policies and previous-summary protocol differ",
+    "No model summary-quality or installed-CLI claim"
+  ],
+  "nativeInterruptOutcomes": [
+    {
+      "arm": "direct",
+      "status": "PASS",
+      "autoDonorCancellation": false,
+      "hookSignal": false
+    },
+    {
+      "arm": "contract",
+      "status": "PASS",
+      "autoDonorCancellation": false,
+      "hookSignal": false
+    }
+  ],
+  "supplementOutcomes": [
+    {
+      "family": [
+        "F03"
+      ],
+      "status": "PASS"
+    },
+    {
+      "control": "splitAndFiles",
+      "family": [
+        "F06",
+        "F09"
+      ],
+      "status": "PASS"
+    },
+    {
+      "control": "cancelBeforeHook",
+      "family": [
+        "F14"
+      ],
+      "status": "PASS"
+    },
+    {
+      "control": "knownCustom",
+      "family": [
+        "F10"
+      ],
+      "status": "PASS"
+    },
+    {
+      "family": [
+        "F10"
+      ],
+      "arm": "direct",
+      "status": "PARTIAL"
+    },
+    {
+      "family": [
+        "F10"
+      ],
+      "arm": "contract",
+      "status": "PARTIAL"
+    }
+  ],
+  "maintenanceOutcomes": [
+    {
+      "host": "pi",
+      "arm": "direct",
+      "status": "PASS"
+    },
+    {
+      "host": "pi",
+      "arm": "contract",
+      "status": "PASS"
+    },
+    {
+      "host": "opencode",
+      "arm": "direct",
+      "status": "PASS"
+    },
+    {
+      "host": "opencode",
+      "arm": "contract",
+      "status": "PASS"
+    },
+    {
+      "arm": "direct",
+      "status": "PASS"
+    },
+    {
+      "arm": "contract",
+      "status": "PASS"
+    }
+  ],
+  "requiredCheckCount": 66,
+  "requiredCheckPassCount": 64
+}

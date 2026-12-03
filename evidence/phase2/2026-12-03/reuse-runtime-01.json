@@ -1,0 +1,435 @@
+{
+  "classification": "descriptive-scripted-runtime-overhead",
+  "baselineDigest": "8568929193fc6dc1dcbe960670cff1b7025da21859f0ffc7aa7f7be1d84fc374",
+  "startedAt": "2026-12-03T14:44:21.256Z",
+  "endedAt": "2026-12-03T14:44:25.927Z",
+  "command": "TSX_DISABLE_CACHE=1 node --import tsx experiments/phase2/transplant/runtime.ts",
+  "source": {
+    "experiments/phase2/transplant/cases.ts": "0796eb4746be1c523d44526630524788692734cd784c8f4e5e46b2a54ec47bcd",
+    "experiments/phase2/transplant/contract-adapter.ts": "e681117bd88e51d0be03ebb39605574f9a268e23b051445cf7a3dc8c5956a6e5",
+    "experiments/phase2/transplant/contract.ts": "1cc0876e7d39fb400a03994da127d4f3832900c082da84147b9a73fa2b76a898",
+    "experiments/phase2/transplant/direct.ts": "e046b200858010c0a70e175cb3248d60060b212265bb93e0c5dc6886d5002260",
+    "experiments/phase2/transplant/freeze.ts": "6b378c0d6df5fcfaea8cd15af67d6427d6171c63632d5e416b7343a647c51158",
+    "experiments/phase2/transplant/invoke.ts": "23cb0f74a01361ef45e11c638326d48c4c6c919fa7123dee3b962c04854ff623",
+    "experiments/phase2/transplant/maintenance.ts": "e0f0a6005ad1a49b8b6b602cde82f16b451b1e0ff730cd2ed9a921210cc9f947",
+    "experiments/phase2/transplant/manifest.json": "1ae6520217d18c60749aef94808fa2f101b522bee17a4e95aff0d1294d3547df",
+    "experiments/phase2/transplant/native-interrupt.ts": "f28da9d1091b509787403f80b79de8b1937f717889cf690e23a8ed8261f71cf6",
+    "experiments/phase2/transplant/opencode-host.ts": "d2e275f668b827b9cda6a66e7b5ba5631301dc209a1a0faed13fb0f4dcf08b0e",
+    "experiments/phase2/transplant/pi-host.ts": "189fe2166a7331d234b0aeda90734a476e603d80c4a5bb6fc2f2e264412fe916",
+    "experiments/phase2/transplant/probe.ts": "cb6db239646a8be9e6decee6d1e808523875ac584cc9fc0d20dd95a1b7d04336",
+    "experiments/phase2/transplant/projection.ts": "1652a9d8a9f7c505c013857f7b6a6c716324ed520c437b8403b9c94a798feebc",
+    "experiments/phase2/transplant/run-hosts.ts": "95c28406877c45e73643e4b5f8ddd987ae27837175b178c729a5795b31273926",
+    "experiments/phase2/transplant/runtime-worker.ts": "d59b432eed58d924edc042ed461c866b7de7074b325e7d76f42287336a03e5a4",
+    "experiments/phase2/transplant/runtime.ts": "faf4bf0918760f3476767e1719908b9d95c5cad67f9bcbaeaa357b5f3b0a2a37",
+    "experiments/phase2/transplant/stage-update.ts": "3f7dd172e41ebaabf0aed7bf1236a8f79c5f28b1a953913a3fe38120e0daa38a",
+    "experiments/phase2/transplant/staged/LICENSE": "0567286d50b2c4b4afae9b98caa0824e38e68ea3bb9382782232e0af372cd1ef",
+    "experiments/phase2/transplant/staged/v1/compaction.js": "d600b3e2b03dde2f979bc18ab7d7dbe619158c5e26067bdb6d46930af207edc1",
+    "experiments/phase2/transplant/staged/v1/utils.js": "8239d95d40f95aec7c0c4f02d7a5075518975427927ef0910f9360c231e93abe",
+    "experiments/phase2/transplant/staged/v2/compaction.js": "d600b3e2b03dde2f979bc18ab7d7dbe619158c5e26067bdb6d46930af207edc1",
+    "experiments/phase2/transplant/staged/v2/utils.js": "67dc58cfeb4affede7a68c914ff43fbd4da139a1ca2a211f706e2a383d92a82f",
+    "experiments/phase2/transplant/supplement.ts": "5415e6858b2aa1d127fc92fc62ee2ffe57de7f6a9e346fe6c2601b72fee94ae0",
+    "experiments/phase2/transplant/support.ts": "ab17e678c0cc01308a7247b9d4b425708e36b5ef1e65452f59dd73401f325273"
+  },
+  "phase2SourceDigest": "88e8de73285af621ea5f1776c606a1cc0c4a7d94c6638302e0b3c99ae29fc381",
+  "scope": "Summary-generation invocation only; NOT whole-host compaction latency. Warm20 after one excluded prime per arm, alternating order. Cold5 per arm in fresh sequential processes; raw import, invocation and outer wall times separately retained.",
+  "inferenceCalls": 0,
+  "limitations": [
+    "No statistical/causal development-time or latency advantage claim",
+    "Single machine and deterministic short fixture",
+    "Fixture observation overhead common to both arms",
+    "Warm module graph shared; cold tsx startup and OS caches are not cold hardware caches"
+  ],
+  "outcomes": [
+    {
+      "warm": {
+        "samplesMs": {
+          "direct": [
+            0.052791000000013355,
+            0.04795799999999417,
+            0.05008300000002919,
+            0.07191599999998743,
+            0.04374999999998863,
+            0.02504199999998491,
+            0.0428749999999809,
+            0.023874999999975444,
+            0.04424999999997681,
+            0.027582999999992808,
+            0.023707999999999174,
+            0.02199999999999136,
+            0.020250000000032742,
+            0.020041999999989457,
+            0.019541000000003805,
+            0.020624999999995453,
+            0.0272499999999809,
+            0.022167000000024473,
+            0.021166999999991276,
+            0.020040999999991982
+          ],
+          "contract": [
+            0.06925000000001091,
+            0.055375000000026375,
+            0.052042000000028565,
+            0.06316600000002381,
+            0.03437500000001137,
+            0.02745900000002166,
+            0.03095899999999574,
+            0.027667000000008102,
+            0.025582999999983258,
+            0.02354200000002038,
+            0.027167000000019925,
+            0.022625000000005002,
+            0.020208999999965727,
+            0.0211659999999938,
+            0.020375000000001364,
+            0.026499999999998636,
+            0.024332999999955973,
+            0.020792000000028565,
+            0.022084000000006654,
+            0.02087499999998954
+          ]
+        },
+        "stats": {
+          "direct": {
+            "n": 20,
+            "min": 0.019541000000003805,
+            "median": 0.02504199999998491,
+            "max": 0.07191599999998743,
+            "mean": 0.032345699999996216
+          },
+          "contract": {
+            "n": 20,
+            "min": 0.020208999999965727,
+            "median": 0.026499999999998636,
+            "max": 0.06925000000001091,
+            "mean": 0.031777200000004766
+          }
+        },
+        "resultHashes": {
+          "direct": [
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c"
+          ],
+          "contract": [
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+            "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c"
+          ]
+        }
+      },
+      "cold": [
+        {
+          "index": 0,
+          "arm": "direct",
+          "donorImportMs": 196.57175,
+          "armImportMs": 1.0684579999999642,
+          "invocationMs": 1.369374999999991,
+          "processUptimeMs": 279.751916,
+          "text": "## Goal\nDONOR_SUMMARY_runtime\n## Next Steps\nContinue fixture",
+          "usage": {
+            "input": 37,
+            "output": 11,
+            "cacheRead": 2,
+            "cacheWrite": 3,
+            "totalTokens": 53,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0
+            }
+          },
+          "calls": 1,
+          "outerProcessWallMs": 391.775583,
+          "stderr": ""
+        },
+        {
+          "index": 0,
+          "arm": "contract",
+          "donorImportMs": 194.05525,
+          "armImportMs": 1.6099159999999983,
+          "invocationMs": 1.3925409999999943,
+          "processUptimeMs": 275.583083,
+          "text": "## Goal\nDONOR_SUMMARY_runtime\n## Next Steps\nContinue fixture",
+          "usage": {
+            "input": 37,
+            "output": 11,
+            "cacheRead": 2,
+            "cacheWrite": 3,
+            "totalTokens": 53,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0
+            }
+          },
+          "calls": 1,
+          "outerProcessWallMs": 384.33275000000003,
+          "stderr": ""
+        },
+        {
+          "index": 1,
+          "arm": "contract",
+          "donorImportMs": 204.21691700000002,
+          "armImportMs": 1.3704590000000394,
+          "invocationMs": 1.3664590000000203,
+          "processUptimeMs": 289.131458,
+          "text": "## Goal\nDONOR_SUMMARY_runtime\n## Next Steps\nContinue fixture",
+          "usage": {
+            "input": 37,
+            "output": 11,
+            "cacheRead": 2,
+            "cacheWrite": 3,
+            "totalTokens": 53,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0
+            }
+          },
+          "calls": 1,
+          "outerProcessWallMs": 402.3147920000001,
+          "stderr": ""
+        },
+        {
+          "index": 1,
+          "arm": "direct",
+          "donorImportMs": 202.827792,
+          "armImportMs": 1.9440419999999676,
+          "invocationMs": 1.4712499999999977,
+          "processUptimeMs": 288.031042,
+          "text": "## Goal\nDONOR_SUMMARY_runtime\n## Next Steps\nContinue fixture",
+          "usage": {
+            "input": 37,
+            "output": 11,
+            "cacheRead": 2,
+            "cacheWrite": 3,
+            "totalTokens": 53,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0
+            }
+          },
+          "calls": 1,
+          "outerProcessWallMs": 400.2677920000001,
+          "stderr": ""
+        },
+        {
+          "index": 2,
+          "arm": "direct",
+          "donorImportMs": 220.32745800000004,
+          "armImportMs": 1.6286670000000072,
+          "invocationMs": 1.42025000000001,
+          "processUptimeMs": 315.40325,
+          "text": "## Goal\nDONOR_SUMMARY_runtime\n## Next Steps\nContinue fixture",
+          "usage": {
+            "input": 37,
+            "output": 11,
+            "cacheRead": 2,
+            "cacheWrite": 3,
+            "totalTokens": 53,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0
+            }
+          },
+          "calls": 1,
+          "outerProcessWallMs": 437.7270830000002,
+          "stderr": ""
+        },
+        {
+          "index": 2,
+          "arm": "contract",
+          "donorImportMs": 221.090917,
+          "armImportMs": 1.2664170000000468,
+          "invocationMs": 1.5739580000000046,
+          "processUptimeMs": 313.695791,
+          "text": "## Goal\nDONOR_SUMMARY_runtime\n## Next Steps\nContinue fixture",
+          "usage": {
+            "input": 37,
+            "output": 11,
+            "cacheRead": 2,
+            "cacheWrite": 3,
+            "totalTokens": 53,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0
+            }
+          },
+          "calls": 1,
+          "outerProcessWallMs": 435.63187500000004,
+          "stderr": ""
+        },
+        {
+          "index": 3,
+          "arm": "contract",
+          "donorImportMs": 224.313125,
+          "armImportMs": 1.8795840000000226,
+          "invocationMs": 1.4877089999999953,
+          "processUptimeMs": 317.287792,
+          "text": "## Goal\nDONOR_SUMMARY_runtime\n## Next Steps\nContinue fixture",
+          "usage": {
+            "input": 37,
+            "output": 11,
+            "cacheRead": 2,
+            "cacheWrite": 3,
+            "totalTokens": 53,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0
+            }
+          },
+          "calls": 1,
+          "outerProcessWallMs": 439.8848340000004,
+          "stderr": ""
+        },
+        {
+          "index": 3,
+          "arm": "direct",
+          "donorImportMs": 234.554666,
+          "armImportMs": 1.3592080000000237,
+          "invocationMs": 1.6491249999999695,
+          "processUptimeMs": 329.412375,
+          "text": "## Goal\nDONOR_SUMMARY_runtime\n## Next Steps\nContinue fixture",
+          "usage": {
+            "input": 37,
+            "output": 11,
+            "cacheRead": 2,
+            "cacheWrite": 3,
+            "totalTokens": 53,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0
+            }
+          },
+          "calls": 1,
+          "outerProcessWallMs": 451.7545419999997,
+          "stderr": ""
+        },
+        {
+          "index": 4,
+          "arm": "direct",
+          "donorImportMs": 291.679958,
+          "armImportMs": 1.3964579999999955,
+          "invocationMs": 1.7649999999999864,
+          "processUptimeMs": 406.677583,
+          "text": "## Goal\nDONOR_SUMMARY_runtime\n## Next Steps\nContinue fixture",
+          "usage": {
+            "input": 37,
+            "output": 11,
+            "cacheRead": 2,
+            "cacheWrite": 3,
+            "totalTokens": 53,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0
+            }
+          },
+          "calls": 1,
+          "outerProcessWallMs": 546.7139590000002,
+          "stderr": ""
+        },
+        {
+          "index": 4,
+          "arm": "contract",
+          "donorImportMs": 279.36299999999994,
+          "armImportMs": 2.4919160000000034,
+          "invocationMs": 2.148707999999999,
+          "processUptimeMs": 399.315042,
+          "text": "## Goal\nDONOR_SUMMARY_runtime\n## Next Steps\nContinue fixture",
+          "usage": {
+            "input": 37,
+            "output": 11,
+            "cacheRead": 2,
+            "cacheWrite": 3,
+            "totalTokens": 53,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0
+            }
+          },
+          "calls": 1,
+          "outerProcessWallMs": 541.7430000000004,
+          "stderr": ""
+        }
+      ],
+      "coldStats": {
+        "direct": {
+          "n": 5,
+          "min": 1.369374999999991,
+          "median": 1.4712499999999977,
+          "max": 1.7649999999999864,
+          "mean": 1.5349999999999908
+        },
+        "contract": {
+          "n": 5,
+          "min": 1.3664590000000203,
+          "median": 1.4877089999999953,
+          "max": 2.148707999999999,
+          "mean": 1.5938750000000028
+        }
+      },
+      "equalFunctionalResults": true
+    }
+  ]
+}

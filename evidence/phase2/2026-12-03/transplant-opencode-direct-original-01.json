@@ -1,0 +1,28 @@
+{
+  "classification": "scored-process-crash-preserved",
+  "recordedAt": "2026-12-03T14:37:50.199Z",
+  "baselineDigest": "8568929193fc6dc1dcbe960670cff1b7025da21859f0ffc7aa7f7be1d84fc374",
+  "source": {
+    "experiments/phase2/transplant/cases.ts": "0796eb4746be1c523d44526630524788692734cd784c8f4e5e46b2a54ec47bcd",
+    "experiments/phase2/transplant/contract-adapter.ts": "e681117bd88e51d0be03ebb39605574f9a268e23b051445cf7a3dc8c5956a6e5",
+    "experiments/phase2/transplant/contract.ts": "1cc0876e7d39fb400a03994da127d4f3832900c082da84147b9a73fa2b76a898",
+    "experiments/phase2/transplant/direct.ts": "e046b200858010c0a70e175cb3248d60060b212265bb93e0c5dc6886d5002260",
+    "experiments/phase2/transplant/freeze.ts": "6b378c0d6df5fcfaea8cd15af67d6427d6171c63632d5e416b7343a647c51158",
+    "experiments/phase2/transplant/invoke.ts": "23cb0f74a01361ef45e11c638326d48c4c6c919fa7123dee3b962c04854ff623",
+    "experiments/phase2/transplant/manifest.json": "1ae6520217d18c60749aef94808fa2f101b522bee17a4e95aff0d1294d3547df",
+    "experiments/phase2/transplant/opencode-host.ts": "d2e275f668b827b9cda6a66e7b5ba5631301dc209a1a0faed13fb0f4dcf08b0e",
+    "experiments/phase2/transplant/pi-host.ts": "610fcf049283f0e587ac22a14fac573e88be6c8067d16321e90d0ebb81c3bf59",
+    "experiments/phase2/transplant/projection.ts": "1652a9d8a9f7c505c013857f7b6a6c716324ed520c437b8403b9c94a798feebc",
+    "experiments/phase2/transplant/run-hosts.ts": "95c28406877c45e73643e4b5f8ddd987ae27837175b178c729a5795b31273926",
+    "experiments/phase2/transplant/support.ts": "a506ce815bf42eba694a450b120a4be98e000f1ece727d62da2440734b296bf6"
+  },
+  "phase2SourceDigest": "ea4f36ea54af5074151594b143f2f92f4d02f9b15ce0e1849a5b80857e7e6599",
+  "command": "TSX_DISABLE_CACHE=1 node --import tsx experiments/phase2/transplant/run-hosts.ts opencode direct original 01",
+  "status": "FAIL",
+  "exitCode": 1,
+  "error": "TypeError: Cannot read properties of undefined (reading durationMs)",
+  "location": "AssistantMessageEventStream.push(error event with message instead of required error field) from support.ts abort callback",
+  "partialInMemoryObservations": "Lost at process crash; not reconstructed or counted as passes",
+  "realInferenceCalls": 0,
+  "paidAPICalls": 0
+}

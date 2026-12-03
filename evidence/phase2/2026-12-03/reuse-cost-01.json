@@ -1,0 +1,939 @@
+{
+  "classification": "scoped-native-hook-vs-optional-contract-cost-comparison",
+  "createdAt": "2026-12-03T14:51:44.627Z",
+  "baselineDigest": "8568929193fc6dc1dcbe960670cff1b7025da21859f0ffc7aa7f7be1d84fc374",
+  "phase2SourceDigest": "1e0dc76d2cd8e673b0e7e8fe9869a4f2bb8b1779e19f8c336b73abda2708b5ea",
+  "source": {
+    "experiments/phase2/common.ts": "96f82f15dcfda131dd418ac9b5e1d0a28418cbb81a4eaf7dbd76e9616117248d",
+    "experiments/phase2/transplant/README.md": "bb56aea6f779613134bef9e22e42644ec99c024dc9df30b6f3ede93d4ad8368c",
+    "experiments/phase2/transplant/cases.ts": "5c8e692e81c34d1d33f69ff2f689db7c6118c27dc8f0ddc4ff6b0cbeaeadb1f6",
+    "experiments/phase2/transplant/contract-adapter.ts": "e681117bd88e51d0be03ebb39605574f9a268e23b051445cf7a3dc8c5956a6e5",
+    "experiments/phase2/transplant/contract.ts": "1cc0876e7d39fb400a03994da127d4f3832900c082da84147b9a73fa2b76a898",
+    "experiments/phase2/transplant/contract.typecheck.ts": "051919d3a8777edbbc1d3c767cf13943899f8dcff891352dee6e7c537814bfe3",
+    "experiments/phase2/transplant/direct.ts": "e046b200858010c0a70e175cb3248d60060b212265bb93e0c5dc6886d5002260",
+    "experiments/phase2/transplant/finalize.ts": "1a515ed2e10e228494af5574bc80fbfb917f6fb2dc852ba56cb2d72aa995b4f5",
+    "experiments/phase2/transplant/freeze.ts": "6b378c0d6df5fcfaea8cd15af67d6427d6171c63632d5e416b7343a647c51158",
+    "experiments/phase2/transplant/invoke.ts": "23cb0f74a01361ef45e11c638326d48c4c6c919fa7123dee3b962c04854ff623",
+    "experiments/phase2/transplant/maintenance.ts": "e0f0a6005ad1a49b8b6b602cde82f16b451b1e0ff730cd2ed9a921210cc9f947",
+    "experiments/phase2/transplant/manifest.json": "1ae6520217d18c60749aef94808fa2f101b522bee17a4e95aff0d1294d3547df",
+    "experiments/phase2/transplant/native-interrupt.ts": "f28da9d1091b509787403f80b79de8b1937f717889cf690e23a8ed8261f71cf6",
+    "experiments/phase2/transplant/opencode-host.ts": "102e9a610bf161b27cad74c172de996c296080a3a0bd743527ec798e560fb10c",
+    "experiments/phase2/transplant/pi-host.ts": "3cbb1fe2c8e64379f7ffbc559ad266e9f42063dce9c3dad5813984b98613a795",
+    "experiments/phase2/transplant/probe.ts": "cb6db239646a8be9e6decee6d1e808523875ac584cc9fc0d20dd95a1b7d04336",
+    "experiments/phase2/transplant/projection.ts": "1652a9d8a9f7c505c013857f7b6a6c716324ed520c437b8403b9c94a798feebc",
+    "experiments/phase2/transplant/replay.ts": "f35503962af058620d99409641f69d5d0d87607913f618672ea885c3ec5ce342",
+    "experiments/phase2/transplant/run-hosts.ts": "95c28406877c45e73643e4b5f8ddd987ae27837175b178c729a5795b31273926",
+    "experiments/phase2/transplant/runtime-worker.ts": "d59b432eed58d924edc042ed461c866b7de7074b325e7d76f42287336a03e5a4",
+    "experiments/phase2/transplant/runtime.ts": "faf4bf0918760f3476767e1719908b9d95c5cad67f9bcbaeaa357b5f3b0a2a37",
+    "experiments/phase2/transplant/stage-update.ts": "3f7dd172e41ebaabf0aed7bf1236a8f79c5f28b1a953913a3fe38120e0daa38a",
+    "experiments/phase2/transplant/staged/LICENSE": "0567286d50b2c4b4afae9b98caa0824e38e68ea3bb9382782232e0af372cd1ef",
+    "experiments/phase2/transplant/staged/v1/compaction.js": "d600b3e2b03dde2f979bc18ab7d7dbe619158c5e26067bdb6d46930af207edc1",
+    "experiments/phase2/transplant/staged/v1/utils.js": "8239d95d40f95aec7c0c4f02d7a5075518975427927ef0910f9360c231e93abe",
+    "experiments/phase2/transplant/staged/v2/compaction.js": "d600b3e2b03dde2f979bc18ab7d7dbe619158c5e26067bdb6d46930af207edc1",
+    "experiments/phase2/transplant/staged/v2/utils.js": "67dc58cfeb4affede7a68c914ff43fbd4da139a1ca2a211f706e2a383d92a82f",
+    "experiments/phase2/transplant/supplement.ts": "5415e6858b2aa1d127fc92fc62ee2ffe57de7f6a9e346fe6c2601b72fee94ae0",
+    "experiments/phase2/transplant/support.ts": "ab17e678c0cc01308a7247b9d4b425708e36b5ef1e65452f59dd73401f325273"
+  },
+  "outcome": "No incremental maintenance reduction observed; contract has additional setup surface. H2 benefit criterion unmet for this event, not a general lifetime result.",
+  "arms": {
+    "directNative": {
+      "perComponent": {
+        "files": 1,
+        "bytes": 565,
+        "lines": 8,
+        "paths": [
+          "direct.ts"
+        ]
+      }
+    },
+    "commonContract": {
+      "designAndTypes": {
+        "files": 1,
+        "bytes": 946,
+        "lines": 23,
+        "paths": [
+          "contract.ts"
+        ]
+      },
+      "perComponentAdapter": {
+        "files": 1,
+        "bytes": 605,
+        "lines": 13,
+        "paths": [
+          "contract-adapter.ts"
+        ]
+      },
+      "runtimeTotal": {
+        "files": 2,
+        "bytes": 1551,
+        "lines": 36,
+        "paths": [
+          "contract.ts",
+          "contract-adapter.ts"
+        ]
+      },
+      "extraConformance": {
+        "files": 1,
+        "bytes": 736,
+        "lines": 9,
+        "paths": [
+          "contract.typecheck.ts"
+        ]
+      }
+    }
+  },
+  "extraContractRuntimeOverDirect": {
+    "files": 1,
+    "bytes": 986,
+    "lines": 28
+  },
+  "extraContractIncludingCompileConformance": {
+    "files": 2,
+    "bytes": 1722,
+    "lines": 37
+  },
+  "sharedChargedToBoth": {
+    "hostProjection": {
+      "files": 1,
+      "bytes": 1457,
+      "lines": 27,
+      "paths": [
+        "projection.ts"
+      ]
+    },
+    "comparisonDispatchHarness": {
+      "files": 1,
+      "bytes": 462,
+      "lines": 8,
+      "paths": [
+        "invoke.ts"
+      ]
+    },
+    "combinedHostSetupHooksAndFixtures": {
+      "files": 2,
+      "bytes": 17844,
+      "lines": 227,
+      "paths": [
+        "pi-host.ts",
+        "opencode-host.ts"
+      ]
+    },
+    "warning": "Host files combine production-style seam mapping and research instrumentation; their full size is NOT claimed to be pure adapter cost. Same files serve both arms."
+  },
+  "stagedDonorSource": {
+    "files": 5,
+    "bytes": 78146,
+    "lines": 1823,
+    "paths": [
+      "staged/v1/compaction.js",
+      "staged/v1/utils.js",
+      "staged/v2/compaction.js",
+      "staged/v2/utils.js",
+      "staged/LICENSE"
+    ]
+  },
+  "allOwnedExperimentalFiles": {
+    "files": 28,
+    "bytes": 176008,
+    "lines": 2858,
+    "paths": [
+      "README.md",
+      "cases.ts",
+      "contract-adapter.ts",
+      "contract.ts",
+      "contract.typecheck.ts",
+      "direct.ts",
+      "finalize.ts",
+      "freeze.ts",
+      "invoke.ts",
+      "maintenance.ts",
+      "manifest.json",
+      "native-interrupt.ts",
+      "opencode-host.ts",
+      "pi-host.ts",
+      "probe.ts",
+      "projection.ts",
+      "replay.ts",
+      "run-hosts.ts",
+      "runtime-worker.ts",
+      "runtime.ts",
+      "stage-update.ts",
+      "staged/LICENSE",
+      "staged/v1/compaction.js",
+      "staged/v1/utils.js",
+      "staged/v2/compaction.js",
+      "staged/v2/utils.js",
+      "supplement.ts",
+      "support.ts"
+    ]
+  },
+  "fileMetrics": {
+    "README.md": {
+      "bytes": 9040,
+      "lines": 50,
+      "nonblankLines": 35,
+      "createdAt": "2026-12-03T14:51:14.744Z",
+      "modifiedAt": "2026-12-03T14:51:14.744Z",
+      "sha256": "bb56aea6f779613134bef9e22e42644ec99c024dc9df30b6f3ede93d4ad8368c"
+    },
+    "cases.ts": {
+      "bytes": 992,
+      "lines": 17,
+      "nonblankLines": 17,
+      "createdAt": "2026-12-03T14:37:21.037Z",
+      "modifiedAt": "2026-12-03T14:45:41.650Z",
+      "sha256": "5c8e692e81c34d1d33f69ff2f689db7c6118c27dc8f0ddc4ff6b0cbeaeadb1f6"
+    },
+    "contract-adapter.ts": {
+      "bytes": 605,
+      "lines": 13,
+      "nonblankLines": 12,
+      "createdAt": "2026-12-03T14:34:42.738Z",
+      "modifiedAt": "2026-12-03T14:34:42.738Z",
+      "sha256": "e681117bd88e51d0be03ebb39605574f9a268e23b051445cf7a3dc8c5956a6e5"
+    },
+    "contract.ts": {
+      "bytes": 946,
+      "lines": 23,
+      "nonblankLines": 23,
+      "createdAt": "2026-12-03T14:34:42.738Z",
+      "modifiedAt": "2026-12-03T14:34:42.738Z",
+      "sha256": "1cc0876e7d39fb400a03994da127d4f3832900c082da84147b9a73fa2b76a898"
+    },
+    "contract.typecheck.ts": {
+      "bytes": 736,
+      "lines": 9,
+      "nonblankLines": 9,
+      "createdAt": "2026-12-03T14:47:38.165Z",
+      "modifiedAt": "2026-12-03T14:47:38.165Z",
+      "sha256": "051919d3a8777edbbc1d3c767cf13943899f8dcff891352dee6e7c537814bfe3"
+    },
+    "direct.ts": {
+      "bytes": 565,
+      "lines": 8,
+      "nonblankLines": 8,
+      "createdAt": "2026-12-03T14:34:42.738Z",
+      "modifiedAt": "2026-12-03T14:34:42.738Z",
+      "sha256": "e046b200858010c0a70e175cb3248d60060b212265bb93e0c5dc6886d5002260"
+    },
+    "finalize.ts": {
+      "bytes": 15261,
+      "lines": 107,
+      "nonblankLines": 107,
+      "createdAt": "2026-12-03T14:51:14.744Z",
+      "modifiedAt": "2026-12-03T14:51:34.021Z",
+      "sha256": "1a515ed2e10e228494af5574bc80fbfb917f6fb2dc852ba56cb2d72aa995b4f5"
+    },
+    "freeze.ts": {
+      "bytes": 519,
+      "lines": 5,
+      "nonblankLines": 5,
+      "createdAt": "2026-12-03T14:33:40.305Z",
+      "modifiedAt": "2026-12-03T14:33:40.305Z",
+      "sha256": "6b378c0d6df5fcfaea8cd15af67d6427d6171c63632d5e416b7343a647c51158"
+    },
+    "invoke.ts": {
+      "bytes": 462,
+      "lines": 8,
+      "nonblankLines": 8,
+      "createdAt": "2026-12-03T14:37:21.037Z",
+      "modifiedAt": "2026-12-03T14:37:21.037Z",
+      "sha256": "23cb0f74a01361ef45e11c638326d48c4c6c919fa7123dee3b962c04854ff623"
+    },
+    "maintenance.ts": {
+      "bytes": 5325,
+      "lines": 60,
+      "nonblankLines": 60,
+      "createdAt": "2026-12-03T14:44:10.018Z",
+      "modifiedAt": "2026-12-03T14:44:10.018Z",
+      "sha256": "e0f0a6005ad1a49b8b6b602cde82f16b451b1e0ff730cd2ed9a921210cc9f947"
+    },
+    "manifest.json": {
+      "bytes": 5387,
+      "lines": 44,
+      "nonblankLines": 44,
+      "createdAt": "2026-12-03T14:33:40.304Z",
+      "modifiedAt": "2026-12-03T14:33:40.305Z",
+      "sha256": "1ae6520217d18c60749aef94808fa2f101b522bee17a4e95aff0d1294d3547df"
+    },
+    "native-interrupt.ts": {
+      "bytes": 5091,
+      "lines": 52,
+      "nonblankLines": 52,
+      "createdAt": "2026-12-03T14:42:57.494Z",
+      "modifiedAt": "2026-12-03T14:42:57.494Z",
+      "sha256": "f28da9d1091b509787403f80b79de8b1937f717889cf690e23a8ed8261f71cf6"
+    },
+    "opencode-host.ts": {
+      "bytes": 8482,
+      "lines": 105,
+      "nonblankLines": 104,
+      "createdAt": "2026-12-03T14:37:21.038Z",
+      "modifiedAt": "2026-12-03T14:45:41.650Z",
+      "sha256": "102e9a610bf161b27cad74c172de996c296080a3a0bd743527ec798e560fb10c"
+    },
+    "pi-host.ts": {
+      "bytes": 9362,
+      "lines": 122,
+      "nonblankLines": 121,
+      "createdAt": "2026-12-03T14:37:21.038Z",
+      "modifiedAt": "2026-12-03T14:45:41.650Z",
+      "sha256": "3cbb1fe2c8e64379f7ffbc559ad266e9f42063dce9c3dad5813984b98613a795"
+    },
+    "probe.ts": {
+      "bytes": 3402,
+      "lines": 36,
+      "nonblankLines": 36,
+      "createdAt": "2026-12-03T14:40:20.512Z",
+      "modifiedAt": "2026-12-03T14:40:20.512Z",
+      "sha256": "cb6db239646a8be9e6decee6d1e808523875ac584cc9fc0d20dd95a1b7d04336"
+    },
+    "projection.ts": {
+      "bytes": 1457,
+      "lines": 27,
+      "nonblankLines": 27,
+      "createdAt": "2026-12-03T14:34:42.739Z",
+      "modifiedAt": "2026-12-03T14:35:25.279Z",
+      "sha256": "1652a9d8a9f7c505c013857f7b6a6c716324ed520c437b8403b9c94a798feebc"
+    },
+    "replay.ts": {
+      "bytes": 7011,
+      "lines": 70,
+      "nonblankLines": 70,
+      "createdAt": "2026-12-03T14:47:38.166Z",
+      "modifiedAt": "2026-12-03T14:47:38.166Z",
+      "sha256": "f35503962af058620d99409641f69d5d0d87607913f618672ea885c3ec5ce342"
+    },
+    "run-hosts.ts": {
+      "bytes": 2509,
+      "lines": 29,
+      "nonblankLines": 29,
+      "createdAt": "2026-12-03T14:37:21.038Z",
+      "modifiedAt": "2026-12-03T14:37:21.038Z",
+      "sha256": "95c28406877c45e73643e4b5f8ddd987ae27837175b178c729a5795b31273926"
+    },
+    "runtime-worker.ts": {
+      "bytes": 1473,
+      "lines": 21,
+      "nonblankLines": 21,
+      "createdAt": "2026-12-03T14:44:10.017Z",
+      "modifiedAt": "2026-12-03T14:44:10.017Z",
+      "sha256": "d59b432eed58d924edc042ed461c866b7de7074b325e7d76f42287336a03e5a4"
+    },
+    "runtime.ts": {
+      "bytes": 3916,
+      "lines": 42,
+      "nonblankLines": 42,
+      "createdAt": "2026-12-03T14:44:10.017Z",
+      "modifiedAt": "2026-12-03T14:44:10.018Z",
+      "sha256": "faf4bf0918760f3476767e1719908b9d95c5cad67f9bcbaeaa357b5f3b0a2a37"
+    },
+    "stage-update.ts": {
+      "bytes": 2950,
+      "lines": 38,
+      "nonblankLines": 38,
+      "createdAt": "2026-12-03T14:39:11.699Z",
+      "modifiedAt": "2026-12-03T14:39:31.158Z",
+      "sha256": "3f7dd172e41ebaabf0aed7bf1236a8f79c5f28b1a953913a3fe38120e0daa38a"
+    },
+    "staged/LICENSE": {
+      "bytes": 1070,
+      "lines": 21,
+      "nonblankLines": 17,
+      "createdAt": "2026-12-03T14:39:38.017Z",
+      "modifiedAt": "2026-12-03T14:39:38.017Z",
+      "sha256": "0567286d50b2c4b4afae9b98caa0824e38e68ea3bb9382782232e0af372cd1ef"
+    },
+    "staged/v1/compaction.js": {
+      "bytes": 32548,
+      "lines": 752,
+      "nonblankLines": 726,
+      "createdAt": "2026-12-03T14:39:38.016Z",
+      "modifiedAt": "2026-12-03T14:39:38.016Z",
+      "sha256": "d600b3e2b03dde2f979bc18ab7d7dbe619158c5e26067bdb6d46930af207edc1"
+    },
+    "staged/v1/utils.js": {
+      "bytes": 5990,
+      "lines": 149,
+      "nonblankLines": 148,
+      "createdAt": "2026-12-03T14:39:38.017Z",
+      "modifiedAt": "2026-12-03T14:39:38.017Z",
+      "sha256": "8239d95d40f95aec7c0c4f02d7a5075518975427927ef0910f9360c231e93abe"
+    },
+    "staged/v2/compaction.js": {
+      "bytes": 32548,
+      "lines": 752,
+      "nonblankLines": 726,
+      "createdAt": "2026-12-03T14:39:38.017Z",
+      "modifiedAt": "2026-12-03T14:39:38.017Z",
+      "sha256": "d600b3e2b03dde2f979bc18ab7d7dbe619158c5e26067bdb6d46930af207edc1"
+    },
+    "staged/v2/utils.js": {
+      "bytes": 5990,
+      "lines": 149,
+      "nonblankLines": 148,
+      "createdAt": "2026-12-03T14:39:38.017Z",
+      "modifiedAt": "2026-12-03T14:39:38.017Z",
+      "sha256": "67dc58cfeb4affede7a68c914ff43fbd4da139a1ca2a211f706e2a383d92a82f"
+    },
+    "supplement.ts": {
+      "bytes": 8152,
+      "lines": 92,
+      "nonblankLines": 92,
+      "createdAt": "2026-12-03T14:42:57.493Z",
+      "modifiedAt": "2026-12-03T14:42:57.493Z",
+      "sha256": "5415e6858b2aa1d127fc92fc62ee2ffe57de7f6a9e346fe6c2601b72fee94ae0"
+    },
+    "support.ts": {
+      "bytes": 4219,
+      "lines": 57,
+      "nonblankLines": 57,
+      "createdAt": "2026-12-03T14:34:42.739Z",
+      "modifiedAt": "2026-12-03T14:38:06.138Z",
+      "sha256": "ab17e678c0cc01308a7247b9d4b425708e36b5ef1e65452f59dd73401f325273"
+    }
+  },
+  "setupSteps": {
+    "both": [
+      "Obtain and pin licensed existing donor and target packages",
+      "Isolate auth/config and provide explicit scripted summary stream",
+      "Map supported target message/tool-result parts",
+      "Register supported native compaction hook",
+      "Return summary/usage to host; inspect committed state and next actual provider request"
+    ],
+    "directOnly": [
+      "Call donor generateSummaryWithUsage directly with native arguments"
+    ],
+    "contractOnly": [
+      "Define SummaryRequest/SummaryService/SummaryResult",
+      "Create donor adapter and call service.summarize",
+      "Maintain compile-only neutral-contract conformance"
+    ]
+  },
+  "dependencyBurden": {
+    "identicalExternalDonorClosure": true,
+    "newExternalPackagesForContract": 0,
+    "versionSpecificInternalPath": true,
+    "observedLoadedFiles": 252,
+    "donorCodingAgentFiles": 10,
+    "packages": [
+      {
+        "name": "@earendil-works/pi-ai",
+        "version": "1.7.0",
+        "license": "MIT"
+      },
+      {
+        "name": "@earendil-works/pi-coding-agent",
+        "version": "1.7.0",
+        "license": "MIT"
+      },
+      {
+        "name": "@earendil-works/pi-schema",
+        "version": "1.7.0",
+        "license": "MIT"
+      },
+      {
+        "name": "@earendil-works/pi-telemetry",
+        "version": "1.7.0",
+        "license": "MIT"
+      },
+      {
+        "name": "cross-spawn",
+        "version": "7.0.6",
+        "license": "MIT"
+      },
+      {
+        "name": "partial-json",
+        "version": "0.1.7",
+        "license": "MIT"
+      }
+    ],
+    "bytes": 1785407,
+    "closureDigest": "f0657bfff5cb68f943fdf11f5f45da0085b523fa5ba654832d337004f3917ae4",
+    "codingAgentRootLoaded": false,
+    "agentSessionLoadedInTargetProbe": false,
+    "interactiveLoaded": false
+  },
+  "equivalentFunctionality": [
+    {
+      "host": "pi",
+      "scope": "direct vs contract functional equivalence",
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "same_required_functional_observations_including_failures",
+          "pass": true
+        }
+      ],
+      "directHash": "721bcda3afdda549981911806944c05b0a9ceee42d6eb8427476d244f7845ae1",
+      "contractHash": "721bcda3afdda549981911806944c05b0a9ceee42d6eb8427476d244f7845ae1"
+    },
+    {
+      "host": "opencode",
+      "scope": "direct vs contract functional equivalence",
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "same_required_functional_observations_including_failures",
+          "pass": true
+        }
+      ],
+      "directHash": "27f3160bb1aa9866a1ad5b10e0a325fc1b9510bb53ffff1b8b740d84581e8f8f",
+      "contractHash": "27f3160bb1aa9866a1ad5b10e0a325fc1b9510bb53ffff1b8b740d84581e8f8f"
+    }
+  ],
+  "typecheck": {
+    "status": "PASS",
+    "stdout": "",
+    "stderr": "",
+    "command": "node node_modules/typescript/bin/tsc --noEmit --target es2022 --module nodenext --allowImportingTsExtensions --skipLibCheck --strict experiments/phase2/transplant/direct.ts experiments/phase2/transplant/contract.ts experiments/phase2/transplant/contract-adapter.ts experiments/phase2/transplant/contract.typecheck.ts"
+  },
+  "maintenance": {
+    "source": "reuse-maintenance-01.json",
+    "frozenSyntheticEvent": "tool-result serialization cap 2000->1024",
+    "sameDonorChangeAllConsumers": true,
+    "directConsumerEdits": 0,
+    "contractConsumerEdits": 0,
+    "donorBehaviorLinesChanged": 1,
+    "outcomes": [
+      {
+        "host": "pi",
+        "arm": "direct",
+        "status": "PASS"
+      },
+      {
+        "host": "pi",
+        "arm": "contract",
+        "status": "PASS"
+      },
+      {
+        "host": "opencode",
+        "arm": "direct",
+        "status": "PASS"
+      },
+      {
+        "host": "opencode",
+        "arm": "contract",
+        "status": "PASS"
+      },
+      {
+        "arm": "direct",
+        "status": "PASS"
+      },
+      {
+        "arm": "contract",
+        "status": "PASS"
+      }
+    ],
+    "limitation": "This is a fixed donor-constant change; no adapter break was induced, and there is no measured propagation advantage for either arm."
+  },
+  "runtime": {
+    "source": "reuse-runtime-01.json",
+    "rawWarm": {
+      "samplesMs": {
+        "direct": [
+          0.052791000000013355,
+          0.04795799999999417,
+          0.05008300000002919,
+          0.07191599999998743,
+          0.04374999999998863,
+          0.02504199999998491,
+          0.0428749999999809,
+          0.023874999999975444,
+          0.04424999999997681,
+          0.027582999999992808,
+          0.023707999999999174,
+          0.02199999999999136,
+          0.020250000000032742,
+          0.020041999999989457,
+          0.019541000000003805,
+          0.020624999999995453,
+          0.0272499999999809,
+          0.022167000000024473,
+          0.021166999999991276,
+          0.020040999999991982
+        ],
+        "contract": [
+          0.06925000000001091,
+          0.055375000000026375,
+          0.052042000000028565,
+          0.06316600000002381,
+          0.03437500000001137,
+          0.02745900000002166,
+          0.03095899999999574,
+          0.027667000000008102,
+          0.025582999999983258,
+          0.02354200000002038,
+          0.027167000000019925,
+          0.022625000000005002,
+          0.020208999999965727,
+          0.0211659999999938,
+          0.020375000000001364,
+          0.026499999999998636,
+          0.024332999999955973,
+          0.020792000000028565,
+          0.022084000000006654,
+          0.02087499999998954
+        ]
+      },
+      "stats": {
+        "direct": {
+          "n": 20,
+          "min": 0.019541000000003805,
+          "median": 0.02504199999998491,
+          "max": 0.07191599999998743,
+          "mean": 0.032345699999996216
+        },
+        "contract": {
+          "n": 20,
+          "min": 0.020208999999965727,
+          "median": 0.026499999999998636,
+          "max": 0.06925000000001091,
+          "mean": 0.031777200000004766
+        }
+      },
+      "resultHashes": {
+        "direct": [
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c"
+        ],
+        "contract": [
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c",
+          "d7edb8c7cbbccccc9659d5b2fc269d4ee7b1aa66c010b3384b025e45470c8a2c"
+        ]
+      }
+    },
+    "rawCold": [
+      {
+        "index": 0,
+        "arm": "direct",
+        "donorImportMs": 196.57175,
+        "armImportMs": 1.0684579999999642,
+        "invocationMs": 1.369374999999991,
+        "processUptimeMs": 279.751916,
+        "text": "## Goal\nDONOR_SUMMARY_runtime\n## Next Steps\nContinue fixture",
+        "usage": {
+          "input": 37,
+          "output": 11,
+          "cacheRead": 2,
+          "cacheWrite": 3,
+          "totalTokens": 53,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0
+          }
+        },
+        "calls": 1,
+        "outerProcessWallMs": 391.775583,
+        "stderr": ""
+      },
+      {
+        "index": 0,
+        "arm": "contract",
+        "donorImportMs": 194.05525,
+        "armImportMs": 1.6099159999999983,
+        "invocationMs": 1.3925409999999943,
+        "processUptimeMs": 275.583083,
+        "text": "## Goal\nDONOR_SUMMARY_runtime\n## Next Steps\nContinue fixture",
+        "usage": {
+          "input": 37,
+          "output": 11,
+          "cacheRead": 2,
+          "cacheWrite": 3,
+          "totalTokens": 53,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0
+          }
+        },
+        "calls": 1,
+        "outerProcessWallMs": 384.33275000000003,
+        "stderr": ""
+      },
+      {
+        "index": 1,
+        "arm": "contract",
+        "donorImportMs": 204.21691700000002,
+        "armImportMs": 1.3704590000000394,
+        "invocationMs": 1.3664590000000203,
+        "processUptimeMs": 289.131458,
+        "text": "## Goal\nDONOR_SUMMARY_runtime\n## Next Steps\nContinue fixture",
+        "usage": {
+          "input": 37,
+          "output": 11,
+          "cacheRead": 2,
+          "cacheWrite": 3,
+          "totalTokens": 53,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0
+          }
+        },
+        "calls": 1,
+        "outerProcessWallMs": 402.3147920000001,
+        "stderr": ""
+      },
+      {
+        "index": 1,
+        "arm": "direct",
+        "donorImportMs": 202.827792,
+        "armImportMs": 1.9440419999999676,
+        "invocationMs": 1.4712499999999977,
+        "processUptimeMs": 288.031042,
+        "text": "## Goal\nDONOR_SUMMARY_runtime\n## Next Steps\nContinue fixture",
+        "usage": {
+          "input": 37,
+          "output": 11,
+          "cacheRead": 2,
+          "cacheWrite": 3,
+          "totalTokens": 53,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0
+          }
+        },
+        "calls": 1,
+        "outerProcessWallMs": 400.2677920000001,
+        "stderr": ""
+      },
+      {
+        "index": 2,
+        "arm": "direct",
+        "donorImportMs": 220.32745800000004,
+        "armImportMs": 1.6286670000000072,
+        "invocationMs": 1.42025000000001,
+        "processUptimeMs": 315.40325,
+        "text": "## Goal\nDONOR_SUMMARY_runtime\n## Next Steps\nContinue fixture",
+        "usage": {
+          "input": 37,
+          "output": 11,
+          "cacheRead": 2,
+          "cacheWrite": 3,
+          "totalTokens": 53,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0
+          }
+        },
+        "calls": 1,
+        "outerProcessWallMs": 437.7270830000002,
+        "stderr": ""
+      },
+      {
+        "index": 2,
+        "arm": "contract",
+        "donorImportMs": 221.090917,
+        "armImportMs": 1.2664170000000468,
+        "invocationMs": 1.5739580000000046,
+        "processUptimeMs": 313.695791,
+        "text": "## Goal\nDONOR_SUMMARY_runtime\n## Next Steps\nContinue fixture",
+        "usage": {
+          "input": 37,
+          "output": 11,
+          "cacheRead": 2,
+          "cacheWrite": 3,
+          "totalTokens": 53,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0
+          }
+        },
+        "calls": 1,
+        "outerProcessWallMs": 435.63187500000004,
+        "stderr": ""
+      },
+      {
+        "index": 3,
+        "arm": "contract",
+        "donorImportMs": 224.313125,
+        "armImportMs": 1.8795840000000226,
+        "invocationMs": 1.4877089999999953,
+        "processUptimeMs": 317.287792,
+        "text": "## Goal\nDONOR_SUMMARY_runtime\n## Next Steps\nContinue fixture",
+        "usage": {
+          "input": 37,
+          "output": 11,
+          "cacheRead": 2,
+          "cacheWrite": 3,
+          "totalTokens": 53,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0
+          }
+        },
+        "calls": 1,
+        "outerProcessWallMs": 439.8848340000004,
+        "stderr": ""
+      },
+      {
+        "index": 3,
+        "arm": "direct",
+        "donorImportMs": 234.554666,
+        "armImportMs": 1.3592080000000237,
+        "invocationMs": 1.6491249999999695,
+        "processUptimeMs": 329.412375,
+        "text": "## Goal\nDONOR_SUMMARY_runtime\n## Next Steps\nContinue fixture",
+        "usage": {
+          "input": 37,
+          "output": 11,
+          "cacheRead": 2,
+          "cacheWrite": 3,
+          "totalTokens": 53,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0
+          }
+        },
+        "calls": 1,
+        "outerProcessWallMs": 451.7545419999997,
+        "stderr": ""
+      },
+      {
+        "index": 4,
+        "arm": "direct",
+        "donorImportMs": 291.679958,
+        "armImportMs": 1.3964579999999955,
+        "invocationMs": 1.7649999999999864,
+        "processUptimeMs": 406.677583,
+        "text": "## Goal\nDONOR_SUMMARY_runtime\n## Next Steps\nContinue fixture",
+        "usage": {
+          "input": 37,
+          "output": 11,
+          "cacheRead": 2,
+          "cacheWrite": 3,
+          "totalTokens": 53,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0
+          }
+        },
+        "calls": 1,
+        "outerProcessWallMs": 546.7139590000002,
+        "stderr": ""
+      },
+      {
+        "index": 4,
+        "arm": "contract",
+        "donorImportMs": 279.36299999999994,
+        "armImportMs": 2.4919160000000034,
+        "invocationMs": 2.148707999999999,
+        "processUptimeMs": 399.315042,
+        "text": "## Goal\nDONOR_SUMMARY_runtime\n## Next Steps\nContinue fixture",
+        "usage": {
+          "input": 37,
+          "output": 11,
+          "cacheRead": 2,
+          "cacheWrite": 3,
+          "totalTokens": 53,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0
+          }
+        },
+        "calls": 1,
+        "outerProcessWallMs": 541.7430000000004,
+        "stderr": ""
+      }
+    ],
+    "scope": "Summary-generation invocation only; NOT whole-host compaction latency. Warm20 after one excluded prime per arm, alternating order. Cold5 per arm in fresh sequential processes; raw import, invocation and outer wall times separately retained.",
+    "descriptiveOnly": true,
+    "wholeHostLatencyMeasured": false
+  },
+  "intervals": {
+    "method": "Filesystem create/modified timestamps and host-run startedAt/endedAt are visible intervals, not human work time or token accounting.",
+    "nativeWiring": {
+      "createdAt": "2026-12-03T14:34:42.738Z",
+      "modifiedAt": "2026-12-03T14:34:42.738Z"
+    },
+    "contractDesign": {
+      "createdAt": "2026-12-03T14:34:42.738Z",
+      "modifiedAt": "2026-12-03T14:34:42.738Z"
+    },
+    "contractAdapter": {
+      "createdAt": "2026-12-03T14:34:42.738Z",
+      "modifiedAt": "2026-12-03T14:34:42.738Z"
+    },
+    "knowledgeAsymmetry": "Same coordinator knows both arms; no causal independent build-time comparison is supported."
+  },
+  "interventions": {
+    "sharedFixtureDefectsCorrected": 3,
+    "sharedFixtureCorrectionBatches": 2,
+    "stagingSyntaxCorrected": 1,
+    "directSpecificSemanticPatches": 0,
+    "contractSpecificSemanticPatches": 0,
+    "note": "Shared corrections: native Pi retention budget, stream error-event field, then explicit Pi tool allowlist (the first two were corrected together). All numbered failures retained."
+  },
+  "inferenceCalls": 0,
+  "paidAPICalls": 0,
+  "coordinatorModelUsage": "unknown",
+  "coordinatorCost": "unknown",
+  "activeHumanTime": "unknown",
+  "newSubscriptions": 0,
+  "newInstalls": 0
+}

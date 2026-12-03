@@ -1,0 +1,44 @@
+{
+  "id": "phase2-transplant-frozen-v1",
+  "frozenBeforeScoredRuns": true,
+  "date": "2026-12-03",
+  "baselineDigest": "8568929193fc6dc1dcbe960670cff1b7025da21859f0ffc7aa7f7be1d84fc374",
+  "donor": {"package": "@earendil-works/pi-coding-agent", "version": "1.7.0", "entry": "dist/core/compaction/compaction.js", "sha256": "8a2fe48e5d783b1e3f679cf625d1b691db3a17f7c3df3bbd537888b07df08feb", "utilsSha256": "68409c9ac824176e86be7a3a922dbc77dae77da8b612039c235eac7de6c6931d"},
+  "requiredScope": {
+    "name": "summary-generation-hook",
+    "implementation": "Actual Pi generateSummaryWithUsage, native host compaction commits, and subsequent actual scripted-provider request",
+    "hosts": ["Pi SDK 1.7.0 createAgentSession/session_before_compact", "OpenCode SDK 2.4.3 session.compaction"],
+    "required": ["ordinary summary marker commits and reaches next request", "text and supported tool call/result serialization", "provider usage returned by donor", "provider error, length stop and tool-call summary rejected without donor summary commit", "same exact donor update on both arms", "no live inference or external HTTP"],
+    "notClaimed": ["installed OpenCode CLI 2.0.31", "Pi session tree/cut-point/threshold parity in OpenCode", "OS sandbox", "semantic quality from scripted summaries", "durable restart", "full tool-call identity preserved by upstream serialized summary text"]
+  },
+  "arms": ["direct native-hook invocation of donor", "thin shared typed summary contract plus donor adapter"],
+  "independentObservations": ["raw captured summary-provider prompt hashes/roles and known markers", "stored host compaction entry/context hashes", "subsequent captured host-provider context hashes/roles and summary markers"],
+  "seed": {"old": "OLD_MARKER plus old history repeated 9000", "recent": "RECENT_MARKER plus recent repeated 1000", "reason": "OpenCode default keep=15000 tokens requires genuine long history"},
+  "families": [
+    {"id":"F01","name":"empty/short history","plan":"native no-summary/no-commit; donor standalone empty behavior supplemental"},
+    {"id":"F02","name":"ordinary multi-turn","plan":"both host hooks and arms, commit and next-provider assertion"},
+    {"id":"F03","name":"exact threshold","plan":"Pi shouldCompact boundary supplemental; target policy mismatch PARTIAL, no parity claim"},
+    {"id":"F04","name":"interleaved tool/result","plan":"both hosts with harmless in-memory tool; verify serialized call and result"},
+    {"id":"F05","name":"long tool output","plan":"both hosts with 3000-char result, verify upstream 2000 prefix/truncation marker and post-update 1024"},
+    {"id":"F06","name":"split-turn","plan":"native Pi default compactor control where feasible; OpenCode hook lacks Pi preparation, PARTIAL/unsupported"},
+    {"id":"F07","name":"prior summary","plan":"repeat actual compaction with added long history; verify prior summary included, report native format mismatch"},
+    {"id":"F08","name":"repeated compaction","plan":"same lifecycle as F07; separately report host no-op/already-compacted behavior"},
+    {"id":"F09","name":"read/modified tracking","plan":"Pi default compact control tracks file ops; summary-only seam does not provide equivalent tracking, PARTIAL"},
+    {"id":"F10","name":"unknown/custom message","plan":"donor known custom/unknown serialization supplement; target has no equivalent arbitrary native message injection, PARTIAL"},
+    {"id":"F11","name":"provider error","plan":"both hosts and arms reject provider error without summary commit"},
+    {"id":"F12","name":"truncated summary","plan":"both hosts and arms reject length stop without summary commit"},
+    {"id":"F13","name":"malformed summary","plan":"both hosts and arms reject tool-call response; additionally record donor empty-text behavior, no undocumented validation"},
+    {"id":"F14","name":"cancel-before","plan":"pre-aborted donor signal supplemental; actual host cancel seam where supported, otherwise PARTIAL"},
+    {"id":"F15","name":"cancel-during","plan":"deferred scripted stream and host cancellation where exposed; retain mismatches without normalization"},
+    {"id":"F16","name":"required-service-unavailable","plan":"both arms missing scripted summary service rejects; no fallback to actual provider"}
+  ],
+  "maintenance": {
+    "id":"synthetic-tool-cap-v2",
+    "frozenChange":"utils.js TOOL_RESULT_MAX_CHARS = 2000 -> 1024 only; same donor change for all consumers",
+    "staging":"owned copies of compaction.js and utils.js; imports rewritten for placement only; unchanged imports resolve to read-only baseline; distinguish staged v1 and synthetic v2 from unchanged original",
+    "checks":["new cap and truncation marker", "same tool name/argument/result ordering and binding representation as v1 (upstream does not serialize call IDs)", "old v1 remains 2000", "rollback v1 remains 2000", "both hosts and arms where viable"]
+  },
+  "runtime": {"warm":20,"cold":5,"scope":"deterministic donor summary invocation; process/import overhead separately recorded; descriptive raw samples, no causal timing claim"},
+  "knowledge":"same coordinator implements both arms with knowledge of both; no causal human-time/development-token claim; harness/model usage unknown",
+  "stops":"append-only numbered artifacts; preserve any scored errors before correction; no new dependencies, no other agents, no baseline/source edits"
+}

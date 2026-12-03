@@ -1,0 +1,7 @@
+{
+  "classification": "owned-crashed-fixture-cleanup",
+  "createdAt": "2026-12-03T14:51:40.032Z",
+  "removed": "phase2-transplant-opencode-direct-mVLRPc",
+  "scope": "Only the exact temporary root left by scored original target run 01; all records retained",
+  "otherDirectoriesTouched": false
+}

@@ -1,0 +1,1115 @@
+{
+  "classification": "synthetic-update-maintenance-comparison",
+  "baselineDigest": "8568929193fc6dc1dcbe960670cff1b7025da21859f0ffc7aa7f7be1d84fc374",
+  "source": {
+    "experiments/phase2/transplant/cases.ts": "0796eb4746be1c523d44526630524788692734cd784c8f4e5e46b2a54ec47bcd",
+    "experiments/phase2/transplant/contract-adapter.ts": "e681117bd88e51d0be03ebb39605574f9a268e23b051445cf7a3dc8c5956a6e5",
+    "experiments/phase2/transplant/contract.ts": "1cc0876e7d39fb400a03994da127d4f3832900c082da84147b9a73fa2b76a898",
+    "experiments/phase2/transplant/direct.ts": "e046b200858010c0a70e175cb3248d60060b212265bb93e0c5dc6886d5002260",
+    "experiments/phase2/transplant/freeze.ts": "6b378c0d6df5fcfaea8cd15af67d6427d6171c63632d5e416b7343a647c51158",
+    "experiments/phase2/transplant/invoke.ts": "23cb0f74a01361ef45e11c638326d48c4c6c919fa7123dee3b962c04854ff623",
+    "experiments/phase2/transplant/maintenance.ts": "e0f0a6005ad1a49b8b6b602cde82f16b451b1e0ff730cd2ed9a921210cc9f947",
+    "experiments/phase2/transplant/manifest.json": "1ae6520217d18c60749aef94808fa2f101b522bee17a4e95aff0d1294d3547df",
+    "experiments/phase2/transplant/native-interrupt.ts": "f28da9d1091b509787403f80b79de8b1937f717889cf690e23a8ed8261f71cf6",
+    "experiments/phase2/transplant/opencode-host.ts": "d2e275f668b827b9cda6a66e7b5ba5631301dc209a1a0faed13fb0f4dcf08b0e",
+    "experiments/phase2/transplant/pi-host.ts": "189fe2166a7331d234b0aeda90734a476e603d80c4a5bb6fc2f2e264412fe916",
+    "experiments/phase2/transplant/probe.ts": "cb6db239646a8be9e6decee6d1e808523875ac584cc9fc0d20dd95a1b7d04336",
+    "experiments/phase2/transplant/projection.ts": "1652a9d8a9f7c505c013857f7b6a6c716324ed520c437b8403b9c94a798feebc",
+    "experiments/phase2/transplant/run-hosts.ts": "95c28406877c45e73643e4b5f8ddd987ae27837175b178c729a5795b31273926",
+    "experiments/phase2/transplant/runtime-worker.ts": "d59b432eed58d924edc042ed461c866b7de7074b325e7d76f42287336a03e5a4",
+    "experiments/phase2/transplant/runtime.ts": "faf4bf0918760f3476767e1719908b9d95c5cad67f9bcbaeaa357b5f3b0a2a37",
+    "experiments/phase2/transplant/stage-update.ts": "3f7dd172e41ebaabf0aed7bf1236a8f79c5f28b1a953913a3fe38120e0daa38a",
+    "experiments/phase2/transplant/staged/LICENSE": "0567286d50b2c4b4afae9b98caa0824e38e68ea3bb9382782232e0af372cd1ef",
+    "experiments/phase2/transplant/staged/v1/compaction.js": "d600b3e2b03dde2f979bc18ab7d7dbe619158c5e26067bdb6d46930af207edc1",
+    "experiments/phase2/transplant/staged/v1/utils.js": "8239d95d40f95aec7c0c4f02d7a5075518975427927ef0910f9360c231e93abe",
+    "experiments/phase2/transplant/staged/v2/compaction.js": "d600b3e2b03dde2f979bc18ab7d7dbe619158c5e26067bdb6d46930af207edc1",
+    "experiments/phase2/transplant/staged/v2/utils.js": "67dc58cfeb4affede7a68c914ff43fbd4da139a1ca2a211f706e2a383d92a82f",
+    "experiments/phase2/transplant/supplement.ts": "5415e6858b2aa1d127fc92fc62ee2ffe57de7f6a9e346fe6c2601b72fee94ae0",
+    "experiments/phase2/transplant/support.ts": "ab17e678c0cc01308a7247b9d4b425708e36b5ef1e65452f59dd73401f325273"
+  },
+  "phase2SourceDigest": "88e8de73285af621ea5f1776c606a1cc0c4a7d94c6638302e0b3c99ae29fc381",
+  "command": "TSX_DISABLE_CACHE=1 node --import tsx experiments/phase2/transplant/maintenance.ts",
+  "event": "Frozen tool-result cap 2000->1024; same staged source update consumed by both hosts and both arms",
+  "consumerCodeEditsPerArm": 0,
+  "donorBehaviorLinesChanged": 1,
+  "sharedImportPlacementChanges": 4,
+  "originalDependencyMutation": false,
+  "propagationConclusion": "Equal observed source-update propagation: both native/direct and contract consumers select the same changed donor. No incremental maintenance reduction observed.",
+  "inferenceCalls": 0,
+  "outcomes": [
+    {
+      "host": "pi",
+      "arm": "direct",
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "v1_native_host_prefix_2000",
+          "pass": true
+        },
+        {
+          "name": "v2_native_host_prefix_1024",
+          "pass": true
+        },
+        {
+          "name": "v1_old_consumer_rollback_2000",
+          "pass": true
+        },
+        {
+          "name": "all_host_acceptance_rows_pass",
+          "pass": true
+        },
+        {
+          "name": "same_tool_call_representation",
+          "pass": true
+        },
+        {
+          "name": "tool_call_precedes_result",
+          "pass": true
+        },
+        {
+          "name": "exact_truncation_count",
+          "pass": true
+        }
+      ],
+      "reads": [
+        {
+          "name": "transplant-pi-direct-v1-01.json",
+          "sha256": "2797b87511698072cfbbedd6aeb3c469951854fe4a2efcbb86035b1d663db73e",
+          "version": "v1",
+          "run": "01",
+          "status": "PASS",
+          "extracted": {
+            "prefixLength": 2000,
+            "truncatedChars": 1139,
+            "call": "phase2_marker(path=\\\"fixture.txt\\\")",
+            "callBeforeResult": true,
+            "serializedCallIDPresent": false,
+            "promptHash": "732d82e25d08694a84532d34731a3954054064ffd641e37dda0b2166881f7508"
+          },
+          "regressions": [
+            {
+              "id": "long",
+              "status": "PASS"
+            }
+          ],
+          "elapsedMs": 975.4669160000001
+        },
+        {
+          "name": "transplant-pi-direct-v2-01.json",
+          "sha256": "1c54467d10142973db6370c0d9a2caf536f98c81feb2acd0844f09dcc5f494e2",
+          "version": "v2",
+          "run": "01",
+          "status": "PASS",
+          "extracted": {
+            "prefixLength": 1024,
+            "truncatedChars": 2115,
+            "call": "phase2_marker(path=\\\"fixture.txt\\\")",
+            "callBeforeResult": true,
+            "serializedCallIDPresent": false,
+            "promptHash": "b8213e05678b575dec82421f3aeefc55c758d6f40cc4eba83fcdbf116a99832d"
+          },
+          "regressions": [
+            {
+              "id": "normal",
+              "status": "PASS"
+            },
+            {
+              "id": "long",
+              "status": "PASS"
+            },
+            {
+              "id": "prior",
+              "status": "PASS"
+            },
+            {
+              "id": "error",
+              "status": "PASS"
+            },
+            {
+              "id": "length",
+              "status": "PASS"
+            },
+            {
+              "id": "toolCall",
+              "status": "PASS"
+            }
+          ],
+          "elapsedMs": 944.7806669999999
+        },
+        {
+          "name": "transplant-pi-direct-v1-02.json",
+          "sha256": "54bae32f6167a55165b3b99cd8dbdecede4244912182ce5e8e0536fd04082c3b",
+          "version": "v1",
+          "run": "02",
+          "status": "PASS",
+          "extracted": {
+            "prefixLength": 2000,
+            "truncatedChars": 1139,
+            "call": "phase2_marker(path=\\\"fixture.txt\\\")",
+            "callBeforeResult": true,
+            "serializedCallIDPresent": false,
+            "promptHash": "45e08f40d5c3bdac51e87cfc7fb3ee9cfce8a1742b6d673dc91df97f0518cb2f"
+          },
+          "regressions": [
+            {
+              "id": "long",
+              "status": "PASS"
+            }
+          ],
+          "elapsedMs": 1082.076375
+        }
+      ],
+      "bindingLimitation": "Upstream summary serialization omits call IDs and result tool names. Update preserves the existing call-name/argument and ordered result representation, not stronger ID binding."
+    },
+    {
+      "host": "pi",
+      "arm": "contract",
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "v1_native_host_prefix_2000",
+          "pass": true
+        },
+        {
+          "name": "v2_native_host_prefix_1024",
+          "pass": true
+        },
+        {
+          "name": "v1_old_consumer_rollback_2000",
+          "pass": true
+        },
+        {
+          "name": "all_host_acceptance_rows_pass",
+          "pass": true
+        },
+        {
+          "name": "same_tool_call_representation",
+          "pass": true
+        },
+        {
+          "name": "tool_call_precedes_result",
+          "pass": true
+        },
+        {
+          "name": "exact_truncation_count",
+          "pass": true
+        }
+      ],
+      "reads": [
+        {
+          "name": "transplant-pi-contract-v1-01.json",
+          "sha256": "94232e665422aaf6dd89197bf0046333552531f0174639131e9bcbe6b037cd6f",
+          "version": "v1",
+          "run": "01",
+          "status": "PASS",
+          "extracted": {
+            "prefixLength": 2000,
+            "truncatedChars": 1139,
+            "call": "phase2_marker(path=\\\"fixture.txt\\\")",
+            "callBeforeResult": true,
+            "serializedCallIDPresent": false,
+            "promptHash": "e5b162d3bc410432d4667222fbe808929e1ed11cb60a650e3237867c3c483d9d"
+          },
+          "regressions": [
+            {
+              "id": "long",
+              "status": "PASS"
+            }
+          ],
+          "elapsedMs": 982.5775000000001
+        },
+        {
+          "name": "transplant-pi-contract-v2-01.json",
+          "sha256": "172dd605e780794b129435b901a4ee1472a6c8f4909d8d712a96684370c32ed0",
+          "version": "v2",
+          "run": "01",
+          "status": "PASS",
+          "extracted": {
+            "prefixLength": 1024,
+            "truncatedChars": 2115,
+            "call": "phase2_marker(path=\\\"fixture.txt\\\")",
+            "callBeforeResult": true,
+            "serializedCallIDPresent": false,
+            "promptHash": "0cbb216d5353f6b59896c8f6d1e0e665676b0fe81fb98598c6ac7c26fe0a24d6"
+          },
+          "regressions": [
+            {
+              "id": "normal",
+              "status": "PASS"
+            },
+            {
+              "id": "long",
+              "status": "PASS"
+            },
+            {
+              "id": "prior",
+              "status": "PASS"
+            },
+            {
+              "id": "error",
+              "status": "PASS"
+            },
+            {
+              "id": "length",
+              "status": "PASS"
+            },
+            {
+              "id": "toolCall",
+              "status": "PASS"
+            }
+          ],
+          "elapsedMs": 950.1505
+        },
+        {
+          "name": "transplant-pi-contract-v1-02.json",
+          "sha256": "ced27139ab188961edf14453cecb7b5dab51936bdb1e9ad8c1abf53b366c4314",
+          "version": "v1",
+          "run": "02",
+          "status": "PASS",
+          "extracted": {
+            "prefixLength": 2000,
+            "truncatedChars": 1139,
+            "call": "phase2_marker(path=\\\"fixture.txt\\\")",
+            "callBeforeResult": true,
+            "serializedCallIDPresent": false,
+            "promptHash": "45e08f40d5c3bdac51e87cfc7fb3ee9cfce8a1742b6d673dc91df97f0518cb2f"
+          },
+          "regressions": [
+            {
+              "id": "long",
+              "status": "PASS"
+            }
+          ],
+          "elapsedMs": 957.663083
+        }
+      ],
+      "bindingLimitation": "Upstream summary serialization omits call IDs and result tool names. Update preserves the existing call-name/argument and ordered result representation, not stronger ID binding."
+    },
+    {
+      "host": "opencode",
+      "arm": "direct",
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "v1_native_host_prefix_2000",
+          "pass": true
+        },
+        {
+          "name": "v2_native_host_prefix_1024",
+          "pass": true
+        },
+        {
+          "name": "v1_old_consumer_rollback_2000",
+          "pass": true
+        },
+        {
+          "name": "all_host_acceptance_rows_pass",
+          "pass": true
+        },
+        {
+          "name": "same_tool_call_representation",
+          "pass": true
+        },
+        {
+          "name": "tool_call_precedes_result",
+          "pass": true
+        },
+        {
+          "name": "exact_truncation_count",
+          "pass": true
+        }
+      ],
+      "reads": [
+        {
+          "name": "transplant-opencode-direct-v1-01.json",
+          "sha256": "e302ba530a493960e5b9f488fa45917e14bb028ef05a51eb0b34a6607407a25a",
+          "version": "v1",
+          "run": "01",
+          "status": "PASS",
+          "extracted": {
+            "prefixLength": 2000,
+            "truncatedChars": 1139,
+            "call": "phase2_marker(path=\\\"fixture.txt\\\")",
+            "callBeforeResult": true,
+            "serializedCallIDPresent": false,
+            "promptHash": "71163c25ac6c1fbc9dbdd239164773f9bef76304f29ea710b35a3ca33f9df5d8"
+          },
+          "regressions": [
+            {
+              "id": "long",
+              "status": "PASS"
+            }
+          ],
+          "elapsedMs": 3783.4867080000004
+        },
+        {
+          "name": "transplant-opencode-direct-v2-01.json",
+          "sha256": "6c0dbb8e8414d9b4a092a4e93376cf90ba3ae3130ec4ca5bc3eda60b0a2e9223",
+          "version": "v2",
+          "run": "01",
+          "status": "PASS",
+          "extracted": {
+            "prefixLength": 1024,
+            "truncatedChars": 2115,
+            "call": "phase2_marker(path=\\\"fixture.txt\\\")",
+            "callBeforeResult": true,
+            "serializedCallIDPresent": false,
+            "promptHash": "243ce50520d8620dc60d37256c43ac155849a721f068e7cd56b1b4953c3ec69a"
+          },
+          "regressions": [
+            {
+              "id": "normal",
+              "status": "PASS"
+            },
+            {
+              "id": "long",
+              "status": "PASS"
+            },
+            {
+              "id": "prior",
+              "status": "PASS"
+            },
+            {
+              "id": "error",
+              "status": "PASS"
+            },
+            {
+              "id": "length",
+              "status": "PASS"
+            },
+            {
+              "id": "toolCall",
+              "status": "PASS"
+            }
+          ],
+          "elapsedMs": 3979.600958
+        },
+        {
+          "name": "transplant-opencode-direct-v1-02.json",
+          "sha256": "4a4a8f4a58a5ca62a6d9d5f287ee7664dd8cfb0de093a65cd287bd49751c56af",
+          "version": "v1",
+          "run": "02",
+          "status": "PASS",
+          "extracted": {
+            "prefixLength": 2000,
+            "truncatedChars": 1139,
+            "call": "phase2_marker(path=\\\"fixture.txt\\\")",
+            "callBeforeResult": true,
+            "serializedCallIDPresent": false,
+            "promptHash": "1b4b1004d8b0436748182b0410e8ef4c85b648b8134261e97eeb67f19e6d0567"
+          },
+          "regressions": [
+            {
+              "id": "long",
+              "status": "PASS"
+            }
+          ],
+          "elapsedMs": 4308.570333000001
+        }
+      ],
+      "bindingLimitation": "Upstream summary serialization omits call IDs and result tool names. Update preserves the existing call-name/argument and ordered result representation, not stronger ID binding."
+    },
+    {
+      "host": "opencode",
+      "arm": "contract",
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "v1_native_host_prefix_2000",
+          "pass": true
+        },
+        {
+          "name": "v2_native_host_prefix_1024",
+          "pass": true
+        },
+        {
+          "name": "v1_old_consumer_rollback_2000",
+          "pass": true
+        },
+        {
+          "name": "all_host_acceptance_rows_pass",
+          "pass": true
+        },
+        {
+          "name": "same_tool_call_representation",
+          "pass": true
+        },
+        {
+          "name": "tool_call_precedes_result",
+          "pass": true
+        },
+        {
+          "name": "exact_truncation_count",
+          "pass": true
+        }
+      ],
+      "reads": [
+        {
+          "name": "transplant-opencode-contract-v1-01.json",
+          "sha256": "e25add1dc8da8f9d3e8b44d83b03af61747e4f8a4ec455f8eb4ccedd6883dbbd",
+          "version": "v1",
+          "run": "01",
+          "status": "PASS",
+          "extracted": {
+            "prefixLength": 2000,
+            "truncatedChars": 1139,
+            "call": "phase2_marker(path=\\\"fixture.txt\\\")",
+            "callBeforeResult": true,
+            "serializedCallIDPresent": false,
+            "promptHash": "630113939f45d6b00689329e4a02c3b15d1e9a9ec4d8b2f02e53bb755126ab92"
+          },
+          "regressions": [
+            {
+              "id": "long",
+              "status": "PASS"
+            }
+          ],
+          "elapsedMs": 3703.537792
+        },
+        {
+          "name": "transplant-opencode-contract-v2-01.json",
+          "sha256": "08f500ea96f0a71a16e2898840904d02e563225d0ea0d6bf9538d83999e58a14",
+          "version": "v2",
+          "run": "01",
+          "status": "PASS",
+          "extracted": {
+            "prefixLength": 1024,
+            "truncatedChars": 2115,
+            "call": "phase2_marker(path=\\\"fixture.txt\\\")",
+            "callBeforeResult": true,
+            "serializedCallIDPresent": false,
+            "promptHash": "d686f5b16aa39633a18d557cca1b975c5ae887ad6aeec50be2a851e11a78bbd9"
+          },
+          "regressions": [
+            {
+              "id": "normal",
+              "status": "PASS"
+            },
+            {
+              "id": "long",
+              "status": "PASS"
+            },
+            {
+              "id": "prior",
+              "status": "PASS"
+            },
+            {
+              "id": "error",
+              "status": "PASS"
+            },
+            {
+              "id": "length",
+              "status": "PASS"
+            },
+            {
+              "id": "toolCall",
+              "status": "PASS"
+            }
+          ],
+          "elapsedMs": 3978.992958
+        },
+        {
+          "name": "transplant-opencode-contract-v1-02.json",
+          "sha256": "43a4fd2a7bd24ad55ba8afff314fa61ebde0a8bfbbb6032dc38ab091479c0f4c",
+          "version": "v1",
+          "run": "02",
+          "status": "PASS",
+          "extracted": {
+            "prefixLength": 2000,
+            "truncatedChars": 1139,
+            "call": "phase2_marker(path=\\\"fixture.txt\\\")",
+            "callBeforeResult": true,
+            "serializedCallIDPresent": false,
+            "promptHash": "1df09a59ab01260104c4ca7c8fbc306a6c8542c4b802abee03c52cd89941c11e"
+          },
+          "regressions": [
+            {
+              "id": "long",
+              "status": "PASS"
+            }
+          ],
+          "elapsedMs": 4309.499959
+        }
+      ],
+      "bindingLimitation": "Upstream summary serialization omits call IDs and result tool names. Update preserves the existing call-name/argument and ordered result representation, not stronger ID binding."
+    },
+    {
+      "arm": "direct",
+      "scope": "Supplemental same-process donor imports after actual two-host probes",
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "in_process_version_isolation",
+          "pass": true
+        }
+      ],
+      "samples": [
+        {
+          "version": "v1-before",
+          "extracted": {
+            "prefixLength": 2000,
+            "truncatedChars": 1139,
+            "call": "phase2_marker(path=\\\"fixture.txt\\\")",
+            "callBeforeResult": true,
+            "serializedCallIDPresent": false,
+            "promptHash": "b49f41ccea13a49fec5ab9561a5b8f99ec7f665ab9b8134218bd6715b2d87d97"
+          },
+          "result": {
+            "text": "## Goal\nDONOR_SUMMARY_isolation\n## Next Steps\nContinue fixture",
+            "usage": {
+              "input": 37,
+              "output": 11,
+              "cacheRead": 2,
+              "cacheWrite": 3,
+              "totalTokens": 53,
+              "cost": {
+                "input": 0,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "total": 0
+              }
+            }
+          },
+          "capture": {
+            "hash": "b49f41ccea13a49fec5ab9561a5b8f99ec7f665ab9b8134218bd6715b2d87d97",
+            "bytes": 3564,
+            "roles": [
+              "system",
+              "user"
+            ],
+            "old": false,
+            "recent": false,
+            "donorSummary": false,
+            "toolHead": true,
+            "betweenCaps": true,
+            "toolTail": false,
+            "truncation": true,
+            "toolCall": true,
+            "toolResult": true,
+            "priorTags": false,
+            "toolResultPrefix": "TOOL_HEAD|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "cacheRetention": "none",
+            "hasSignal": false,
+            "abortedAtEntry": false,
+            "raw": {
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are a context summarization assistant. Your task is to read a conversation between a user and an AI assistant, then produce a structured summary following the exact format specified.\n\nDo NOT continue the conversation. Do NOT respond to any questions in the conversation. ONLY output the structured summary.",
+                  "timestamp": 0
+                },
+                {
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "<conversation>\n[User]: Summarize in-memory tool receipt\n\n[Assistant tool calls]: phase2_marker(path=\"fixture.txt\")\n\n[Tool result]: TOOL_HEAD|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|BETWEEN_1024_2000|yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n[... 1139 more characters truncated]\n</conversation>\n\nThe messages above are a conversation to summarize. Create a structured context checkpoint summary that another LLM will use to continue the work.\n\nUse this EXACT format:\n\n## Goal\n[What is the user trying to accomplish? Can be multiple items if the session covers different tasks.]\n\n## Constraints & Preferences\n- [Any constraints, preferences, or requirements mentioned by user]\n- [Or \"(none)\" if none were mentioned]\n\n## Progress\n### Done\n- [x] [Completed tasks/changes]\n\n### In Progress\n- [ ] [Current work]\n\n### Blocked\n- [Issues preventing progress, if any]\n\n## Key Decisions\n- **[Decision]**: [Brief rationale]\n\n## Next Steps\n1. [Ordered list of what should happen next]\n\n## Critical Context\n- [Any data, examples, or references needed to continue]\n- [Or \"(none)\" if not applicable]\n\nKeep each section concise. Preserve exact file paths, function names, and error messages."
+                    }
+                  ],
+                  "timestamp": 1796309061490
+                }
+              ]
+            }
+          }
+        },
+        {
+          "version": "v2-new",
+          "extracted": {
+            "prefixLength": 1024,
+            "truncatedChars": 2115,
+            "call": "phase2_marker(path=\\\"fixture.txt\\\")",
+            "callBeforeResult": true,
+            "serializedCallIDPresent": false,
+            "promptHash": "0ba02271fb90f805b2994721587dcce0e7f5b2c9429790d59df134fd752f6b79"
+          },
+          "result": {
+            "text": "## Goal\nDONOR_SUMMARY_isolation\n## Next Steps\nContinue fixture",
+            "usage": {
+              "input": 37,
+              "output": 11,
+              "cacheRead": 2,
+              "cacheWrite": 3,
+              "totalTokens": 53,
+              "cost": {
+                "input": 0,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "total": 0
+              }
+            }
+          },
+          "capture": {
+            "hash": "0ba02271fb90f805b2994721587dcce0e7f5b2c9429790d59df134fd752f6b79",
+            "bytes": 2588,
+            "roles": [
+              "system",
+              "user"
+            ],
+            "old": false,
+            "recent": false,
+            "donorSummary": false,
+            "toolHead": true,
+            "betweenCaps": false,
+            "toolTail": false,
+            "truncation": true,
+            "toolCall": true,
+            "toolResult": true,
+            "priorTags": false,
+            "toolResultPrefix": "TOOL_HEAD|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "cacheRetention": "none",
+            "hasSignal": false,
+            "abortedAtEntry": false,
+            "raw": {
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are a context summarization assistant. Your task is to read a conversation between a user and an AI assistant, then produce a structured summary following the exact format specified.\n\nDo NOT continue the conversation. Do NOT respond to any questions in the conversation. ONLY output the structured summary.",
+                  "timestamp": 0
+                },
+                {
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "<conversation>\n[User]: Summarize in-memory tool receipt\n\n[Assistant tool calls]: phase2_marker(path=\"fixture.txt\")\n\n[Tool result]: TOOL_HEAD|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n[... 2115 more characters truncated]\n</conversation>\n\nThe messages above are a conversation to summarize. Create a structured context checkpoint summary that another LLM will use to continue the work.\n\nUse this EXACT format:\n\n## Goal\n[What is the user trying to accomplish? Can be multiple items if the session covers different tasks.]\n\n## Constraints & Preferences\n- [Any constraints, preferences, or requirements mentioned by user]\n- [Or \"(none)\" if none were mentioned]\n\n## Progress\n### Done\n- [x] [Completed tasks/changes]\n\n### In Progress\n- [ ] [Current work]\n\n### Blocked\n- [Issues preventing progress, if any]\n\n## Key Decisions\n- **[Decision]**: [Brief rationale]\n\n## Next Steps\n1. [Ordered list of what should happen next]\n\n## Critical Context\n- [Any data, examples, or references needed to continue]\n- [Or \"(none)\" if not applicable]\n\nKeep each section concise. Preserve exact file paths, function names, and error messages."
+                    }
+                  ],
+                  "timestamp": 1796309061491
+                }
+              ]
+            }
+          }
+        },
+        {
+          "version": "v1-after-v2",
+          "extracted": {
+            "prefixLength": 2000,
+            "truncatedChars": 1139,
+            "call": "phase2_marker(path=\\\"fixture.txt\\\")",
+            "callBeforeResult": true,
+            "serializedCallIDPresent": false,
+            "promptHash": "bbad4b9421a5f5a12e6381e6e042761e5f8d67c3fbe3d33eaaaedc98ae030419"
+          },
+          "result": {
+            "text": "## Goal\nDONOR_SUMMARY_isolation\n## Next Steps\nContinue fixture",
+            "usage": {
+              "input": 37,
+              "output": 11,
+              "cacheRead": 2,
+              "cacheWrite": 3,
+              "totalTokens": 53,
+              "cost": {
+                "input": 0,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "total": 0
+              }
+            }
+          },
+          "capture": {
+            "hash": "bbad4b9421a5f5a12e6381e6e042761e5f8d67c3fbe3d33eaaaedc98ae030419",
+            "bytes": 3564,
+            "roles": [
+              "system",
+              "user"
+            ],
+            "old": false,
+            "recent": false,
+            "donorSummary": false,
+            "toolHead": true,
+            "betweenCaps": true,
+            "toolTail": false,
+            "truncation": true,
+            "toolCall": true,
+            "toolResult": true,
+            "priorTags": false,
+            "toolResultPrefix": "TOOL_HEAD|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "cacheRetention": "none",
+            "hasSignal": false,
+            "abortedAtEntry": false,
+            "raw": {
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are a context summarization assistant. Your task is to read a conversation between a user and an AI assistant, then produce a structured summary following the exact format specified.\n\nDo NOT continue the conversation. Do NOT respond to any questions in the conversation. ONLY output the structured summary.",
+                  "timestamp": 0
+                },
+                {
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "<conversation>\n[User]: Summarize in-memory tool receipt\n\n[Assistant tool calls]: phase2_marker(path=\"fixture.txt\")\n\n[Tool result]: TOOL_HEAD|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|BETWEEN_1024_2000|yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n[... 1139 more characters truncated]\n</conversation>\n\nThe messages above are a conversation to summarize. Create a structured context checkpoint summary that another LLM will use to continue the work.\n\nUse this EXACT format:\n\n## Goal\n[What is the user trying to accomplish? Can be multiple items if the session covers different tasks.]\n\n## Constraints & Preferences\n- [Any constraints, preferences, or requirements mentioned by user]\n- [Or \"(none)\" if none were mentioned]\n\n## Progress\n### Done\n- [x] [Completed tasks/changes]\n\n### In Progress\n- [ ] [Current work]\n\n### Blocked\n- [Issues preventing progress, if any]\n\n## Key Decisions\n- **[Decision]**: [Brief rationale]\n\n## Next Steps\n1. [Ordered list of what should happen next]\n\n## Critical Context\n- [Any data, examples, or references needed to continue]\n- [Or \"(none)\" if not applicable]\n\nKeep each section concise. Preserve exact file paths, function names, and error messages."
+                    }
+                  ],
+                  "timestamp": 1796309061491
+                }
+              ]
+            }
+          }
+        },
+        {
+          "version": "original-after-v2",
+          "extracted": {
+            "prefixLength": 2000,
+            "truncatedChars": 1139,
+            "call": "phase2_marker(path=\\\"fixture.txt\\\")",
+            "callBeforeResult": true,
+            "serializedCallIDPresent": false,
+            "promptHash": "bbad4b9421a5f5a12e6381e6e042761e5f8d67c3fbe3d33eaaaedc98ae030419"
+          },
+          "result": {
+            "text": "## Goal\nDONOR_SUMMARY_isolation\n## Next Steps\nContinue fixture",
+            "usage": {
+              "input": 37,
+              "output": 11,
+              "cacheRead": 2,
+              "cacheWrite": 3,
+              "totalTokens": 53,
+              "cost": {
+                "input": 0,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "total": 0
+              }
+            }
+          },
+          "capture": {
+            "hash": "bbad4b9421a5f5a12e6381e6e042761e5f8d67c3fbe3d33eaaaedc98ae030419",
+            "bytes": 3564,
+            "roles": [
+              "system",
+              "user"
+            ],
+            "old": false,
+            "recent": false,
+            "donorSummary": false,
+            "toolHead": true,
+            "betweenCaps": true,
+            "toolTail": false,
+            "truncation": true,
+            "toolCall": true,
+            "toolResult": true,
+            "priorTags": false,
+            "toolResultPrefix": "TOOL_HEAD|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "cacheRetention": "none",
+            "hasSignal": false,
+            "abortedAtEntry": false,
+            "raw": {
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are a context summarization assistant. Your task is to read a conversation between a user and an AI assistant, then produce a structured summary following the exact format specified.\n\nDo NOT continue the conversation. Do NOT respond to any questions in the conversation. ONLY output the structured summary.",
+                  "timestamp": 0
+                },
+                {
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "<conversation>\n[User]: Summarize in-memory tool receipt\n\n[Assistant tool calls]: phase2_marker(path=\"fixture.txt\")\n\n[Tool result]: TOOL_HEAD|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|BETWEEN_1024_2000|yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n[... 1139 more characters truncated]\n</conversation>\n\nThe messages above are a conversation to summarize. Create a structured context checkpoint summary that another LLM will use to continue the work.\n\nUse this EXACT format:\n\n## Goal\n[What is the user trying to accomplish? Can be multiple items if the session covers different tasks.]\n\n## Constraints & Preferences\n- [Any constraints, preferences, or requirements mentioned by user]\n- [Or \"(none)\" if none were mentioned]\n\n## Progress\n### Done\n- [x] [Completed tasks/changes]\n\n### In Progress\n- [ ] [Current work]\n\n### Blocked\n- [Issues preventing progress, if any]\n\n## Key Decisions\n- **[Decision]**: [Brief rationale]\n\n## Next Steps\n1. [Ordered list of what should happen next]\n\n## Critical Context\n- [Any data, examples, or references needed to continue]\n- [Or \"(none)\" if not applicable]\n\nKeep each section concise. Preserve exact file paths, function names, and error messages."
+                    }
+                  ],
+                  "timestamp": 1796309061491
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "arm": "contract",
+      "scope": "Supplemental same-process donor imports after actual two-host probes",
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "in_process_version_isolation",
+          "pass": true
+        }
+      ],
+      "samples": [
+        {
+          "version": "v1-before",
+          "extracted": {
+            "prefixLength": 2000,
+            "truncatedChars": 1139,
+            "call": "phase2_marker(path=\\\"fixture.txt\\\")",
+            "callBeforeResult": true,
+            "serializedCallIDPresent": false,
+            "promptHash": "fbb032d0a62dbd46681918f25689dbc1db7a8d263598c8c8426c24b9afcc3b8b"
+          },
+          "result": {
+            "text": "## Goal\nDONOR_SUMMARY_isolation\n## Next Steps\nContinue fixture",
+            "usage": {
+              "input": 37,
+              "output": 11,
+              "cacheRead": 2,
+              "cacheWrite": 3,
+              "totalTokens": 53,
+              "cost": {
+                "input": 0,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "total": 0
+              }
+            }
+          },
+          "capture": {
+            "hash": "fbb032d0a62dbd46681918f25689dbc1db7a8d263598c8c8426c24b9afcc3b8b",
+            "bytes": 3564,
+            "roles": [
+              "system",
+              "user"
+            ],
+            "old": false,
+            "recent": false,
+            "donorSummary": false,
+            "toolHead": true,
+            "betweenCaps": true,
+            "toolTail": false,
+            "truncation": true,
+            "toolCall": true,
+            "toolResult": true,
+            "priorTags": false,
+            "toolResultPrefix": "TOOL_HEAD|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "cacheRetention": "none",
+            "hasSignal": false,
+            "abortedAtEntry": false,
+            "raw": {
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are a context summarization assistant. Your task is to read a conversation between a user and an AI assistant, then produce a structured summary following the exact format specified.\n\nDo NOT continue the conversation. Do NOT respond to any questions in the conversation. ONLY output the structured summary.",
+                  "timestamp": 0
+                },
+                {
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "<conversation>\n[User]: Summarize in-memory tool receipt\n\n[Assistant tool calls]: phase2_marker(path=\"fixture.txt\")\n\n[Tool result]: TOOL_HEAD|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|BETWEEN_1024_2000|yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n[... 1139 more characters truncated]\n</conversation>\n\nThe messages above are a conversation to summarize. Create a structured context checkpoint summary that another LLM will use to continue the work.\n\nUse this EXACT format:\n\n## Goal\n[What is the user trying to accomplish? Can be multiple items if the session covers different tasks.]\n\n## Constraints & Preferences\n- [Any constraints, preferences, or requirements mentioned by user]\n- [Or \"(none)\" if none were mentioned]\n\n## Progress\n### Done\n- [x] [Completed tasks/changes]\n\n### In Progress\n- [ ] [Current work]\n\n### Blocked\n- [Issues preventing progress, if any]\n\n## Key Decisions\n- **[Decision]**: [Brief rationale]\n\n## Next Steps\n1. [Ordered list of what should happen next]\n\n## Critical Context\n- [Any data, examples, or references needed to continue]\n- [Or \"(none)\" if not applicable]\n\nKeep each section concise. Preserve exact file paths, function names, and error messages."
+                    }
+                  ],
+                  "timestamp": 1796309061492
+                }
+              ]
+            }
+          }
+        },
+        {
+          "version": "v2-new",
+          "extracted": {
+            "prefixLength": 1024,
+            "truncatedChars": 2115,
+            "call": "phase2_marker(path=\\\"fixture.txt\\\")",
+            "callBeforeResult": true,
+            "serializedCallIDPresent": false,
+            "promptHash": "895eaad282715f80be3c37dfca5cc2c9325100b1f63c74a72099beeacac0406b"
+          },
+          "result": {
+            "text": "## Goal\nDONOR_SUMMARY_isolation\n## Next Steps\nContinue fixture",
+            "usage": {
+              "input": 37,
+              "output": 11,
+              "cacheRead": 2,
+              "cacheWrite": 3,
+              "totalTokens": 53,
+              "cost": {
+                "input": 0,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "total": 0
+              }
+            }
+          },
+          "capture": {
+            "hash": "895eaad282715f80be3c37dfca5cc2c9325100b1f63c74a72099beeacac0406b",
+            "bytes": 2588,
+            "roles": [
+              "system",
+              "user"
+            ],
+            "old": false,
+            "recent": false,
+            "donorSummary": false,
+            "toolHead": true,
+            "betweenCaps": false,
+            "toolTail": false,
+            "truncation": true,
+            "toolCall": true,
+            "toolResult": true,
+            "priorTags": false,
+            "toolResultPrefix": "TOOL_HEAD|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "cacheRetention": "none",
+            "hasSignal": false,
+            "abortedAtEntry": false,
+            "raw": {
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are a context summarization assistant. Your task is to read a conversation between a user and an AI assistant, then produce a structured summary following the exact format specified.\n\nDo NOT continue the conversation. Do NOT respond to any questions in the conversation. ONLY output the structured summary.",
+                  "timestamp": 0
+                },
+                {
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "<conversation>\n[User]: Summarize in-memory tool receipt\n\n[Assistant tool calls]: phase2_marker(path=\"fixture.txt\")\n\n[Tool result]: TOOL_HEAD|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n[... 2115 more characters truncated]\n</conversation>\n\nThe messages above are a conversation to summarize. Create a structured context checkpoint summary that another LLM will use to continue the work.\n\nUse this EXACT format:\n\n## Goal\n[What is the user trying to accomplish? Can be multiple items if the session covers different tasks.]\n\n## Constraints & Preferences\n- [Any constraints, preferences, or requirements mentioned by user]\n- [Or \"(none)\" if none were mentioned]\n\n## Progress\n### Done\n- [x] [Completed tasks/changes]\n\n### In Progress\n- [ ] [Current work]\n\n### Blocked\n- [Issues preventing progress, if any]\n\n## Key Decisions\n- **[Decision]**: [Brief rationale]\n\n## Next Steps\n1. [Ordered list of what should happen next]\n\n## Critical Context\n- [Any data, examples, or references needed to continue]\n- [Or \"(none)\" if not applicable]\n\nKeep each section concise. Preserve exact file paths, function names, and error messages."
+                    }
+                  ],
+                  "timestamp": 1796309061492
+                }
+              ]
+            }
+          }
+        },
+        {
+          "version": "v1-after-v2",
+          "extracted": {
+            "prefixLength": 2000,
+            "truncatedChars": 1139,
+            "call": "phase2_marker(path=\\\"fixture.txt\\\")",
+            "callBeforeResult": true,
+            "serializedCallIDPresent": false,
+            "promptHash": "fbb032d0a62dbd46681918f25689dbc1db7a8d263598c8c8426c24b9afcc3b8b"
+          },
+          "result": {
+            "text": "## Goal\nDONOR_SUMMARY_isolation\n## Next Steps\nContinue fixture",
+            "usage": {
+              "input": 37,
+              "output": 11,
+              "cacheRead": 2,
+              "cacheWrite": 3,
+              "totalTokens": 53,
+              "cost": {
+                "input": 0,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "total": 0
+              }
+            }
+          },
+          "capture": {
+            "hash": "fbb032d0a62dbd46681918f25689dbc1db7a8d263598c8c8426c24b9afcc3b8b",
+            "bytes": 3564,
+            "roles": [
+              "system",
+              "user"
+            ],
+            "old": false,
+            "recent": false,
+            "donorSummary": false,
+            "toolHead": true,
+            "betweenCaps": true,
+            "toolTail": false,
+            "truncation": true,
+            "toolCall": true,
+            "toolResult": true,
+            "priorTags": false,
+            "toolResultPrefix": "TOOL_HEAD|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "cacheRetention": "none",
+            "hasSignal": false,
+            "abortedAtEntry": false,
+            "raw": {
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are a context summarization assistant. Your task is to read a conversation between a user and an AI assistant, then produce a structured summary following the exact format specified.\n\nDo NOT continue the conversation. Do NOT respond to any questions in the conversation. ONLY output the structured summary.",
+                  "timestamp": 0
+                },
+                {
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "<conversation>\n[User]: Summarize in-memory tool receipt\n\n[Assistant tool calls]: phase2_marker(path=\"fixture.txt\")\n\n[Tool result]: TOOL_HEAD|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|BETWEEN_1024_2000|yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n[... 1139 more characters truncated]\n</conversation>\n\nThe messages above are a conversation to summarize. Create a structured context checkpoint summary that another LLM will use to continue the work.\n\nUse this EXACT format:\n\n## Goal\n[What is the user trying to accomplish? Can be multiple items if the session covers different tasks.]\n\n## Constraints & Preferences\n- [Any constraints, preferences, or requirements mentioned by user]\n- [Or \"(none)\" if none were mentioned]\n\n## Progress\n### Done\n- [x] [Completed tasks/changes]\n\n### In Progress\n- [ ] [Current work]\n\n### Blocked\n- [Issues preventing progress, if any]\n\n## Key Decisions\n- **[Decision]**: [Brief rationale]\n\n## Next Steps\n1. [Ordered list of what should happen next]\n\n## Critical Context\n- [Any data, examples, or references needed to continue]\n- [Or \"(none)\" if not applicable]\n\nKeep each section concise. Preserve exact file paths, function names, and error messages."
+                    }
+                  ],
+                  "timestamp": 1796309061492
+                }
+              ]
+            }
+          }
+        },
+        {
+          "version": "original-after-v2",
+          "extracted": {
+            "prefixLength": 2000,
+            "truncatedChars": 1139,
+            "call": "phase2_marker(path=\\\"fixture.txt\\\")",
+            "callBeforeResult": true,
+            "serializedCallIDPresent": false,
+            "promptHash": "fbb032d0a62dbd46681918f25689dbc1db7a8d263598c8c8426c24b9afcc3b8b"
+          },
+          "result": {
+            "text": "## Goal\nDONOR_SUMMARY_isolation\n## Next Steps\nContinue fixture",
+            "usage": {
+              "input": 37,
+              "output": 11,
+              "cacheRead": 2,
+              "cacheWrite": 3,
+              "totalTokens": 53,
+              "cost": {
+                "input": 0,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "total": 0
+              }
+            }
+          },
+          "capture": {
+            "hash": "fbb032d0a62dbd46681918f25689dbc1db7a8d263598c8c8426c24b9afcc3b8b",
+            "bytes": 3564,
+            "roles": [
+              "system",
+              "user"
+            ],
+            "old": false,
+            "recent": false,
+            "donorSummary": false,
+            "toolHead": true,
+            "betweenCaps": true,
+            "toolTail": false,
+            "truncation": true,
+            "toolCall": true,
+            "toolResult": true,
+            "priorTags": false,
+            "toolResultPrefix": "TOOL_HEAD|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "cacheRetention": "none",
+            "hasSignal": false,
+            "abortedAtEntry": false,
+            "raw": {
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are a context summarization assistant. Your task is to read a conversation between a user and an AI assistant, then produce a structured summary following the exact format specified.\n\nDo NOT continue the conversation. Do NOT respond to any questions in the conversation. ONLY output the structured summary.",
+                  "timestamp": 0
+                },
+                {
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "<conversation>\n[User]: Summarize in-memory tool receipt\n\n[Assistant tool calls]: phase2_marker(path=\"fixture.txt\")\n\n[Tool result]: TOOL_HEAD|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|BETWEEN_1024_2000|yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n[... 1139 more characters truncated]\n</conversation>\n\nThe messages above are a conversation to summarize. Create a structured context checkpoint summary that another LLM will use to continue the work.\n\nUse this EXACT format:\n\n## Goal\n[What is the user trying to accomplish? Can be multiple items if the session covers different tasks.]\n\n## Constraints & Preferences\n- [Any constraints, preferences, or requirements mentioned by user]\n- [Or \"(none)\" if none were mentioned]\n\n## Progress\n### Done\n- [x] [Completed tasks/changes]\n\n### In Progress\n- [ ] [Current work]\n\n### Blocked\n- [Issues preventing progress, if any]\n\n## Key Decisions\n- **[Decision]**: [Brief rationale]\n\n## Next Steps\n1. [Ordered list of what should happen next]\n\n## Critical Context\n- [Any data, examples, or references needed to continue]\n- [Or \"(none)\" if not applicable]\n\nKeep each section concise. Preserve exact file paths, function names, and error messages."
+                    }
+                  ],
+                  "timestamp": 1796309061492
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "classification": "pre-run-supplement-to-frozen-family",
+  "baselineDigest": "8568929193fc6dc1dcbe960670cff1b7025da21859f0ffc7aa7f7be1d84fc374",
+  "frozenAt": "2026-12-03T14:45:49.180Z",
+  "family": "F01 empty/short history already specified in frozen manifest",
+  "newSubcase": {
+    "id": "shortNonempty",
+    "seedText": "SHORT_HISTORY_MARKER",
+    "expected": "Native host cannot compact small history; no donor summary commit or summary provider call"
+  },
+  "notAReroll": "Original empty case and all scored failures remain unchanged; this executes the other originally specified member of F01",
+  "source": {
+    "experiments/phase2/transplant/cases.ts": "5c8e692e81c34d1d33f69ff2f689db7c6118c27dc8f0ddc4ff6b0cbeaeadb1f6",
+    "experiments/phase2/transplant/pi-host.ts": "3cbb1fe2c8e64379f7ffbc559ad266e9f42063dce9c3dad5813984b98613a795",
+    "experiments/phase2/transplant/opencode-host.ts": "102e9a610bf161b27cad74c172de996c296080a3a0bd743527ec798e560fb10c"
+  }
+}

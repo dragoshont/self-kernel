@@ -1,0 +1,85 @@
+{
+  "classification": "synthetic-update-source-staging",
+  "createdAt": "2026-12-03T14:39:38.017Z",
+  "baselineDigest": "8568929193fc6dc1dcbe960670cff1b7025da21859f0ffc7aa7f7be1d84fc374",
+  "originalRetainedUnchanged": true,
+  "claim": "Staged v1 has placement-only rewrites. Staged v2 additionally changes one cap literal. Neither staged copy is unchanged upstream.",
+  "upstream": {
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/compaction/compaction.js": "8a2fe48e5d783b1e3f679cf625d1b691db3a17f7c3df3bbd537888b07df08feb",
+    "node_modules/@earendil-works/pi-coding-agent/dist/core/compaction/utils.js": "68409c9ac824176e86be7a3a922dbc77dae77da8b612039c235eac7de6c6931d"
+  },
+  "files": {
+    "experiments/phase2/transplant/staged/v1/compaction.js": "d600b3e2b03dde2f979bc18ab7d7dbe619158c5e26067bdb6d46930af207edc1",
+    "experiments/phase2/transplant/staged/v1/utils.js": "8239d95d40f95aec7c0c4f02d7a5075518975427927ef0910f9360c231e93abe",
+    "experiments/phase2/transplant/staged/v2/compaction.js": "d600b3e2b03dde2f979bc18ab7d7dbe619158c5e26067bdb6d46930af207edc1",
+    "experiments/phase2/transplant/staged/v2/utils.js": "67dc58cfeb4affede7a68c914ff43fbd4da139a1ca2a211f706e2a383d92a82f",
+    "experiments/phase2/transplant/staged/LICENSE": "0567286d50b2c4b4afae9b98caa0824e38e68ea3bb9382782232e0af372cd1ef"
+  },
+  "stagedDigest": "c297c79167bcbba0970136153f1e9d405250d1dc285349df799ea84f1f2fbfe6",
+  "changes": [
+    {
+      "version": "v1",
+      "file": "compaction.js",
+      "kind": "import-placement-only",
+      "from": "../messages.js",
+      "to": "../../../../../node_modules/@earendil-works/pi-coding-agent/dist/core/messages.js"
+    },
+    {
+      "version": "v1",
+      "file": "compaction.js",
+      "kind": "import-placement-only",
+      "from": "../session-manager.js",
+      "to": "../../../../../node_modules/@earendil-works/pi-coding-agent/dist/core/session-manager.js"
+    },
+    {
+      "version": "v1",
+      "file": "compaction.js",
+      "kind": "import-placement-only",
+      "from": "../usage-totals.js",
+      "to": "../../../../../node_modules/@earendil-works/pi-coding-agent/dist/core/usage-totals.js"
+    },
+    {
+      "version": "v1",
+      "file": "utils.js",
+      "kind": "import-placement-only",
+      "from": "../tools/truncate.js",
+      "to": "../../../../../node_modules/@earendil-works/pi-coding-agent/dist/core/tools/truncate.js"
+    },
+    {
+      "version": "v2",
+      "file": "compaction.js",
+      "kind": "import-placement-only",
+      "from": "../messages.js",
+      "to": "../../../../../node_modules/@earendil-works/pi-coding-agent/dist/core/messages.js"
+    },
+    {
+      "version": "v2",
+      "file": "compaction.js",
+      "kind": "import-placement-only",
+      "from": "../session-manager.js",
+      "to": "../../../../../node_modules/@earendil-works/pi-coding-agent/dist/core/session-manager.js"
+    },
+    {
+      "version": "v2",
+      "file": "compaction.js",
+      "kind": "import-placement-only",
+      "from": "../usage-totals.js",
+      "to": "../../../../../node_modules/@earendil-works/pi-coding-agent/dist/core/usage-totals.js"
+    },
+    {
+      "version": "v2",
+      "file": "utils.js",
+      "kind": "import-placement-only",
+      "from": "../tools/truncate.js",
+      "to": "../../../../../node_modules/@earendil-works/pi-coding-agent/dist/core/tools/truncate.js"
+    },
+    {
+      "version": "v2",
+      "file": "utils.js",
+      "kind": "synthetic-behavior-change",
+      "from": "2000",
+      "to": "1024"
+    }
+  ],
+  "command": "TSX_DISABLE_CACHE=1 node --import tsx experiments/phase2/transplant/stage-update.ts"
+}
