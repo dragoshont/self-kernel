@@ -11,8 +11,8 @@ const HandshakeSchema = z.strictObject({ serviceProtocol: z.literal(SERVICE_PROT
   effectBoundary: z.literal("milestone.advance"), trustClass: z.literal("trusted-native") });
 export function loopbackEndpoint(value: string): URL {
   const url = new URL(value);
-  if (url.protocol !== "http:" || !["127.0.0.1", "[::1]"].includes(url.hostname) || url.username || url.password || url.hash || url.search || url.pathname !== "/mcp") {
-    throw new ServiceError("UNSAFE_ENDPOINT", "Only a literal loopback HTTP /mcp endpoint is supported");
+  if (url.protocol !== "http:" || url.hostname !== "127.0.0.1" || url.username || url.password || url.hash || url.search || url.pathname !== "/mcp") {
+    throw new ServiceError("UNSAFE_ENDPOINT", "Only the literal IPv4 loopback HTTP /mcp endpoint served by this implementation is supported");
   }
   return url;
 }
@@ -21,8 +21,11 @@ async function privateFile(path: string): Promise<string> {
   if (!stat.isFile() || stat.isSymbolicLink() || process.platform !== "win32" && (stat.mode & 0o077) !== 0) throw new ServiceError("UNSAFE_CREDENTIAL_FILE", "Credential files must be private regular files");
   return readFile(path, "utf8");
 }
+export async function readConnectionFile(path: string): Promise<ConnectionFile> {
+  const connection = ConnectionSchema.parse(JSON.parse(await privateFile(resolve(path)))); loopbackEndpoint(connection.endpoint); return connection;
+}
 export async function readConnection(path: string): Promise<{ connection: ConnectionFile; token: string }> {
-  const absolute = resolve(path); const connection = ConnectionSchema.parse(JSON.parse(await privateFile(absolute))); loopbackEndpoint(connection.endpoint);
+  const absolute = resolve(path); const connection = await readConnectionFile(absolute);
   const token = (await privateFile(join(dirname(absolute), connection.workerTokenFile))).trim();
   if (!/^[A-Za-z0-9_-]{32,128}$/u.test(token)) throw new ServiceError("INVALID_CREDENTIAL", "Invalid local credential format");
   return { connection, token };

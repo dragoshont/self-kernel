@@ -9,7 +9,7 @@ import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { KernelClient } from "../src/client.js";
 import { startServer } from "../src/server.js";
-import { SERVICE_PROTOCOL, TOOL_NAMES } from "../src/protocol.js";
+import { MAX_BODY_BYTES, SERVICE_PROTOCOL, TOOL_NAMES } from "../src/protocol.js";
 import { ephemeralReviewer } from "../../../scripts/independent-host/fixtures.js";
 import type { ReviewTaskRequest } from "@self/contracts";
 
@@ -103,6 +103,21 @@ describe("actual MCP wire handshake and owned durable effect", () => {
       client = await KernelClient.connect({ endpoint: server.endpoint, token, expectedServerId: identity });
       expect((await client.call("self_kernel_commit", binding)).alreadyApplied).toBe(true);
       expect(await actualRows(state, runId)).toEqual({ transitions: 1, consumed: 1 });
+    } finally { await client?.close(); await server.close(); await remove(directory); }
+  });
+  it("refuses an oversized authenticated raw HTTP body before a protected effect", async () => {
+    const directory = await fresh(), state = join(directory, "state"), server = await startServer({ stateDir: state });
+    let client: KernelClient | undefined;
+    try {
+      const token = (await readFile(server.service.workerTokenFile, "utf8")).trim();
+      client = await KernelClient.connect({ endpoint: server.endpoint, token, expectedServerId: server.service.serverId });
+      const runId = String((await client.call("self_kernel_start_run", {})).runId), bytes = Buffer.from("x".repeat(MAX_BODY_BYTES + 1));
+      const status = await new Promise<number>((resolve, reject) => {
+        const request = httpRequest(new URL(server.endpoint), { method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json", "content-length": String(bytes.length) } }, response => {
+          response.resume(); response.once("end", () => resolve(response.statusCode!));
+        }); request.once("error", reject); request.end(bytes);
+      });
+      expect(status).toBe(413); expect(await actualRows(state, runId)).toEqual({ transitions: 0, consumed: 0 });
     } finally { await client?.close(); await server.close(); await remove(directory); }
   });
 });

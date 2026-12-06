@@ -1,0 +1,57 @@
+{
+  "classification": "detached-local-handover-restart-and-native-replay",
+  "at": "2026-12-06T11:04:20.631Z",
+  "result": "PASS-scoped-local-integration",
+  "causeForAdditionalRestart": "Harness background-command timeout after120seconds, clean exit0 and owned lock release; not relabeled as continuous availability",
+  "precedingReviewedOperationReceipt": {
+    "path": "evidence/server-2026-12-06/live-handshake-02-reviewed.json",
+    "sha256": "39d5c7201c028a0dd1f4537771d9ef00ebeb4c387623a4534f845bfd41d1b0e8"
+  },
+  "reviewedClosureStillUnchanged": true,
+  "process": {
+    "detached": true,
+    "parentIsLaunchd": true,
+    "endpoint": "http://127.0.0.1:53863/mcp",
+    "credentialsPrinted": false
+  },
+  "native": {
+    "handshake": {
+      "serviceProtocol": "self.kernel.service/1",
+      "serverId": "259e7f40-a653-441f-8c6f-3dbfbcfba3ec",
+      "instanceId": "2ada8875-6ab4-444f-9417-ce6758370a01",
+      "nonce": "native-opencode-detached-handover-2026-12-06",
+      "kernelApiVersion": "0.1.0",
+      "profiles": [
+        "C1",
+        "C2"
+      ],
+      "tools": [
+        "self_kernel_handshake",
+        "self_kernel_start_run",
+        "self_kernel_prepare",
+        "self_kernel_submit_review",
+        "self_kernel_commit",
+        "self_kernel_cancel",
+        "self_kernel_status"
+      ],
+      "reviewerConfigured": true,
+      "effectBoundary": "milestone.advance",
+      "trustClass": "trusted-native"
+    },
+    "replay": {
+      "runId": "887a5cef-450b-4e22-bb11-16da168e9424",
+      "milestoneId": "release",
+      "snapshotDigest": "3998aff3376adbbbd34275d24538fcd5a731681621dca64deb3913842233cd1d",
+      "attempt": 1,
+      "advanced": true,
+      "state": "advanced",
+      "alreadyApplied": true,
+      "reviewerConfigured": true
+    }
+  },
+  "independentSqlite": {
+    "transitions": 1,
+    "consumed": 1
+  },
+  "limitations": "Local integrity/handshake/durable replay only; no ongoing availability promise or remote attestation"
+}

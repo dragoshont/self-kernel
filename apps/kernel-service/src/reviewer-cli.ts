@@ -30,7 +30,11 @@ if (process.argv[2] === "init") {
   const evidenceFile = option("--evidence"), evidence = evidenceFile ? JSON.parse(await readFile(evidenceFile, "utf8")) : [];
   if (!Array.isArray(evidence)) throw new Error("Evidence must be an explicit JSON array of label/digest records");
   if (verdict === "approve" && !evidenceFile) throw new Error("Approval requires explicit reviewer evidence; no automatic test-trace digest is invented");
-  if (verdict === "approve" && (!task.evidence.every(label => evidence.some(item => item.label === label)) || !evidence.some(item => item.label === "snapshot-digest" && item.digest === task.snapshotDigest))) throw new Error("Evidence must satisfy the task and bind its exact snapshot");
+  if (verdict === "approve" && (!Array.isArray(task.evidence) || evidence.length !== task.evidence.length
+    || new Set(evidence.map(item => item.label)).size !== evidence.length || !task.evidence.every(label => evidence.some(item => item.label === label))
+    || evidence.some(item => item.digest === "0".repeat(64)) || !evidence.some(item => item.label === "snapshot-digest" && item.digest === task.snapshotDigest))) {
+    throw new Error("Evidence must match the task labels exactly, use nonzero digest references and bind the exact snapshot");
+  }
   const now = Date.now(), expires = Math.min(now + 60_000, Date.parse(task.deadlineAt)); if (!Number.isFinite(expires) || expires <= now) throw new Error("Review task is expired");
   const payload = { reviewId: randomUUID(), taskId: task.taskId, runId: task.runId, milestoneId: task.milestoneId, snapshotDigest: task.snapshotDigest, attempt: task.attempt,
     reviewer: { kernelId: pin.kernelId, spiffeId: pin.spiffeId, role: "reviewer" }, verdict, findings: verdict === "reject" ? [{ code: "operator_reject", severity: "blocking", message: option("--reason") ?? "Operator rejected" }] : [],

@@ -1,0 +1,201 @@
+{
+  "classification": "coordinator-observed-native-MCP-receipts-plus-independent-local-SQLite",
+  "at": "2026-12-06T11:02:28.546Z",
+  "result": "PASS-scoped-local-integration",
+  "closure": {
+    "at": "2026-12-06T11:01:02.334Z",
+    "files": {
+      "apps/kernel-service/src/admin-cli.ts": "afd4d0a457c390bef72c276404a94556234aaa22a1fa2aebec99245fd9fb0428",
+      "apps/kernel-service/src/client-cli.ts": "ea8af5e3a21f063567c84d89b7985328879b7a484297a2cdff48ead3746f8492",
+      "apps/kernel-service/src/client.ts": "a80537fe71cd8f945dccd768c06f3d7c4ed40f8c08b8f493344be8cea1ce1e70",
+      "apps/kernel-service/src/configure-opencode.ts": "f802a3793c53a23a53725566c12c0a4518dd194c89aebd76067cc367213e3b14",
+      "apps/kernel-service/src/main.ts": "50eb5cfacda741d2b1e0dfc5a271ff351c3758fa0d51ce54685d88ac775eb945",
+      "apps/kernel-service/src/mcp.ts": "bcab16d506cbee690b406d8f53f1961107bf254cd46a5a2a40fa7f883aa76a52",
+      "apps/kernel-service/src/opencode-stdio.ts": "774eca75a3d124e918bd65ae7be0e52005288ae3ce734dbdf46407bee62e00de",
+      "apps/kernel-service/src/protocol.ts": "e550357cbe6da487be568779b337ffcb5f07fbcf5f7e8d1b6fe756e2b7612678",
+      "apps/kernel-service/src/reviewer-cli.ts": "a1f2f2a6f076431a80938dfa3a073b0f2e3581c998b764303a8af4842e73cda6",
+      "apps/kernel-service/src/server.ts": "38aa5622e1ecf31a689a7d133642b1e061d85d6590e44e9243ffcc1830e76c08",
+      "apps/kernel-service/src/service.ts": "c5720d8a8068b04c37b5cba48cadc1dd932143ea8a6f6f7677c20276c62489e3",
+      "apps/kernel-service/tests/cli.test.ts": "8036e92422e9fe8294d5ce448340013dcd745c20d2f73b181b2539e17c8eaccc",
+      "apps/kernel-service/tests/client.test.ts": "b75045d25057b164b529bff51f423d6b3eeb20ed13ff337c12e0a331c30be670",
+      "apps/kernel-service/tests/hardening.test.ts": "5d8736f80dd42017db902d445fbc2c2a0c0e56c464124ec6836b941eded09e9e",
+      "apps/kernel-service/tests/review-fixes.test.ts": "300e578ce465d3c8840e6709243335ec63755f913eb9bdf3874a5c1de9b82683",
+      "apps/kernel-service/tests/service.test.ts": "93c5e73af3a8a82e7ca92e3060258607433a2345d34e07dd5db3c3d144bcf6f7",
+      "apps/kernel-service/tests/wire.test.ts": "5cacac8ec8f2614d8c392c818b9c1c5d94c5c18df47a4a1ac3203d3f766373fb",
+      "apps/kernel-service/scripts/record-final-proof.ts": "5aee3d877ce31793248c01d4f378ba2835af6ace5c9566b5462fbbd06ac82ff8",
+      "apps/kernel-service/scripts/record-live-proof.ts": "abcc99df9a9df1d7009f5423ff8e4ec8c3679415fb41b2a6a2312e5ced9398cb",
+      "apps/kernel-service/dist/admin-cli.js": "95132e9d67ad296ec9a565456c76f68326520d3091bfbac1c7a369755d138063",
+      "apps/kernel-service/dist/client-cli.js": "eb31bd441b1d8b1a1d4b652d3babe1731034817db81c736deee97e39b6b4d718",
+      "apps/kernel-service/dist/client.js": "3d8dbb96260b28ebb1b096a80e3ffc6a5cc347b64047b178cccfb650c78527db",
+      "apps/kernel-service/dist/configure-opencode.js": "56eda395102262bfa90d56ecd90f02797359461655679fa157b359685fbca99f",
+      "apps/kernel-service/dist/main.js": "50d690d70f243f69cca52dea181c5ab37c3b01be5c4c27ed924e944298caaf7c",
+      "apps/kernel-service/dist/mcp.js": "9f76b5e34477c93e9bb5b75bc0a845005359bc799861ae7a0eb9d9bf2909c10a",
+      "apps/kernel-service/dist/opencode-stdio.js": "34362ca61d868e96c3db81d79b1c940ec7296ef4951d2c30e5c90bfb08a243ca",
+      "apps/kernel-service/dist/protocol.js": "afdaa4186843e0de71eb29709181e6a3ab2f7a6b47b97ea98811e07f135fd024",
+      "apps/kernel-service/dist/reviewer-cli.js": "2b4406294222eaa85fc797225f98471a1c38517fb5134b818b5df4dec2bcc1c5",
+      "apps/kernel-service/dist/server.js": "bae4c0e6ef57e4dca45334b1e26092086582643e48294e24927321630ab57934",
+      "apps/kernel-service/dist/service.js": "82dd21ab64f6a45a62c44a04f93365d406c74975f4632968312921b0f44415e6",
+      "packages/kernel/dist/artifacts.js": "99ff8f7ba1deafdf7f9d001540defd45ba6e6c7b905e5c0a1a562388d988fada",
+      "packages/kernel/dist/artifacts.test.js": "c6ed92b68d5a419c82e225575ebd6d616a516b78ea790bd0c8ca6e9e0bb1abf1",
+      "packages/kernel/dist/budget.js": "76ed0d26491eb5a148d0043e820dc4b9e075ec99c3f090cf79b974767a3cae01",
+      "packages/kernel/dist/budget.test.js": "7f5ec2f77e777d4adc19b60ac78eaec25d9c1e2134d182c186ce3415460d3210",
+      "packages/kernel/dist/capabilities.js": "13c5f2fc87250e76ecdce88d2d52a0db9062edf0133daf1d1eb9e74369ba00b8",
+      "packages/kernel/dist/clock.js": "54fe6cdc10f08f4a03d57ca3299c857f91b702d5259d49177246ada856815b6f",
+      "packages/kernel/dist/errors.js": "4b9be9bf3cb4ce8c7369cdfccc4abf7985bed2bad207c95a8f99f46149f06194",
+      "packages/kernel/dist/gate.js": "067c1cf0690677191c477177eecf668fa43899a5d43c26cf3b6bf95c22f6f814",
+      "packages/kernel/dist/host.js": "f83d53311f281eacd7d0cd729315f35898a09a848e114eb55bcdd3f12062469f",
+      "packages/kernel/dist/index.js": "b49c9772510a7e06e8a3e2ec5955ffdb39da479ccbb4283c33feab6a2b8eb9d0",
+      "packages/kernel/dist/kernel.js": "3efe6938798bc8ef6722637f2c65203427f21f88e8e5e7bf891116a4500ebc46",
+      "packages/kernel/dist/rpc.js": "d2d9ff0bc41ec1ade5bde66f82b1715000e9e6135dbfd656dc94b9cd06fd563d",
+      "packages/kernel/dist/store.js": "5dd9cd68b534d20015c443a09349bf75274903fef125df5741045c97a5a5b22d",
+      "packages/kernel/dist/types.js": "01ae2a5b120382f9a648ced7ee8507493a134f216d100fc61600c6c9738235d2",
+      "packages/contracts/dist/canonical.js": "85ef201d545ac15985c18f5bd9370f5928e05f0b92cd5ecb6acc7ddf899455a1",
+      "packages/contracts/dist/capabilities.js": "1c72d3f86e442d70d8f97107bf7795611219d8ca948bceac82f3af27565f2175",
+      "packages/contracts/dist/errors.js": "6763536889f29879670e331ddc642787e6a40f01eb05408d51a54a67bdbdb937",
+      "packages/contracts/dist/index.js": "aad4278b80f6dcfb60cb2d7d54c90f05cd163f28c2711d9095d7195a80c68d9a",
+      "packages/contracts/dist/interfaces.js": "4579a3f030f2941d32b568c51021611fcac85ebd859faa531fefeb5645bbd003",
+      "packages/contracts/dist/manifest-schema.js": "4e75efa3294c4b4bfe43329c38496222782223b5fb2adf0c2edda503aaffe8cd",
+      "packages/contracts/dist/manifest.js": "765f6328d264c26eb05a8496ec51ef03973365faa27116f0847313a4a8eebd34",
+      "packages/contracts/dist/messages.js": "0fc7d1f46e68bbb2441e34f66ec7edf5c83012d4624c7d55f80c3fcc83b169de",
+      "packages/contracts/dist/module-abi.js": "a677612ccc69d090bb987aa144a336a7a8f7b917f6c2fd734ff7dd2adb9a4090",
+      "packages/contracts/dist/version.js": "e070e880ddf2949ea21dfe9a62a17657381ff62fc7d45b739528d1e4881183fb",
+      "packages/modules/review-policy/dist/index.js": "c366662410fc128ad0c1f831ab72c9ecab39f2c57775c081f346d4a4979f9d59",
+      "package-lock.json": "127ae9036be94569b3f96b24ece871a698f275560c2a40f086c0837f853b5262",
+      "apps/kernel-service/package-lock.json": "c4ad45859267f2033254c54cd0d64b69fe0ccbd76ed833fbcff6531d0363120e"
+    }
+  },
+  "native": {
+    "source": "Coordinator-observed actual OpenCode MCP tool outputs on the cleanly restarted reviewed build",
+    "handshake": {
+      "serviceProtocol": "self.kernel.service/1",
+      "serverId": "259e7f40-a653-441f-8c6f-3dbfbcfba3ec",
+      "instanceId": "108b25f9-f153-4abd-8cde-d8d468590ad3",
+      "nonce": "native-opencode-final-reviewed-build-2026-12-06",
+      "kernelApiVersion": "0.1.0",
+      "profiles": [
+        "C1",
+        "C2"
+      ],
+      "tools": [
+        "self_kernel_handshake",
+        "self_kernel_start_run",
+        "self_kernel_prepare",
+        "self_kernel_submit_review",
+        "self_kernel_commit",
+        "self_kernel_cancel",
+        "self_kernel_status"
+      ],
+      "reviewerConfigured": true,
+      "effectBoundary": "milestone.advance",
+      "trustClass": "trusted-native"
+    },
+    "binding": {
+      "runId": "887a5cef-450b-4e22-bb11-16da168e9424",
+      "snapshotDigest": "3998aff3376adbbbd34275d24538fcd5a731681621dca64deb3913842233cd1d",
+      "attempt": 1
+    },
+    "unreviewedError": {
+      "code": "E_DENIED",
+      "message": "milestone is awaiting_review; advance requires an approved review"
+    },
+    "review": {
+      "runId": "887a5cef-450b-4e22-bb11-16da168e9424",
+      "accepted": true,
+      "state": "approved",
+      "obligationState": "satisfied",
+      "approvals": 1,
+      "required": 1,
+      "reviewerId": "reviewer",
+      "verdict": "approve"
+    },
+    "commit": {
+      "runId": "887a5cef-450b-4e22-bb11-16da168e9424",
+      "milestoneId": "release",
+      "snapshotDigest": "3998aff3376adbbbd34275d24538fcd5a731681621dca64deb3913842233cd1d",
+      "attempt": 1,
+      "advanced": true,
+      "state": "advanced",
+      "alreadyApplied": false,
+      "reviewerConfigured": true
+    },
+    "duplicate": {
+      "runId": "887a5cef-450b-4e22-bb11-16da168e9424",
+      "milestoneId": "release",
+      "snapshotDigest": "3998aff3376adbbbd34275d24538fcd5a731681621dca64deb3913842233cd1d",
+      "attempt": 1,
+      "advanced": true,
+      "state": "advanced",
+      "alreadyApplied": true,
+      "reviewerConfigured": true
+    },
+    "oldReplay": {
+      "runId": "55b087b9-d078-4647-84e9-c8b05b5e6167",
+      "milestoneId": "release",
+      "snapshotDigest": "1f21cd5db58184b15d0767a7d3fb9893bc67d25f6f1662ec81357eb2a54b3444",
+      "attempt": 1,
+      "advanced": true,
+      "state": "advanced",
+      "alreadyApplied": true,
+      "reviewerConfigured": true
+    },
+    "restart": {
+      "cleanPreviousProcessExit": true,
+      "ownedLockReleased": true,
+      "serverIdentityPreserved": true,
+      "workerCredentialPreservedWithoutDisclosure": true,
+      "newInstance": true,
+      "nativeProjectMcpReconnected": true,
+      "negotiatedHttpMcpFromValidatedClient": "2025-11-25"
+    },
+    "externalEvidence": {
+      "testTraceDigest": "d073ac2b2cc04b620b08ced45f71352d673a6fe08a6b3938917d77f6b3b98a51",
+      "kind": "Explicit coordinator-inspected test reports and frozen native fixture; trusted reviewer attestation, not server test execution"
+    }
+  },
+  "nativeReceiptSha256": "8759306fd876846fc7fe6a6e3877ba0fd579a876a090b4a8a48cf1527bc79a8d",
+  "independentSqlite": {
+    "before": {
+      "transitions": 0,
+      "consumed": 0
+    },
+    "after": {
+      "transitions": 1,
+      "consumed": 1
+    },
+    "transitions": [
+      {
+        "idempotency_key": "advance:887a5cef-450b-4e22-bb11-16da168e9424:release:3998aff3376adbbbd34275d24538fcd5a731681621dca64deb3913842233cd1d:1",
+        "run_id": "887a5cef-450b-4e22-bb11-16da168e9424",
+        "milestone_id": "release",
+        "to_state": "advanced",
+        "data": "{\"snapshotDigest\":\"3998aff3376adbbbd34275d24538fcd5a731681621dca64deb3913842233cd1d\",\"attempt\":1,\"approvals\":[\"obl_0caad684-aeb5-4d9a-8f83-73e129ea21ae\"]}"
+      }
+    ],
+    "approvals": [
+      {
+        "review_id": "93b5ad9e-ca04-4033-9794-38d8555322e5",
+        "snapshot_digest": "3998aff3376adbbbd34275d24538fcd5a731681621dca64deb3913842233cd1d",
+        "attempt": 1,
+        "consumed_at": "2026-12-06T11:02:05.046Z"
+      }
+    ]
+  },
+  "frozenArtifactSha256": "30fd3fa14e0190d400c65110b6bf277ac499cfb01340da6ae3b8382c9904431a",
+  "suites": {
+    "app": {
+      "passed": 44,
+      "failed": 0,
+      "files": 6
+    },
+    "referenceRoot": {
+      "passed": 291,
+      "failed": 0,
+      "files": 27
+    }
+  },
+  "boundary": "Fingerprints frozen before final native pass and unchanged at recording; local integrity check, not remote/OS attestation or external evidence truth validation.",
+  "noProviderModelDispatchInIntegrationTests": true,
+  "privateCredentialsCopied": false,
+  "globalConfigurationEdited": false,
+  "publicPush": false
+}

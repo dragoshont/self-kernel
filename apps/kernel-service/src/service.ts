@@ -90,21 +90,6 @@ const LOCK_FILE = "server.lock";
 const WORKER_TOKEN_FILE = "worker.token";
 const ADMIN_TOKEN_FILE = "admin.token";
 const RUNS_DIR = "runs";
-/** Everything the service may legitimately find inside its own state root. */
-const OWNED_ROOT_ENTRIES = new Set([
-  MARKER_FILE,
-  REGISTRY_FILE,
-  `${REGISTRY_FILE}-wal`,
-  `${REGISTRY_FILE}-shm`,
-  LOCK_FILE,
-  WORKER_TOKEN_FILE,
-  ADMIN_TOKEN_FILE,
-  RUNS_DIR,
-  // Written by the transport layer in this same state root: the stdio bridge
-  // connection file and the atomic write it stages.
-  "connection.json",
-]);
-const OWNED_ROOT_PATTERNS = [/^\.connection-[A-Za-z0-9-]+\.tmp$/u];
 
 const REGISTRY_SCHEMA = `
 CREATE TABLE IF NOT EXISTS meta (
@@ -583,9 +568,11 @@ export class KernelService {
     // Checked before any cold kernel is opened: a globally revoked identity is
     // refused even for an old run that is not resident.
     this.requireReviewerUsable(review.payload.reviewer.kernelId);
-    const result = await this.withRun(parsed.runId, (kernel) =>
-      kernel.submitReview(review as SignedReviewResult),
-    );
+    const result = await this.withRun(parsed.runId, (kernel) => {
+      // Checked against the live obligation, before the engine sees the verdict.
+      this.requireExactEvidence(kernel, review as SignedReviewResult);
+      return kernel.submitReview(review as SignedReviewResult);
+    });
     return {
       runId: parsed.runId,
       accepted: result.accepted,
@@ -797,6 +784,59 @@ export class KernelService {
     throw new ServiceError("E_NO_REVIEWER", "no active public reviewer pin is configured");
   }
 
+  /**
+   * An approval must address exactly the evidence its obligation requires: one
+   * item per required label, no duplicate, no extra label, and a nonzero reference
+   * instead of an all-zero placeholder. The engine only insists that the label
+   * set is a superset and only compares the snapshot-digest item, so without
+   * this service-side check an approval could pad its evidence, repeat one
+   * label to look richer, or cite 0000... as a test trace and still advance the
+   * milestone. The reviewer CLI already refuses these locally; the service must
+   * not depend on a well-behaved signer. This does not establish the truth of
+   * externally attested test evidence. A verdict other than "approve" keeps
+   * the permissive shape, because findings, not evidence, carry a rejection.
+   */
+  private requireExactEvidence(kernel: Kernel, review: SignedReviewResult): void {
+    const payload = review.payload;
+    if (payload.verdict !== "approve") return;
+    const obligation = kernel.store.getObligationByTaskId(payload.taskId);
+    const required = obligation?.evidence ?? [];
+    if (required.length === 0) {
+      throw new ServiceError(
+        "E_STALE_APPROVAL",
+        `review task ${payload.taskId} no longer refers to a pending evidence requirement`,
+      );
+    }
+    const seen = new Set<string>();
+    for (const item of payload.evidence) {
+      if (!required.includes(item.label)) {
+        throw new ServiceError(
+          "E_INVALID_ARGS",
+          `evidence ${item.label} is not required by review task ${payload.taskId}`,
+        );
+      }
+      if (seen.has(item.label)) {
+        throw new ServiceError("E_INVALID_ARGS", `evidence label ${item.label} is duplicated`);
+      }
+      seen.add(item.label);
+      // The contract already forces a 64-hex digest, so an all-zero digest is
+      // the one placeholder shape that reaches this far and must not pass.
+      if (/^0{64}$/u.test(item.digest)) {
+        throw new ServiceError(
+          "E_INVALID_ARGS",
+          `evidence ${item.label} cites an all-zero placeholder digest`,
+        );
+      }
+    }
+    const missing = required.filter((label) => !seen.has(label));
+    if (missing.length > 0) {
+      throw new ServiceError(
+        "E_INVALID_ARGS",
+        `an approval must address the evidence the obligation requires: ${missing.join(", ")}`,
+      );
+    }
+  }
+
   private taskRequest(taskId: string): ReviewTaskRequest | undefined {
     const row = this.registry
       .prepare("SELECT request_json FROM review_tasks WHERE task_id = ?")
@@ -913,17 +953,25 @@ export class KernelService {
   /** Caps resident kernel sessions; only idle runs are closed, state stays on disk. */
   private async evictIfNeeded(): Promise<void> {
     if (this.kernels.size < MAX_OPEN_KERNELS) return;
-    for (const runId of this.kernels.keys()) {
+    for (const [runId, kernel] of [...this.kernels]) {
       if (this.busy.has(runId)) continue;
-      const kernel = this.kernels.get(runId);
-      if (!kernel) continue;
+      try {
+        // Close before dropping the reference: an entry deleted first would
+        // strand an unclosed session whose database handles nothing can close
+        // again, and the next call for that run would open a second handle on
+        // the same kernel database.
+        await kernel.close();
+      } catch {
+        // A session that refused to close stays reachable, so it can still be
+        // closed by a later eviction or by close(); try the next idle run.
+        continue;
+      }
       this.kernels.delete(runId);
-      await kernel.close();
       return;
     }
     throw new ServiceError(
       "E_LIMIT",
-      `all ${MAX_OPEN_KERNELS} kernel sessions are busy; no idle session can be closed`,
+      `no idle kernel session among the ${this.kernels.size} resident sessions could be closed`,
     );
   }
 
@@ -1260,6 +1308,7 @@ function validatePin(pin: PublicReviewerPin): Omit<Pin, "configuredAt"> {
   if (
     identity.protocol !== "spiffe:" ||
     !trustDomain ||
+    identity.port !== "" ||
     identity.pathname !== `/kernel/${candidate.kernelId}` ||
     identity.search !== "" ||
     identity.hash !== "" ||
@@ -1270,6 +1319,17 @@ function validatePin(pin: PublicReviewerPin): Omit<Pin, "configuredAt"> {
     throw new ServiceError(
       "E_INVALID_ARGS",
       "the reviewer SPIFFE id must be spiffe://<trust-domain>/kernel/<kernelId>",
+    );
+  }
+  // Only the canonical spelling may ever reach the registry: a parsed identity is
+  // rewritten to spiffe://<trust-domain>/kernel/<kernelId>, so a host case, an
+  // authority port or any other variant cannot persist as a second identity that
+  // pairing, revocation and signature binding would then compare against.
+  const spiffeId = `spiffe://${trustDomain}/kernel/${candidate.kernelId}`;
+  if (candidate.spiffeId !== spiffeId) {
+    throw new ServiceError(
+      "E_INVALID_ARGS",
+      `the reviewer SPIFFE id must be exactly ${spiffeId}`,
     );
   }
   const roles = [...new Set(candidate.roles)];
@@ -1284,7 +1344,7 @@ function validatePin(pin: PublicReviewerPin): Omit<Pin, "configuredAt"> {
   }
   return {
     kernelId: candidate.kernelId,
-    spiffeId: candidate.spiffeId,
+    spiffeId,
     trustDomain,
     fingerprint,
     roles: roles.sort(),
