@@ -4,6 +4,7 @@ import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
+import { request as httpRequest } from "node:http";
 import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { KernelClient } from "../src/client.js";
@@ -33,6 +34,13 @@ async function actualRows(state: string, runId: string) {
     consumed: Number(db.prepare("SELECT COUNT(*) AS n FROM approvals WHERE run_id=? AND consumed_at IS NOT NULL").get(runId)!.n) }; }
   finally { db.close(); }
 }
+async function hostileHostStatus(endpoint: string, token: string): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const request = httpRequest(new URL(endpoint), { method: "POST", headers: { host: "evil.invalid", authorization: `Bearer ${token}`, "content-type": "application/json" } }, response => {
+      response.resume(); response.once("end", () => resolve(response.statusCode!));
+    }); request.once("error", reject); request.end("{}");
+  });
+}
 
 describe("actual MCP wire handshake and owned durable effect", () => {
   it.each(["legacy", "auto"] as const)("negotiates %s MCP then refuses before review and commits once after signed review", async mode => {
@@ -61,7 +69,7 @@ describe("actual MCP wire handshake and owned durable effect", () => {
       await expect(KernelClient.connect({ endpoint: server.endpoint, token: "x".repeat(43), expectedServerId: server.service.serverId })).rejects.toThrow();
       await expect(KernelClient.connect({ endpoint: server.endpoint, token, expectedServerId: "00000000-0000-4000-8000-000000000000" })).rejects.toThrow();
       await expect(KernelClient.connect({ endpoint: server.endpoint, token, expectedServerId: server.service.serverId, requiredProfiles: ["C3"] })).rejects.toThrow();
-      expect((await fetch(server.endpoint, { method: "POST", headers: { host: "evil.invalid", authorization: `Bearer ${token}` } })).status).toBe(403);
+      expect(await hostileHostStatus(server.endpoint, token)).toBe(403);
       expect((await fetch(server.endpoint, { method: "POST", headers: { origin: "https://evil.invalid", authorization: `Bearer ${token}` } })).status).toBe(403);
       expect((await fetch(new URL("/admin/revoke", server.endpoint), { method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: JSON.stringify({ reviewerId: "reviewer" }) })).status).toBe(401);
     } finally { await server.close(); await remove(directory); }
