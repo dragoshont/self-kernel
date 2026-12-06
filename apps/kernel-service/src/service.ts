@@ -191,6 +191,7 @@ export class KernelService {
 
   private readonly registry: DatabaseSync;
   private readonly lockFile: string;
+  private readonly lockLease: string;
   private pin: Pin | undefined;
   private readonly revokedFingerprints = new Set<string>();
   private readonly revokedKernels = new Map<string, string>();
@@ -206,12 +207,14 @@ export class KernelService {
     registry: DatabaseSync,
     serverId: string,
     pin: Pin | undefined,
+    lockLease: string,
   ) {
     this.stateDir = options.stateDir;
     this.registry = registry;
     this.serverId = serverId;
     this.pin = pin;
     this.lockFile = join(this.stateDir, LOCK_FILE);
+    this.lockLease = lockLease;
     this.workerTokenFile = join(this.stateDir, WORKER_TOKEN_FILE);
     this.adminTokenFile = join(this.stateDir, ADMIN_TOKEN_FILE);
   }
@@ -224,11 +227,14 @@ export class KernelService {
     const stateDir = resolvePath(options.stateDir);
     bootStateRoot(stateDir);
     const serverId = readServerId(stateDir);
-    acquireLock(stateDir);
+    const lockLease = acquireLock(stateDir);
     let registry: DatabaseSync | undefined;
     try {
       ensureToken(join(stateDir, WORKER_TOKEN_FILE));
       ensureToken(join(stateDir, ADMIN_TOKEN_FILE));
+      if (readFileSync(join(stateDir, WORKER_TOKEN_FILE), "utf8").trim() === readFileSync(join(stateDir, ADMIN_TOKEN_FILE), "utf8").trim()) {
+        throw new ServiceError("E_UNSAFE_PATH", "worker and admin credentials must be distinct");
+      }
       const db = openRegistry(join(stateDir, REGISTRY_FILE));
       registry = db;
       const stored = loadStoredPin(db);
@@ -281,7 +287,7 @@ export class KernelService {
       } else {
         pin = stored;
       }
-      const service = new KernelService({ stateDir }, registry, serverId, pin);
+      const service = new KernelService({ stateDir }, registry, serverId, pin, lockLease);
       for (const fingerprint of revocations.fingerprints) service.revokedFingerprints.add(fingerprint);
       for (const [kernelId, at] of revocations.kernels) service.revokedKernels.set(kernelId, at);
       db.prepare(
@@ -296,7 +302,7 @@ export class KernelService {
       } catch {
         // the registry may never have opened
       }
-      releaseLock(stateDir);
+      releaseLock(stateDir, lockLease);
       throw asServiceError(error);
     }
   }
@@ -433,11 +439,7 @@ export class KernelService {
       }
       if (this.lockHeld) {
         this.lockHeld = false;
-        try {
-          rmSync(this.lockFile, { force: true });
-        } catch {
-          // The lock may already be gone after an external cleanup.
-        }
+        releaseLock(this.stateDir, this.lockLease);
       }
     });
     return this.closePromise;
@@ -575,7 +577,7 @@ export class KernelService {
   private async submitReview(args: Record<string, unknown>): Promise<Record<string, unknown>> {
     const parsed = args as { runId: string; review: Record<string, unknown> };
     const review = parsed.review as unknown;
-    if (!isSignedReviewResult(review)) {
+    if (!strictSignedReview(review)) {
       throw new ServiceError("E_INVALID_ARGS", "review must be a signed ES256 review result");
     }
     // Checked before any cold kernel is opened: a globally revoked identity is
@@ -833,6 +835,8 @@ export class KernelService {
     }
     await this.evictIfNeeded();
     const runDir = this.assertRunDirectory(row);
+    for (const name of ["kernel.db", "kernel.db-wal", "kernel.db-shm"]) assertRegularOrAbsent(join(runDir, name));
+    for (const name of ["artifacts", "bundles"]) assertDirectoryOrAbsent(join(runDir, name));
     mkdirSync(runDir, { recursive: true, mode: 0o700 });
     chmodSync(runDir, 0o700);
     let kernel!: Kernel;
@@ -853,6 +857,14 @@ export class KernelService {
         (request.capability === "observation.emit" && request.scope === "own-events"),
     });
     try {
+      // Root revocation is authoritative even when this run was cold and its
+      // local peer row still looks active. Pairing a fresh reviewer must never
+      // make an old globally revoked approval eligible again.
+      for (const peer of kernel.store.listPeers()) {
+        if (!peer.revokedAt && (this.revokedKernels.has(peer.peerId) || this.revokedFingerprints.has(peer.fingerprint))) {
+          kernel.revokeReviewer(peer.peerId);
+        }
+      }
       if (pin) {
         kernel.pairReviewer({
           peerId: pin.kernelId,
@@ -1010,18 +1022,16 @@ function bootStateRoot(stateDir: string): void {
   }
   if (!markerExists) {
     const entries = readdirSync(stateDir);
-    const foreign = entries.filter(
-      (entry) => !OWNED_ROOT_ENTRIES.has(entry) && !OWNED_ROOT_PATTERNS.some((pattern) => pattern.test(entry)),
-    );
-    if (entries.length > 0 && foreign.length > 0) {
+    if (entries.length > 0) {
       throw new ServiceError(
         "E_UNSAFE_PATH",
-        `refusing to adopt a nonempty unowned state directory: ${foreign.slice(0, 3).join(", ")}`,
+        "refusing to adopt any nonempty state directory without its service marker",
       );
     }
-    // Otherwise only service-owned leftovers of an interrupted boot remain;
-    // the marker written below claims the directory for this service profile.
   }
+  for (const name of [REGISTRY_FILE, `${REGISTRY_FILE}-wal`, `${REGISTRY_FILE}-shm`, WORKER_TOKEN_FILE, ADMIN_TOKEN_FILE, LOCK_FILE, "connection.json"]) assertRegularOrAbsent(join(stateDir, name));
+  assertDirectoryOrAbsent(join(stateDir, RUNS_DIR));
+  if (markerExists) readServerId(stateDir); // Validate ownership before changing directory permissions.
   chmodSync(stateDir, 0o700);
   if (!markerExists) {
     writeExclusive(
@@ -1037,7 +1047,9 @@ function readServerId(stateDir: string): string {
   const raw = readFileSync(markerPath, "utf8");
   let serverId: unknown;
   try {
-    serverId = (JSON.parse(raw) as { serverId?: unknown }).serverId;
+    const marker = JSON.parse(raw) as { serverId?: unknown; serviceProtocol?: unknown };
+    if (marker.serviceProtocol !== SERVICE_PROTOCOL) throw new Error("foreign service protocol");
+    serverId = marker.serverId;
   } catch {
     throw new ServiceError("E_UNSAFE_PATH", `the ${MARKER_FILE} marker is not readable JSON`);
   }
@@ -1047,12 +1059,14 @@ function readServerId(stateDir: string): string {
   return serverId;
 }
 
-function acquireLock(stateDir: string): void {
+function acquireLock(stateDir: string): string {
   const lockPath = join(stateDir, LOCK_FILE);
+  const lease = randomUUID();
   try {
     const handle = openSync(lockPath, fsConstants.O_WRONLY | fsConstants.O_CREAT | fsConstants.O_EXCL, 0o600);
-    writeFileSync(handle, `${JSON.stringify({ pid: process.pid, bootedAt: new Date().toISOString() })}\n`);
-    closeSync(handle);
+    try { writeFileSync(handle, `${JSON.stringify({ pid: process.pid, lease, bootedAt: new Date().toISOString() })}\n`); }
+    finally { closeSync(handle); }
+    return lease;
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     if (code === "EEXIST") {
@@ -1065,12 +1079,25 @@ function acquireLock(stateDir: string): void {
   }
 }
 
-function releaseLock(stateDir: string): void {
+function releaseLock(stateDir: string, lease: string): void {
   try {
-    rmSync(join(stateDir, LOCK_FILE), { force: true });
+    const path = join(stateDir, LOCK_FILE), stat = lstatSync(path);
+    if (!stat.isFile() || stat.isSymbolicLink()) return;
+    const owner = JSON.parse(readFileSync(path, "utf8")) as { pid?: number; lease?: string };
+    if (owner.pid !== process.pid || owner.lease !== lease) return;
+    rmSync(path, { force: true });
   } catch {
     // best effort during a failed boot
   }
+}
+
+function assertRegularOrAbsent(path: string): void {
+  try { const stat = lstatSync(path); if (stat.isSymbolicLink() || !stat.isFile()) throw new ServiceError("E_UNSAFE_PATH", "service state files must be regular files, not links"); }
+  catch (error) { if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error; }
+}
+function assertDirectoryOrAbsent(path: string): void {
+  try { const stat = lstatSync(path); if (stat.isSymbolicLink() || !stat.isDirectory()) throw new ServiceError("E_UNSAFE_PATH", "service state containers must be regular directories, not links"); }
+  catch (error) { if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error; }
 }
 
 function ensureToken(file: string): void {
@@ -1281,7 +1308,7 @@ function isTrustDomain(value: string): boolean {
  * Nothing else in JOSE is accepted, and only the current pin is trusted.
  */
 function verifyPinnedReview(pin: Pin, signed: SignedReviewResult): ReviewResultPayload {
-  if (!isSignedReviewResult(signed)) {
+  if (!strictSignedReview(signed)) {
     throw new ServiceError("E_INVALID_ARGS", "malformed signed review result");
   }
   if (signed.signature.alg !== "ES256") {
@@ -1343,6 +1370,16 @@ function verifyPinnedReview(pin: Pin, signed: SignedReviewResult): ReviewResultP
     throw new ServiceError("E_UNAUTHORIZED_PEER", "the signer claimed an identity other than the pin");
   }
   return payload;
+}
+
+function strictSignedReview(value: unknown): value is SignedReviewResult {
+  if (!isSignedReviewResult(value)) return false;
+  const exact = (entry: object, keys: string[]) => Object.keys(entry).length === keys.length && Object.keys(entry).every(key => keys.includes(key));
+  return exact(value, ["payload", "signature"]) && exact(value.signature, ["alg", "kid", "jws"])
+    && exact(value.payload, ["reviewId", "taskId", "runId", "milestoneId", "snapshotDigest", "attempt", "reviewer", "verdict", "findings", "evidence", "issuedAt", "expiresAt"])
+    && exact(value.payload.reviewer, ["kernelId", "spiffeId", "role"])
+    && value.payload.findings.every(item => exact(item, ["code", "severity", "message"]))
+    && value.payload.evidence.every(item => exact(item, ["label", "digest"]));
 }
 
 function decodeSegment(segment: string): Buffer {
@@ -1436,6 +1473,7 @@ function validateRelativePath(value: string): string {
 }
 
 function stageBundle(runDirectory: string, bundle: BundleFile[]): string {
+  assertDirectoryOrAbsent(join(runDirectory, "bundles"));
   const bundleDir = join(runDirectory, "bundles", `b${randomUUID()}`);
   mkdirSync(bundleDir, { recursive: true, mode: 0o700 });
   try {

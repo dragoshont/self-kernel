@@ -87,4 +87,22 @@ describe("actual MCP wire handshake and owned durable effect", () => {
       expect(result.isError).not.toBe(true); expect(result.structuredContent?.serverId).toBe(server.service.serverId);
     } finally { await client.close(); await server.close(); await remove(directory); }
   });
+  it("clean HTTP server restart preserves identity, credentials and one protected effect", async () => {
+    const directory = await fresh(), state = join(directory, "state"), reviewer = ephemeralReviewer("reviewer");
+    let server = await startServer({ stateDir: state, reviewerPin: reviewer.pin }), client: KernelClient | undefined;
+    try {
+      const identity = server.service.serverId, token = (await readFile(server.service.workerTokenFile, "utf8")).trim();
+      client = await KernelClient.connect({ endpoint: server.endpoint, token, expectedServerId: identity });
+      const runId = String((await client.call("self_kernel_start_run", {})).runId);
+      const proposal = await client.call("self_kernel_prepare", { runId, files: [{ path: "test-trace.txt", content: "restart fixture PASS\n" }] });
+      await client.call("self_kernel_submit_review", { runId, review: reviewer.sign(reviewer.payload(proposal.task as ReviewTaskRequest)) });
+      const binding = { runId, snapshotDigest: proposal.snapshotDigest, attempt: proposal.attempt };
+      await client.call("self_kernel_commit", binding); await client.close(); client = undefined; await server.close();
+      server = await startServer({ stateDir: state, reviewerPin: reviewer.pin });
+      expect(server.service.serverId).toBe(identity); expect((await readFile(server.service.workerTokenFile, "utf8")).trim()).toBe(token);
+      client = await KernelClient.connect({ endpoint: server.endpoint, token, expectedServerId: identity });
+      expect((await client.call("self_kernel_commit", binding)).alreadyApplied).toBe(true);
+      expect(await actualRows(state, runId)).toEqual({ transitions: 1, consumed: 1 });
+    } finally { await client?.close(); await server.close(); await remove(directory); }
+  });
 });

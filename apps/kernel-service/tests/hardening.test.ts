@@ -68,4 +68,18 @@ describe("review-driven authority and owned-state hardening", () => {
       await expect(KernelService.open({ stateDir: state })).rejects.toThrow();
     } finally { await cleanup(directory); }
   });
+  it("refuses unsigned extra review fields and expired authority without recording an approval", async () => {
+    const directory = await fresh(), state = join(directory, "state"), reviewer = ephemeralReviewer("reviewer");
+    const service = await KernelService.open({ stateDir: state, reviewerPin: reviewer.pin });
+    try {
+      const runId = String((await service.invoke("self_kernel_start_run", {})).runId);
+      const proposal = await service.invoke("self_kernel_prepare", { runId, files: [{ path: "test-trace.txt", content: "control PASS\n" }] });
+      const task = proposal.task as ReviewTaskRequest, valid = reviewer.sign(reviewer.payload(task));
+      await expect(service.invoke("self_kernel_submit_review", { runId, review: { ...valid, privateKey: "must not be collected" } })).rejects.toThrow();
+      await expect(service.invoke("self_kernel_submit_review", { runId, review: { ...valid, signature: { ...valid.signature, extra: "untrusted" } } })).rejects.toThrow();
+      const expired = reviewer.sign(reviewer.payload(task, { issuedAt: new Date(Date.now() - 2000).toISOString(), expiresAt: new Date(Date.now() - 1000).toISOString() }));
+      await expect(service.invoke("self_kernel_submit_review", { runId, review: expired })).rejects.toThrow();
+      expect(counts(state, runId)).toEqual({ transitions: 0, consumed: 0 });
+    } finally { await service.close(); await cleanup(directory); }
+  });
 });

@@ -16,5 +16,23 @@ if (existing) {
 }
 const bridge = fileURLToPath(new URL("./opencode-stdio.js", import.meta.url));
 const child = await promisify(execFile)("opencode", ["mcp", "add", name, "--", process.execPath, bridge, "--connection", connectionFile], { cwd: process.cwd(), timeout: 30_000, maxBuffer: 1024 * 1024 });
-console.log(JSON.stringify({ configured: true, projectOnly: true, name, configFile: "opencode.json", noCredentialInConfig: true }));
+// The installed CLI's unqualified MCP listing may address its global location.
+// Initialize and query the explicitly configured project instead of treating a
+// successful file write as proof of a connected native client.
+const query = `?location[directory]=${encodeURIComponent(process.cwd())}`;
+await promisify(execFile)("opencode", ["api", "get", "/api/agent" + query], { timeout: 30_000, maxBuffer: 4 * 1024 * 1024 });
+let status: any, connectionRequested = false;
+const deadline = Date.now() + 20_000;
+while (Date.now() < deadline) {
+  const listed = await promisify(execFile)("opencode", ["api", "get", "/api/mcp" + query], { timeout: 30_000, maxBuffer: 4 * 1024 * 1024 });
+  status = JSON.parse(listed.stdout).data?.find((server: any) => server.name === name);
+  if (status?.status?.status === "connected") break;
+  if (status && !connectionRequested) {
+    connectionRequested = true;
+    await promisify(execFile)("opencode", ["api", "post", `/api/experimental/mcp/${encodeURIComponent(name)}/connect` + query], { timeout: 30_000, maxBuffer: 4 * 1024 * 1024 });
+  }
+  await new Promise(resolve => setTimeout(resolve, 100));
+}
+if (status?.status?.status !== "connected") throw new Error("Project MCP entry was written but the native client did not connect; inspect the project Location");
+console.log(JSON.stringify({ configured: true, connected: true, projectOnly: true, name, configFile: "opencode.json", noCredentialInConfig: true }));
 if (child.stderr.trim()) console.error("OpenCode CLI returned a diagnostic; project configuration was preserved by its native command.");
