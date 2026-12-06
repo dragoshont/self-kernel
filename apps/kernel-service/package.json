@@ -1,0 +1,34 @@
+{
+  "name": "@self/kernel-service",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "Local authenticated Self-Kernel MCP server and OpenCode stdio client",
+  "engines": { "node": ">=22.19.0" },
+  "exports": {
+    ".": "./dist/client.js",
+    "./server": "./dist/server.js",
+    "./protocol": "./dist/protocol.js"
+  },
+  "bin": {
+    "self-kernel-server": "./dist/main.js",
+    "self-kernel-opencode": "./dist/opencode-stdio.js",
+    "self-kernel-reviewer": "./dist/reviewer-cli.js"
+  },
+  "scripts": {
+    "build": "tsc -b tsconfig.json",
+    "test": "vitest run --config vitest.config.ts --cache=false",
+    "start": "node dist/main.js",
+    "handshake": "node dist/client-cli.js",
+    "configure-opencode": "node dist/configure-opencode.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/client": "2.4.0",
+    "@modelcontextprotocol/server": "2.4.0",
+    "@self/contracts": "file:../../packages/contracts",
+    "@self/kernel": "file:../../packages/kernel",
+    "@self/module-review-policy": "file:../../packages/modules/review-policy",
+    "zod": "4.6.7"
+  }
+}

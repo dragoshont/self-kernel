@@ -12,3 +12,8 @@ evidence-session.log
 .env
 *.pem
 *.key
+.self-kernel-server/
+.self-kernel-reviewer/
+apps/kernel-service/.cache/
+opencode.json
+.opencode/
