@@ -43,7 +43,13 @@ Tokens are static private worker/admin credentials and survive clean restart. Re
 - Reference root: **291/291 tests**,27 files; reference-kernel source unchanged.
 - Adversarial findings: addressed; exact evidence set, canonical pin, failed-close ownership, IPv4-only client, private admin connection validation, dead-code removal and concurrency/body/LRU coverage are in the final source. External evidence quality remains explicitly out of scope.
 - Native OpenCode MCP: connected,7 tools, protocol/profile/nonce/identity agreement verified; HTTP MCP2025-11-25. Fresh unreviewed refusal → reviewed first commit → idempotent replay, independently checked in SQLite.
-- Source and sanitized evidence are committed locally on the server branch. Private state, credentials, signing key, generated config and raw diagnostics remain ignored. No push; no global configuration or shared dependency writes.
+- Source and sanitized evidence were initially committed locally on the server branch. Private state, credentials, signing key, generated config and raw diagnostics remain ignored. The original build made no push, global configuration change or shared dependency write; subsequent publication is recorded below.
+
+## Publication update — 2026-12-20
+
+The operator explicitly lifted the local-only constraint and authorized publication. All four implementation/review/evidence commits through `8c2e269` were pushed to `origin/server/2026-12-06-runtime` in [dragoshont/self-kernel](https://github.com/dragoshont/self-kernel). This server and its OpenCode client are in the same repository, under `apps/kernel-service`; the separate local folders are worktrees, not additional repositories. Main and unrelated corrective/benchmark branches were not pushed or merged. The original evidence and local-only build history remain unchanged.
+
+Before publication, the coordinator reran44 app tests and291 reference tests successfully, checked all four new commits for known private values/paths (including repeated percent encoding), and verified that the reviewed source/build fingerprints were unchanged. These are scoped local checks, not a general credential-discovery or production-security guarantee.
 
 To check the running server without displaying credentials:
 
